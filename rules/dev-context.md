@@ -2,17 +2,16 @@
 
 ## Resume Point
 
-- Branch: `main`, v0.2.0 tagged locally; not pushed (GitHub auth failed).
+- Branch: `main`; v0.2.0 pushed with GitHub release. Post-release layout fixes (mode-button labels, settings wrapping/combos) are committed and running in `C:\app`, unreleased (v0.2.1 candidate).
+- GitHub: if `gh`/`git push` return 401, the cause is the invalid `GITHUB_TOKEN` env var overriding the keyring login — run with it removed (`Remove-Item Env:GITHUB_TOKEN`).
 - P0-P4 and V1 viewer/browser/editor reinforcement are code-complete; interactive-desktop validation and the `ViewerWindow` split's manual GUI regression pass remain outstanding (see `rules/dev-progress.md` Next Actions).
 - 2026-09-27 viewer editing UX: phase 1 (`00f3383`, D-017/D-018) user-checked in the running app; movement stays in `객체 선택`(V) by user decision. Phase 2 (D-019): `EditHistory<T>` + `EditSnapshot(image, cloned annotations)` — one undo step per gesture for add/move/resize/delete/mosaic property/text, typing and slider drags coalesced; rotate/crop/cut/paste undo in one step and restore editable annotations. Build 0/0, 33/33 tests, user-approved.
 - i18n: `.resx` infra + `SettingsWindow` localized with restart-to-apply (`--restart-wait <pid>` race fix). 2026-09-28 slice 2: `MainWindow`, tray, capture-mode texts, capture overlays (+52 keys, reflection-verified). 2026-09-28 slices 3-4: hotkey dialog, capture errors, folder tree, `ViewerWindow` (+233 keys). New UI text must go through `Strings.*` (add to all 4 `.resx` + `Strings.Designer.cs`).
 
 ## Immediate Next Step
 
-- v0.2.0 is built, packaged (`artifacts/MiniCapture-v0.2.0-win-x64-portable.zip`), deployed to `C:\app`, committed and tagged locally. Push + GitHub release are blocked on GitHub auth: ask the user to run `! gh auth login` and `! gh auth setup-git`, then `git push origin main --follow-tags` and `gh release create v0.2.0 <zip>` with the notes in `doc/app-dev/05-run-report.md` (v0.2.0 section).
-- User UI checks: the single ordered list in `rules/dev-progress.md` Next Actions.
-ules/dev-progress.md Next Actions.
-- Screen verification recipe (works here): launch the Debug exe, find windows with Win32 `EnumWindows` by title (UIA top-level search misses owned windows), capture with `PrintWindow`; change `%LOCALAPPDATA%\MiniCapture\settings.json` Language/Theme temporarily and restore it.
+- User UI checks: continue from item 4 of the ordered list in `rules/dev-progress.md` Next Actions (1-3 passed 2026-09-28).
+- Screen verification recipe (works here): single-instance mutex is global, so verify on the deployed `C:\app` build (publish → stop → copy → start); open settings with `MiniCapture.exe --settings`, find windows with Win32 `EnumWindows` by title (UIA top-level search misses owned windows), select sections via UIA `SelectionItemPattern`, capture with `PrintWindow`. Tests run with `dotnet run --project tests/MiniCapture.Tests/...` (`dotnet test` runs nothing).
 
 ## Constraints
 

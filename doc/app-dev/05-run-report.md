@@ -1808,4 +1808,22 @@ Allow users to exclude a window-selection target by choosing a running process o
 - `artifacts/MiniCapture-v0.2.0-win-x64-portable.zip`
 - 실행 파일 SHA-256: `7F5D7E1BDC875E0F73A3B7BE0019C76BDDA1E513BE4B0AF20B3629F9402AC061`
 - ZIP SHA-256: `D6734598B636BBB75F4888D1B15F408AAA7280500ABE70CB39A1C82FB0F76B6F`
-- 푸시·GitHub 릴리스: GitHub 인증 실패(`gh` 401, git push 인증 실패)로 대기. 태그 `v0.2.0`은 로컬에만 있음.
+- 푸시·GitHub 릴리스(2026-09-28): `git push origin main --follow-tags`(`5a6251e..25138a6`, 태그 `v0.2.0`), `gh release create v0.2.0` — https://github.com/ai-blink/Mini-Capture/releases/tag/v0.2.0 . 첨부 ZIP의 서버 digest가 위 ZIP SHA-256과 일치. 인증 실패 원인은 무효한 `GITHUB_TOKEN` 환경변수가 정상 키링 로그인을 덮어쓴 것(변수 제거 후 실행).
+
+## v0.2.0 이후 사용자 확인·레이아웃 수정 (2026-09-28)
+
+### 사용자 확인
+
+- 통과: 편집 되돌리기/다시 실행 단계, 테마·언어 적용 후 재시작(플로팅 버튼 투명 유지), 영어 화면의 우클릭 메뉴·결과 패널·트레이 메뉴·캡처 오버레이·단축키 감지 창·툴팁, 새 설정 콤보 동작.
+
+### 영어 확인에서 나온 잘림 수정
+
+- 모드 버튼 "Window"가 44px 원 밖으로 잘림 → `ModeButtonStyle`에 `Viewbox StretchDirection="DownOnly"` 내용 템플릿(들어가지 않을 때만 축소).
+- 설정 창 부제목·안내문·체크박스 문구·단축키 라벨("Full Screen Capture") 잘림 → 창 범위 `TextBlock` 기본 줄바꿈, 체크박스 열 `*`, 체크박스 내용은 `TextBlock`, 단축키 라벨 `TextWrapping`. 타이머 콤보 고정 폭 414 → `MaxWidth`.
+- 사용자 요청: 콤보 ▼ 칸을 구분선 + 버튼색 배경(`SettingsButtonBrush`, 호버 `SettingsSelectedBrush`)으로 분리 → `SettingsComboBoxStyle`에 자체 `ControlTemplate`. 150% 배율에서 ▼ 칸 아래 테두리가 1px로 얇아짐(칸 배경이 2px 테두리 안쪽 줄을 덮음) → 외곽선을 ▼ 칸 위에 따로 그림, 픽셀값으로 2px 확인. 키 콤보 폭 96 → 74(수정자 콤보와 통일).
+
+### 검증
+
+- `dotnet build MiniCapture.slnx`: 경고 0개, 오류 0개. `dotnet run --project tests/MiniCapture.Tests/MiniCapture.Tests.csproj`: 36/36 통과.
+- 영어 설정으로 `C:\app` 배포본의 모드 팝업(화면 복사)과 설정 창 캡처 설정 화면(`PrintWindow`)을 캡처해 잘림 없음 확인. 콤보 열기·직접 입력·Detect·호버/포커스 표시는 사용자 확인.
+- `C:\app\MiniCapture.exe` 교체(백업 `MiniCapture.pre-mode-button-fit-20260928.exe`). 릴리스 패키지는 아직 만들지 않음(v0.2.1 후보).

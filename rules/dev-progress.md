@@ -18,6 +18,7 @@
 - 2026-09-28: i18n slice 3 — non-viewer leftovers: `HotkeyDetectDialog`, `CaptureHotkeyManager` (group labels reuse `Hotkey_*`; `Register` now returns `HotkeyRegistrationResult(Succeeded, Message)` so `MainWindow` no longer tests the Korean prefix `등록 실패`), `ScreenCaptureService` exceptions, `CaptureFileIndex` folder-tree names (+19 keys). Build 0/0, 33/33 tests, reflection 19/19 translated. Only `ViewerWindow` (and `AppLanguage`'s native name `한국어`, intentional) remain Korean.
 - 2026-09-28: i18n slice 4 — `ViewerWindow.xaml` (139 attributes, mapped automatically by Korean value) and 13 `ViewerWindow.*.cs` partial files (~115 literals; interpolations became `string.Format` with `{0:0}` kept in resources) now use `Strings.*` (+214 `Viewer_*` keys; reuses `Main_Status_*`, `Main_Result_Saved`, `Folder_CaptureRoot`, `Common_Cancel`). Build 0/0, 33/33 tests, reflection 214/214 translated, Debug viewer started with an image and exposed 107 named UIA elements from the new keys (Korean default).
 - 2026-09-28: Theme setting (D-020) after the user reported the settings window (dark) did not match the viewer (light) and asked for a selectable light/dark mode. Also found the "missing language setting" report was a stale `C:\app` build from 2026-09-12; redeployed. Viewer captured in both themes via `PrintWindow`: backgrounds/panels/text switch; disabled toolbar buttons showed an Aero light-gray block in dark mode → fixed with an own button template (primary buttons keep the accent on hover). Follow-up the same day: the claimed `--settings` bug was a detection error (UIA top-level search misses the MainWindow-owned settings window; Win32 `EnumWindows` finds it). Captured the settings window in both themes: all surfaces switch, the dark title bar applies; the association status column used fixed `LightGreen`/`LightSteelBlue` (unreadable on light) → new theme keys `SettingsSuccessTextBrush`/`SettingsInfoTextBrush`.
+- 2026-09-28: v0.2.0 pushed (`main` + tag) and GitHub release created with the portable ZIP (asset SHA-256 matches). The "auth failure" was an invalid `GITHUB_TOKEN` env var overriding the valid keyring login — commands ran with the variable removed; no re-login needed. User passed checks 1-3. English check found clipping, fixed and redeployed to `C:\app` (backup `MiniCapture.pre-mode-button-fit-20260928.exe`): mode-button labels shrink to fit the 44px circle (`Viewbox DownOnly`), settings window TextBlocks wrap by default (subtitle/help/checkbox/hotkey label), timer combos `MaxWidth` instead of fixed width, all settings combos got an own template with a separated arrow cell (divider + button-color background, outline drawn on top so 150% DPI does not hide the bottom border), main-key combo width 96→74. Build 0/0, 36/36 tests, `PrintWindow` captures; user approved.
 
 ## Current Work
 
@@ -33,10 +34,9 @@
 
 Consolidated 2026-09-28 (v0.2.0). Items verified by capture this day were removed: EN/JA viewer + settings window text, toolbar at minimum width (wraps to two rows, nothing clipped), light/dark theme on viewer + settings window incl. dark title bar.
 
+2026-09-28 user-passed and removed: editing undo/redo steps, theme/language restart flow (floating button stays transparent), English check of tray/menus/result panel/overlays/hotkey dialog/tooltips, and the reworked settings combo boxes.
+
 User checks, in priority order (the assistant cannot drive mouse input reliably here — other windows cover the app and input leaks):
-1. Editing: draw → move (V) → resize → delete, then `Ctrl+Z`×4 / `Ctrl+Y`×4 step one action at a time; text box undo in one step; mosaic size slider undo; rotate then undo restores editable annotations.
-2. Theme/language restart flow: Settings → 언어·테마 → change theme or language → "적용하고 재시작"; the app restarts once and the floating button stays transparent afterward.
-3. Non-Korean check of what capture could not reach: floating button tooltip + right-click menu, mode/timer buttons (`3s`…), result panel, tray menu, region/window capture overlay hints, hotkey detect dialog.
 4. Animated GIF in the viewer loops (not stuck on frame 1).
 5. Consecutive captures while the viewer is open appear without a whole-window freeze.
 6. `창 제외`: refresh process list, add an accessible process, both `파일 경로`/`프로세스명` radios keep their values while toggling; the added window cannot be selected in window capture.
@@ -46,8 +46,7 @@ User checks, in priority order (the assistant cannot drive mouse input reliably 
 10. High-resolution external image opened repeatedly through the Windows association: no duplicate process, left/right sibling navigation.
 
 Assistant-side follow-ups:
-- Push `main` and tag `v0.2.0`, then create the GitHub release with `artifacts/MiniCapture-v0.2.0-win-x64-portable.zip` — blocked on GitHub auth (`gh auth login` + `gh auth setup-git`).
-- Settings page subtitles are clipped on the right when long (also in Korean); wrap them.
+- Next release (v0.2.1) carries the 2026-09-28 layout fixes (mode-button label fit, settings wrapping, combo arrow cell); `C:\app` already runs them, no package built yet.
 - Re-dragging the mosaic-size slider on the same object merges into the previous undo step; blur recompute cost during drag is unmeasured.
 - Investigate only if it recurs: one cold start with a file argument did not open the viewer.
 - Later/hardware: true multi-monitor pass; installer with versioned ProgIDs if default-app registration is wanted; Windows.Graphics.Capture and thumbnail cache hardening.

@@ -58,6 +58,16 @@
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Foreground" Value="#263245" />
             <Setter Property="Effect" Value="{StaticResource ModeButtonShadow}" />
+            <!-- Longer translations (e.g. "Window") shrink to fit the 44px circle; short labels keep 12pt. -->
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <Viewbox Margin="4,0" StretchDirection="DownOnly">
+                            <TextBlock Text="{Binding}" />
+                        </Viewbox>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 

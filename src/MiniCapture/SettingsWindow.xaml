@@ -16,6 +16,11 @@
         Loaded="OnLoaded">
     <Window.Resources>
         <!-- 색은 App 리소스의 Themes/Light.xaml·Dark.xaml에서 온다. -->
+        <!-- 번역문이 길어도 잘리지 않도록 이 창의 TextBlock은 기본 줄바꿈(템플릿 내부는 영향 없음). -->
+        <Style TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
         <Style x:Key="SettingsButtonStyle" TargetType="Button">
             <Setter Property="MinHeight" Value="34" />
             <Setter Property="Padding" Value="12,7" />
@@ -35,6 +40,105 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{StaticResource SettingsInputTextBrush}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+            <!-- 드롭다운 ▼ 칸을 구분선 + 버튼색 배경으로 분리해 눌러서 여는 영역이 보이게 한다. -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid SnapsToDevicePixels="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.ColumnSpan="2"
+                                    Background="{TemplateBinding Background}" />
+                            <ToggleButton Grid.ColumnSpan="2"
+                                          ClickMode="Press"
+                                          Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Grid Background="Transparent">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="24" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border x:Name="ArrowCell"
+                                                    Grid.Column="1"
+                                                    Background="{StaticResource SettingsButtonBrush}"
+                                                    BorderBrush="{StaticResource SettingsInputBorderBrush}"
+                                                    BorderThickness="1,0,0,0">
+                                                <Path HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Data="M0,0 L4,4 L8,0"
+                                                      Stroke="{StaticResource SettingsMutedTextBrush}"
+                                                      StrokeThickness="1.5" />
+                                            </Border>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ArrowCell" Property="Background" Value="{StaticResource SettingsSelectedBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="ContentSite"
+                                              Grid.Column="0"
+                                              Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              IsHitTestVisible="False" />
+                            <TextBox x:Name="PART_EditableTextBox"
+                                     Grid.Column="0"
+                                     Margin="6,1,0,1"
+                                     VerticalContentAlignment="Center"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     CaretBrush="{TemplateBinding Foreground}"
+                                     Foreground="{TemplateBinding Foreground}"
+                                     IsReadOnly="{TemplateBinding IsReadOnly}"
+                                     Visibility="Hidden" />
+                            <!-- 외곽선은 ▼ 칸 위에 그려야 고배율(150%)에서 칸 배경이 테두리를 덮지 않는다. -->
+                            <Border x:Name="Frame"
+                                    Grid.ColumnSpan="2"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    IsHitTestVisible="False" />
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom"
+                                   PopupAnimation="Slide">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                        Background="{StaticResource SettingsInputBrush}"
+                                        BorderBrush="{StaticResource SettingsInputBorderBrush}"
+                                        BorderThickness="1">
+                                    <ScrollViewer SnapsToDevicePixels="True">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEditable" Value="True">
+                                <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource SettingsAccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="ScrollBar">
@@ -180,7 +284,8 @@
                                                            VerticalAlignment="Center"
                                                            FontWeight="SemiBold"
                                                            Foreground="{StaticResource SettingsTextBrush}"
-                                                           Text="{Binding Label}" />
+                                                           Text="{Binding Label}"
+                                                           TextWrapping="Wrap" />
 
                                                 <ItemsControl Grid.Column="1"
                                                               ItemsSource="{Binding Slots}">
@@ -200,7 +305,7 @@
                                                                     <ColumnDefinition Width="74" />
                                                                     <ColumnDefinition Width="46" />
                                                                     <ColumnDefinition Width="Auto" />
-                                                                    <ColumnDefinition Width="96" />
+                                                                    <ColumnDefinition Width="74" />
                                                                     <ColumnDefinition Width="46" />
                                                                 </Grid.ColumnDefinitions>
 
@@ -313,7 +418,7 @@
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="144" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
                                 <TextBlock Grid.Row="0"
@@ -325,9 +430,8 @@
                                 <ComboBox x:Name="TimerDelayBox"
                                           Grid.Row="0"
                                           Grid.Column="1"
-                                          Width="414"
+                                          MaxWidth="414"
                                           Margin="0,0,0,10"
-                                          HorizontalAlignment="Left"
                                           AutomationProperties.AutomationId="TimerDelaySecondsBox"
                                           IsEditable="True"
                                           Style="{StaticResource SettingsComboBoxStyle}">
@@ -347,9 +451,8 @@
                                 <ComboBox x:Name="ShortcutTimerDelayBox"
                                           Grid.Row="1"
                                           Grid.Column="1"
-                                          Width="414"
+                                          MaxWidth="414"
                                           Margin="0,0,0,10"
-                                          HorizontalAlignment="Left"
                                           AutomationProperties.AutomationId="ShortcutTimerDelaySecondsBox"
                                           IsEditable="True"
                                           Style="{StaticResource SettingsComboBoxStyle}">
@@ -363,16 +466,18 @@
                                           Grid.Row="2"
                                           Grid.Column="1"
                                           AutomationProperties.AutomationId="QuickButtonVisibleCheck"
-                                          Content="{x:Static res:Strings.Settings_Capture_QuickButtonVisible}"
-                                          Foreground="{StaticResource SettingsTextBrush}" />
+                                          Foreground="{StaticResource SettingsTextBrush}">
+                                    <TextBlock Text="{x:Static res:Strings.Settings_Capture_QuickButtonVisible}" />
+                                </CheckBox>
 
                                 <CheckBox x:Name="CaptureUiExcludedCheck"
                                           Grid.Row="3"
                                           Grid.Column="1"
                                           Margin="0,10,0,0"
                                           AutomationProperties.AutomationId="CaptureUiExcludedCheck"
-                                          Content="{x:Static res:Strings.Settings_Capture_UiExcluded}"
-                                          Foreground="{StaticResource SettingsTextBrush}" />
+                                          Foreground="{StaticResource SettingsTextBrush}">
+                                    <TextBlock Text="{x:Static res:Strings.Settings_Capture_UiExcluded}" />
+                                </CheckBox>
                             </Grid>
                         </Border>
 
