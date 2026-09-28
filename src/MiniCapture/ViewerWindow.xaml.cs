@@ -236,8 +236,18 @@ public partial class ViewerWindow : Window
         Activate();
     }
 
-    private bool TryOpenImageFromCurrentFolder(string? imagePath)
+    /// <summary>
+    /// A capture was saved while the viewer is open: list it if it belongs to the displayed folder,
+    /// without changing the selection or taking focus (the user may be editing another image).
+    /// </summary>
+    public void NotifyFileSaved(string path)
     {
+        _ = TryAddFileFromCurrentFolder(path, out _);
+    }
+
+    private bool TryAddFileFromCurrentFolder(string? imagePath, out CaptureImageFile? file)
+    {
+        file = null;
         if (!CanIncrementallyOpenImage(_currentFolderPath, imagePath) ||
             !CaptureFileIndex.TryCreateOpenCandidate(imagePath, out var imageFile) ||
             imageFile is null)
@@ -245,7 +255,7 @@ public partial class ViewerWindow : Window
             return false;
         }
 
-        var file = FindFile(imagePath);
+        file = FindFile(imagePath);
         if (file is null)
         {
             _files.Insert(GetSortedFileInsertIndex(imageFile), imageFile);
@@ -258,6 +268,16 @@ public partial class ViewerWindow : Window
         {
             file.RefreshFromDisk();
             MoveFileToSortedPosition(file);
+        }
+
+        return true;
+    }
+
+    private bool TryOpenImageFromCurrentFolder(string? imagePath)
+    {
+        if (!TryAddFileFromCurrentFolder(imagePath, out var file) || file is null)
+        {
+            return false;
         }
 
         if (!string.Equals(_currentFile?.Path, file.Path, StringComparison.OrdinalIgnoreCase))

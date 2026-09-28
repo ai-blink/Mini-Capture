@@ -432,6 +432,11 @@ public partial class MainWindow : Window
                 return;
             }
 
+            if (_viewerWindow is { IsVisible: true })
+            {
+                _viewerWindow.NotifyFileSaved(savedPath);
+            }
+
             ShowCaptureResult(savedPath);
         }
         catch (Exception ex)

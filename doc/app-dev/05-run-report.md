@@ -1827,3 +1827,9 @@ Allow users to exclude a window-selection target by choosing a running process o
 - `dotnet build MiniCapture.slnx`: 경고 0개, 오류 0개. `dotnet run --project tests/MiniCapture.Tests/MiniCapture.Tests.csproj`: 36/36 통과.
 - 영어 설정으로 `C:\app` 배포본의 모드 팝업(화면 복사)과 설정 창 캡처 설정 화면(`PrintWindow`)을 캡처해 잘림 없음 확인. 콤보 열기·직접 입력·Detect·호버/포커스 표시는 사용자 확인.
 - `C:\app\MiniCapture.exe` 교체(백업 `MiniCapture.pre-mode-button-fit-20260928.exe`). 릴리스 패키지는 아직 만들지 않음(v0.2.1 후보).
+
+## 뷰어 자동 갱신 (2026-09-28)
+
+- 증상(사용자 확인 5번): 뷰어를 연 채 단축키·버튼으로 캡처하면 F5 전까지 목록에 안 나타남. "보기"로 열 때만 목록에 추가하던 구조.
+- 수정: 저장 직후 `MainWindow`가 열린 뷰어의 `NotifyFileSaved(path)` 호출 → 표시 중인 폴더의 파일이면 정렬 위치에 삽입, 선택·포커스는 유지. "보기" 경로와 `TryAddFileFromCurrentFolder` 공유.
+- 검증: 빌드 경고 0·오류 0, 테스트 36/36. 스크립트(뷰어 열기 → 합성 Ctrl+Alt+F)로 목록 14 → 15 files, 디스크 14 → 15. 사용자: 연속 캡처 즉시 반영·멈춤 없음·선택 유지 통과. GIF 반복 재생(4번)도 통과.

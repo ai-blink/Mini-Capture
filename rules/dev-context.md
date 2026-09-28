@@ -10,7 +10,7 @@
 
 ## Immediate Next Step
 
-- User UI checks: continue from item 4 of the ordered list in `rules/dev-progress.md` Next Actions (1-3 passed 2026-09-28).
+- User UI checks: continue from item 6 of the ordered list in `rules/dev-progress.md` Next Actions (1-5 passed 2026-09-28).
 - Screen verification recipe (works here): single-instance mutex is global, so verify on the deployed `C:\app` build (publish → stop → copy → start); open settings with `MiniCapture.exe --settings`, find windows with Win32 `EnumWindows` by title (UIA top-level search misses owned windows), select sections via UIA `SelectionItemPattern`, capture with `PrintWindow`. Tests run with `dotnet run --project tests/MiniCapture.Tests/...` (`dotnet test` runs nothing).
 
 ## Constraints
