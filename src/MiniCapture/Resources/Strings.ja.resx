@@ -442,6 +442,18 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Modified" xml:space="preserve"><value>変更あり</value></data>
   <data name="Viewer_Settings_SelectedMosaic" xml:space="preserve"><value>選択したモザイク</value></data>
   <data name="Viewer_Settings_Arrow" xml:space="preserve"><value>矢印設定</value></data>
+  <data name="Viewer_Settings_Line" xml:space="preserve"><value>折れ線設定</value></data>
+  <data name="Viewer_Tool_Line" xml:space="preserve"><value>折れ線</value></data>
+  <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>折れ線 (L) — クリックで点をつなぐ</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>折れ線 (L): クリックで点をつなぎます。ダブルクリックまたは Enter で終了、始点をクリックすると閉じます。Esc で取消、Backspace で最後の点を取消。移動にはオブジェクト選択 (V) を使ってください。</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>クリックして点をつなぎます。ダブルクリックまたは Enter で終了、始点クリックで閉じます。</value></data>
+  <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>折れ線を追加しました。</value></data>
+  <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>閉じた図形を追加しました。</value></data>
+  <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>線のスタイルを変更しました。</value></data>
+  <data name="Viewer_Line_Fill" xml:space="preserve"><value>塗りつぶし</value></data>
+  <data name="Viewer_Line_FillTip" xml:space="preserve"><value>閉じた図形の内側を薄く塗ります。</value></data>
+  <data name="Viewer_Line_Dashed" xml:space="preserve"><value>点線</value></data>
+  <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>丸い端</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>四角形設定</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>楕円設定</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>テキスト設定</value></data>

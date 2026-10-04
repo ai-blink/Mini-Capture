@@ -175,7 +175,7 @@ public partial class ViewerWindow
             _annotationStartBounds.Width,
             _annotationStartBounds.Height));
 
-        if (annotation.Kind is ViewerAnnotationKind.Pen or ViewerAnnotationKind.Arrow)
+        if (UsesPoints(annotation.Kind))
         {
             for (var i = 0; i < annotation.PixelPoints.Count; i++)
             {
@@ -218,7 +218,7 @@ public partial class ViewerWindow
 
     private void ResizeAnnotationPoints(EditableAnnotation annotation, WpfRect newBounds)
     {
-        if (annotation.Kind is not (ViewerAnnotationKind.Pen or ViewerAnnotationKind.Arrow) || _annotationStartPoints.Count == 0)
+        if (!UsesPoints(annotation.Kind) || _annotationStartPoints.Count == 0)
         {
             return;
         }
@@ -240,9 +240,12 @@ public partial class ViewerWindow
     {
         if (annotation.Element is WpfPath path)
         {
-            path.Data = annotation.Kind == ViewerAnnotationKind.Arrow
-                ? CreateDisplayArrowGeometry(annotation)
-                : CreateDisplayPenGeometry(annotation);
+            path.Data = annotation.Kind switch
+            {
+                ViewerAnnotationKind.Arrow => CreateDisplayArrowGeometry(annotation),
+                ViewerAnnotationKind.Line => CreateDisplayLineGeometry(annotation),
+                _ => CreateDisplayPenGeometry(annotation)
+            };
         }
         else if (annotation.Element is System.Windows.Controls.Image mosaicImage && annotation.Kind == ViewerAnnotationKind.Mosaic)
         {
@@ -272,6 +275,7 @@ public partial class ViewerWindow
 
     private void ClearAnnotations()
     {
+        CancelLineDrawing();
         _annotations.Clear();
         SelectAnnotation(null);
         AnnotationOverlay.Children.Clear();

@@ -125,6 +125,12 @@ public partial class ViewerWindow
             CloseCropMode();
         }
 
+        if (tool != ViewerEditTool.Line)
+        {
+            // 점을 찍던 중 다른 도구로 가면 2점 이상은 열린 선으로 확정하고, 1점은 버린다.
+            FinishLine(closed: false);
+        }
+
         _editTool = tool;
         if (tool != ViewerEditTool.Select)
         {
@@ -143,8 +149,138 @@ public partial class ViewerWindow
             ViewerEditTool.Mosaic => Strings.Viewer_ToolHint_Mosaic + moveHint,
             ViewerEditTool.Pen => Strings.Viewer_ToolHint_Pen + moveHint,
             ViewerEditTool.Arrow => Strings.Viewer_ToolHint_Arrow + moveHint,
+            ViewerEditTool.Line => Strings.Viewer_ToolHint_Line,
             _ => Strings.Viewer_ToolHint_Text + moveHint
         });
+    }
+
+    // 점을 이 거리(화면 px) 안에서 시작점 가까이 찍으면 도형을 닫는다.
+    private const double LineCloseDisplayPixels = 9;
+
+    // 꺾은선: 클릭마다 점을 찍는다. 더블클릭·Enter = 열린 선 확정, 시작점 클릭 = 닫은 도형 확정, Esc = 취소, Backspace = 마지막 점 취소.
+    private void HandleLineClick(WpfPoint displayPosition, int clickCount)
+    {
+        var pixel = DisplayToPixel(displayPosition);
+        if (_linePoints.Count == 0)
+        {
+            if (clickCount >= 2)
+            {
+                return;
+            }
+
+            _linePoints.Add(pixel);
+            _previewShape = CreateLinePreviewPath();
+            AnnotationOverlay.Children.Add(_previewShape);
+            UpdateLinePreview(displayPosition);
+            SetViewerStatus(Strings.Viewer_Status_LineDrawing);
+            return;
+        }
+
+        if (clickCount >= 2)
+        {
+            // 더블클릭의 첫 클릭이 이미 점을 찍었으므로 여기서는 확정만 한다.
+            FinishLine(closed: false);
+            return;
+        }
+
+        if (_linePoints.Count >= 3 &&
+            (PixelToDisplayPoint(_linePoints[0]) - displayPosition).Length <= LineCloseDisplayPixels)
+        {
+            FinishLine(closed: true);
+            return;
+        }
+
+        if ((PixelToDisplayPoint(_linePoints[^1]) - displayPosition).Length < 2)
+        {
+            return;
+        }
+
+        _linePoints.Add(pixel);
+        UpdateLinePreview(displayPosition);
+    }
+
+    private void FinishLine(bool closed)
+    {
+        if (_linePoints.Count == 0)
+        {
+            return;
+        }
+
+        var points = _linePoints.ToList();
+        CancelLineDrawing();
+        AddLineAnnotation(points, closed);
+    }
+
+    private void CancelLineDrawing()
+    {
+        _linePoints.Clear();
+        RemovePreviewShape();
+    }
+
+    private void RemoveLastLinePoint()
+    {
+        if (_linePoints.Count == 0)
+        {
+            return;
+        }
+
+        _linePoints.RemoveAt(_linePoints.Count - 1);
+        if (_linePoints.Count == 0)
+        {
+            RemovePreviewShape();
+            SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
+            return;
+        }
+
+        UpdateLinePreview(null);
+    }
+
+    // 확대·축소 등으로 주석을 다시 그릴 때 점을 찍던 중이면 미리보기를 되살린다.
+    private void RestoreLinePreview()
+    {
+        if (_linePoints.Count == 0)
+        {
+            return;
+        }
+
+        _previewShape = CreateLinePreviewPath();
+        AnnotationOverlay.Children.Add(_previewShape);
+        UpdateLinePreview(null);
+    }
+
+    private void OnLineOptionChanged(object sender, RoutedEventArgs e)
+    {
+        // IsChecked="True" 초기값이 InitializeComponent 중 Checked를 일으켜, 아직 없는 컨트롤을 건드리지 않게 막는다.
+        if (_isSyncingLineOptions || LineFillToggle is null || LineDashToggle is null || LineRoundCapToggle is null)
+        {
+            return;
+        }
+
+        _lineFilled = LineFillToggle.IsChecked == true;
+        _lineDashed = LineDashToggle.IsChecked == true;
+        _lineRoundCap = LineRoundCapToggle.IsChecked == true;
+        if (_selectedAnnotation is { Kind: ViewerAnnotationKind.Line } line &&
+            (line.IsFilled != _lineFilled || line.IsDashed != _lineDashed || line.IsRoundCap != _lineRoundCap))
+        {
+            PushUndoSnapshot();
+            line.IsFilled = _lineFilled;
+            line.IsDashed = _lineDashed;
+            line.IsRoundCap = _lineRoundCap;
+            ReplaceAnnotationElement(line);
+            MarkAnnotationChanged(Strings.Viewer_Status_LineStyleChanged);
+        }
+    }
+
+    // 스타일(채우기·점선·끝 모양)은 요소 생성 시 정해지므로, 바뀌면 요소를 다시 만든다.
+    private void ReplaceAnnotationElement(EditableAnnotation annotation)
+    {
+        if (annotation.Element is not null)
+        {
+            AnnotationOverlay.Children.Remove(annotation.Element);
+        }
+
+        RenderAnnotation(annotation);
+        RenderSelectionFrame();
     }
 
     private bool IsEditingAnnotationText() =>
@@ -174,6 +310,7 @@ public partial class ViewerWindow
             return;
         }
 
+        FinishLine(closed: false);
         _isCropMode = true;
         _editTool = ViewerEditTool.Pan;
         SelectAnnotation(null);
@@ -291,6 +428,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_editTool == ViewerEditTool.Line)
+        {
+            HandleLineClick(position, e.ClickCount);
+            e.Handled = true;
+            return;
+        }
+
         if (_editTool == ViewerEditTool.Pen)
         {
             _isDrawing = true;
@@ -345,6 +489,12 @@ public partial class ViewerWindow
         {
             UpdatePixelSelectionDrag(ClampToSurface(e.GetPosition(AnnotationOverlay)));
             e.Handled = true;
+            return;
+        }
+
+        if (_linePoints.Count > 0)
+        {
+            UpdateLinePreview(ClampToSurface(e.GetPosition(AnnotationOverlay)));
             return;
         }
 

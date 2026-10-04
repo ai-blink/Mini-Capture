@@ -442,6 +442,18 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Modified" xml:space="preserve"><value>Modified</value></data>
   <data name="Viewer_Settings_SelectedMosaic" xml:space="preserve"><value>Selected mosaic</value></data>
   <data name="Viewer_Settings_Arrow" xml:space="preserve"><value>Arrow settings</value></data>
+  <data name="Viewer_Settings_Line" xml:space="preserve"><value>Polyline settings</value></data>
+  <data name="Viewer_Tool_Line" xml:space="preserve"><value>Polyline</value></data>
+  <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>Polyline (L) — Click to connect points</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>Polyline (L): click to connect points. Double-click or Enter to finish; click the start point to close. Esc cancels, Backspace removes the last point. Use Select (V) to move it.</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>Keep clicking to add points. Double-click or Enter to finish, click the start point to close.</value></data>
+  <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>Added a polyline.</value></data>
+  <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>Added a closed shape.</value></data>
+  <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>Changed the line style.</value></data>
+  <data name="Viewer_Line_Fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="Viewer_Line_FillTip" xml:space="preserve"><value>Lightly fills the inside of a closed shape.</value></data>
+  <data name="Viewer_Line_Dashed" xml:space="preserve"><value>Dashed</value></data>
+  <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>Round ends</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>Rectangle settings</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>Ellipse settings</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>Text settings</value></data>

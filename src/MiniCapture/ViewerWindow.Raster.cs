@@ -88,6 +88,25 @@ public partial class ViewerWindow
             case ViewerAnnotationKind.Pen:
                 drawing.DrawGeometry(null, pen, CreatePixelPenGeometry(annotation));
                 break;
+            case ViewerAnnotationKind.Line:
+                if (annotation.PixelPoints.Count >= 2)
+                {
+                    var cap = annotation.IsRoundCap ? PenLineCap.Round : PenLineCap.Flat;
+                    var linePen = new WpfPen(brush, Math.Max(1, annotation.StrokeThickness))
+                    {
+                        StartLineCap = cap,
+                        EndLineCap = cap,
+                        LineJoin = PenLineJoin.Round
+                    };
+                    if (annotation.IsDashed)
+                    {
+                        linePen.DashStyle = new DashStyle(LineDashPattern, 0);
+                        linePen.DashCap = PenLineCap.Flat;
+                    }
+
+                    drawing.DrawGeometry(annotation.IsFilled ? CreateLineFillBrush(annotation) : null, linePen, CreatePixelLineGeometry(annotation));
+                }
+                break;
             case ViewerAnnotationKind.Mosaic:
                 var patch = GetMosaicPatch(annotation, out var region);
                 drawing.DrawImage(patch, new WpfRect(region.X, region.Y, region.Width, region.Height));

@@ -32,6 +32,7 @@ var tests = new (string Name, Action Run)[]
     ("EditableAnnotationClone_IsIndependentOfOriginal", EditableAnnotationClone_IsIndependentOfOriginal),
     ("ThemeService_ResolvesSettingToLightOrDark", ThemeService_ResolvesSettingToLightOrDark),
     ("ThemeDictionaries_DefineTheSameKeys", ThemeDictionaries_DefineTheSameKeys),
+    ("EditableAnnotationClone_KeepsLineStyle", EditableAnnotationClone_KeepsLineStyle),
     ("ThemedWindows_ReferenceOnlyDefinedThemeKeys", ThemedWindows_ReferenceOnlyDefinedThemeKeys),
     ("BuildGaussianKernel_NormalizesAndIsSymmetric", BuildGaussianKernel_NormalizesAndIsSymmetric),
     ("ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge", ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge),
@@ -532,9 +533,34 @@ static void EditHistory_UndoRedoWalksOneSnapshotPerAction()
     AssertTrue(history.TryRedo(current, out current) && current == "b", "redo re-applies the first action");
     AssertTrue(history.TryRedo(current, out current) && current == "c", "redo re-applies the second action");
     AssertTrue(!history.CanRedo && history.UndoCount == 2, "redo moves states back to the undo side");
+    AssertTrue(ViewerWindow.TryGetToolShortcut(System.Windows.Input.Key.L, out var line) && line == ViewerEditTool.Line, "L is polyline");
 }
 
 static void EditHistory_NewActionDropsRedoAndKeepsCapacity()
+static void EditableAnnotationClone_KeepsLineStyle()
+{
+    var original = new ViewerWindow.EditableAnnotation
+    {
+        Kind = ViewerAnnotationKind.Line,
+        Color = System.Windows.Media.Colors.Blue,
+        StrokeThickness = 4,
+        IsClosed = true,
+        IsFilled = true,
+        IsDashed = true,
+        IsRoundCap = false
+    };
+    original.PixelPoints.Add(new System.Windows.Point(1, 1));
+    original.PixelPoints.Add(new System.Windows.Point(9, 1));
+    original.PixelPoints.Add(new System.Windows.Point(5, 8));
+
+    var clone = original.Clone();
+    original.IsFilled = false;
+    original.PixelPoints.Clear();
+
+    AssertTrue(clone.Kind == ViewerAnnotationKind.Line && clone.IsClosed && clone.IsFilled && clone.IsDashed && !clone.IsRoundCap, "clone keeps polyline style flags");
+    AssertIntEqual(3, clone.PixelPoints.Count, "clone keeps polyline points");
+}
+
 {
     var history = new EditHistory<int>(3);
     history.Push(1);

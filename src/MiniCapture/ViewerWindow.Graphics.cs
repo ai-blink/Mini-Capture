@@ -370,8 +370,90 @@ public partial class ViewerWindow
 
     private static WpfRect GetAnnotationBounds(EditableAnnotation annotation)
     {
-        return annotation.Kind is ViewerAnnotationKind.Pen or ViewerAnnotationKind.Arrow
+        return UsesPoints(annotation.Kind)
             ? GetPixelPointsBounds(annotation.PixelPoints)
             : annotation.PixelBounds;
+    }
+
+    // 점 목록으로 모양이 정해지는 종류. 이동·크기 조절·위치 지정이 PixelBounds 대신 PixelPoints를 쓴다.
+    private static bool UsesPoints(ViewerAnnotationKind kind) =>
+        kind is ViewerAnnotationKind.Pen or ViewerAnnotationKind.Arrow or ViewerAnnotationKind.Line;
+
+    private static Geometry CreatePolylineGeometry(IReadOnlyList<WpfPoint> points, bool closed, bool filled)
+    {
+        var geometry = new StreamGeometry();
+        if (points.Count < 2)
+        {
+            return geometry;
+        }
+
+        using (var context = geometry.Open())
+        {
+            context.BeginFigure(points[0], isFilled: filled && closed, isClosed: closed);
+            for (var i = 1; i < points.Count; i++)
+            {
+                context.LineTo(points[i], isStroked: true, isSmoothJoin: false);
+            }
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private Geometry CreateDisplayLineGeometry(EditableAnnotation annotation) =>
+        CreatePolylineGeometry(
+            annotation.PixelPoints.Select(PixelToDisplayPoint).ToList(),
+            annotation.IsClosed,
+            annotation.IsFilled);
+
+    private static Geometry CreatePixelLineGeometry(EditableAnnotation annotation) =>
+        CreatePolylineGeometry(annotation.PixelPoints, annotation.IsClosed, annotation.IsFilled);
+
+    // 채우기는 선 색을 옅게 깐다(원본이 비치게). 화면·저장이 같은 값을 쓴다.
+    private static System.Windows.Media.Brush CreateLineFillBrush(EditableAnnotation annotation)
+    {
+        var brush = new SolidColorBrush(WpfColor.FromArgb(72, annotation.Color.R, annotation.Color.G, annotation.Color.B));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static readonly DoubleCollection LineDashPattern = new() { 4, 3 };
+
+    private WpfShape CreateLinePreviewPath()
+    {
+        var path = new WpfPath
+        {
+            Stroke = new SolidColorBrush(_selectedColor),
+            StrokeThickness = Math.Max(1, _strokeThickness),
+            StrokeStartLineCap = _lineRoundCap ? PenLineCap.Round : PenLineCap.Flat,
+            StrokeEndLineCap = _lineRoundCap ? PenLineCap.Round : PenLineCap.Flat,
+            StrokeLineJoin = PenLineJoin.Round,
+            Fill = WpfBrushes.Transparent,
+            IsHitTestVisible = false
+        };
+        if (_lineDashed)
+        {
+            path.StrokeDashArray = LineDashPattern;
+            path.StrokeDashCap = PenLineCap.Flat;
+        }
+
+        return path;
+    }
+
+    // 점을 찍는 동안의 미리보기: 찍은 점들 + 커서까지 늘어나는 고무줄 선분.
+    private void UpdateLinePreview(WpfPoint? cursor)
+    {
+        if (_previewShape is not WpfPath path)
+        {
+            return;
+        }
+
+        var points = _linePoints.Select(PixelToDisplayPoint).ToList();
+        if (cursor is { } tip)
+        {
+            points.Add(tip);
+        }
+
+        path.Data = CreatePolylineGeometry(points, closed: false, filled: false);
     }
 }

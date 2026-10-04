@@ -130,6 +130,28 @@ public partial class ViewerWindow
         AddAnnotation(annotation, Strings.Viewer_Status_ArrowAdded);
     }
 
+    private void AddLineAnnotation(IReadOnlyList<WpfPoint> pixelPoints, bool closed)
+    {
+        if (_editableImage is null || pixelPoints.Count < 2 || (closed && pixelPoints.Count < 3))
+        {
+            return;
+        }
+
+        var annotation = new EditableAnnotation
+        {
+            Kind = ViewerAnnotationKind.Line,
+            Color = _selectedColor,
+            StrokeThickness = GetPixelStrokeThickness(),
+            IsClosed = closed,
+            IsFilled = closed && _lineFilled,
+            IsDashed = _lineDashed,
+            IsRoundCap = _lineRoundCap
+        };
+        annotation.PixelPoints.AddRange(pixelPoints);
+        annotation.PixelBounds = GetPixelPointsBounds(annotation.PixelPoints);
+        AddAnnotation(annotation, closed ? Strings.Viewer_Status_PolygonAdded : Strings.Viewer_Status_LineAdded);
+    }
+
     private void AddAnnotation(EditableAnnotation annotation, string status)
     {
         PushUndoSnapshot();
@@ -152,6 +174,7 @@ public partial class ViewerWindow
         RenderCropPreview();
         RenderSelectionFrame();
         RenderPixelSelectionFrame();
+        RestoreLinePreview();
     }
 
     private void RenderCropPreview()
@@ -256,6 +279,7 @@ public partial class ViewerWindow
                 Fill = brush,
                 Data = CreateDisplayArrowGeometry(annotation)
             },
+            ViewerAnnotationKind.Line => CreateLineElement(annotation, brush),
             _ => new WpfRectangle
             {
                 Stroke = brush,
@@ -263,6 +287,28 @@ public partial class ViewerWindow
                 Fill = WpfBrushes.Transparent
             }
         };
+    }
+
+    private WpfPath CreateLineElement(EditableAnnotation annotation, System.Windows.Media.Brush brush)
+    {
+        var cap = annotation.IsRoundCap ? PenLineCap.Round : PenLineCap.Flat;
+        var path = new WpfPath
+        {
+            Stroke = brush,
+            StrokeThickness = Math.Max(1, annotation.StrokeThickness * _zoom),
+            StrokeStartLineCap = cap,
+            StrokeEndLineCap = cap,
+            StrokeLineJoin = PenLineJoin.Round,
+            Fill = annotation.IsFilled ? CreateLineFillBrush(annotation) : WpfBrushes.Transparent,
+            Data = CreateDisplayLineGeometry(annotation)
+        };
+        if (annotation.IsDashed)
+        {
+            path.StrokeDashArray = LineDashPattern;
+            path.StrokeDashCap = PenLineCap.Flat;
+        }
+
+        return path;
     }
 
     private System.Windows.Controls.Image CreateMosaicElement(EditableAnnotation annotation)
@@ -317,7 +363,7 @@ public partial class ViewerWindow
             return;
         }
 
-        if (annotation.Kind is ViewerAnnotationKind.Pen or ViewerAnnotationKind.Arrow)
+        if (UsesPoints(annotation.Kind))
         {
             Canvas.SetLeft(annotation.Element, 0);
             Canvas.SetTop(annotation.Element, 0);
@@ -349,6 +395,18 @@ public partial class ViewerWindow
             // 선택한 모자이크의 값을 설정 줄에 반영한다. 슬라이더 핸들러는 값이 같으면 객체를 건드리지 않는다.
             _mosaicType = annotation.MosaicType;
             MosaicSizeSlider.Value = annotation.MosaicBlockSize;
+        }
+        else if (annotation is { Kind: ViewerAnnotationKind.Line })
+        {
+            // 선택한 꺾은선의 옵션을 설정 줄에 반영한다(핸들러가 객체를 다시 바꾸지 않게 동기화 표시).
+            _isSyncingLineOptions = true;
+            _lineFilled = annotation.IsFilled;
+            _lineDashed = annotation.IsDashed;
+            _lineRoundCap = annotation.IsRoundCap;
+            LineFillToggle.IsChecked = _lineFilled;
+            LineDashToggle.IsChecked = _lineDashed;
+            LineRoundCapToggle.IsChecked = _lineRoundCap;
+            _isSyncingLineOptions = false;
         }
 
         RenderSelectionFrame();

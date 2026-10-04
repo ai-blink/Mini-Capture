@@ -442,6 +442,18 @@
   <data name="Viewer_Modified" xml:space="preserve"><value>已修改</value></data>
   <data name="Viewer_Settings_SelectedMosaic" xml:space="preserve"><value>所选马赛克</value></data>
   <data name="Viewer_Settings_Arrow" xml:space="preserve"><value>箭头设置</value></data>
+  <data name="Viewer_Settings_Line" xml:space="preserve"><value>折线设置</value></data>
+  <data name="Viewer_Tool_Line" xml:space="preserve"><value>折线</value></data>
+  <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>折线 (L) — 单击连接各点</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>折线 (L)：单击连接各点。双击或按 Enter 结束，单击起点可闭合。Esc 取消，Backspace 撤销最后一个点。移动请使用选择对象 (V)。</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>继续单击添加点。双击或按 Enter 结束，单击起点闭合。</value></data>
+  <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>已添加折线。</value></data>
+  <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>已添加闭合图形。</value></data>
+  <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>已更改线条样式。</value></data>
+  <data name="Viewer_Line_Fill" xml:space="preserve"><value>填充</value></data>
+  <data name="Viewer_Line_FillTip" xml:space="preserve"><value>淡淡填充闭合图形的内部。</value></data>
+  <data name="Viewer_Line_Dashed" xml:space="preserve"><value>虚线</value></data>
+  <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>圆形端点</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>矩形设置</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>椭圆设置</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>文本设置</value></data>

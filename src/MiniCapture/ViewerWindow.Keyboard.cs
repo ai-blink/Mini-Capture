@@ -119,6 +119,14 @@ public partial class ViewerWindow
                 HandleEscape();
                 e.Handled = true;
                 break;
+            case Key.Enter when _linePoints.Count > 0:
+                FinishLine(closed: false);
+                e.Handled = true;
+                break;
+            case Key.Back when _linePoints.Count > 0:
+                RemoveLastLinePoint();
+                e.Handled = true;
+                break;
             case Key.F5:
                 _ = RefreshCurrentFolderAsync();
                 e.Handled = true;
@@ -183,6 +191,7 @@ public partial class ViewerWindow
             Key.R => ViewerEditTool.Rectangle,
             Key.E => ViewerEditTool.Ellipse,
             Key.A => ViewerEditTool.Arrow,
+            Key.L => ViewerEditTool.Line,
             Key.T => ViewerEditTool.Text,
             Key.P => ViewerEditTool.Pen,
             Key.B => ViewerEditTool.Mosaic,
@@ -199,6 +208,13 @@ public partial class ViewerWindow
         {
             CloseCropMode();
             SetViewerStatus(Strings.Viewer_Status_CropCancelled);
+            return;
+        }
+
+        if (_linePoints.Count > 0)
+        {
+            CancelLineDrawing();
+            SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
             return;
         }
 

@@ -39,7 +39,8 @@ internal enum ViewerEditTool
     Mosaic,
     Text,
     Pen,
-    Arrow
+    Arrow,
+    Line
 }
 
 // 크기 조절 핸들이 움직이는 변. -1 = 왼쪽/위, 0 = 고정, 1 = 오른쪽/아래.
@@ -58,7 +59,8 @@ internal enum ViewerAnnotationKind
     Text,
     Pen,
     Arrow,
-    Mosaic
+    Mosaic,
+    Line
 }
 
 internal enum ViewerFileSortColumn
@@ -105,6 +107,15 @@ public partial class ViewerWindow : Window
 
         public string Text { get; set; } = string.Empty;
 
+        // 꺾은선(Line) 전용. 닫힘·채우기·점선·둥근 끝.
+        public bool IsClosed { get; set; }
+
+        public bool IsFilled { get; set; }
+
+        public bool IsDashed { get; set; }
+
+        public bool IsRoundCap { get; set; } = true;
+
         public ViewerMosaicType MosaicType { get; set; }
 
         public int MosaicBlockSize { get; set; }
@@ -126,6 +137,10 @@ public partial class ViewerWindow : Window
                 StrokeThickness = StrokeThickness,
                 PixelBounds = PixelBounds,
                 Text = Text,
+                IsClosed = IsClosed,
+                IsFilled = IsFilled,
+                IsDashed = IsDashed,
+                IsRoundCap = IsRoundCap,
                 MosaicType = MosaicType,
                 MosaicBlockSize = MosaicBlockSize,
                 MosaicPatch = MosaicPatch,
@@ -139,6 +154,12 @@ public partial class ViewerWindow : Window
     private readonly ObservableCollection<CaptureImageFile> _files = new();
     private readonly List<EditableAnnotation> _annotations = new();
     private readonly List<WpfPoint> _penPoints = new();
+    // 꺾은선 도구로 클릭해 찍는 중인 점(화면 좌표). 비어 있으면 그리는 중이 아니다.
+    private readonly List<WpfPoint> _linePoints = new();
+    private bool _lineFilled;
+    private bool _lineDashed;
+    private bool _lineRoundCap = true;
+    private bool _isSyncingLineOptions;
     private readonly EditHistory<EditSnapshot> _editHistory = new(MaxUndoSnapshots);
     // 연속 입력(텍스트 타이핑·모자이크 크기 슬라이더)을 한 동작으로 묶는 키. 같은 키가 이어지면 새 스냅샷을 쌓지 않는다.
     private object? _undoCoalesceKey;

@@ -118,6 +118,7 @@ public partial class ViewerWindow
         SetViewButtonState(MosaicToolButton, _editTool == ViewerEditTool.Mosaic);
         SetViewButtonState(PenToolButton, _editTool == ViewerEditTool.Pen);
         SetViewButtonState(ArrowToolButton, _editTool == ViewerEditTool.Arrow);
+        SetViewButtonState(LineToolButton, _editTool == ViewerEditTool.Line);
         SetViewButtonState(CropToolButton, _isCropMode);
         UpdateToolContext();
         AnnotationOverlay.Cursor = GetToolCursor();
@@ -160,13 +161,18 @@ public partial class ViewerWindow
     {
         var showsStroke = _editTool is ViewerEditTool.Pen or
             ViewerEditTool.Arrow or
+            ViewerEditTool.Line or
             ViewerEditTool.Rectangle or
             ViewerEditTool.Ellipse;
+        var showsLineOptions = _editTool == ViewerEditTool.Line || _selectedAnnotation?.Kind == ViewerAnnotationKind.Line;
         var showsText = _editTool == ViewerEditTool.Text;
         var editsMosaic = _selectedAnnotation?.Kind == ViewerAnnotationKind.Mosaic;
         var showsMosaic = _editTool == ViewerEditTool.Mosaic || editsMosaic;
 
-        ContextToolbar.Visibility = showsStroke || showsText || showsMosaic
+        ContextToolbar.Visibility = showsStroke || showsText || showsMosaic || showsLineOptions
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        LineContextGroup.Visibility = showsLineOptions
             ? Visibility.Visible
             : Visibility.Collapsed;
         ColorContextGroup.Visibility = showsStroke || showsText
@@ -191,6 +197,7 @@ public partial class ViewerWindow
         {
             ViewerEditTool.Pen => Strings.Viewer_Settings_Pen,
             ViewerEditTool.Arrow => Strings.Viewer_Settings_Arrow,
+            ViewerEditTool.Line => Strings.Viewer_Settings_Line,
             ViewerEditTool.Rectangle => Strings.Viewer_Settings_Rectangle,
             ViewerEditTool.Ellipse => Strings.Viewer_Settings_Ellipse,
             ViewerEditTool.Text => Strings.Viewer_Settings_Text,

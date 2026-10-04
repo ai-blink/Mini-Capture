@@ -488,6 +488,18 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Modified" xml:space="preserve"><value>변경됨</value></data>
   <data name="Viewer_Settings_SelectedMosaic" xml:space="preserve"><value>선택한 모자이크</value></data>
   <data name="Viewer_Settings_Arrow" xml:space="preserve"><value>화살표 설정</value></data>
+  <data name="Viewer_Settings_Line" xml:space="preserve"><value>꺾은선 설정</value></data>
+  <data name="Viewer_Tool_Line" xml:space="preserve"><value>꺾은선</value></data>
+  <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>꺾은선 (L) — 클릭으로 점을 이어 그리기</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>꺾은선(L): 클릭으로 점을 잇습니다. 더블클릭·Enter로 끝내고 시작점을 클릭하면 닫힙니다. Esc 취소, Backspace 마지막 점 취소. 옮기려면 객체 선택(V)을 쓰세요.</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>계속 클릭해 점을 이으세요. 더블클릭·Enter로 끝, 시작점 클릭으로 닫기.</value></data>
+  <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>꺾은선을 추가했습니다.</value></data>
+  <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>닫힌 도형을 추가했습니다.</value></data>
+  <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>선 스타일을 바꿨습니다.</value></data>
+  <data name="Viewer_Line_Fill" xml:space="preserve"><value>채우기</value></data>
+  <data name="Viewer_Line_FillTip" xml:space="preserve"><value>닫힌 도형의 안쪽을 옅게 채웁니다.</value></data>
+  <data name="Viewer_Line_Dashed" xml:space="preserve"><value>점선</value></data>
+  <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>둥근 끝</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>네모 설정</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>원 설정</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>텍스트 설정</value></data>
