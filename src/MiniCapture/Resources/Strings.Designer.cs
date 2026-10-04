@@ -448,6 +448,13 @@ public static class Strings
     public static string Viewer_ControlHandleTip => Get(nameof(Viewer_ControlHandleTip));
     public static string Viewer_Status_LineSegmentSelected => Get(nameof(Viewer_Status_LineSegmentSelected));
     public static string Viewer_Status_LineShapeChanged => Get(nameof(Viewer_Status_LineShapeChanged));
+    public static string Viewer_Line_VertexEdit => Get(nameof(Viewer_Line_VertexEdit));
+    public static string Viewer_Line_VertexEditTip => Get(nameof(Viewer_Line_VertexEditTip));
+    public static string Viewer_Status_LineVertexEditOn => Get(nameof(Viewer_Status_LineVertexEditOn));
+    public static string Viewer_Status_LineVertexEditOff => Get(nameof(Viewer_Status_LineVertexEditOff));
+    public static string Viewer_Status_LineVertexAdded => Get(nameof(Viewer_Status_LineVertexAdded));
+    public static string Viewer_Status_LineVertexRemoved => Get(nameof(Viewer_Status_LineVertexRemoved));
+    public static string Viewer_Status_LineVertexMinimum => Get(nameof(Viewer_Status_LineVertexMinimum));
     public static string Viewer_Settings_Rectangle => Get(nameof(Viewer_Settings_Rectangle));
     public static string Viewer_Settings_Ellipse => Get(nameof(Viewer_Settings_Ellipse));
     public static string Viewer_Settings_Text => Get(nameof(Viewer_Settings_Text));

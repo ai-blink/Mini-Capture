@@ -56,7 +56,15 @@ public partial class ViewerWindow
             return;
         }
 
+        // 점 편집(켜짐)은 이미 선택된 꺾은선을 다시 눌렀을 때만 일어난다. 처음 선택하는 클릭이 점을 만들지 않게 한다.
+        var wasSelected = ReferenceEquals(_selectedAnnotation, annotation);
         SelectAnnotation(annotation);
+        if (wasSelected && TryEditLineVertex(annotation, e.GetPosition(AnnotationOverlay)))
+        {
+            e.Handled = true;
+            return;
+        }
+
         SelectSegmentNear(annotation, e.GetPosition(AnnotationOverlay));
         if (Keyboard.FocusedElement is System.Windows.Controls.TextBox)
         {

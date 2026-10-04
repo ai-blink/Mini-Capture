@@ -467,6 +467,13 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>ドラッグまたは矢印キーで移動 (Shift = 10px)</value></data>
   <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>線分を選択しました。制御点をドラッグするか矢印キー (Shift = 10px) で調整してください。</value></data>
   <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>線分の形を変更しました。</value></data>
+  <data name="Viewer_Line_VertexEdit" xml:space="preserve"><value>点の編集</value></data>
+  <data name="Viewer_Line_VertexEditTip" xml:space="preserve"><value>オンにすると、選択した折れ線で線分をクリックして点を追加、点をクリックして削除します</value></data>
+  <data name="Viewer_Status_LineVertexEditOn" xml:space="preserve"><value>点の編集オン: 選択した折れ線で線分クリック = 点を追加、四角の点クリック = 削除。</value></data>
+  <data name="Viewer_Status_LineVertexEditOff" xml:space="preserve"><value>点の編集オフ。</value></data>
+  <data name="Viewer_Status_LineVertexAdded" xml:space="preserve"><value>点を追加しました。</value></data>
+  <data name="Viewer_Status_LineVertexRemoved" xml:space="preserve"><value>点を削除しました。</value></data>
+  <data name="Viewer_Status_LineVertexMinimum" xml:space="preserve"><value>これ以上削除できません。線は2点、閉じた図形は3点が最小です。</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>四角形設定</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>楕円設定</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>テキスト設定</value></data>

@@ -124,6 +124,51 @@ public partial class ViewerWindow : Window
         public (WpfPoint Start, WpfPoint End) GetSegmentEnds(int segmentIndex) =>
             (PixelPoints[segmentIndex], PixelPoints[(segmentIndex + 1) % PixelPoints.Count]);
 
+        // 선분(segmentIndex) 위에 꼭짓점을 하나 넣어 두 선분으로 나눈다. 닫는 선분(마지막 → 시작점)이면 목록 끝에 붙는다.
+        // 나뉜 두 선분은 원래 모드·제어점 수를 물려받고 곡선 변위는 0으로 시작한다(곡선이었다면 점을 지나는 꺾임이 된다).
+        public void InsertVertex(int segmentIndex, WpfPoint point)
+        {
+            EnsureSegments();
+            var original = Segments[segmentIndex];
+            PixelPoints.Insert(segmentIndex + 1, point);
+            Segments[segmentIndex] = LineSegmentShape.Create(original.ControlCount, original.Mode);
+            Segments.Insert(segmentIndex + 1, LineSegmentShape.Create(original.ControlCount, original.Mode));
+        }
+
+        // 열린 선은 2점, 닫힌 도형은 3점이 최소다.
+        public bool CanRemoveVertex() => PixelPoints.Count > (IsClosed ? 3 : 2);
+
+        // 꼭짓점을 지우고 이웃한 두 선분을 하나로 합친다(합쳐진 선분은 변위 0). 끝점이면 그쪽 선분만 사라진다.
+        public bool RemoveVertex(int index)
+        {
+            if (!CanRemoveVertex() || index < 0 || index >= PixelPoints.Count)
+            {
+                return false;
+            }
+
+            EnsureSegments();
+            var last = PixelPoints.Count - 1;
+            if (!IsClosed && index == 0)
+            {
+                Segments.RemoveAt(0);
+            }
+            else if (!IsClosed && index == last)
+            {
+                Segments.RemoveAt(Segments.Count - 1);
+            }
+            else
+            {
+                var previous = (index - 1 + PixelPoints.Count) % PixelPoints.Count;
+                var reference = Segments[previous];
+                Segments[previous] = LineSegmentShape.Create(reference.ControlCount, reference.Mode);
+                Segments.RemoveAt(index);
+            }
+
+            PixelPoints.RemoveAt(index);
+            EnsureSegments();
+            return true;
+        }
+
         // 점이 늘거나 줄어도 선분 모양 목록이 항상 선분 수와 맞도록 보정한다.
         public void EnsureSegments()
         {
@@ -183,6 +228,8 @@ public partial class ViewerWindow : Window
     private bool _lineDashed;
     private bool _lineRoundCap = true;
     private bool _isSyncingLineOptions;
+    // 켜면 선택된 꺾은선에서 선분 클릭 = 점 추가, 점 클릭 = 삭제. 끄면 클릭은 선택·선분 고르기만 한다.
+    private bool _lineVertexEdit;
     // 선택한 꺾은선에서 고른 선분(-1 = 선분 미선택)과 방향키로 움직일 안쪽 제어점 번호.
     private int _selectedSegment = -1;
     private int _activeControlPoint;

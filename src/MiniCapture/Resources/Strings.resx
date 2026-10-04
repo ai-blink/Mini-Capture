@@ -513,6 +513,13 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>끌거나 방향키로 이동 (Shift = 10px)</value></data>
   <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>선분을 선택했습니다. 제어점을 끌거나 방향키(Shift = 10px)로 조정하세요.</value></data>
   <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>선분 모양을 바꿨습니다.</value></data>
+  <data name="Viewer_Line_VertexEdit" xml:space="preserve"><value>점 편집</value></data>
+  <data name="Viewer_Line_VertexEditTip" xml:space="preserve"><value>켜면 선택된 꺾은선에서 선분을 클릭해 점 추가, 점을 클릭해 삭제합니다</value></data>
+  <data name="Viewer_Status_LineVertexEditOn" xml:space="preserve"><value>점 편집 켬: 선택된 꺾은선에서 선분 클릭 = 점 추가, 네모 표시된 점 클릭 = 삭제.</value></data>
+  <data name="Viewer_Status_LineVertexEditOff" xml:space="preserve"><value>점 편집 끔.</value></data>
+  <data name="Viewer_Status_LineVertexAdded" xml:space="preserve"><value>점을 추가했습니다.</value></data>
+  <data name="Viewer_Status_LineVertexRemoved" xml:space="preserve"><value>점을 삭제했습니다.</value></data>
+  <data name="Viewer_Status_LineVertexMinimum" xml:space="preserve"><value>더 지울 수 없습니다. 선은 점 2개, 닫힌 도형은 점 3개가 최소입니다.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>네모 설정</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>원 설정</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>텍스트 설정</value></data>

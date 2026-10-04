@@ -40,6 +40,102 @@ public partial class ViewerWindow
         return false;
     }
 
+    // 선·점을 눌렀다고 보는 거리(픽셀 단위). 화면에서 최소 8px + 선 굵기 절반을 확대 배율로 나눈 값.
+    private double GetLineHitTolerance(EditableAnnotation annotation)
+    {
+        var imageWidth = _editableImage?.PixelWidth ?? 1;
+        var scale = Math.Max(1e-6, AnnotationOverlay.ActualWidth / Math.Max(1, imageWidth));
+        return Math.Max(8, (annotation.StrokeThickness * scale / 2) + 6) / scale;
+    }
+
+    // 점 편집이 켜져 있고 이미 선택된 꺾은선을 눌렀을 때: 점 근처면 삭제, 선분 위면 그 자리에 점 추가. 처리했으면 true.
+    private bool TryEditLineVertex(EditableAnnotation line, WpfPoint displayPoint)
+    {
+        if (!_lineVertexEdit || line.Kind != ViewerAnnotationKind.Line || _editableImage is null)
+        {
+            return false;
+        }
+
+        line.EnsureSegments();
+        var pixel = DisplayToPixel(displayPoint);
+        var tolerance = GetLineHitTolerance(line);
+
+        var vertexIndex = -1;
+        var vertexDistance = double.MaxValue;
+        for (var i = 0; i < line.PixelPoints.Count; i++)
+        {
+            var distance = (line.PixelPoints[i] - pixel).Length;
+            if (distance < vertexDistance)
+            {
+                vertexDistance = distance;
+                vertexIndex = i;
+            }
+        }
+
+        if (vertexDistance <= tolerance)
+        {
+            if (!line.CanRemoveVertex())
+            {
+                SetViewerStatus(Strings.Viewer_Status_LineVertexMinimum);
+                return true;
+            }
+
+            PushUndoSnapshot();
+            line.RemoveVertex(vertexIndex);
+            _selectedSegment = -1;
+            AfterLineVertexEdited(line, Strings.Viewer_Status_LineVertexRemoved);
+            return true;
+        }
+
+        var segmentIndex = -1;
+        var segmentDistance = double.MaxValue;
+        var insertPoint = default(WpfPoint);
+        for (var s = 0; s < line.SegmentCount; s++)
+        {
+            var (start, end) = line.GetSegmentEnds(s);
+            var (closest, distance) = LineCurveMath.ClosestPointOnPolyline(pixel, LineCurveMath.Flatten(start, end, line.Segments[s]));
+            if (distance < segmentDistance)
+            {
+                segmentDistance = distance;
+                segmentIndex = s;
+                insertPoint = closest;
+            }
+        }
+
+        if (segmentIndex < 0 || segmentDistance > tolerance)
+        {
+            return false;
+        }
+
+        PushUndoSnapshot();
+        line.InsertVertex(segmentIndex, insertPoint);
+        _selectedSegment = segmentIndex;
+        _activeControlPoint = LineCurveMath.CenterInteriorIndex(line.Segments[segmentIndex].ControlCount);
+        AfterLineVertexEdited(line, Strings.Viewer_Status_LineVertexAdded);
+        return true;
+    }
+
+    private void AfterLineVertexEdited(EditableAnnotation line, string status)
+    {
+        line.PixelBounds = GetAnnotationBounds(line);
+        RefreshAnnotationVisual(line);
+        RenderSelectionFrame();
+        UpdateToolContext();
+        MarkAnnotationChanged(status);
+    }
+
+    private void OnLineVertexEditToggled(object sender, RoutedEventArgs e)
+    {
+        if (LineVertexEditToggle is null)
+        {
+            return;
+        }
+
+        _lineVertexEdit = LineVertexEditToggle.IsChecked == true;
+        RenderSelectionFrame();
+        SetViewerStatus(_lineVertexEdit ? Strings.Viewer_Status_LineVertexEditOn : Strings.Viewer_Status_LineVertexEditOff);
+    }
+
     // 객체 선택 도구에서 꺾은선을 눌렀을 때, 누른 곳에 가장 가까운 선분을 고른다. 멀면 선분 선택 없이 객체만 선택한다.
     private void SelectSegmentNear(EditableAnnotation annotation, WpfPoint displayPoint)
     {
@@ -49,8 +145,7 @@ public partial class ViewerWindow
         {
             annotation.EnsureSegments();
             var pixel = DisplayToPixel(displayPoint);
-            var scale = Math.Max(1e-6, AnnotationOverlay.ActualWidth / Math.Max(1, _editableImage.PixelWidth));
-            var tolerance = Math.Max(8, (annotation.StrokeThickness * scale / 2) + 6) / scale;
+            var tolerance = GetLineHitTolerance(annotation);
             var bestDistance = double.MaxValue;
             for (var s = 0; s < annotation.SegmentCount; s++)
             {
@@ -92,6 +187,28 @@ public partial class ViewerWindow
         {
             AnnotationOverlay.Children.Remove(_segmentHighlight);
             _segmentHighlight = null;
+        }
+
+        // 점 편집이 켜져 있으면 선택된 꺾은선의 모든 꼭짓점에 네모 표시를 해, 어디를 눌러야 삭제되는지 보이게 한다.
+        if (_lineVertexEdit && _selectedAnnotation is { Kind: ViewerAnnotationKind.Line } selectedLine)
+        {
+            foreach (var vertex in selectedLine.PixelPoints)
+            {
+                var marker = new System.Windows.Shapes.Rectangle
+                {
+                    Width = 9,
+                    Height = 9,
+                    Fill = WpfBrushes.White,
+                    Stroke = new SolidColorBrush(ControlActive),
+                    StrokeThickness = 2,
+                    IsHitTestVisible = false
+                };
+                var markerCenter = PixelToDisplayPoint(vertex);
+                Canvas.SetLeft(marker, markerCenter.X - 4.5);
+                Canvas.SetTop(marker, markerCenter.Y - 4.5);
+                AnnotationOverlay.Children.Add(marker);
+                _controlHandles.Add(marker);
+            }
         }
 
         if (!TryGetSelectedSegment(out _, out var shape, out var start, out var end))

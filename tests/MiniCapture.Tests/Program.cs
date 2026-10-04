@@ -38,6 +38,9 @@ var tests = new (string Name, Action Run)[]
     ("LineCurveMath_ResampleKeepsShapeAndClampsCount", LineCurveMath_ResampleKeepsShapeAndClampsCount),
     ("LineCurveMath_BentSegmentIsHitNearTheCurveNotTheChord", LineCurveMath_BentSegmentIsHitNearTheCurveNotTheChord),
     ("EditableAnnotationClone_SegmentShapesAreIndependent", EditableAnnotationClone_SegmentShapesAreIndependent),
+    ("LineVertex_InsertSplitsSegmentAndKeepsCountsAligned", LineVertex_InsertSplitsSegmentAndKeepsCountsAligned),
+    ("LineVertex_RemoveMergesNeighborsAndRespectsMinimums", LineVertex_RemoveMergesNeighborsAndRespectsMinimums),
+    ("LineCurveMath_ClosestPointProjectsOntoPolyline", LineCurveMath_ClosestPointProjectsOntoPolyline),
     ("ThemedWindows_ReferenceOnlyDefinedThemeKeys", ThemedWindows_ReferenceOnlyDefinedThemeKeys),
     ("BuildGaussianKernel_NormalizesAndIsSymmetric", BuildGaussianKernel_NormalizesAndIsSymmetric),
     ("ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge", ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge),
@@ -631,6 +634,64 @@ static void EditableAnnotationClone_SegmentShapesAreIndependent()
     original.IsClosed = false;
     original.EnsureSegments();
     AssertIntEqual(2, original.Segments.Count, "opening the shape drops the closing segment");
+}
+
+static ViewerWindow.EditableAnnotation MakePolyline(bool closed, params (double X, double Y)[] points)
+{
+    var annotation = new ViewerWindow.EditableAnnotation { Kind = ViewerAnnotationKind.Line, IsClosed = closed };
+    foreach (var (x, y) in points)
+    {
+        annotation.PixelPoints.Add(new System.Windows.Point(x, y));
+    }
+
+    annotation.EnsureSegments();
+    return annotation;
+}
+
+static void LineVertex_InsertSplitsSegmentAndKeepsCountsAligned()
+{
+    var open = MakePolyline(false, (0, 0), (40, 0), (40, 40));
+    open.Segments[0].ControlCount = 5;
+    open.Segments[0].Mode = LineSegmentMode.Symmetric;
+    open.InsertVertex(0, new System.Windows.Point(20, 0));
+    AssertIntEqual(4, open.PixelPoints.Count, "one more vertex");
+    AssertIntEqual(3, open.Segments.Count, "segments follow the vertex count");
+    AssertTrue(open.PixelPoints[1] == new System.Windows.Point(20, 0), "new vertex sits between its neighbors");
+    AssertTrue(open.Segments[0].Mode == LineSegmentMode.Symmetric && open.Segments[1].Mode == LineSegmentMode.Symmetric, "both halves inherit the mode");
+    AssertIntEqual(5, open.Segments[1].Offsets.Count + 2, "both halves inherit the control count");
+
+    var closed = MakePolyline(true, (0, 0), (40, 0), (40, 40));
+    closed.InsertVertex(2, new System.Windows.Point(10, 20)); // 닫는 선분(마지막 → 시작점)
+    AssertIntEqual(4, closed.PixelPoints.Count, "closing-segment insert adds a vertex");
+    AssertTrue(closed.PixelPoints[3] == new System.Windows.Point(10, 20), "closing-segment insert appends at the end");
+    AssertIntEqual(4, closed.Segments.Count, "closed shape: one segment per vertex");
+}
+
+static void LineVertex_RemoveMergesNeighborsAndRespectsMinimums()
+{
+    var open = MakePolyline(false, (0, 0), (10, 0), (20, 0), (30, 0));
+    open.Segments[1].Offsets[0] = new System.Windows.Vector(0, 5);
+    AssertTrue(open.RemoveVertex(1), "middle vertex can be removed");
+    AssertIntEqual(3, open.PixelPoints.Count, "vertex removed");
+    AssertIntEqual(2, open.Segments.Count, "two neighbors merged into one");
+    AssertTrue(open.Segments[0].IsStraight, "the merged segment starts flat");
+    AssertTrue(open.RemoveVertex(0) && open.PixelPoints[0] == new System.Windows.Point(20, 0), "removing an end drops that end only");
+    AssertTrue(!open.RemoveVertex(0) && open.PixelPoints.Count == 2, "an open line keeps at least 2 points");
+
+    var closed = MakePolyline(true, (0, 0), (40, 0), (40, 40), (0, 40));
+    AssertTrue(closed.RemoveVertex(0), "closed shape can drop its first vertex");
+    AssertIntEqual(3, closed.PixelPoints.Count, "closed shape lost a vertex");
+    AssertIntEqual(3, closed.Segments.Count, "closed segments stay aligned after removing vertex 0");
+    AssertTrue(!closed.RemoveVertex(0) && closed.PixelPoints.Count == 3, "a closed shape keeps at least 3 points");
+}
+
+static void LineCurveMath_ClosestPointProjectsOntoPolyline()
+{
+    var polyline = new[] { new System.Windows.Point(0, 0), new System.Windows.Point(10, 0), new System.Windows.Point(10, 10) };
+    var (point, distance) = LineCurveMath.ClosestPointOnPolyline(new System.Windows.Point(5, 3), polyline);
+    AssertTrue(Near(5, point.X) && Near(0, point.Y) && Near(3, distance), "projects straight down onto the first leg");
+    var (corner, cornerDistance) = LineCurveMath.ClosestPointOnPolyline(new System.Windows.Point(14, -3), polyline);
+    AssertTrue(Near(10, corner.X) && Near(0, corner.Y) && Near(5, cornerDistance), "clamps to the nearest corner");
 }
 
 static void EditableAnnotationClone_KeepsLineStyle()

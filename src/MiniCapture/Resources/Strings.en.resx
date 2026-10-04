@@ -467,6 +467,13 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>Drag, or use arrow keys (Shift = 10px)</value></data>
   <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>Segment selected. Drag a control point or use the arrow keys (Shift = 10px).</value></data>
   <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>Changed the segment shape.</value></data>
+  <data name="Viewer_Line_VertexEdit" xml:space="preserve"><value>Edit points</value></data>
+  <data name="Viewer_Line_VertexEditTip" xml:space="preserve"><value>When on, click a segment of the selected polyline to add a point, or click a point to delete it</value></data>
+  <data name="Viewer_Status_LineVertexEditOn" xml:space="preserve"><value>Point editing on: click a segment of the selected polyline to add a point, click a squared point to delete it.</value></data>
+  <data name="Viewer_Status_LineVertexEditOff" xml:space="preserve"><value>Point editing off.</value></data>
+  <data name="Viewer_Status_LineVertexAdded" xml:space="preserve"><value>Added a point.</value></data>
+  <data name="Viewer_Status_LineVertexRemoved" xml:space="preserve"><value>Deleted a point.</value></data>
+  <data name="Viewer_Status_LineVertexMinimum" xml:space="preserve"><value>Cannot delete more. A line needs 2 points and a closed shape needs 3.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>Rectangle settings</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>Ellipse settings</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>Text settings</value></data>

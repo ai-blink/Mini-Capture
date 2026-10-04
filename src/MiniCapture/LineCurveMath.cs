@@ -21,9 +21,9 @@ internal sealed class LineSegmentShape
 
     public List<WpfVector> Offsets { get; } = new();
 
-    public static LineSegmentShape Create(int controlCount = LineCurveMath.DefaultControlCount)
+    public static LineSegmentShape Create(int controlCount = LineCurveMath.DefaultControlCount, LineSegmentMode mode = LineSegmentMode.Smooth)
     {
-        var shape = new LineSegmentShape { ControlCount = controlCount };
+        var shape = new LineSegmentShape { ControlCount = controlCount, Mode = mode };
         for (var i = 0; i < controlCount - 2; i++)
         {
             shape.Offsets.Add(new WpfVector());
@@ -116,23 +116,30 @@ internal static class LineCurveMath
         return result;
     }
 
-    public static double DistanceToPolyline(WpfPoint point, IReadOnlyList<WpfPoint> polyline)
+    public static double DistanceToPolyline(WpfPoint point, IReadOnlyList<WpfPoint> polyline) =>
+        ClosestPointOnPolyline(point, polyline).Distance;
+
+    // 折線 위에서 point에 가장 가까운 점과 그 거리. 점 추가가 누른 곳 바로 아래 선 위에 점을 놓는 데 쓴다.
+    public static (WpfPoint Point, double Distance) ClosestPointOnPolyline(WpfPoint point, IReadOnlyList<WpfPoint> polyline)
     {
-        var best = double.MaxValue;
+        var bestPoint = polyline.Count > 0 ? polyline[0] : point;
+        var bestDistance = double.MaxValue;
         for (var i = 0; i < polyline.Count - 1; i++)
         {
-            best = Math.Min(best, DistanceToSegment(point, polyline[i], polyline[i + 1]));
+            var a = polyline[i];
+            var ab = polyline[i + 1] - a;
+            var lengthSquared = ab.LengthSquared;
+            var t = lengthSquared < 1e-12 ? 0 : Math.Clamp(WpfVector.Multiply(point - a, ab) / lengthSquared, 0, 1);
+            var candidate = a + (ab * t);
+            var distance = (point - candidate).Length;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestPoint = candidate;
+            }
         }
 
-        return best;
-    }
-
-    private static double DistanceToSegment(WpfPoint p, WpfPoint a, WpfPoint b)
-    {
-        var ab = b - a;
-        var lengthSquared = ab.LengthSquared;
-        var t = lengthSquared < 1e-12 ? 0 : Math.Clamp(WpfVector.Multiply(p - a, ab) / lengthSquared, 0, 1);
-        return (p - (a + (ab * t))).Length;
+        return (bestPoint, bestDistance);
     }
 
     // 선분 방향(along)과 수직(perpendicular) 단위 벡터. 길이가 0이면 가로 방향으로 본다.

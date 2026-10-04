@@ -467,6 +467,13 @@
   <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>拖动或使用方向键移动 (Shift = 10px)</value></data>
   <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>已选择线段。拖动控制点或使用方向键 (Shift = 10px) 调整。</value></data>
   <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>已更改线段形状。</value></data>
+  <data name="Viewer_Line_VertexEdit" xml:space="preserve"><value>编辑点</value></data>
+  <data name="Viewer_Line_VertexEditTip" xml:space="preserve"><value>开启后，在选中的折线上单击线段添加点，单击点删除</value></data>
+  <data name="Viewer_Status_LineVertexEditOn" xml:space="preserve"><value>已开启点编辑：在选中的折线上单击线段 = 添加点，单击方框标记的点 = 删除。</value></data>
+  <data name="Viewer_Status_LineVertexEditOff" xml:space="preserve"><value>已关闭点编辑。</value></data>
+  <data name="Viewer_Status_LineVertexAdded" xml:space="preserve"><value>已添加点。</value></data>
+  <data name="Viewer_Status_LineVertexRemoved" xml:space="preserve"><value>已删除点。</value></data>
+  <data name="Viewer_Status_LineVertexMinimum" xml:space="preserve"><value>无法继续删除。线至少需要 2 个点，闭合图形至少需要 3 个点。</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>矩形设置</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>椭圆设置</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>文本设置</value></data>

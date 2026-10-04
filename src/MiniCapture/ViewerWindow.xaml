@@ -926,6 +926,15 @@
                                       IsChecked="True"
                                       Checked="OnLineOptionChanged"
                                       Unchecked="OnLineOptionChanged" />
+                            <CheckBox x:Name="LineVertexEditToggle"
+                                      Margin="10,0,0,0"
+                                      VerticalAlignment="Center"
+                                      AutomationProperties.AutomationId="ViewerLineVertexEditToggle"
+                                      Content="{x:Static res:Strings.Viewer_Line_VertexEdit}"
+                                      Foreground="{StaticResource ViewerTextBrush}"
+                                      ToolTip="{x:Static res:Strings.Viewer_Line_VertexEditTip}"
+                                      Checked="OnLineVertexEditToggled"
+                                      Unchecked="OnLineVertexEditToggled" />
                             <StackPanel x:Name="LineSegmentGroup"
                                         AutomationProperties.AutomationId="ViewerLineSegmentGroup"
                                         Orientation="Horizontal"
