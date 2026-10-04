@@ -474,6 +474,10 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Status_LineVertexAdded" xml:space="preserve"><value>Added a point.</value></data>
   <data name="Viewer_Status_LineVertexRemoved" xml:space="preserve"><value>Deleted a point.</value></data>
   <data name="Viewer_Status_LineVertexMinimum" xml:space="preserve"><value>Cannot delete more. A line needs 2 points and a closed shape needs 3.</value></data>
+  <data name="Viewer_Line_Detach" xml:space="preserve"><value>Detach</value></data>
+  <data name="Viewer_Line_DetachTip" xml:space="preserve"><value>Release every line end attached to a shape so it no longer follows the shape</value></data>
+  <data name="Viewer_Status_LineConnected" xml:space="preserve"><value>Added a line connected to a shape. Its ends follow when the shape is moved or resized.</value></data>
+  <data name="Viewer_Status_LineDetached" xml:space="preserve"><value>Released the line from its shapes.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>Rectangle settings</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>Ellipse settings</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>Text settings</value></data>

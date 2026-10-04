@@ -95,6 +95,9 @@ public partial class ViewerWindow : Window
 
     internal sealed class EditableAnnotation
     {
+        // 복제(되돌리기 스냅샷)해도 유지되는 식별자. 꺾은선이 붙은 도형을 이 값으로 가리킨다.
+        public Guid Id { get; init; } = Guid.NewGuid();
+
         public ViewerAnnotationKind Kind { get; init; }
 
         public WpfColor Color { get; init; }
@@ -119,6 +122,26 @@ public partial class ViewerWindow : Window
         // 선분마다 하나. 개수 = 열린 선은 점 수 - 1, 닫힌 도형은 점 수(마지막 점 → 시작점 포함).
         public List<LineSegmentShape> Segments { get; } = new();
 
+        // 꼭짓점마다 하나(PixelPoints와 같은 순서). null이면 어느 도형에도 붙지 않은 점.
+        public List<LineAnchor?> Anchors { get; } = new();
+
+        public bool HasAnchors => Anchors.Any(anchor => anchor is not null);
+
+        public void EnsureAnchors()
+        {
+            while (Anchors.Count < PixelPoints.Count)
+            {
+                Anchors.Add(null);
+            }
+
+            if (Anchors.Count > PixelPoints.Count)
+            {
+                Anchors.RemoveRange(PixelPoints.Count, Anchors.Count - PixelPoints.Count);
+            }
+        }
+
+        public void ClearAnchors() => Anchors.Clear();
+
         public int SegmentCount => PixelPoints.Count < 2 ? 0 : IsClosed ? PixelPoints.Count : PixelPoints.Count - 1;
 
         public (WpfPoint Start, WpfPoint End) GetSegmentEnds(int segmentIndex) =>
@@ -129,8 +152,10 @@ public partial class ViewerWindow : Window
         public void InsertVertex(int segmentIndex, WpfPoint point)
         {
             EnsureSegments();
+            EnsureAnchors();
             var original = Segments[segmentIndex];
             PixelPoints.Insert(segmentIndex + 1, point);
+            Anchors.Insert(segmentIndex + 1, null);
             Segments[segmentIndex] = LineSegmentShape.Create(original.ControlCount, original.Mode);
             Segments.Insert(segmentIndex + 1, LineSegmentShape.Create(original.ControlCount, original.Mode));
         }
@@ -147,6 +172,7 @@ public partial class ViewerWindow : Window
             }
 
             EnsureSegments();
+            EnsureAnchors();
             var last = PixelPoints.Count - 1;
             if (!IsClosed && index == 0)
             {
@@ -165,6 +191,7 @@ public partial class ViewerWindow : Window
             }
 
             PixelPoints.RemoveAt(index);
+            Anchors.RemoveAt(index);
             EnsureSegments();
             return true;
         }
@@ -199,6 +226,7 @@ public partial class ViewerWindow : Window
         {
             var clone = new EditableAnnotation
             {
+                Id = Id,
                 Kind = Kind,
                 Color = Color,
                 StrokeThickness = StrokeThickness,
@@ -215,6 +243,7 @@ public partial class ViewerWindow : Window
             };
             clone.PixelPoints.AddRange(PixelPoints);
             clone.Segments.AddRange(Segments.Select(segment => segment.Clone()));
+            clone.Anchors.AddRange(Anchors);
             return clone;
         }
     }
@@ -224,6 +253,10 @@ public partial class ViewerWindow : Window
     private readonly List<WpfPoint> _penPoints = new();
     // 꺾은선 도구로 클릭해 찍는 중인 점(화면 좌표). 비어 있으면 그리는 중이 아니다.
     private readonly List<WpfPoint> _linePoints = new();
+    // _linePoints와 같은 순서. 점을 찍을 때 도형 연결점에 붙었으면 그 정보, 아니면 null.
+    private readonly List<LineAnchor?> _linePointAnchors = new();
+    // 꺾은선 도구를 쓰는 동안 커서가 붙을 연결점을 보여 주는 표시.
+    private WpfShape? _lineSnapMarker;
     private bool _lineFilled;
     private bool _lineDashed;
     private bool _lineRoundCap = true;

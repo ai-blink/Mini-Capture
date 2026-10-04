@@ -935,6 +935,15 @@
                                       ToolTip="{x:Static res:Strings.Viewer_Line_VertexEditTip}"
                                       Checked="OnLineVertexEditToggled"
                                       Unchecked="OnLineVertexEditToggled" />
+                            <Button x:Name="LineDetachButton"
+                                    Margin="10,0,0,0"
+                                    AutomationProperties.AutomationId="ViewerLineDetachButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Line_Detach}"
+                                    Click="OnLineDetachClick"
+                                    Content="{x:Static res:Strings.Viewer_Line_Detach}"
+                                    ToolTip="{x:Static res:Strings.Viewer_Line_DetachTip}"
+                                    Style="{StaticResource RibbonTextButtonStyle}"
+                                    Visibility="Collapsed" />
                             <StackPanel x:Name="LineSegmentGroup"
                                         AutomationProperties.AutomationId="ViewerLineSegmentGroup"
                                         Orientation="Horizontal"

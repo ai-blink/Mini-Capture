@@ -474,6 +474,10 @@
   <data name="Viewer_Status_LineVertexAdded" xml:space="preserve"><value>已添加点。</value></data>
   <data name="Viewer_Status_LineVertexRemoved" xml:space="preserve"><value>已删除点。</value></data>
   <data name="Viewer_Status_LineVertexMinimum" xml:space="preserve"><value>无法继续删除。线至少需要 2 个点，闭合图形至少需要 3 个点。</value></data>
+  <data name="Viewer_Line_Detach" xml:space="preserve"><value>断开连接</value></data>
+  <data name="Viewer_Line_DetachTip" xml:space="preserve"><value>断开线端与图形的全部连接，移动图形时不再跟随</value></data>
+  <data name="Viewer_Status_LineConnected" xml:space="preserve"><value>已添加与图形相连的线。移动图形或调整大小时，线端会跟随。</value></data>
+  <data name="Viewer_Status_LineDetached" xml:space="preserve"><value>已断开线与图形的连接。</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>矩形设置</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>椭圆设置</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>文本设置</value></data>

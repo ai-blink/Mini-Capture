@@ -124,6 +124,20 @@ public partial class ViewerWindow
         MarkAnnotationChanged(status);
     }
 
+    private void OnLineDetachClick(object sender, RoutedEventArgs e)
+    {
+        if (_selectedAnnotation is not { Kind: ViewerAnnotationKind.Line } line || !line.HasAnchors)
+        {
+            return;
+        }
+
+        PushUndoSnapshot();
+        line.ClearAnchors();
+        RenderSelectionFrame();
+        UpdateToolContext();
+        MarkAnnotationChanged(Strings.Viewer_Status_LineDetached);
+    }
+
     private void OnLineVertexEditToggled(object sender, RoutedEventArgs e)
     {
         if (LineVertexEditToggle is null)
@@ -187,6 +201,33 @@ public partial class ViewerWindow
         {
             AnnotationOverlay.Children.Remove(_segmentHighlight);
             _segmentHighlight = null;
+        }
+
+        // 도형에 붙은 꼭짓점은 주황 채운 원으로 표시해, 도형을 옮기면 따라올 점이 어느 것인지 보이게 한다.
+        if (_selectedAnnotation is { Kind: ViewerAnnotationKind.Line } connector)
+        {
+            for (var i = 0; i < Math.Min(connector.Anchors.Count, connector.PixelPoints.Count); i++)
+            {
+                if (connector.Anchors[i] is null)
+                {
+                    continue;
+                }
+
+                var dot = new WpfEllipse
+                {
+                    Width = 10,
+                    Height = 10,
+                    Fill = new SolidColorBrush(ControlActive),
+                    Stroke = WpfBrushes.White,
+                    StrokeThickness = 1.5,
+                    IsHitTestVisible = false
+                };
+                var dotCenter = PixelToDisplayPoint(connector.PixelPoints[i]);
+                Canvas.SetLeft(dot, dotCenter.X - 5);
+                Canvas.SetTop(dot, dotCenter.Y - 5);
+                AnnotationOverlay.Children.Add(dot);
+                _controlHandles.Add(dot);
+            }
         }
 
         // 점 편집이 켜져 있으면 선택된 꺾은선의 모든 꼭짓점에 네모 표시를 해, 어디를 눌러야 삭제되는지 보이게 한다.

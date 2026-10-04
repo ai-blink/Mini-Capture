@@ -130,7 +130,7 @@ public partial class ViewerWindow
         AddAnnotation(annotation, Strings.Viewer_Status_ArrowAdded);
     }
 
-    private void AddLineAnnotation(IReadOnlyList<WpfPoint> pixelPoints, bool closed)
+    private void AddLineAnnotation(IReadOnlyList<WpfPoint> pixelPoints, bool closed, IReadOnlyList<LineAnchor?>? anchors = null)
     {
         if (_editableImage is null || pixelPoints.Count < 2 || (closed && pixelPoints.Count < 3))
         {
@@ -148,9 +148,16 @@ public partial class ViewerWindow
             IsRoundCap = _lineRoundCap
         };
         annotation.PixelPoints.AddRange(pixelPoints);
+        if (anchors is not null)
+        {
+            annotation.Anchors.AddRange(anchors);
+        }
+
+        annotation.EnsureAnchors();
         annotation.EnsureSegments();
         annotation.PixelBounds = GetPixelPointsBounds(annotation.PixelPoints);
-        AddAnnotation(annotation, closed ? Strings.Viewer_Status_PolygonAdded : Strings.Viewer_Status_LineAdded);
+        var status = closed ? Strings.Viewer_Status_PolygonAdded : Strings.Viewer_Status_LineAdded;
+        AddAnnotation(annotation, annotation.HasAnchors ? Strings.Viewer_Status_LineConnected : status);
     }
 
     private void AddAnnotation(EditableAnnotation annotation, string status)
@@ -167,6 +174,7 @@ public partial class ViewerWindow
     private void RenderAnnotations()
     {
         AnnotationOverlay.Children.Clear();
+        _lineSnapMarker = null;
         foreach (var annotation in _annotations)
         {
             RenderAnnotation(annotation);

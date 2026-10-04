@@ -175,6 +175,9 @@ public partial class ViewerWindow
         LineContextGroup.Visibility = showsLineOptions
             ? Visibility.Visible
             : Visibility.Collapsed;
+        LineDetachButton.Visibility = _selectedAnnotation is { Kind: ViewerAnnotationKind.Line, HasAnchors: true }
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SyncLineSegmentOptions();
         ColorContextGroup.Visibility = showsStroke || showsText
             ? Visibility.Visible

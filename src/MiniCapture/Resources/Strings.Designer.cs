@@ -455,6 +455,10 @@ public static class Strings
     public static string Viewer_Status_LineVertexAdded => Get(nameof(Viewer_Status_LineVertexAdded));
     public static string Viewer_Status_LineVertexRemoved => Get(nameof(Viewer_Status_LineVertexRemoved));
     public static string Viewer_Status_LineVertexMinimum => Get(nameof(Viewer_Status_LineVertexMinimum));
+    public static string Viewer_Line_Detach => Get(nameof(Viewer_Line_Detach));
+    public static string Viewer_Line_DetachTip => Get(nameof(Viewer_Line_DetachTip));
+    public static string Viewer_Status_LineConnected => Get(nameof(Viewer_Status_LineConnected));
+    public static string Viewer_Status_LineDetached => Get(nameof(Viewer_Status_LineDetached));
     public static string Viewer_Settings_Rectangle => Get(nameof(Viewer_Settings_Rectangle));
     public static string Viewer_Settings_Ellipse => Get(nameof(Viewer_Settings_Ellipse));
     public static string Viewer_Settings_Text => Get(nameof(Viewer_Settings_Text));

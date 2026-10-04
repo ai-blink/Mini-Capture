@@ -175,7 +175,42 @@ public partial class ViewerWindow
         }
 
         RefreshAnnotationVisual(_selectedAnnotation);
+        UpdateAnchoredLines(_selectedAnnotation);
         RenderSelectionFrame();
+    }
+
+    // 도형이 움직이거나 크기가 바뀌면, 그 도형에 붙은 꺾은선의 꼭짓점이 연결 위치로 따라간다.
+    private void UpdateAnchoredLines(EditableAnnotation target)
+    {
+        if (target.Kind == ViewerAnnotationKind.Line)
+        {
+            return;
+        }
+
+        var bounds = GetAnnotationBounds(target);
+        foreach (var line in _annotations)
+        {
+            if (line.Kind != ViewerAnnotationKind.Line)
+            {
+                continue;
+            }
+
+            var followed = false;
+            for (var i = 0; i < Math.Min(line.Anchors.Count, line.PixelPoints.Count); i++)
+            {
+                if (line.Anchors[i] is { } anchor && anchor.TargetId == target.Id)
+                {
+                    line.PixelPoints[i] = anchor.Resolve(bounds);
+                    followed = true;
+                }
+            }
+
+            if (followed)
+            {
+                line.PixelBounds = GetAnnotationBounds(line);
+                RefreshAnnotationVisual(line);
+            }
+        }
     }
 
     private void MoveAnnotation(EditableAnnotation annotation, Vector delta)
@@ -185,6 +220,12 @@ public partial class ViewerWindow
             _annotationStartBounds.Y + delta.Y,
             _annotationStartBounds.Width,
             _annotationStartBounds.Height));
+
+        if (annotation.Kind == ViewerAnnotationKind.Line && delta.LengthSquared > 0)
+        {
+            // 꺾은선 자체를 옮기면 도형과의 연결은 끊는다(점들이 도형에서 떨어져 나가므로).
+            annotation.ClearAnchors();
+        }
 
         if (UsesPoints(annotation.Kind))
         {
@@ -246,6 +287,8 @@ public partial class ViewerWindow
 
         if (annotation.Kind == ViewerAnnotationKind.Line)
         {
+            annotation.ClearAnchors();
+
             // 곡선의 불룩한 정도(변위)도 같은 비율로 늘리고 줄인다.
             for (var s = 0; s < Math.Min(annotation.Segments.Count, _annotationStartSegments.Count); s++)
             {
@@ -292,7 +335,20 @@ public partial class ViewerWindow
         }
 
         PushUndoSnapshot();
+        var deletedId = _selectedAnnotation.Id;
         _annotations.Remove(_selectedAnnotation);
+        // 지운 도형에 붙어 있던 꺾은선 점은 그 자리에 둔 채 연결만 푼다.
+        foreach (var line in _annotations)
+        {
+            for (var i = 0; i < line.Anchors.Count; i++)
+            {
+                if (line.Anchors[i]?.TargetId == deletedId)
+                {
+                    line.Anchors[i] = null;
+                }
+            }
+        }
+
         SelectAnnotation(null);
         MarkAnnotationChanged(Strings.Viewer_Status_SelectionDeleted);
     }

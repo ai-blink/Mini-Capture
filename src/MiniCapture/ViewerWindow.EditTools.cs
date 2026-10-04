@@ -129,6 +129,7 @@ public partial class ViewerWindow
         {
             // 점을 찍던 중 다른 도구로 가면 2점 이상은 열린 선으로 확정하고, 1점은 버린다.
             FinishLine(closed: false);
+            RemoveLineSnapMarker();
         }
 
         _editTool = tool;
@@ -158,9 +159,63 @@ public partial class ViewerWindow
     private const double LineCloseDisplayPixels = 9;
 
     // 꺾은선: 클릭마다 점을 찍는다. 더블클릭·Enter = 열린 선 확정, 시작점 클릭 = 닫은 도형 확정, Esc = 취소, Backspace = 마지막 점 취소.
+    // 점 근처(화면 px)에 도형 연결점이 있으면 그 점에 붙는다(위치도 연결점으로 옮긴다).
+    private const double LineSnapDisplayPixels = 16;
+
+    private (WpfPoint Point, LineAnchor Anchor)? FindLineSnapSite(WpfPoint pixel)
+    {
+        if (_editableImage is null)
+        {
+            return null;
+        }
+
+        var scale = Math.Max(1e-6, AnnotationOverlay.ActualWidth / Math.Max(1, _editableImage.PixelWidth));
+        var shapes = _annotations
+            .Where(annotation => annotation.Kind is ViewerAnnotationKind.Rectangle or ViewerAnnotationKind.Ellipse or ViewerAnnotationKind.Text)
+            .Select(annotation => (annotation.Id, annotation.PixelBounds));
+        return LineConnectors.NearestSite(shapes, pixel, LineSnapDisplayPixels / scale);
+    }
+
+    private void UpdateLineSnapMarker((WpfPoint Point, LineAnchor Anchor)? snap)
+    {
+        if (snap is null)
+        {
+            RemoveLineSnapMarker();
+            return;
+        }
+
+        if (_lineSnapMarker is null)
+        {
+            _lineSnapMarker = new WpfEllipse
+            {
+                Width = 14,
+                Height = 14,
+                Fill = new SolidColorBrush(WpfColor.FromArgb(70, 249, 115, 22)),
+                Stroke = new SolidColorBrush(WpfColor.FromRgb(249, 115, 22)),
+                StrokeThickness = 2,
+                IsHitTestVisible = false
+            };
+            AnnotationOverlay.Children.Add(_lineSnapMarker);
+        }
+
+        var center = PixelToDisplayPoint(snap.Value.Point);
+        Canvas.SetLeft(_lineSnapMarker, center.X - 7);
+        Canvas.SetTop(_lineSnapMarker, center.Y - 7);
+    }
+
+    private void RemoveLineSnapMarker()
+    {
+        if (_lineSnapMarker is not null)
+        {
+            AnnotationOverlay.Children.Remove(_lineSnapMarker);
+            _lineSnapMarker = null;
+        }
+    }
+
     private void HandleLineClick(WpfPoint displayPosition, int clickCount)
     {
         var pixel = DisplayToPixel(displayPosition);
+        var snap = FindLineSnapSite(pixel);
         if (_linePoints.Count == 0)
         {
             if (clickCount >= 2)
@@ -168,7 +223,8 @@ public partial class ViewerWindow
                 return;
             }
 
-            _linePoints.Add(pixel);
+            _linePoints.Add(snap?.Point ?? pixel);
+            _linePointAnchors.Add(snap?.Anchor);
             _previewShape = CreateLinePreviewPath();
             AnnotationOverlay.Children.Add(_previewShape);
             UpdateLinePreview(displayPosition);
@@ -195,7 +251,8 @@ public partial class ViewerWindow
             return;
         }
 
-        _linePoints.Add(pixel);
+        _linePoints.Add(snap?.Point ?? pixel);
+        _linePointAnchors.Add(snap?.Anchor);
         UpdateLinePreview(displayPosition);
     }
 
@@ -207,14 +264,17 @@ public partial class ViewerWindow
         }
 
         var points = _linePoints.ToList();
+        var anchors = _linePointAnchors.ToList();
         CancelLineDrawing();
-        AddLineAnnotation(points, closed);
+        AddLineAnnotation(points, closed, anchors);
     }
 
     private void CancelLineDrawing()
     {
         _linePoints.Clear();
+        _linePointAnchors.Clear();
         RemovePreviewShape();
+        RemoveLineSnapMarker();
     }
 
     private void RemoveLastLinePoint()
@@ -225,6 +285,7 @@ public partial class ViewerWindow
         }
 
         _linePoints.RemoveAt(_linePoints.Count - 1);
+        _linePointAnchors.RemoveAt(_linePointAnchors.Count - 1);
         if (_linePoints.Count == 0)
         {
             RemovePreviewShape();
@@ -499,9 +560,17 @@ public partial class ViewerWindow
             return;
         }
 
-        if (_linePoints.Count > 0)
+        if (_editTool == ViewerEditTool.Line)
         {
-            UpdateLinePreview(ClampToSurface(e.GetPosition(AnnotationOverlay)));
+            // 점을 찍기 전에도 커서가 붙을 연결점을 보여 준다. 찍는 중이면 고무줄 선분 끝도 연결점으로 끌어당긴다.
+            var linePosition = ClampToSurface(e.GetPosition(AnnotationOverlay));
+            var snap = FindLineSnapSite(DisplayToPixel(linePosition));
+            UpdateLineSnapMarker(snap);
+            if (_linePoints.Count > 0)
+            {
+                UpdateLinePreview(snap is { } site ? PixelToDisplayPoint(site.Point) : linePosition);
+            }
+
             return;
         }
 

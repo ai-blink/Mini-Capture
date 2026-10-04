@@ -41,6 +41,9 @@ var tests = new (string Name, Action Run)[]
     ("LineVertex_InsertSplitsSegmentAndKeepsCountsAligned", LineVertex_InsertSplitsSegmentAndKeepsCountsAligned),
     ("LineVertex_RemoveMergesNeighborsAndRespectsMinimums", LineVertex_RemoveMergesNeighborsAndRespectsMinimums),
     ("LineCurveMath_ClosestPointProjectsOntoPolyline", LineCurveMath_ClosestPointProjectsOntoPolyline),
+    ("LineConnectors_NearestSiteSnapsToSideMidpointsWithinRadius", LineConnectors_NearestSiteSnapsToSideMidpointsWithinRadius),
+    ("LineConnectors_AnchorFollowsMoveAndResize", LineConnectors_AnchorFollowsMoveAndResize),
+    ("LineConnectors_AnchorsStayAlignedThroughEditsAndClone", LineConnectors_AnchorsStayAlignedThroughEditsAndClone),
     ("ThemedWindows_ReferenceOnlyDefinedThemeKeys", ThemedWindows_ReferenceOnlyDefinedThemeKeys),
     ("BuildGaussianKernel_NormalizesAndIsSymmetric", BuildGaussianKernel_NormalizesAndIsSymmetric),
     ("ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge", ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge),
@@ -692,6 +695,59 @@ static void LineCurveMath_ClosestPointProjectsOntoPolyline()
     AssertTrue(Near(5, point.X) && Near(0, point.Y) && Near(3, distance), "projects straight down onto the first leg");
     var (corner, cornerDistance) = LineCurveMath.ClosestPointOnPolyline(new System.Windows.Point(14, -3), polyline);
     AssertTrue(Near(10, corner.X) && Near(0, corner.Y) && Near(5, cornerDistance), "clamps to the nearest corner");
+}
+
+static void LineConnectors_NearestSiteSnapsToSideMidpointsWithinRadius()
+{
+    var idA = Guid.NewGuid();
+    var idB = Guid.NewGuid();
+    var shapes = new[]
+    {
+        (idA, new System.Windows.Rect(0, 0, 100, 60)),
+        (idB, new System.Windows.Rect(200, 0, 100, 60))
+    };
+
+    var right = LineConnectors.NearestSite(shapes, new System.Windows.Point(104, 28), 10);
+    AssertTrue(right is { } r && r.Anchor.TargetId == idA && Near(100, r.Point.X) && Near(30, r.Point.Y), "snaps to the right-middle site of the first shape");
+    var left = LineConnectors.NearestSite(shapes, new System.Windows.Point(197, 33), 10);
+    AssertTrue(left is { } l && l.Anchor.TargetId == idB && Near(200, l.Point.X), "snaps to the left-middle site of the second shape");
+    AssertTrue(LineConnectors.NearestSite(shapes, new System.Windows.Point(150, 30), 10) is null, "nothing within the radius means no snap");
+    AssertTrue(LineConnectors.NearestSite(shapes, new System.Windows.Point(50, 30), 10) is null, "a shape's center is not a connection site");
+}
+
+static void LineConnectors_AnchorFollowsMoveAndResize()
+{
+    var anchor = new LineAnchor(Guid.NewGuid(), 1, 0.5); // 오른쪽 변 중앙
+    var original = anchor.Resolve(new System.Windows.Rect(10, 10, 100, 60));
+    AssertTrue(Near(110, original.X) && Near(40, original.Y), "anchor resolves to the right-middle of the original bounds");
+    var moved = anchor.Resolve(new System.Windows.Rect(50, 70, 100, 60));
+    AssertTrue(Near(150, moved.X) && Near(100, moved.Y), "anchor follows when the shape moves");
+    var resized = anchor.Resolve(new System.Windows.Rect(10, 10, 200, 20));
+    AssertTrue(Near(210, resized.X) && Near(20, resized.Y), "anchor scales when the shape is resized");
+}
+
+static void LineConnectors_AnchorsStayAlignedThroughEditsAndClone()
+{
+    var target = new ViewerWindow.EditableAnnotation { Kind = ViewerAnnotationKind.Rectangle };
+    var line = MakePolyline(false, (0, 0), (40, 0), (80, 0));
+    line.EnsureAnchors();
+    AssertIntEqual(3, line.Anchors.Count, "one anchor slot per vertex");
+    line.Anchors[0] = new LineAnchor(target.Id, 0, 0.5);
+    line.Anchors[2] = new LineAnchor(target.Id, 1, 0.5);
+    AssertTrue(line.HasAnchors, "anchors are reported");
+
+    line.InsertVertex(0, new System.Windows.Point(20, 0));
+    AssertIntEqual(4, line.Anchors.Count, "insert adds an empty anchor slot");
+    AssertTrue(line.Anchors[0] is not null && line.Anchors[1] is null && line.Anchors[3] is not null, "inserting keeps end anchors on the ends");
+
+    line.RemoveVertex(0);
+    AssertIntEqual(3, line.Anchors.Count, "removing a vertex removes its slot");
+    AssertTrue(line.Anchors[0] is null && line.Anchors[2] is not null, "removing the anchored first vertex drops that anchor only");
+
+    var clone = line.Clone();
+    AssertTrue(clone.Id == line.Id, "clone keeps the id so links survive undo");
+    line.ClearAnchors();
+    AssertTrue(!line.HasAnchors && clone.HasAnchors, "clearing the original leaves the clone's anchors intact");
 }
 
 static void EditableAnnotationClone_KeepsLineStyle()

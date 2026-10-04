@@ -520,6 +520,10 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Status_LineVertexAdded" xml:space="preserve"><value>점을 추가했습니다.</value></data>
   <data name="Viewer_Status_LineVertexRemoved" xml:space="preserve"><value>점을 삭제했습니다.</value></data>
   <data name="Viewer_Status_LineVertexMinimum" xml:space="preserve"><value>더 지울 수 없습니다. 선은 점 2개, 닫힌 도형은 점 3개가 최소입니다.</value></data>
+  <data name="Viewer_Line_Detach" xml:space="preserve"><value>연결 해제</value></data>
+  <data name="Viewer_Line_DetachTip" xml:space="preserve"><value>도형에 붙은 선 끝을 모두 떼어, 도형을 옮겨도 따라가지 않게 합니다</value></data>
+  <data name="Viewer_Status_LineConnected" xml:space="preserve"><value>도형에 연결된 선을 추가했습니다. 도형을 옮기거나 크기를 바꾸면 선 끝이 따라옵니다.</value></data>
+  <data name="Viewer_Status_LineDetached" xml:space="preserve"><value>도형과의 연결을 풀었습니다.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>네모 설정</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>원 설정</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>텍스트 설정</value></data>
