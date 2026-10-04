@@ -454,6 +454,19 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Line_FillTip" xml:space="preserve"><value>閉じた図形の内側を薄く塗ります。</value></data>
   <data name="Viewer_Line_Dashed" xml:space="preserve"><value>点線</value></data>
   <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>丸い端</value></data>
+  <data name="Viewer_Line_Segment" xml:space="preserve"><value>線分</value></data>
+  <data name="Viewer_Line_ModeStraight" xml:space="preserve"><value>直線</value></data>
+  <data name="Viewer_Line_ModeStraightTip" xml:space="preserve"><value>線分をまっすぐにします (制御点の形は保持されます)</value></data>
+  <data name="Viewer_Line_ModeSmooth" xml:space="preserve"><value>曲線</value></data>
+  <data name="Viewer_Line_ModeSmoothTip" xml:space="preserve"><value>制御点をドラッグして滑らかに曲げます</value></data>
+  <data name="Viewer_Line_ModeSymmetric" xml:space="preserve"><value>対称</value></data>
+  <data name="Viewer_Line_ModeSymmetricTip" xml:space="preserve"><value>線分の中央を基準に左右対称に曲げます</value></data>
+  <data name="Viewer_Line_ControlCountFormat" xml:space="preserve"><value>制御点 {0}個</value></data>
+  <data name="Viewer_Line_ControlCountTip" xml:space="preserve"><value>線分上の等間隔の制御点の数 (3～7)</value></data>
+  <data name="Viewer_ControlHandle" xml:space="preserve"><value>制御点</value></data>
+  <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>ドラッグまたは矢印キーで移動 (Shift = 10px)</value></data>
+  <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>線分を選択しました。制御点をドラッグするか矢印キー (Shift = 10px) で調整してください。</value></data>
+  <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>線分の形を変更しました。</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>四角形設定</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>楕円設定</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>テキスト設定</value></data>

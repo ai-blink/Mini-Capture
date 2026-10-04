@@ -113,6 +113,13 @@ public partial class ViewerWindow
             return;
         }
 
+        // 선분을 고른 상태의 방향키는 제어점 미세 이동이 우선(이미지 넘기기보다 먼저 가로챈다).
+        if ((key is Key.Left or Key.Right or Key.Up or Key.Down) && TryNudgeControlPoint(key, shift))
+        {
+            e.Handled = true;
+            return;
+        }
+
         switch (key)
         {
             case Key.Escape:

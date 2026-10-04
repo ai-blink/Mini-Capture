@@ -57,6 +57,7 @@ public partial class ViewerWindow
         }
 
         SelectAnnotation(annotation);
+        SelectSegmentNear(annotation, e.GetPosition(AnnotationOverlay));
         if (Keyboard.FocusedElement is System.Windows.Controls.TextBox)
         {
             return;
@@ -79,6 +80,7 @@ public partial class ViewerWindow
         _annotationDragStartPoint = ClampToSurface(e.GetPosition(AnnotationOverlay));
         _annotationStartBounds = GetAnnotationBounds(annotation);
         _annotationStartPoints = annotation.PixelPoints.ToList();
+        _annotationStartSegments = annotation.Segments.Select(segment => segment.Clone()).ToList();
         AnnotationOverlay.CaptureMouse();
         e.Handled = true;
     }
@@ -137,6 +139,7 @@ public partial class ViewerWindow
         _annotationDragStartPoint = ClampToSurface(e.GetPosition(AnnotationOverlay));
         _annotationStartBounds = GetAnnotationBounds(_selectedAnnotation);
         _annotationStartPoints = _selectedAnnotation.PixelPoints.ToList();
+        _annotationStartSegments = _selectedAnnotation.Segments.Select(segment => segment.Clone()).ToList();
         AnnotationOverlay.CaptureMouse();
         e.Handled = true;
     }
@@ -233,7 +236,20 @@ public partial class ViewerWindow
                 newBounds.Y + ((point.Y - _annotationStartBounds.Y) * scaleY)));
         }
 
-        annotation.PixelBounds = GetPixelPointsBounds(annotation.PixelPoints);
+        if (annotation.Kind == ViewerAnnotationKind.Line)
+        {
+            // 곡선의 불룩한 정도(변위)도 같은 비율로 늘리고 줄인다.
+            for (var s = 0; s < Math.Min(annotation.Segments.Count, _annotationStartSegments.Count); s++)
+            {
+                var start = _annotationStartSegments[s];
+                for (var i = 0; i < Math.Min(start.Offsets.Count, annotation.Segments[s].Offsets.Count); i++)
+                {
+                    annotation.Segments[s].Offsets[i] = new Vector(start.Offsets[i].X * scaleX, start.Offsets[i].Y * scaleY);
+                }
+            }
+        }
+
+        annotation.PixelBounds = GetAnnotationBounds(annotation);
     }
 
     private void RefreshAnnotationVisual(EditableAnnotation annotation)

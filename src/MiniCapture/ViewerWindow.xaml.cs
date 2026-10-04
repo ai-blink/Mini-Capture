@@ -116,6 +116,28 @@ public partial class ViewerWindow : Window
 
         public bool IsRoundCap { get; set; } = true;
 
+        // 선분마다 하나. 개수 = 열린 선은 점 수 - 1, 닫힌 도형은 점 수(마지막 점 → 시작점 포함).
+        public List<LineSegmentShape> Segments { get; } = new();
+
+        public int SegmentCount => PixelPoints.Count < 2 ? 0 : IsClosed ? PixelPoints.Count : PixelPoints.Count - 1;
+
+        public (WpfPoint Start, WpfPoint End) GetSegmentEnds(int segmentIndex) =>
+            (PixelPoints[segmentIndex], PixelPoints[(segmentIndex + 1) % PixelPoints.Count]);
+
+        // 점이 늘거나 줄어도 선분 모양 목록이 항상 선분 수와 맞도록 보정한다.
+        public void EnsureSegments()
+        {
+            while (Segments.Count < SegmentCount)
+            {
+                Segments.Add(LineSegmentShape.Create());
+            }
+
+            if (Segments.Count > SegmentCount)
+            {
+                Segments.RemoveRange(SegmentCount, Segments.Count - SegmentCount);
+            }
+        }
+
         public ViewerMosaicType MosaicType { get; set; }
 
         public int MosaicBlockSize { get; set; }
@@ -147,6 +169,7 @@ public partial class ViewerWindow : Window
                 MosaicPatchKey = MosaicPatchKey
             };
             clone.PixelPoints.AddRange(PixelPoints);
+            clone.Segments.AddRange(Segments.Select(segment => segment.Clone()));
             return clone;
         }
     }
@@ -160,6 +183,14 @@ public partial class ViewerWindow : Window
     private bool _lineDashed;
     private bool _lineRoundCap = true;
     private bool _isSyncingLineOptions;
+    // 선택한 꺾은선에서 고른 선분(-1 = 선분 미선택)과 방향키로 움직일 안쪽 제어점 번호.
+    private int _selectedSegment = -1;
+    private int _activeControlPoint;
+    private bool _isDraggingControlPoint;
+    private readonly List<WpfShape> _controlHandles = new();
+    private WpfPath? _segmentHighlight;
+    // 크기 조절을 시작할 때의 선분 모양(변위를 시작값에 비례해 늘리고 줄이려고 보관).
+    private List<LineSegmentShape> _annotationStartSegments = new();
     private readonly EditHistory<EditSnapshot> _editHistory = new(MaxUndoSnapshots);
     // 연속 입력(텍스트 타이핑·모자이크 크기 슬라이더)을 한 동작으로 묶는 키. 같은 키가 이어지면 새 스냅샷을 쌓지 않는다.
     private object? _undoCoalesceKey;

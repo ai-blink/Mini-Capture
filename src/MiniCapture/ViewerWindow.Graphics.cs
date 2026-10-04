@@ -370,6 +370,11 @@ public partial class ViewerWindow
 
     private static WpfRect GetAnnotationBounds(EditableAnnotation annotation)
     {
+        if (annotation.Kind == ViewerAnnotationKind.Line)
+        {
+            return GetPixelPointsBounds(GetLineBoundsPoints(annotation));
+        }
+
         return UsesPoints(annotation.Kind)
             ? GetPixelPointsBounds(annotation.PixelPoints)
             : annotation.PixelBounds;
@@ -401,13 +406,69 @@ public partial class ViewerWindow
     }
 
     private Geometry CreateDisplayLineGeometry(EditableAnnotation annotation) =>
-        CreatePolylineGeometry(
-            annotation.PixelPoints.Select(PixelToDisplayPoint).ToList(),
-            annotation.IsClosed,
-            annotation.IsFilled);
+        CreateLineGeometry(annotation, PixelToDisplayPoint);
 
     private static Geometry CreatePixelLineGeometry(EditableAnnotation annotation) =>
-        CreatePolylineGeometry(annotation.PixelPoints, annotation.IsClosed, annotation.IsFilled);
+        CreateLineGeometry(annotation, point => point);
+
+    // 선분마다 직선이거나 제어점을 지나는 곡선. 화면·저장이 같은 함수를 쓰고 좌표 변환(map)만 다르다.
+    private static Geometry CreateLineGeometry(EditableAnnotation annotation, Func<WpfPoint, WpfPoint> map)
+    {
+        annotation.EnsureSegments();
+        var geometry = new StreamGeometry();
+        if (annotation.SegmentCount < 1)
+        {
+            return geometry;
+        }
+
+        using (var context = geometry.Open())
+        {
+            context.BeginFigure(map(annotation.PixelPoints[0]), isFilled: annotation.IsFilled && annotation.IsClosed, isClosed: annotation.IsClosed);
+            for (var s = 0; s < annotation.SegmentCount; s++)
+            {
+                var (start, end) = annotation.GetSegmentEnds(s);
+                var shape = annotation.Segments[s];
+                if (shape.IsStraight)
+                {
+                    context.LineTo(map(end), isStroked: true, isSmoothJoin: false);
+                    continue;
+                }
+
+                var bezierPoints = new List<WpfPoint>();
+                foreach (var (control1, control2, bezierEnd) in LineCurveMath.BuildBeziers(LineCurveMath.GetControlPoints(start, end, shape)))
+                {
+                    bezierPoints.Add(map(control1));
+                    bezierPoints.Add(map(control2));
+                    bezierPoints.Add(map(bezierEnd));
+                }
+
+                context.PolyBezierTo(bezierPoints, isStroked: true, isSmoothJoin: false);
+            }
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    // 꺾은선의 경계: 꼭짓점과, 곡선인 선분의 안쪽 제어점을 모두 포함한다(곡선이 불룩해도 선택 틀 안에 든다).
+    private static List<WpfPoint> GetLineBoundsPoints(EditableAnnotation annotation)
+    {
+        var points = annotation.PixelPoints.ToList();
+        for (var s = 0; s < Math.Min(annotation.SegmentCount, annotation.Segments.Count); s++)
+        {
+            var shape = annotation.Segments[s];
+            if (shape.IsStraight)
+            {
+                continue;
+            }
+
+            var (start, end) = annotation.GetSegmentEnds(s);
+            var controls = LineCurveMath.GetControlPoints(start, end, shape);
+            points.AddRange(controls.Skip(1).Take(controls.Count - 2));
+        }
+
+        return points;
+    }
 
     // 채우기는 선 색을 옅게 깐다(원본이 비치게). 화면·저장이 같은 값을 쓴다.
     private static System.Windows.Media.Brush CreateLineFillBrush(EditableAnnotation annotation)

@@ -454,6 +454,19 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Line_FillTip" xml:space="preserve"><value>Lightly fills the inside of a closed shape.</value></data>
   <data name="Viewer_Line_Dashed" xml:space="preserve"><value>Dashed</value></data>
   <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>Round ends</value></data>
+  <data name="Viewer_Line_Segment" xml:space="preserve"><value>Segment</value></data>
+  <data name="Viewer_Line_ModeStraight" xml:space="preserve"><value>Straight</value></data>
+  <data name="Viewer_Line_ModeStraightTip" xml:space="preserve"><value>Straighten the segment (control point shape is kept)</value></data>
+  <data name="Viewer_Line_ModeSmooth" xml:space="preserve"><value>Curve</value></data>
+  <data name="Viewer_Line_ModeSmoothTip" xml:space="preserve"><value>Drag control points to bend the segment smoothly</value></data>
+  <data name="Viewer_Line_ModeSymmetric" xml:space="preserve"><value>Symmetric</value></data>
+  <data name="Viewer_Line_ModeSymmetricTip" xml:space="preserve"><value>Bend the segment symmetrically about its middle</value></data>
+  <data name="Viewer_Line_ControlCountFormat" xml:space="preserve"><value>{0} points</value></data>
+  <data name="Viewer_Line_ControlCountTip" xml:space="preserve"><value>Evenly spaced control points on the segment (3–7)</value></data>
+  <data name="Viewer_ControlHandle" xml:space="preserve"><value>Control point</value></data>
+  <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>Drag, or use arrow keys (Shift = 10px)</value></data>
+  <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>Segment selected. Drag a control point or use the arrow keys (Shift = 10px).</value></data>
+  <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>Changed the segment shape.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>Rectangle settings</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>Ellipse settings</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>Text settings</value></data>

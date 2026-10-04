@@ -478,6 +478,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_isDraggingControlPoint)
+        {
+            UpdateControlPointDrag(ClampToSurface(e.GetPosition(AnnotationOverlay)));
+            e.Handled = true;
+            return;
+        }
+
         if (_isMovingAnnotation || _isResizingAnnotation)
         {
             UpdateSelectedAnnotationDrag(ClampToSurface(e.GetPosition(AnnotationOverlay)));
@@ -556,6 +563,13 @@ public partial class ViewerWindow
             AnnotationOverlay.ReleaseMouseCapture();
             AnnotationOverlay.Cursor = GetToolCursor();
             ScheduleCurrentImageViewStateSave();
+            e.Handled = true;
+            return;
+        }
+
+        if (_isDraggingControlPoint)
+        {
+            EndControlPointDrag();
             e.Handled = true;
             return;
         }

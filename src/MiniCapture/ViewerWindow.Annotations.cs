@@ -148,6 +148,7 @@ public partial class ViewerWindow
             IsRoundCap = _lineRoundCap
         };
         annotation.PixelPoints.AddRange(pixelPoints);
+        annotation.EnsureSegments();
         annotation.PixelBounds = GetPixelPointsBounds(annotation.PixelPoints);
         AddAnnotation(annotation, closed ? Strings.Viewer_Status_PolygonAdded : Strings.Viewer_Status_LineAdded);
     }
@@ -387,6 +388,12 @@ public partial class ViewerWindow
         {
             // 다른 객체로 옮겨 가면 연속 입력 묶음을 끊는다.
             _undoCoalesceKey = null;
+            _selectedSegment = -1;
+        }
+
+        if (annotation is null)
+        {
+            _selectedSegment = -1;
         }
 
         _selectedAnnotation = annotation;
@@ -430,6 +437,7 @@ public partial class ViewerWindow
         _resizeHandles.Clear();
         if (_selectedAnnotation is null)
         {
+            RenderControlHandles();
             return;
         }
 
@@ -447,6 +455,15 @@ public partial class ViewerWindow
         Canvas.SetLeft(_selectionFrame, rect.Left);
         Canvas.SetTop(_selectionFrame, rect.Top);
         AnnotationOverlay.Children.Add(_selectionFrame);
+
+        // 선분을 골랐을 때는 크기 핸들 대신 제어점 손잡이만 보인다(겹쳐서 헷갈리지 않게). 객체 안쪽을 누르면 다시 크기 핸들이 나온다.
+        if (_selectedAnnotation.Kind == ViewerAnnotationKind.Line && _selectedSegment >= 0)
+        {
+            RenderControlHandles();
+            return;
+        }
+
+        RenderControlHandles();
 
         // 네 모서리 + 네 변 중앙, 8개 핸들(Greenshot·Flameshot 관례). 어느 도구에서든 선택된 객체의 크기를 바꾼다.
         foreach (var edges in ResizeHandleEdges)

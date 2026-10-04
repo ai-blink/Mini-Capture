@@ -175,6 +175,7 @@ public partial class ViewerWindow
         LineContextGroup.Visibility = showsLineOptions
             ? Visibility.Visible
             : Visibility.Collapsed;
+        SyncLineSegmentOptions();
         ColorContextGroup.Visibility = showsStroke || showsText
             ? Visibility.Visible
             : Visibility.Collapsed;

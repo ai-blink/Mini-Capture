@@ -83,6 +83,11 @@ public partial class ViewerWindow
             EndAnnotationDrag();
         }
 
+        if (_isDraggingControlPoint)
+        {
+            EndControlPointDrag();
+        }
+
         EndAnnotationTextEditing();
     }
 

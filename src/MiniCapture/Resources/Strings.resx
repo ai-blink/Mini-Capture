@@ -500,6 +500,19 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Line_FillTip" xml:space="preserve"><value>닫힌 도형의 안쪽을 옅게 채웁니다.</value></data>
   <data name="Viewer_Line_Dashed" xml:space="preserve"><value>점선</value></data>
   <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>둥근 끝</value></data>
+  <data name="Viewer_Line_Segment" xml:space="preserve"><value>선분</value></data>
+  <data name="Viewer_Line_ModeStraight" xml:space="preserve"><value>직선</value></data>
+  <data name="Viewer_Line_ModeStraightTip" xml:space="preserve"><value>선분을 곧게 편다 (제어점 모양은 보관됩니다)</value></data>
+  <data name="Viewer_Line_ModeSmooth" xml:space="preserve"><value>곡선</value></data>
+  <data name="Viewer_Line_ModeSmoothTip" xml:space="preserve"><value>제어점을 끌어 완만하게 휘게 한다</value></data>
+  <data name="Viewer_Line_ModeSymmetric" xml:space="preserve"><value>대칭</value></data>
+  <data name="Viewer_Line_ModeSymmetricTip" xml:space="preserve"><value>선분 가운데를 기준으로 좌우 대칭으로 휘게 한다</value></data>
+  <data name="Viewer_Line_ControlCountFormat" xml:space="preserve"><value>제어점 {0}개</value></data>
+  <data name="Viewer_Line_ControlCountTip" xml:space="preserve"><value>선분 위 균등 분할 제어점 개수 (3~7)</value></data>
+  <data name="Viewer_ControlHandle" xml:space="preserve"><value>제어점</value></data>
+  <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>끌거나 방향키로 이동 (Shift = 10px)</value></data>
+  <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>선분을 선택했습니다. 제어점을 끌거나 방향키(Shift = 10px)로 조정하세요.</value></data>
+  <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>선분 모양을 바꿨습니다.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>네모 설정</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>원 설정</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>텍스트 설정</value></data>

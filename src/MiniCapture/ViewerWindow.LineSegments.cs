@@ -1,0 +1,322 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using WpfBrushes = System.Windows.Media.Brushes;
+using WpfColor = System.Windows.Media.Color;
+using WpfCursors = System.Windows.Input.Cursors;
+using WpfEllipse = System.Windows.Shapes.Ellipse;
+using WpfPath = System.Windows.Shapes.Path;
+using WpfPoint = System.Windows.Point;
+using WpfShape = System.Windows.Shapes.Shape;
+using MiniCapture.Resources;
+
+namespace MiniCapture;
+
+// 꺾은선의 선분 선택·제어점 편집. 곡선 계산 자체는 LineCurveMath(순수 함수)에 있고, 여기는 화면·입력 연결만 한다.
+public partial class ViewerWindow
+{
+    private static readonly WpfColor ControlAccent = WpfColor.FromRgb(0, 120, 212);
+    private static readonly WpfColor ControlActive = WpfColor.FromRgb(249, 115, 22);
+
+    private bool TryGetSelectedSegment(out EditableAnnotation line, out LineSegmentShape shape, out WpfPoint start, out WpfPoint end)
+    {
+        if (_selectedAnnotation is { Kind: ViewerAnnotationKind.Line } selected && _selectedSegment >= 0)
+        {
+            selected.EnsureSegments();
+            if (_selectedSegment < selected.SegmentCount)
+            {
+                line = selected;
+                shape = selected.Segments[_selectedSegment];
+                (start, end) = selected.GetSegmentEnds(_selectedSegment);
+                return true;
+            }
+        }
+
+        line = null!;
+        shape = null!;
+        start = end = default;
+        return false;
+    }
+
+    // 객체 선택 도구에서 꺾은선을 눌렀을 때, 누른 곳에 가장 가까운 선분을 고른다. 멀면 선분 선택 없이 객체만 선택한다.
+    private void SelectSegmentNear(EditableAnnotation annotation, WpfPoint displayPoint)
+    {
+        var previous = _selectedSegment;
+        _selectedSegment = -1;
+        if (annotation.Kind == ViewerAnnotationKind.Line && _editableImage is not null)
+        {
+            annotation.EnsureSegments();
+            var pixel = DisplayToPixel(displayPoint);
+            var scale = Math.Max(1e-6, AnnotationOverlay.ActualWidth / Math.Max(1, _editableImage.PixelWidth));
+            var tolerance = Math.Max(8, (annotation.StrokeThickness * scale / 2) + 6) / scale;
+            var bestDistance = double.MaxValue;
+            for (var s = 0; s < annotation.SegmentCount; s++)
+            {
+                var (start, end) = annotation.GetSegmentEnds(s);
+                var distance = LineCurveMath.DistanceToPolyline(pixel, LineCurveMath.Flatten(start, end, annotation.Segments[s]));
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    _selectedSegment = s;
+                }
+            }
+
+            if (bestDistance > tolerance)
+            {
+                _selectedSegment = -1;
+            }
+        }
+
+        if (_selectedSegment != previous && _selectedSegment >= 0 && TryGetSelectedSegment(out _, out var shape, out _, out _))
+        {
+            _activeControlPoint = LineCurveMath.CenterInteriorIndex(shape.ControlCount);
+            SetViewerStatus(Strings.Viewer_Status_LineSegmentSelected);
+        }
+
+        RenderSelectionFrame();
+        UpdateToolContext();
+    }
+
+    // 선택한 선분의 강조선과 제어점 손잡이. 안쪽 점은 끌 수 있고(직선 모드에서는 숨김), 끝점은 위치 표시만 한다.
+    private void RenderControlHandles()
+    {
+        foreach (var handle in _controlHandles)
+        {
+            AnnotationOverlay.Children.Remove(handle);
+        }
+
+        _controlHandles.Clear();
+        if (_segmentHighlight is not null)
+        {
+            AnnotationOverlay.Children.Remove(_segmentHighlight);
+            _segmentHighlight = null;
+        }
+
+        if (!TryGetSelectedSegment(out _, out var shape, out var start, out var end))
+        {
+            return;
+        }
+
+        var flattened = LineCurveMath.Flatten(start, end, shape, 16).Select(PixelToDisplayPoint).ToList();
+        _segmentHighlight = new WpfPath
+        {
+            Stroke = new SolidColorBrush(WpfColor.FromArgb(150, ControlAccent.R, ControlAccent.G, ControlAccent.B)),
+            StrokeThickness = 4,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            Fill = WpfBrushes.Transparent,
+            IsHitTestVisible = false,
+            Data = CreatePolylineGeometry(flattened, closed: false, filled: false)
+        };
+        AnnotationOverlay.Children.Add(_segmentHighlight);
+
+        var controls = LineCurveMath.GetControlPoints(start, end, shape);
+        for (var k = 0; k < controls.Count; k++)
+        {
+            var isEnd = k == 0 || k == controls.Count - 1;
+            if (!isEnd && shape.Mode == LineSegmentMode.Straight)
+            {
+                continue;
+            }
+
+            var interiorIndex = k - 1;
+            var active = !isEnd && interiorIndex == _activeControlPoint;
+            var size = isEnd ? 8 : 13;
+            var handle = new WpfEllipse
+            {
+                Width = size,
+                Height = size,
+                Fill = isEnd ? WpfBrushes.White : new SolidColorBrush(active ? ControlActive : ControlAccent),
+                Stroke = isEnd ? new SolidColorBrush(ControlAccent) : WpfBrushes.White,
+                StrokeThickness = isEnd ? 2 : 1.5,
+                IsHitTestVisible = !isEnd,
+                Tag = interiorIndex
+            };
+            if (!isEnd)
+            {
+                handle.Cursor = WpfCursors.SizeAll;
+                handle.ToolTip = Strings.Viewer_ControlHandleTip;
+                AutomationProperties.SetName(handle, Strings.Viewer_ControlHandle);
+                handle.PreviewMouseLeftButtonDown += OnControlHandleMouseLeftButtonDown;
+            }
+
+            var center = PixelToDisplayPoint(controls[k]);
+            Canvas.SetLeft(handle, center.X - (size / 2.0));
+            Canvas.SetTop(handle, center.Y - (size / 2.0));
+            AnnotationOverlay.Children.Add(handle);
+            _controlHandles.Add(handle);
+        }
+    }
+
+    private List<double> _dragStartOffsetsFlat = new();
+
+    private static List<double> FlattenOffsets(LineSegmentShape shape) =>
+        shape.Offsets.SelectMany(offset => new[] { offset.X, offset.Y }).ToList();
+
+    private void OnControlHandleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!TryGetSelectedSegment(out _, out var shape, out _, out _) || sender is not FrameworkElement { Tag: int index })
+        {
+            return;
+        }
+
+        _activeControlPoint = index;
+        _isDraggingControlPoint = true;
+        _dragStartSnapshot = CaptureEditSnapshot();
+        _dragStartOffsetsFlat = FlattenOffsets(shape);
+        AnnotationOverlay.CaptureMouse();
+        RenderControlHandles();
+        e.Handled = true;
+    }
+
+    private void UpdateControlPointDrag(WpfPoint displayPoint)
+    {
+        if (!TryGetSelectedSegment(out var line, out var shape, out var start, out var end))
+        {
+            return;
+        }
+
+        LineCurveMath.SetInteriorPoint(start, end, shape, _activeControlPoint, DisplayToPixel(displayPoint));
+        AfterSegmentShapeEdited(line);
+    }
+
+    private void EndControlPointDrag()
+    {
+        _isDraggingControlPoint = false;
+        AnnotationOverlay.ReleaseMouseCapture();
+        // 눌렀다 떼기만 하고 움직이지 않았으면 수정으로 치지 않는다.
+        if (TryGetSelectedSegment(out _, out var shape, out _, out _) &&
+            !FlattenOffsets(shape).SequenceEqual(_dragStartOffsetsFlat))
+        {
+            if (_dragStartSnapshot is { } before)
+            {
+                RecordUndo(before);
+            }
+
+            MarkAnnotationChanged(Strings.Viewer_Status_LineShapeChanged);
+        }
+
+        _dragStartSnapshot = null;
+    }
+
+    private void AfterSegmentShapeEdited(EditableAnnotation line)
+    {
+        line.PixelBounds = GetAnnotationBounds(line);
+        RefreshAnnotationVisual(line);
+        RenderSelectionFrame();
+    }
+
+    // 선택한 선분의 활성 제어점을 방향키로 움직인다(1px, Shift = 10px). 처리했으면 true.
+    private bool TryNudgeControlPoint(Key key, bool shift)
+    {
+        if (_editTool != ViewerEditTool.Select || _editableImage is null ||
+            !TryGetSelectedSegment(out var line, out var shape, out var start, out var end) ||
+            shape.Mode == LineSegmentMode.Straight ||
+            _activeControlPoint < 0 || _activeControlPoint >= shape.Offsets.Count)
+        {
+            return false;
+        }
+
+        var step = shift ? 10 : 1;
+        var delta = key switch
+        {
+            Key.Left => new Vector(-step, 0),
+            Key.Right => new Vector(step, 0),
+            Key.Up => new Vector(0, -step),
+            Key.Down => new Vector(0, step),
+            _ => default
+        };
+        if (delta == default)
+        {
+            return false;
+        }
+
+        // 키를 누르고 있는 동안의 연속 이동은 되돌리기 한 번으로 묶는다.
+        PushUndoSnapshot((line, _selectedSegment, _activeControlPoint, "nudge"));
+        var current = LineCurveMath.StraightPosition(start, end, _activeControlPoint, shape.ControlCount) + shape.Offsets[_activeControlPoint];
+        var target = current + delta;
+        target = new WpfPoint(
+            Math.Clamp(target.X, 0, _editableImage.PixelWidth - 1),
+            Math.Clamp(target.Y, 0, _editableImage.PixelHeight - 1));
+        LineCurveMath.SetInteriorPoint(start, end, shape, _activeControlPoint, target);
+        AfterSegmentShapeEdited(line);
+        MarkAnnotationChanged(Strings.Viewer_Status_LineShapeChanged);
+        return true;
+    }
+
+    // 설정 줄을 선택한 선분의 값으로 맞춘다(핸들러가 객체를 다시 바꾸지 않게 동기화 표시).
+    private void SyncLineSegmentOptions()
+    {
+        if (LineSegmentGroup is null)
+        {
+            return;
+        }
+
+        var hasSegment = TryGetSelectedSegment(out _, out var shape, out _, out _);
+        LineSegmentGroup.Visibility = hasSegment ? Visibility.Visible : Visibility.Collapsed;
+        if (!hasSegment)
+        {
+            return;
+        }
+
+        _isSyncingLineOptions = true;
+        LineControlCountSlider.Value = shape.ControlCount;
+        LineControlCountText.Text = string.Format(Strings.Viewer_Line_ControlCountFormat, shape.ControlCount);
+        _isSyncingLineOptions = false;
+        SetViewButtonState(LineModeStraightButton, shape.Mode == LineSegmentMode.Straight);
+        SetViewButtonState(LineModeSmoothButton, shape.Mode == LineSegmentMode.Smooth);
+        SetViewButtonState(LineModeSymmetricButton, shape.Mode == LineSegmentMode.Symmetric);
+    }
+
+    private void OnLineControlCountChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        var count = (int)Math.Round(e.NewValue);
+        if (LineControlCountText is not null)
+        {
+            LineControlCountText.Text = string.Format(Strings.Viewer_Line_ControlCountFormat, count);
+        }
+
+        if (_isSyncingLineOptions || !TryGetSelectedSegment(out var line, out var shape, out var start, out var end) ||
+            shape.ControlCount == count)
+        {
+            return;
+        }
+
+        // 슬라이더를 끄는 동안 쏟아지는 값 변경은 한 동작으로 묶는다.
+        PushUndoSnapshot((line, _selectedSegment, nameof(LineSegmentShape.ControlCount)));
+        LineCurveMath.Resample(shape, count);
+        if (shape.Mode == LineSegmentMode.Symmetric)
+        {
+            LineCurveMath.MakeSymmetric(shape, start, end);
+        }
+
+        _activeControlPoint = LineCurveMath.CenterInteriorIndex(shape.ControlCount);
+        AfterSegmentShapeEdited(line);
+        MarkAnnotationChanged(Strings.Viewer_Status_LineShapeChanged);
+    }
+
+    private void OnLineModeButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: string tag } ||
+            !Enum.TryParse<LineSegmentMode>(tag, out var mode) ||
+            !TryGetSelectedSegment(out var line, out var shape, out var start, out var end) ||
+            shape.Mode == mode)
+        {
+            return;
+        }
+
+        PushUndoSnapshot();
+        shape.Mode = mode;
+        if (mode == LineSegmentMode.Symmetric)
+        {
+            LineCurveMath.MakeSymmetric(shape, start, end);
+        }
+
+        AfterSegmentShapeEdited(line);
+        MarkAnnotationChanged(Strings.Viewer_Status_LineShapeChanged);
+        UpdateToolContext();
+    }
+}

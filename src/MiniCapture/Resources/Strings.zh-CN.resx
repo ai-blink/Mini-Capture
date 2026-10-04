@@ -454,6 +454,19 @@
   <data name="Viewer_Line_FillTip" xml:space="preserve"><value>淡淡填充闭合图形的内部。</value></data>
   <data name="Viewer_Line_Dashed" xml:space="preserve"><value>虚线</value></data>
   <data name="Viewer_Line_RoundCap" xml:space="preserve"><value>圆形端点</value></data>
+  <data name="Viewer_Line_Segment" xml:space="preserve"><value>线段</value></data>
+  <data name="Viewer_Line_ModeStraight" xml:space="preserve"><value>直线</value></data>
+  <data name="Viewer_Line_ModeStraightTip" xml:space="preserve"><value>拉直线段 (控制点形状会保留)</value></data>
+  <data name="Viewer_Line_ModeSmooth" xml:space="preserve"><value>曲线</value></data>
+  <data name="Viewer_Line_ModeSmoothTip" xml:space="preserve"><value>拖动控制点使线段平滑弯曲</value></data>
+  <data name="Viewer_Line_ModeSymmetric" xml:space="preserve"><value>对称</value></data>
+  <data name="Viewer_Line_ModeSymmetricTip" xml:space="preserve"><value>以线段中点为基准左右对称弯曲</value></data>
+  <data name="Viewer_Line_ControlCountFormat" xml:space="preserve"><value>{0} 个控制点</value></data>
+  <data name="Viewer_Line_ControlCountTip" xml:space="preserve"><value>线段上均匀分布的控制点数量 (3–7)</value></data>
+  <data name="Viewer_ControlHandle" xml:space="preserve"><value>控制点</value></data>
+  <data name="Viewer_ControlHandleTip" xml:space="preserve"><value>拖动或使用方向键移动 (Shift = 10px)</value></data>
+  <data name="Viewer_Status_LineSegmentSelected" xml:space="preserve"><value>已选择线段。拖动控制点或使用方向键 (Shift = 10px) 调整。</value></data>
+  <data name="Viewer_Status_LineShapeChanged" xml:space="preserve"><value>已更改线段形状。</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>矩形设置</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>椭圆设置</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>文本设置</value></data>

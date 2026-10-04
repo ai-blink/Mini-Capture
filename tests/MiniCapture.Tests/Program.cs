@@ -33,6 +33,11 @@ var tests = new (string Name, Action Run)[]
     ("ThemeService_ResolvesSettingToLightOrDark", ThemeService_ResolvesSettingToLightOrDark),
     ("ThemeDictionaries_DefineTheSameKeys", ThemeDictionaries_DefineTheSameKeys),
     ("EditableAnnotationClone_KeepsLineStyle", EditableAnnotationClone_KeepsLineStyle),
+    ("LineCurveMath_ControlPointsAreEvenlySpacedWithoutOffsets", LineCurveMath_ControlPointsAreEvenlySpacedWithoutOffsets),
+    ("LineCurveMath_SymmetricModeMirrorsPartnerAndConstrainsCenter", LineCurveMath_SymmetricModeMirrorsPartnerAndConstrainsCenter),
+    ("LineCurveMath_ResampleKeepsShapeAndClampsCount", LineCurveMath_ResampleKeepsShapeAndClampsCount),
+    ("LineCurveMath_BentSegmentIsHitNearTheCurveNotTheChord", LineCurveMath_BentSegmentIsHitNearTheCurveNotTheChord),
+    ("EditableAnnotationClone_SegmentShapesAreIndependent", EditableAnnotationClone_SegmentShapesAreIndependent),
     ("ThemedWindows_ReferenceOnlyDefinedThemeKeys", ThemedWindows_ReferenceOnlyDefinedThemeKeys),
     ("BuildGaussianKernel_NormalizesAndIsSymmetric", BuildGaussianKernel_NormalizesAndIsSymmetric),
     ("ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge", ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge),
@@ -537,6 +542,97 @@ static void EditHistory_UndoRedoWalksOneSnapshotPerAction()
 }
 
 static void EditHistory_NewActionDropsRedoAndKeepsCapacity()
+static bool Near(double expected, double actual) => Math.Abs(expected - actual) < 1e-6;
+
+static void LineCurveMath_ControlPointsAreEvenlySpacedWithoutOffsets()
+{
+    var a = new System.Windows.Point(0, 0);
+    var b = new System.Windows.Point(40, 0);
+    var five = LineSegmentShape.Create(5);
+    var points = LineCurveMath.GetControlPoints(a, b, five);
+    AssertIntEqual(5, points.Count, "5 control points = 2 ends + 3 interior");
+    AssertTrue(Near(10, points[1].X) && Near(20, points[2].X) && Near(30, points[3].X), "interior points split the chord evenly");
+    AssertTrue(LineSegmentShape.Create().IsStraight, "no offsets means a straight segment");
+    AssertIntEqual(0, LineCurveMath.CenterInteriorIndex(3), "3 points: the only interior point is the center");
+    AssertIntEqual(1, LineCurveMath.CenterInteriorIndex(5), "5 points: the middle interior point");
+}
+
+static void LineCurveMath_SymmetricModeMirrorsPartnerAndConstrainsCenter()
+{
+    var a = new System.Windows.Point(0, 0);
+    var b = new System.Windows.Point(40, 0);
+    var shape = LineSegmentShape.Create(5);
+    shape.Mode = LineSegmentMode.Symmetric;
+
+    // 첫 점(직선 위치 10,0)을 (14,-6)으로 끌면 짝(30,0)은 방향 성분만 뒤집힌 (-4,-6) 변위를 갖는다.
+    LineCurveMath.SetInteriorPoint(a, b, shape, 0, new System.Windows.Point(14, -6));
+    AssertTrue(Near(4, shape.Offsets[0].X) && Near(-6, shape.Offsets[0].Y), "dragged point keeps its own offset");
+    AssertTrue(Near(-4, shape.Offsets[2].X) && Near(-6, shape.Offsets[2].Y), "partner mirrors the along-chord component only");
+
+    // 한가운데 점은 수직으로만 움직인다.
+    LineCurveMath.SetInteriorPoint(a, b, shape, 1, new System.Windows.Point(25, 9));
+    AssertTrue(Near(0, shape.Offsets[1].X) && Near(9, shape.Offsets[1].Y), "center point cannot slide along the chord");
+
+    var straight = LineSegmentShape.Create(3);
+    straight.Mode = LineSegmentMode.Straight;
+    LineCurveMath.SetInteriorPoint(a, b, straight, 0, new System.Windows.Point(20, 5));
+    AssertTrue(straight.Offsets[0].LengthSquared < 1e-9, "straight mode ignores point moves");
+}
+
+static void LineCurveMath_ResampleKeepsShapeAndClampsCount()
+{
+    var shape = LineSegmentShape.Create(3);
+    shape.Offsets[0] = new System.Windows.Vector(0, -8);
+    LineCurveMath.Resample(shape, 5);
+    AssertIntEqual(5, shape.ControlCount, "resampled to 5 points");
+    AssertIntEqual(3, shape.Offsets.Count, "5 points = 3 interior offsets");
+    AssertTrue(Near(-8, shape.Offsets[1].Y), "the new center keeps the old bulge");
+    AssertTrue(Near(-4, shape.Offsets[0].Y) && Near(-4, shape.Offsets[2].Y), "new side points interpolate toward the fixed ends");
+
+    LineCurveMath.Resample(shape, 99);
+    AssertIntEqual(LineCurveMath.MaxControlCount, shape.ControlCount, "count is capped at 7");
+    LineCurveMath.Resample(shape, 0);
+    AssertIntEqual(LineCurveMath.MinControlCount, shape.ControlCount, "count is floored at 3");
+}
+
+static void LineCurveMath_BentSegmentIsHitNearTheCurveNotTheChord()
+{
+    var a = new System.Windows.Point(0, 0);
+    var b = new System.Windows.Point(40, 0);
+    var shape = LineSegmentShape.Create(3);
+    shape.Offsets[0] = new System.Windows.Vector(0, -20);
+    var curve = LineCurveMath.Flatten(a, b, shape);
+    AssertTrue(LineCurveMath.DistanceToPolyline(new System.Windows.Point(20, -20), curve) < 1, "the bent apex lies on the curve");
+    AssertTrue(LineCurveMath.DistanceToPolyline(new System.Windows.Point(20, 0), curve) > 10, "the old chord midpoint is no longer on the segment");
+
+    shape.Mode = LineSegmentMode.Straight;
+    var chord = LineCurveMath.Flatten(a, b, shape);
+    AssertIntEqual(2, chord.Count, "straight mode flattens to the chord");
+}
+
+static void EditableAnnotationClone_SegmentShapesAreIndependent()
+{
+    var original = new ViewerWindow.EditableAnnotation { Kind = ViewerAnnotationKind.Line };
+    original.PixelPoints.Add(new System.Windows.Point(0, 0));
+    original.PixelPoints.Add(new System.Windows.Point(10, 0));
+    original.PixelPoints.Add(new System.Windows.Point(10, 10));
+    original.IsClosed = true;
+    original.EnsureSegments();
+    AssertIntEqual(3, original.Segments.Count, "closed triangle has 3 segments");
+    original.Segments[0].Offsets[0] = new System.Windows.Vector(1, 2);
+
+    var clone = original.Clone();
+    original.Segments[0].Offsets[0] = new System.Windows.Vector(9, 9);
+    original.Segments[0].Mode = LineSegmentMode.Symmetric;
+
+    AssertTrue(Near(1, clone.Segments[0].Offsets[0].X) && clone.Segments[0].Mode == LineSegmentMode.Smooth, "clone segment shapes are not shared");
+    AssertIntEqual(3, clone.Segments.Count, "clone keeps every segment");
+
+    original.IsClosed = false;
+    original.EnsureSegments();
+    AssertIntEqual(2, original.Segments.Count, "opening the shape drops the closing segment");
+}
+
 static void EditableAnnotationClone_KeepsLineStyle()
 {
     var original = new ViewerWindow.EditableAnnotation
