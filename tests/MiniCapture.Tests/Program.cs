@@ -16,13 +16,12 @@ var tests = new (string Name, Action Run)[]
     ("GetImages_AllowsExternalFolderWithoutRecursiveScan", GetImages_AllowsExternalFolderWithoutRecursiveScan),
     ("GetImages_DoesNotRecursivelyScanCaptureSubfolders", GetImages_DoesNotRecursivelyScanCaptureSubfolders),
     ("BuildFolderTree_IncludesExternalPathAndChildFolders", BuildFolderTree_IncludesExternalPathAndChildFolders),
-    ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
-    ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath", BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath),
     ("CaptureDateIndex_ParsesCaptureTimeFromFileName", CaptureDateIndex_ParsesCaptureTimeFromFileName),
     ("CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders", CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders),
     ("CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback", CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback),
-    ("BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath", BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath),
+    ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
+    ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
     ("SortFiles_UsesRequestedColumnAndDirection", SortFiles_UsesRequestedColumnAndDirection),
     ("CalculateCropRectangle_ClampsMarginsAndPreservesOnePixel", CalculateCropRectangle_ClampsMarginsAndPreservesOnePixel),
@@ -320,31 +319,6 @@ static void BuildFolderTree_IncludesExternalPathAndChildFolders()
     }
 }
 
-static void GetImages_DoesNotRecursivelyScanCaptureSubfolders()
-{
-    var folder = Path.Combine(CaptureFileIndex.RootDirectory, $"MiniCapture.Tests.{Guid.NewGuid():N}");
-    Directory.CreateDirectory(folder);
-
-    try
-    {
-        var childFolder = Directory.CreateDirectory(Path.Combine(folder, "child")).FullName;
-        var directPath = Path.Combine(folder, "direct.png");
-        var nestedPath = Path.Combine(childFolder, "nested.png");
-        File.WriteAllBytes(directPath, [1]);
-        File.WriteAllBytes(nestedPath, [2]);
-
-        var images = CaptureFileIndex.GetImages(folder);
-
-        AssertIntEqual(1, images.Count, "capture-folder direct image count");
-        AssertTrue(PathsEqual(images[0].Path, directPath), "capture-folder child images should not be indexed");
-        AssertTrue(images.All(image => !PathsEqual(image.Path, nestedPath)), "capture-folder child folders should not be scanned recursively");
-    }
-    finally
-    {
-        Directory.Delete(folder, recursive: true);
-    }
-}
-
 static void BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath()
 {
     var parent = Path.Combine(CaptureFileIndex.RootDirectory, $"MiniCapture.Tests.{Guid.NewGuid():N}");
@@ -384,6 +358,7 @@ static void BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnly
         Directory.Delete(parent, recursive: true);
     }
 }
+
 static void CaptureDateIndex_ParsesCaptureTimeFromFileName()
 {
     AssertTrue(CaptureDateIndex.TryParseCaptureTime("20261005_201157_432.png", out var time), "plain capture name should parse");
@@ -499,7 +474,6 @@ static void GetImages_DoesNotRecursivelyScanCaptureSubfolders()
         Directory.Delete(folder, recursive: true);
     }
 }
-
 
 static void OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder()
 {
