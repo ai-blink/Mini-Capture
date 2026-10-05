@@ -11,6 +11,8 @@
 
 ## Immediate Next Step
 
+- Start a brainstorming session (`brainstorming` skill) for editor/viewer expansion, newest handoff `notes/transfers/mini-capture/*_1eaa59e0_context.md`: (1) Paint-style seed/flood fill and richer closed-shape fill, (2) calendar-style recent-files viewer, (3) folder tree too long vertically. First question to settle: do these override the V1 guardrails in `CLAUDE.md` (no heavy image editing, no general file manager)? Update `CLAUDE.md` if yes.
+- Headless real-window harness (verified this session, repo copy `notes/dev-tools/layout-repro/`): a console project with `<AssemblyName>MiniCapture.Tests</AssemblyName>` (reaches internals), `new Application()` + `ThemeService.Apply`, `new ViewerWindow(null)`, inject an image via private `SetEditableImage`, drive private methods by reflection, measure `ContextToolbar`/`ImageScrollViewer`/`_zoom`/overlay origin. Use it for layout and interaction regressions instead of coordinate automation.
 - User UI checks: continue from item 6 of the ordered list in `rules/dev-progress.md` Next Actions (1-5 passed 2026-09-28).
 - Screen verification recipe (works here): single-instance mutex is global, so verify on the deployed `C:\app` build (publish → stop → copy → start); open settings with `MiniCapture.exe --settings`, find windows with Win32 `EnumWindows` by title (UIA top-level search misses owned windows), select sections via UIA `SelectionItemPattern`, capture with `PrintWindow`. Tests run with `dotnet run --project tests/MiniCapture.Tests/...` (`dotnet test` runs nothing).
 
