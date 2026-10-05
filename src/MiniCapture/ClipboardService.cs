@@ -20,6 +20,21 @@ internal static class ClipboardService
         FormsClipboard.SetImage(bitmap);
     }
 
+    /// <summary>Like <see cref="SetImage"/>, plus a "PNG" format so apps that understand it keep the transparency.</summary>
+    public static void SetImageWithAlpha(BitmapSource image)
+    {
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+        var png = new MemoryStream();
+        encoder.Save(png);
+        png.Position = 0;
+
+        var data = new System.Windows.DataObject();
+        data.SetData("PNG", png);
+        data.SetImage(image);
+        WpfClipboard.SetDataObject(data, true);
+    }
+
     internal static DrawingBitmap CreateClipboardBitmap(BitmapSource image)
     {
         ArgumentNullException.ThrowIfNull(image);

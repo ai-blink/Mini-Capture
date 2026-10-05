@@ -556,4 +556,23 @@ public static class Strings
     public static string Viewer_Status_MaskChanged => Get(nameof(Viewer_Status_MaskChanged));
     public static string Viewer_Status_MaskCleared => Get(nameof(Viewer_Status_MaskCleared));
     public static string Viewer_Status_MaskNothing => Get(nameof(Viewer_Status_MaskNothing));
+    public static string Viewer_Mask_Actions => Get(nameof(Viewer_Mask_Actions));
+    public static string Viewer_Mask_Feather => Get(nameof(Viewer_Mask_Feather));
+    public static string Viewer_Mask_ActionOpacity => Get(nameof(Viewer_Mask_ActionOpacity));
+    public static string Viewer_MaskAction_Fill => Get(nameof(Viewer_MaskAction_Fill));
+    public static string Viewer_MaskAction_Transparent => Get(nameof(Viewer_MaskAction_Transparent));
+    public static string Viewer_MaskAction_Mosaic => Get(nameof(Viewer_MaskAction_Mosaic));
+    public static string Viewer_MaskAction_Copy => Get(nameof(Viewer_MaskAction_Copy));
+    public static string Viewer_MaskAction_Cut => Get(nameof(Viewer_MaskAction_Cut));
+    public static string Viewer_MaskAction_SavePng => Get(nameof(Viewer_MaskAction_SavePng));
+    public static string Viewer_Mask_SaveDialogTitle => Get(nameof(Viewer_Mask_SaveDialogTitle));
+    public static string Viewer_Mask_SaveFilter => Get(nameof(Viewer_Mask_SaveFilter));
+    public static string Viewer_Status_MaskEmpty => Get(nameof(Viewer_Status_MaskEmpty));
+    public static string Viewer_Status_MaskFilled => Get(nameof(Viewer_Status_MaskFilled));
+    public static string Viewer_Status_MaskMadeTransparent => Get(nameof(Viewer_Status_MaskMadeTransparent));
+    public static string Viewer_Status_MaskMosaicked => Get(nameof(Viewer_Status_MaskMosaicked));
+    public static string Viewer_Status_MaskCopied => Get(nameof(Viewer_Status_MaskCopied));
+    public static string Viewer_Status_MaskCut => Get(nameof(Viewer_Status_MaskCut));
+    public static string Viewer_Status_MaskPngSaved => Get(nameof(Viewer_Status_MaskPngSaved));
+    public static string Viewer_Status_MaskPngFailed => Get(nameof(Viewer_Status_MaskPngFailed));
 }

@@ -569,4 +569,23 @@
   <data name="Viewer_Status_MaskChanged" xml:space="preserve"><value>蒙版: {0} 个像素</value></data>
   <data name="Viewer_Status_MaskCleared" xml:space="preserve"><value>已清空蒙版。</value></data>
   <data name="Viewer_Status_MaskNothing" xml:space="preserve"><value>此处没有可加入或移除的蒙版区域。</value></data>
+  <data name="Viewer_Mask_Actions" xml:space="preserve"><value>蒙版操作 ▾</value></data>
+  <data name="Viewer_Mask_Feather" xml:space="preserve"><value>羽化</value></data>
+  <data name="Viewer_Mask_ActionOpacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>用颜色填充</value></data>
+  <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>区域透明化</value></data>
+  <data name="Viewer_MaskAction_Mosaic" xml:space="preserve"><value>区域马赛克</value></data>
+  <data name="Viewer_MaskAction_Copy" xml:space="preserve"><value>复制区域</value></data>
+  <data name="Viewer_MaskAction_Cut" xml:space="preserve"><value>剪切区域</value></data>
+  <data name="Viewer_MaskAction_SavePng" xml:space="preserve"><value>保存蒙版 PNG…</value></data>
+  <data name="Viewer_Mask_SaveDialogTitle" xml:space="preserve"><value>保存蒙版 PNG</value></data>
+  <data name="Viewer_Mask_SaveFilter" xml:space="preserve"><value>PNG 图像 (*.png)|*.png</value></data>
+  <data name="Viewer_Status_MaskEmpty" xml:space="preserve"><value>蒙版为空。请先创建区域。</value></data>
+  <data name="Viewer_Status_MaskFilled" xml:space="preserve"><value>已用颜色填充蒙版区域。({0} 个像素)</value></data>
+  <data name="Viewer_Status_MaskMadeTransparent" xml:space="preserve"><value>已将蒙版区域设为透明。</value></data>
+  <data name="Viewer_Status_MaskMosaicked" xml:space="preserve"><value>已对蒙版区域应用马赛克。</value></data>
+  <data name="Viewer_Status_MaskCopied" xml:space="preserve"><value>已复制蒙版区域。({0}×{1})</value></data>
+  <data name="Viewer_Status_MaskCut" xml:space="preserve"><value>已剪切蒙版区域。</value></data>
+  <data name="Viewer_Status_MaskPngSaved" xml:space="preserve"><value>已保存蒙版 PNG: {0}</value></data>
+  <data name="Viewer_Status_MaskPngFailed" xml:space="preserve"><value>无法保存蒙版 PNG: {0}</value></data>
 </root>

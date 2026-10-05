@@ -569,4 +569,23 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Status_MaskChanged" xml:space="preserve"><value>マスク: {0} ピクセル</value></data>
   <data name="Viewer_Status_MaskCleared" xml:space="preserve"><value>マスクを消去しました。</value></data>
   <data name="Viewer_Status_MaskNothing" xml:space="preserve"><value>ここにはマスクに追加・除去する領域がありません。</value></data>
+  <data name="Viewer_Mask_Actions" xml:space="preserve"><value>マスク操作 ▾</value></data>
+  <data name="Viewer_Mask_Feather" xml:space="preserve"><value>ぼかし</value></data>
+  <data name="Viewer_Mask_ActionOpacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>色で塗りつぶし</value></data>
+  <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>領域を透明化</value></data>
+  <data name="Viewer_MaskAction_Mosaic" xml:space="preserve"><value>領域をモザイク</value></data>
+  <data name="Viewer_MaskAction_Copy" xml:space="preserve"><value>領域をコピー</value></data>
+  <data name="Viewer_MaskAction_Cut" xml:space="preserve"><value>領域を切り取り</value></data>
+  <data name="Viewer_MaskAction_SavePng" xml:space="preserve"><value>マスクPNGを保存…</value></data>
+  <data name="Viewer_Mask_SaveDialogTitle" xml:space="preserve"><value>マスクPNGを保存</value></data>
+  <data name="Viewer_Mask_SaveFilter" xml:space="preserve"><value>PNG画像 (*.png)|*.png</value></data>
+  <data name="Viewer_Status_MaskEmpty" xml:space="preserve"><value>マスクが空です。先に領域を作成してください。</value></data>
+  <data name="Viewer_Status_MaskFilled" xml:space="preserve"><value>マスク領域を色で塗りつぶしました。({0} ピクセル)</value></data>
+  <data name="Viewer_Status_MaskMadeTransparent" xml:space="preserve"><value>マスク領域を透明にしました。</value></data>
+  <data name="Viewer_Status_MaskMosaicked" xml:space="preserve"><value>マスク領域にモザイクを適用しました。</value></data>
+  <data name="Viewer_Status_MaskCopied" xml:space="preserve"><value>マスク領域をコピーしました。({0}×{1})</value></data>
+  <data name="Viewer_Status_MaskCut" xml:space="preserve"><value>マスク領域を切り取りました。</value></data>
+  <data name="Viewer_Status_MaskPngSaved" xml:space="preserve"><value>マスクPNGを保存しました: {0}</value></data>
+  <data name="Viewer_Status_MaskPngFailed" xml:space="preserve"><value>マスクPNGを保存できませんでした: {0}</value></data>
 </root>

@@ -31,6 +31,8 @@ var tests = new (string Name, Action Run)[]
     ("SeedFill_ToleranceExpandAndBlendBehaveAsDocumented", SeedFill_ToleranceExpandAndBlendBehaveAsDocumented),
     ("MaskOps_DiscSegmentAndPolygonPaintExactPixels", MaskOps_DiscSegmentAndPolygonPaintExactPixels),
     ("MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented", MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented),
+    ("MaskExport_FillTransparentAndBlendScaleByWeight", MaskExport_FillTransparentAndBlendScaleByWeight),
+    ("MaskExport_CropKeepsOnlyMaskAndGray8PngRoundTrips", MaskExport_CropKeepsOnlyMaskAndGray8PngRoundTrips),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
@@ -1254,6 +1256,74 @@ static void MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented()
     AssertTrue(soft[3] == 255 && soft[4] == 170 && soft[5] == 85 && soft[6] == 0, $"edge ramp 255,170,85,0 expected, got {soft[3]},{soft[4]},{soft[5]},{soft[6]}");
     var copy = MaskOps.Feather(edgeRow, 10, 1, 0);
     AssertTrue(copy.SequenceEqual(edgeRow) && !ReferenceEquals(copy, edgeRow), "radius 0 returns an equal copy");
+}
+
+static byte[] OpaqueGray(int pixels, byte gray)
+{
+    var data = new byte[pixels * 4];
+    for (var i = 0; i < pixels; i++)
+    {
+        data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = gray;
+        data[i * 4 + 3] = 255;
+    }
+
+    return data;
+}
+
+static void MaskExport_FillTransparentAndBlendScaleByWeight()
+{
+    var red = System.Windows.Media.Color.FromRgb(255, 0, 0);
+    var weights = new byte[] { 0, 255, 128 };
+
+    var filled = OpaqueGray(3, 0);
+    MaskExport.FillWeighted(filled, weights, red, 255);
+    AssertTrue(filled[2] == 0 && filled[3] == 255, "weight 0 leaves the pixel untouched");
+    AssertTrue(filled[4 + 2] == 255 && filled[4 + 3] == 255, "weight 255 at alpha 255 is solid red");
+    AssertTrue(filled[8 + 2] == 128 && filled[8 + 3] == 255, $"weight 128 mixes half red over black, got R={filled[8 + 2]}");
+
+    var half = OpaqueGray(1, 0);
+    MaskExport.FillWeighted(half, [255], red, 128);
+    AssertTrue(half[2] == 128 && half[3] == 255, "alpha 128 over an opaque backdrop mixes half red");
+
+    var clear = OpaqueGray(3, 200);
+    MaskExport.MakeTransparent(clear, weights);
+    AssertTrue(clear[3] == 255, "weight 0 keeps alpha");
+    AssertTrue(clear[4 + 3] == 0 && clear[4] == 200, "weight 255 erases alpha and keeps the color channels");
+    AssertTrue(clear[8 + 3] == 127, $"weight 128 halves alpha, got {clear[8 + 3]}");
+
+    var baseImage = OpaqueGray(3, 0);
+    var patch = OpaqueGray(3, 255);
+    MaskExport.BlendByMask(baseImage, patch, weights);
+    AssertTrue(baseImage[0] == 0 && baseImage[4] == 255 && baseImage[8] == 128, $"patch replaces by weight, got {baseImage[0]},{baseImage[4]},{baseImage[8]}");
+    AssertTrue(baseImage[3] == 255 && baseImage[7] == 255 && baseImage[11] == 255, "alpha stays opaque when both layers are opaque");
+}
+
+static void MaskExport_CropKeepsOnlyMaskAndGray8PngRoundTrips()
+{
+    // 4x3 image, mask covers (1,1) and (2,2) -> bounds 2x2 at (1,1).
+    var image = OpaqueGray(12, 90);
+    var mask = new byte[12];
+    mask[1 * 4 + 1] = MaskOps.On;
+    mask[2 * 4 + 2] = MaskOps.On;
+    var bounds = MaskOps.Bounds(mask, 4, 3)!.Value;
+    var crop = MaskExport.CropToMask(image, mask, 4, bounds);
+    AssertIntEqual(2 * 2 * 4, crop.Length, "cropped buffer is bounds-sized Bgra32");
+    AssertTrue(crop[3] == 255 && crop[15] == 255, "mask pixels (top-left and bottom-right) stay opaque");
+    AssertTrue(crop[7] == 0 && crop[11] == 0, "pixels inside the bounds but outside the mask are transparent");
+    AssertTrue(crop[0] == 90, "color channels are copied");
+
+    var soft = new byte[] { 0, 128 };
+    var softCrop = MaskExport.CropToMask(OpaqueGray(2, 40), soft, 2, new System.Windows.Int32Rect(0, 0, 2, 1));
+    AssertTrue(softCrop[3] == 0 && softCrop[7] == 128, "feathered weight scales the alpha");
+
+    var png = MaskExport.EncodeMaskGray8(mask, 4, 3);
+    using var stream = new MemoryStream(png);
+    var decoded = new System.Windows.Media.Imaging.PngBitmapDecoder(stream, System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames[0];
+    AssertTrue(decoded.Format == System.Windows.Media.PixelFormats.Gray8, $"mask PNG is Gray8, got {decoded.Format}");
+    AssertTrue(decoded.PixelWidth == 4 && decoded.PixelHeight == 3, "mask PNG keeps the image size");
+    var back = new byte[12];
+    decoded.CopyPixels(back, 4, 0);
+    AssertTrue(back.SequenceEqual(mask), "mask PNG pixels round-trip exactly");
 }
 
 static void IsClickGesture_SeparatesClickFromDrag()

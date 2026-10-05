@@ -569,4 +569,23 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Status_MaskChanged" xml:space="preserve"><value>Mask: {0} pixels</value></data>
   <data name="Viewer_Status_MaskCleared" xml:space="preserve"><value>Mask cleared.</value></data>
   <data name="Viewer_Status_MaskNothing" xml:space="preserve"><value>Nothing to add to or remove from the mask here.</value></data>
+  <data name="Viewer_Mask_Actions" xml:space="preserve"><value>Mask actions ▾</value></data>
+  <data name="Viewer_Mask_Feather" xml:space="preserve"><value>Feather</value></data>
+  <data name="Viewer_Mask_ActionOpacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>Fill with color</value></data>
+  <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>Make transparent</value></data>
+  <data name="Viewer_MaskAction_Mosaic" xml:space="preserve"><value>Mosaic region</value></data>
+  <data name="Viewer_MaskAction_Copy" xml:space="preserve"><value>Copy region</value></data>
+  <data name="Viewer_MaskAction_Cut" xml:space="preserve"><value>Cut region</value></data>
+  <data name="Viewer_MaskAction_SavePng" xml:space="preserve"><value>Save mask PNG…</value></data>
+  <data name="Viewer_Mask_SaveDialogTitle" xml:space="preserve"><value>Save mask PNG</value></data>
+  <data name="Viewer_Mask_SaveFilter" xml:space="preserve"><value>PNG image (*.png)|*.png</value></data>
+  <data name="Viewer_Status_MaskEmpty" xml:space="preserve"><value>The mask is empty. Create an area first.</value></data>
+  <data name="Viewer_Status_MaskFilled" xml:space="preserve"><value>Filled the mask area with color. ({0} pixels)</value></data>
+  <data name="Viewer_Status_MaskMadeTransparent" xml:space="preserve"><value>Made the mask area transparent.</value></data>
+  <data name="Viewer_Status_MaskMosaicked" xml:space="preserve"><value>Applied mosaic to the mask area.</value></data>
+  <data name="Viewer_Status_MaskCopied" xml:space="preserve"><value>Copied the mask area. ({0}×{1})</value></data>
+  <data name="Viewer_Status_MaskCut" xml:space="preserve"><value>Cut the mask area.</value></data>
+  <data name="Viewer_Status_MaskPngSaved" xml:space="preserve"><value>Saved the mask PNG: {0}</value></data>
+  <data name="Viewer_Status_MaskPngFailed" xml:space="preserve"><value>Could not save the mask PNG: {0}</value></data>
 </root>
