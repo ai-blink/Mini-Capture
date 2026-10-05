@@ -534,4 +534,14 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>線と同じ色</value></data>
   <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>不透明度</value></data>
   <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>塗りつぶしを変更しました。</value></data>
+  <data name="Viewer_Tool_SeedFill" xml:space="preserve"><value>ペイント塗り</value></data>
+  <data name="Viewer_Tool_SeedFillTip" xml:space="preserve"><value>ペイント塗り (G) — クリックした場所と似た色の連続領域を塗りつぶします。</value></data>
+  <data name="Viewer_ToolHint_SeedFill" xml:space="preserve"><value>ペイント塗り (G): クリックした場所と似た色の連続領域を塗りつぶします。マウスを重ねると範囲をプレビューし、許容値と範囲は設定行で調整します。</value></data>
+  <data name="Viewer_Settings_SeedFill" xml:space="preserve"><value>ペイント設定</value></data>
+  <data name="Viewer_Seed_Tolerance" xml:space="preserve"><value>許容値</value></data>
+  <data name="Viewer_Seed_Radius" xml:space="preserve"><value>範囲</value></data>
+  <data name="Viewer_Seed_RadiusUnlimited" xml:space="preserve"><value>制限なし</value></data>
+  <data name="Viewer_Seed_Expand" xml:space="preserve"><value>境界を拡張</value></data>
+  <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>{0} ピクセルを塗りつぶしました。</value></data>
+  <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>塗りつぶす領域がありません。</value></data>
 </root>

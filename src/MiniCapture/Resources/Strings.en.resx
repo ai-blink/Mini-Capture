@@ -534,4 +534,14 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>Same as line</value></data>
   <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>Opacity</value></data>
   <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>Fill changed.</value></data>
+  <data name="Viewer_Tool_SeedFill" xml:space="preserve"><value>Paint Fill</value></data>
+  <data name="Viewer_Tool_SeedFillTip" xml:space="preserve"><value>Paint Fill (G) - Click to fill the connected area of similar color.</value></data>
+  <data name="Viewer_ToolHint_SeedFill" xml:space="preserve"><value>Paint Fill (G): click to fill the connected area of similar color. Hover to preview the area; adjust tolerance and range in the settings row.</value></data>
+  <data name="Viewer_Settings_SeedFill" xml:space="preserve"><value>Paint settings</value></data>
+  <data name="Viewer_Seed_Tolerance" xml:space="preserve"><value>Tolerance</value></data>
+  <data name="Viewer_Seed_Radius" xml:space="preserve"><value>Range</value></data>
+  <data name="Viewer_Seed_RadiusUnlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="Viewer_Seed_Expand" xml:space="preserve"><value>Expand edge</value></data>
+  <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>Filled {0} pixels.</value></data>
+  <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>Nothing to fill here.</value></data>
 </root>

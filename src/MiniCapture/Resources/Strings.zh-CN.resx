@@ -534,4 +534,14 @@
   <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>与线条相同</value></data>
   <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>不透明度</value></data>
   <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>已更改填充。</value></data>
+  <data name="Viewer_Tool_SeedFill" xml:space="preserve"><value>油漆桶</value></data>
+  <data name="Viewer_Tool_SeedFillTip" xml:space="preserve"><value>油漆桶 (G) — 点击以填充相近颜色的连通区域。</value></data>
+  <data name="Viewer_ToolHint_SeedFill" xml:space="preserve"><value>油漆桶 (G): 点击以填充相近颜色的连通区域。悬停可预览范围,容差与范围在设置行中调整。</value></data>
+  <data name="Viewer_Settings_SeedFill" xml:space="preserve"><value>油漆桶设置</value></data>
+  <data name="Viewer_Seed_Tolerance" xml:space="preserve"><value>容差</value></data>
+  <data name="Viewer_Seed_Radius" xml:space="preserve"><value>范围</value></data>
+  <data name="Viewer_Seed_RadiusUnlimited" xml:space="preserve"><value>无限制</value></data>
+  <data name="Viewer_Seed_Expand" xml:space="preserve"><value>扩展边缘</value></data>
+  <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>已填充 {0} 个像素。</value></data>
+  <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>此处没有可填充的区域。</value></data>
 </root>

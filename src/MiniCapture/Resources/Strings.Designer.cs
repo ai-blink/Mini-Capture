@@ -519,4 +519,15 @@ public static class Strings
     public static string Viewer_Fill_SameAsLine => Get(nameof(Viewer_Fill_SameAsLine));
     public static string Viewer_Fill_Opacity => Get(nameof(Viewer_Fill_Opacity));
     public static string Viewer_Status_FillChanged => Get(nameof(Viewer_Status_FillChanged));
+
+    public static string Viewer_Tool_SeedFill => Get(nameof(Viewer_Tool_SeedFill));
+    public static string Viewer_Tool_SeedFillTip => Get(nameof(Viewer_Tool_SeedFillTip));
+    public static string Viewer_ToolHint_SeedFill => Get(nameof(Viewer_ToolHint_SeedFill));
+    public static string Viewer_Settings_SeedFill => Get(nameof(Viewer_Settings_SeedFill));
+    public static string Viewer_Seed_Tolerance => Get(nameof(Viewer_Seed_Tolerance));
+    public static string Viewer_Seed_Radius => Get(nameof(Viewer_Seed_Radius));
+    public static string Viewer_Seed_RadiusUnlimited => Get(nameof(Viewer_Seed_RadiusUnlimited));
+    public static string Viewer_Seed_Expand => Get(nameof(Viewer_Seed_Expand));
+    public static string Viewer_Status_SeedFilled => Get(nameof(Viewer_Status_SeedFilled));
+    public static string Viewer_Status_SeedNothing => Get(nameof(Viewer_Status_SeedNothing));
 }

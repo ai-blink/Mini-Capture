@@ -580,4 +580,14 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>선과 같은 색</value></data>
   <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>불투명도</value></data>
   <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>채우기를 바꿨습니다.</value></data>
+  <data name="Viewer_Tool_SeedFill" xml:space="preserve"><value>페인트 채우기</value></data>
+  <data name="Viewer_Tool_SeedFillTip" xml:space="preserve"><value>페인트 채우기 (G) — 클릭한 곳과 비슷한 색으로 이어진 영역을 채웁니다.</value></data>
+  <data name="Viewer_ToolHint_SeedFill" xml:space="preserve"><value>페인트 채우기(G): 클릭한 곳과 비슷한 색으로 이어진 영역을 채웁니다. 마우스를 올리면 채울 범위가 미리 보이고, 허용치·범위는 설정 줄에서 조절합니다.</value></data>
+  <data name="Viewer_Settings_SeedFill" xml:space="preserve"><value>페인트 설정</value></data>
+  <data name="Viewer_Seed_Tolerance" xml:space="preserve"><value>허용치</value></data>
+  <data name="Viewer_Seed_Radius" xml:space="preserve"><value>범위</value></data>
+  <data name="Viewer_Seed_RadiusUnlimited" xml:space="preserve"><value>제한 없음</value></data>
+  <data name="Viewer_Seed_Expand" xml:space="preserve"><value>경계 확장</value></data>
+  <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>{0}픽셀을 채웠습니다.</value></data>
+  <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>채울 영역이 없습니다.</value></data>
 </root>

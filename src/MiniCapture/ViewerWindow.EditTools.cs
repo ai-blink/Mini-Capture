@@ -133,6 +133,11 @@ public partial class ViewerWindow
         }
 
         _editTool = tool;
+        if (tool != ViewerEditTool.SeedFill)
+        {
+            ClearSeedPreview();
+        }
+
         if (tool != ViewerEditTool.Select)
         {
             SelectAnnotation(null);
@@ -151,6 +156,7 @@ public partial class ViewerWindow
             ViewerEditTool.Pen => Strings.Viewer_ToolHint_Pen + moveHint,
             ViewerEditTool.Arrow => Strings.Viewer_ToolHint_Arrow + moveHint,
             ViewerEditTool.Line => Strings.Viewer_ToolHint_Line,
+            ViewerEditTool.SeedFill => Strings.Viewer_ToolHint_SeedFill,
             _ => Strings.Viewer_ToolHint_Text + moveHint
         });
     }
@@ -530,6 +536,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_editTool == ViewerEditTool.SeedFill)
+        {
+            ApplySeedFill(position);
+            e.Handled = true;
+            return;
+        }
+
         if (_editTool == ViewerEditTool.Pen)
         {
             _isDrawing = true;
@@ -605,6 +618,12 @@ public partial class ViewerWindow
                 UpdateLinePreview(snap is { } site ? PixelToDisplayPoint(site.Point) : linePosition);
             }
 
+            return;
+        }
+
+        if (_editTool == ViewerEditTool.SeedFill)
+        {
+            ScheduleSeedPreview(ClampToSurface(e.GetPosition(AnnotationOverlay)));
             return;
         }
 

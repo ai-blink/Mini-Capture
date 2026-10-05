@@ -217,6 +217,7 @@ public partial class ViewerWindow
             Key.P => ViewerEditTool.Pen,
             Key.B => ViewerEditTool.Mosaic,
             Key.H => ViewerEditTool.Pan,
+            Key.G => ViewerEditTool.SeedFill,
             _ => (ViewerEditTool)(-1)
         };
         return Enum.IsDefined(tool);

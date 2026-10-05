@@ -27,6 +27,8 @@ var tests = new (string Name, Action Run)[]
     ("ShapeFill_BrushUsesFillColorOrLineColorWithAlpha", ShapeFill_BrushUsesFillColorOrLineColorWithAlpha),
     ("ShapeFill_CloneKeepsFillAndStaysIndependent", ShapeFill_CloneKeepsFillAndStaysIndependent),
     ("ShapeFill_OpacityPercentRoundTripsToAlpha", ShapeFill_OpacityPercentRoundTripsToAlpha),
+    ("SeedFill_StopsAtWallsAndHonoursRadiusAndConnectivity", SeedFill_StopsAtWallsAndHonoursRadiusAndConnectivity),
+    ("SeedFill_ToleranceExpandAndBlendBehaveAsDocumented", SeedFill_ToleranceExpandAndBlendBehaveAsDocumented),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
@@ -1096,6 +1098,73 @@ static void ShapeFill_OpacityPercentRoundTripsToAlpha()
     {
         AssertIntEqual(percent, ViewerWindow.FillAlphaToPercent(ViewerWindow.PercentToFillAlpha(percent)), $"{percent}% round trip");
     }
+}
+
+static byte[] MakeBgra(int width, int height, Func<int, int, byte> gray)
+{
+    var pixels = new byte[width * height * 4];
+    for (var y = 0; y < height; y++)
+    {
+        for (var x = 0; x < width; x++)
+        {
+            var offset = (y * width + x) * 4;
+            pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = gray(x, y);
+            pixels[offset + 3] = 255;
+        }
+    }
+
+    return pixels;
+}
+
+static void SeedFill_StopsAtWallsAndHonoursRadiusAndConnectivity()
+{
+    // 10x10 white with a black wall in column 5.
+    var wall = MakeBgra(10, 10, (x, _) => (byte)(x == 5 ? 0 : 255));
+    var (left, leftCount) = SeedFill.ComputeMask(wall, 10, 10, 2, 5, tolerance: 20, radius: 0);
+    AssertIntEqual(50, leftCount, "left side of the wall");
+    AssertTrue(left[5 * 10 + 4] == 1 && left[5 * 10 + 5] == 0 && left[5 * 10 + 6] == 0, "the wall and the far side stay unfilled");
+    AssertIntEqual(40, SeedFill.ComputeMask(wall, 10, 10, 8, 5, 20, 0).Count, "right side of the wall (columns 6-9)");
+    AssertIntEqual(10, SeedFill.ComputeMask(wall, 10, 10, 5, 5, 20, 0).Count, "seeding the wall fills only the wall column");
+    AssertIntEqual(50, SeedFill.ComputeMask(wall, 10, 10, 2, 5, SeedFill.MaxTolerance, 0).Count, "even the largest tolerance keeps black and white apart");
+
+    AssertIntEqual(13, SeedFill.ComputeMask(wall, 10, 10, 2, 5, 20, radius: 2).Count, "radius 2 covers the 13 pixels of the disc");
+
+    // Diagonal neighbours are not connected.
+    var diagonal = MakeBgra(3, 3, (x, y) => (byte)((x == 1 && y == 0) || (x == 0 && y == 1) ? 0 : 255));
+    AssertIntEqual(1, SeedFill.ComputeMask(diagonal, 3, 3, 0, 0, 20, 0).Count, "a pixel walled in on both sides is not reached diagonally");
+
+    AssertIntEqual(0, SeedFill.ComputeMask(wall, 10, 10, -1, 0, 20, 0).Count, "seed left of the image");
+    AssertIntEqual(0, SeedFill.ComputeMask(wall, 10, 10, 3, 10, 20, 0).Count, "seed below the image");
+    AssertIntEqual(0, SeedFill.ComputeMask(new byte[4], 10, 10, 1, 1, 20, 0).Count, "a buffer that is too small is rejected");
+}
+
+static void SeedFill_ToleranceExpandAndBlendBehaveAsDocumented()
+{
+    // One row: gray 0, 10, 20, 30, 40.
+    var ramp = MakeBgra(5, 1, (x, _) => (byte)(x * 10));
+    AssertIntEqual(1, SeedFill.ComputeMask(ramp, 5, 1, 0, 0, tolerance: 0, radius: 0).Count, "tolerance 0 matches only the seed color");
+    AssertIntEqual(2, SeedFill.ComputeMask(ramp, 5, 1, 0, 0, tolerance: 10, radius: 0).Count, "tolerance 10 reaches gray 10 (|d| sum 30 <= 30)");
+    AssertIntEqual(3, SeedFill.ComputeMask(ramp, 5, 1, 0, 0, tolerance: 20, radius: 0).Count, "tolerance 20 reaches gray 20");
+
+    var wall = MakeBgra(10, 10, (x, _) => (byte)(x == 5 ? 0 : 255));
+    var (mask, count) = SeedFill.ComputeMask(wall, 10, 10, 2, 5, 20, 0);
+    AssertIntEqual(count, SeedFill.Expand(mask, 10, 10, 0).Count, "expanding by 0 changes nothing");
+    var (grown, grownCount) = SeedFill.Expand(mask, 10, 10, 1);
+    AssertIntEqual(60, grownCount, "expanding by 1 swallows the wall column");
+    AssertTrue(grown[5 * 10 + 5] == 1 && grown[5 * 10 + 6] == 0, "growth stops one pixel past the region");
+    AssertTrue(mask[5 * 10 + 5] == 0, "expand does not modify its input");
+
+    // Blend: opaque, half transparent and over a transparent backdrop.
+    var pixels = new byte[] { 255, 255, 255, 255, 255, 255, 255, 255, 9, 9, 9, 0 };
+    var blendMask = new byte[] { 1, 1, 1 };
+    var red = System.Windows.Media.Color.FromRgb(255, 0, 0);
+    SeedFill.Blend(pixels, [1, 0, 0], red, 255);
+    AssertTrue(pixels[0] == 0 && pixels[1] == 0 && pixels[2] == 255 && pixels[3] == 255, "alpha 255 replaces the pixel");
+    SeedFill.Blend(pixels, [0, 1, 0], red, 128);
+    AssertTrue(pixels[6] == 255 && Math.Abs(pixels[5] - 127) <= 1 && Math.Abs(pixels[4] - 127) <= 1 && pixels[7] == 255, "alpha 128 mixes with white");
+    SeedFill.Blend(pixels, [0, 0, 1], red, 128);
+    AssertTrue(pixels[10] == 255 && pixels[9] == 0 && pixels[8] == 0 && pixels[11] == 128, "over a transparent backdrop the color stays pure and alpha becomes 128");
+    AssertIntEqual(3, blendMask.Length, "blend mask sanity");
 }
 
 static void IsClickGesture_SeparatesClickFromDrag()
