@@ -781,7 +781,7 @@
 
         <Border x:Name="ContextToolbar"
                 Grid.Row="2"
-                MinHeight="42"
+                MinHeight="50"
                 Visibility="Collapsed"
                 AutomationProperties.AutomationId="ViewerContextToolbar"
                 AutomationProperties.Name="{x:Static res:Strings.Viewer_ToolSettings}"
@@ -987,6 +987,7 @@
                                     TickFrequency="1"
                                     IsSnapToTickEnabled="True"
                                     Value="3"
+                                    LostMouseCapture="OnLineControlCountGestureEnd"
                                     ValueChanged="OnLineControlCountChanged" />
                             <TextBlock x:Name="LineControlCountText"
                                        MinWidth="52"

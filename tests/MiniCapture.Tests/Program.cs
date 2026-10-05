@@ -27,11 +27,10 @@ var tests = new (string Name, Action Run)[]
     ("ResizeBounds_MovesOnlyGrabbedEdgesAndKeepsMinimum", ResizeBounds_MovesOnlyGrabbedEdgesAndKeepsMinimum),
     ("ToolShortcuts_MapConventionalKeys", ToolShortcuts_MapConventionalKeys),
     ("IsClickGesture_SeparatesClickFromDrag", IsClickGesture_SeparatesClickFromDrag),
+    ("HasExceededDragThreshold_IgnoresJitterAndLayoutShiftNoise", HasExceededDragThreshold_IgnoresJitterAndLayoutShiftNoise),
     ("EditHistory_UndoRedoWalksOneSnapshotPerAction", EditHistory_UndoRedoWalksOneSnapshotPerAction),
     ("EditHistory_NewActionDropsRedoAndKeepsCapacity", EditHistory_NewActionDropsRedoAndKeepsCapacity),
     ("EditableAnnotationClone_IsIndependentOfOriginal", EditableAnnotationClone_IsIndependentOfOriginal),
-    ("ThemeService_ResolvesSettingToLightOrDark", ThemeService_ResolvesSettingToLightOrDark),
-    ("ThemeDictionaries_DefineTheSameKeys", ThemeDictionaries_DefineTheSameKeys),
     ("EditableAnnotationClone_KeepsLineStyle", EditableAnnotationClone_KeepsLineStyle),
     ("LineCurveMath_ControlPointsAreEvenlySpacedWithoutOffsets", LineCurveMath_ControlPointsAreEvenlySpacedWithoutOffsets),
     ("LineCurveMath_SymmetricModeMirrorsPartnerAndConstrainsCenter", LineCurveMath_SymmetricModeMirrorsPartnerAndConstrainsCenter),
@@ -44,6 +43,8 @@ var tests = new (string Name, Action Run)[]
     ("LineConnectors_NearestSiteSnapsToSideMidpointsWithinRadius", LineConnectors_NearestSiteSnapsToSideMidpointsWithinRadius),
     ("LineConnectors_AnchorFollowsMoveAndResize", LineConnectors_AnchorFollowsMoveAndResize),
     ("LineConnectors_AnchorsStayAlignedThroughEditsAndClone", LineConnectors_AnchorsStayAlignedThroughEditsAndClone),
+    ("ThemeService_ResolvesSettingToLightOrDark", ThemeService_ResolvesSettingToLightOrDark),
+    ("ThemeDictionaries_DefineTheSameKeys", ThemeDictionaries_DefineTheSameKeys),
     ("ThemedWindows_ReferenceOnlyDefinedThemeKeys", ThemedWindows_ReferenceOnlyDefinedThemeKeys),
     ("BuildGaussianKernel_NormalizesAndIsSymmetric", BuildGaussianKernel_NormalizesAndIsSymmetric),
     ("ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge", ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge),
@@ -519,35 +520,10 @@ static void ToolShortcuts_MapConventionalKeys()
     AssertTrue(ViewerWindow.TryGetToolShortcut(System.Windows.Input.Key.V, out var select) && select == ViewerEditTool.Select, "V selects objects");
     AssertTrue(ViewerWindow.TryGetToolShortcut(System.Windows.Input.Key.B, out var mosaic) && mosaic == ViewerEditTool.Mosaic, "B is mosaic");
     AssertTrue(ViewerWindow.TryGetToolShortcut(System.Windows.Input.Key.T, out var text) && text == ViewerEditTool.Text, "T is text");
+    AssertTrue(ViewerWindow.TryGetToolShortcut(System.Windows.Input.Key.L, out var line) && line == ViewerEditTool.Line, "L is polyline");
     AssertTrue(!ViewerWindow.TryGetToolShortcut(System.Windows.Input.Key.F, out _), "F stays fit-to-window");
 }
 
-static void IsClickGesture_SeparatesClickFromDrag()
-{
-    AssertTrue(ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 0, 0)), "no movement is a click");
-    AssertTrue(ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 3, 2)), "hand jitter under 4px is a click");
-    AssertTrue(!ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 4, 1)), "4px horizontal drag draws");
-    AssertTrue(!ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 1, 30)), "a thin vertical drag still draws");
-}
-
-static void EditHistory_UndoRedoWalksOneSnapshotPerAction()
-{
-    // 상태 "a"에서 동작 두 번(→"b"→"c"). 각 동작 직전 상태를 쌓는다.
-    var history = new EditHistory<string>(20);
-    history.Push("a");
-    history.Push("b");
-    var current = "c";
-
-    AssertTrue(history.TryUndo(current, out current) && current == "b", "first undo returns the state before the last action");
-    AssertTrue(history.TryUndo(current, out current) && current == "a", "second undo returns the initial state");
-    AssertTrue(!history.TryUndo(current, out _), "nothing left to undo");
-    AssertTrue(history.TryRedo(current, out current) && current == "b", "redo re-applies the first action");
-    AssertTrue(history.TryRedo(current, out current) && current == "c", "redo re-applies the second action");
-    AssertTrue(!history.CanRedo && history.UndoCount == 2, "redo moves states back to the undo side");
-    AssertTrue(ViewerWindow.TryGetToolShortcut(System.Windows.Input.Key.L, out var line) && line == ViewerEditTool.Line, "L is polyline");
-}
-
-static void EditHistory_NewActionDropsRedoAndKeepsCapacity()
 static bool Near(double expected, double actual) => Math.Abs(expected - actual) < 1e-6;
 
 static void LineCurveMath_ControlPointsAreEvenlySpacedWithoutOffsets()
@@ -774,6 +750,40 @@ static void EditableAnnotationClone_KeepsLineStyle()
     AssertIntEqual(3, clone.PixelPoints.Count, "clone keeps polyline points");
 }
 
+static void IsClickGesture_SeparatesClickFromDrag()
+{
+    AssertTrue(ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 0, 0)), "no movement is a click");
+    AssertTrue(ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 3, 2)), "hand jitter under 4px is a click");
+    AssertTrue(!ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 4, 1)), "4px horizontal drag draws");
+    AssertTrue(!ViewerWindow.IsClickGesture(new System.Windows.Rect(10, 10, 1, 30)), "a thin vertical drag still draws");
+}
+
+static void HasExceededDragThreshold_IgnoresJitterAndLayoutShiftNoise()
+{
+    // 누른 채로 손이 떨리거나 레이아웃이 바뀌어도(창 좌표상 포인터는 그대로) 객체를 끌기 시작하지 않는다.
+    AssertTrue(!ViewerWindow.HasExceededDragThreshold(new System.Windows.Vector(0, 0)), "a stationary pointer is not a drag");
+    AssertTrue(!ViewerWindow.HasExceededDragThreshold(new System.Windows.Vector(3, -3)), "jitter under 4px is not a drag");
+    AssertTrue(ViewerWindow.HasExceededDragThreshold(new System.Windows.Vector(4, 0)), "4px horizontal movement starts a drag");
+    AssertTrue(ViewerWindow.HasExceededDragThreshold(new System.Windows.Vector(-1, -9)), "a mostly vertical drag starts too");
+}
+
+static void EditHistory_UndoRedoWalksOneSnapshotPerAction()
+{
+    // 상태 "a"에서 동작 두 번(→"b"→"c"). 각 동작 직전 상태를 쌓는다.
+    var history = new EditHistory<string>(20);
+    history.Push("a");
+    history.Push("b");
+    var current = "c";
+
+    AssertTrue(history.TryUndo(current, out current) && current == "b", "first undo returns the state before the last action");
+    AssertTrue(history.TryUndo(current, out current) && current == "a", "second undo returns the initial state");
+    AssertTrue(!history.TryUndo(current, out _), "nothing left to undo");
+    AssertTrue(history.TryRedo(current, out current) && current == "b", "redo re-applies the first action");
+    AssertTrue(history.TryRedo(current, out current) && current == "c", "redo re-applies the second action");
+    AssertTrue(!history.CanRedo && history.UndoCount == 2, "redo moves states back to the undo side");
+}
+
+static void EditHistory_NewActionDropsRedoAndKeepsCapacity()
 {
     var history = new EditHistory<int>(3);
     history.Push(1);

@@ -180,6 +180,13 @@ public partial class ViewerWindow
     private void OnKeyUp(object sender, System.Windows.Input.KeyEventArgs e)
     {
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        // 방향키를 떼면 제어점 미세 이동 한 번이 끝난 것이다. 다음 입력은 새 되돌리기 단계가 되도록 묶음을 끊는다.
+        if ((key is Key.Left or Key.Right or Key.Up or Key.Down) &&
+            _undoCoalesceKey is ValueTuple<EditableAnnotation, int, int, string> { Item4: "nudge" })
+        {
+            _undoCoalesceKey = null;
+        }
+
         if (key == Key.Space && _spacePanActive)
         {
             _spacePanActive = false;
@@ -215,6 +222,13 @@ public partial class ViewerWindow
         {
             CloseCropMode();
             SetViewerStatus(Strings.Viewer_Status_CropCancelled);
+            return;
+        }
+
+        // 제어점을 끄는 중이면 선택을 풀기 전에 드래그를 먼저 마무리한다(안 그러면 변경만 남고 되돌리기 기록이 사라진다).
+        if (_isDraggingControlPoint)
+        {
+            EndControlPointDrag();
             return;
         }
 

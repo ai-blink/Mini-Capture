@@ -333,14 +333,22 @@ public partial class ViewerWindow
     }
 
     // 스타일(채우기·점선·끝 모양)은 요소 생성 시 정해지므로, 바뀌면 요소를 다시 만든다.
+    // 저장 이미지는 _annotations 순서로 겹쳐 그리므로, 화면 요소도 원래 자리(겹침 순서)에 다시 끼워 두면 둘이 일치한다.
     private void ReplaceAnnotationElement(EditableAnnotation annotation)
     {
+        var index = annotation.Element is null ? -1 : AnnotationOverlay.Children.IndexOf(annotation.Element);
         if (annotation.Element is not null)
         {
             AnnotationOverlay.Children.Remove(annotation.Element);
         }
 
         RenderAnnotation(annotation);
+        if (index >= 0 && annotation.Element is not null)
+        {
+            AnnotationOverlay.Children.Remove(annotation.Element);
+            AnnotationOverlay.Children.Insert(Math.Min(index, AnnotationOverlay.Children.Count), annotation.Element);
+        }
+
         RenderSelectionFrame();
     }
 

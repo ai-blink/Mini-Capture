@@ -84,6 +84,7 @@ public partial class ViewerWindow
         }
 
         _isMovingAnnotation = true;
+        BeginDragGesture(e);
         _dragStartSnapshot = CaptureEditSnapshot();
         _annotationDragStartPoint = ClampToSurface(e.GetPosition(AnnotationOverlay));
         _annotationStartBounds = GetAnnotationBounds(annotation);
@@ -121,7 +122,10 @@ public partial class ViewerWindow
         _isResizingAnnotation = false;
         AnnotationOverlay.ReleaseMouseCapture();
         // 클릭만 하고 움직이지 않았으면 수정으로 치지 않는다(더블클릭 편집 진입 전 첫 클릭 포함).
-        if (_selectedAnnotation is not null && GetAnnotationBounds(_selectedAnnotation) != _annotationStartBounds)
+        // 꺾은선은 위치가 그대로여도 도형 연결이 끊겼으면(끌었다가 원위치로 돌려놓은 경우) 수정으로 친다.
+        var anchorsReleased = _selectedAnnotation is { Kind: ViewerAnnotationKind.Line, HasAnchors: false } released &&
+            _dragStartSnapshot?.Annotations.FirstOrDefault(before => before.Id == released.Id) is { HasAnchors: true };
+        if (_selectedAnnotation is not null && (anchorsReleased || GetAnnotationBounds(_selectedAnnotation) != _annotationStartBounds))
         {
             if (_dragStartSnapshot is { } before)
             {
@@ -143,6 +147,7 @@ public partial class ViewerWindow
 
         _activeResizeEdges = edges;
         _isResizingAnnotation = true;
+        BeginDragGesture(e);
         _dragStartSnapshot = CaptureEditSnapshot();
         _annotationDragStartPoint = ClampToSurface(e.GetPosition(AnnotationOverlay));
         _annotationStartBounds = GetAnnotationBounds(_selectedAnnotation);
@@ -152,11 +157,54 @@ public partial class ViewerWindow
         e.Handled = true;
     }
 
+    // 누른 지점(창 좌표). 이동·크기 조절·제어점 드래그는 여기서 일정 거리 움직인 뒤에야 시작한다.
+    // 객체를 누르는 순간 설정 줄이 나타나거나 사라지면 스테이지 크기·화면 맞춤 배율이 바뀌고 WPF가 가짜 MouseMove를 보내는데,
+    // 그 이동량이 객체 이동으로 계산되면 선택·해제 때마다 좌표가 밀린다.
+    private WpfPoint _dragPressWindowPoint;
+    private bool _dragThresholdPassed;
+
+    private void BeginDragGesture(MouseButtonEventArgs e)
+    {
+        _dragPressWindowPoint = e.GetPosition(this);
+        _dragThresholdPassed = false;
+    }
+
+    // 창 좌표 기준으로 충분히 움직였는가(손떨림·레이아웃 변경에 의한 가짜 이동 제외). 처음 넘는 순간 true를 돌려준다.
+    internal static bool HasExceededDragThreshold(Vector movedFromPress) =>
+        Math.Abs(movedFromPress.X) >= ClickGestureDisplayPixels || Math.Abs(movedFromPress.Y) >= ClickGestureDisplayPixels;
+
+    private bool PassedDragThreshold()
+    {
+        if (_dragThresholdPassed)
+        {
+            return true;
+        }
+
+        if (!HasExceededDragThreshold(Mouse.GetPosition(this) - _dragPressWindowPoint))
+        {
+            return false;
+        }
+
+        _dragThresholdPassed = true;
+        return true;
+    }
+
     private void UpdateSelectedAnnotationDrag(WpfPoint displayPoint)
     {
         if (_selectedAnnotation is null || _editableImage is null)
         {
             return;
+        }
+
+        if (!_dragThresholdPassed)
+        {
+            if (!PassedDragThreshold())
+            {
+                return;
+            }
+
+            // 누른 뒤 레이아웃이 바뀌었을 수 있으니, 기준점을 지금 레이아웃의 화면 좌표로 다시 잡는다(시작 상태는 픽셀 좌표라 그대로 유효).
+            _annotationDragStartPoint = displayPoint;
         }
 
         var startPixel = DisplayToPixel(_annotationDragStartPoint);

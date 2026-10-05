@@ -95,6 +95,8 @@ public partial class ViewerWindow
     {
         _undoCoalesceKey = null;
         _pressedAnnotation = null;
+        // 점을 찍던 중이면 그 선은 버린다: 복원된 도형과 임시 연결점이 어긋나기 때문이다.
+        CancelLineDrawing();
         _annotations.Clear();
         // 스냅샷은 히스토리에 남아 다시 쓰이므로 복원본은 새로 복제한다.
         _annotations.AddRange(snapshot.Annotations.Select(annotation => annotation.Clone()));

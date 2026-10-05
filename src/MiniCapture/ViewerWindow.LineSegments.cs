@@ -323,6 +323,7 @@ public partial class ViewerWindow
 
         _activeControlPoint = index;
         _isDraggingControlPoint = true;
+        BeginDragGesture(e);
         _dragStartSnapshot = CaptureEditSnapshot();
         _dragStartOffsetsFlat = FlattenOffsets(shape);
         AnnotationOverlay.CaptureMouse();
@@ -337,9 +338,30 @@ public partial class ViewerWindow
             return;
         }
 
-        LineCurveMath.SetInteriorPoint(start, end, shape, _activeControlPoint, DisplayToPixel(displayPoint));
+        if (_activeControlPoint < 0 || _activeControlPoint >= shape.Offsets.Count)
+        {
+            return;
+        }
+
+        var pointerPixel = DisplayToPixel(displayPoint);
+        if (!_dragThresholdPassed)
+        {
+            if (!PassedDragThreshold())
+            {
+                return;
+            }
+
+            // 손잡이를 누른 위치가 점 중심과 달라도 클릭만으로 점이 커서로 튀지 않게, 움직이기 시작하는 순간의 어긋남을 기억한다.
+            var current = LineCurveMath.StraightPosition(start, end, _activeControlPoint, shape.ControlCount) + shape.Offsets[_activeControlPoint];
+            _controlGrabOffset = current - pointerPixel;
+        }
+
+        var target = pointerPixel + _controlGrabOffset;
+        LineCurveMath.SetInteriorPoint(start, end, shape, _activeControlPoint, target);
         AfterSegmentShapeEdited(line);
     }
+
+    private Vector _controlGrabOffset;
 
     private void EndControlPointDrag()
     {
@@ -454,6 +476,15 @@ public partial class ViewerWindow
         _activeControlPoint = LineCurveMath.CenterInteriorIndex(shape.ControlCount);
         AfterSegmentShapeEdited(line);
         MarkAnnotationChanged(Strings.Viewer_Status_LineShapeChanged);
+    }
+
+    // 슬라이더 드래그가 끝나면 묶음을 끊어, 다음 조작이 별도 되돌리기 단계가 되게 한다.
+    private void OnLineControlCountGestureEnd(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (_undoCoalesceKey is ValueTuple<EditableAnnotation, int, string> { Item3: nameof(LineSegmentShape.ControlCount) })
+        {
+            _undoCoalesceKey = null;
+        }
     }
 
     private void OnLineModeButtonClick(object sender, RoutedEventArgs e)
