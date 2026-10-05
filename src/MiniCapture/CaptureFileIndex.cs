@@ -50,29 +50,28 @@ public static class CaptureFileIndex
         Directory.CreateDirectory(root);
         var normalizedTargetFolder = NormalizeFolder(targetFolder) ?? root;
 
-        var miniCaptureQuick = BuildDirectoryNode("MiniCapture", root, Strings.Folder_CaptureRoot);
-        miniCaptureQuick.IsExpanded = true;
-        var miniCaptureUnderPictures = CloneNode(miniCaptureQuick);
-        miniCaptureUnderPictures.IsExpanded = true;
+        // The real year/month/day hierarchy exists once, under Pictures, and stays collapsed until a path is selected.
+        var miniCapture = BuildDirectoryNode("MiniCapture", root, Strings.Folder_CaptureRoot);
+
+        var pictures = new FolderTreeNode(Strings.Folder_Pictures, null, "\uEB9F");
+        pictures.Children.Add(miniCapture);
+        pictures.IsExpanded = true;
+
+        // Quick access only jumps; its entries are childless shortcuts so the same folders never appear expanded twice.
+        var quickAccess = new FolderTreeNode(Strings.Folder_QuickAccess, null, "\uE734");
+        var todayFolder = Path.Combine(root, DateTime.Now.ToString("yyyy"), DateTime.Now.ToString("MM"), DateTime.Now.ToString("dd"));
+        if (Directory.Exists(todayFolder))
+        {
+            quickAccess.Children.Add(new FolderTreeNode(Strings.Folder_Today, todayFolder, "\uE787", DateTime.Now.ToString("yyyy-MM-dd")) { IsShortcut = true });
+        }
 
         var latest = knownLatest;
         if (latest is not null && IsUnderRoot(latest.FolderPath))
         {
-            miniCaptureQuick.Children.Insert(0, new FolderTreeNode(Strings.Folder_RecentCapture, latest.FolderPath, "\uE81C", latest.ModifiedText));
+            quickAccess.Children.Add(new FolderTreeNode(Strings.Folder_RecentCapture, latest.FolderPath, "\uE81C", latest.ModifiedText) { IsShortcut = true });
         }
 
-        var todayFolder = Path.Combine(root, DateTime.Now.ToString("yyyy"), DateTime.Now.ToString("MM"), DateTime.Now.ToString("dd"));
-        if (Directory.Exists(todayFolder))
-        {
-            miniCaptureQuick.Children.Insert(0, new FolderTreeNode(Strings.Folder_Today, todayFolder, "\uE787", DateTime.Now.ToString("yyyy-MM-dd")));
-        }
-
-        var pictures = new FolderTreeNode(Strings.Folder_Pictures, null, "\uEB9F");
-        pictures.Children.Add(miniCaptureUnderPictures);
-        pictures.IsExpanded = true;
-
-        var quickAccess = new FolderTreeNode(Strings.Folder_QuickAccess, null, "\uE734");
-        quickAccess.Children.Add(miniCaptureQuick);
+        quickAccess.Children.Add(new FolderTreeNode("MiniCapture", root, "\uE8B7", Strings.Folder_CaptureRoot) { IsShortcut = true });
         quickAccess.IsExpanded = true;
 
         var thisPc = new FolderTreeNode(Strings.Folder_ThisPc, null, "\uEC4E");
@@ -223,21 +222,6 @@ public static class CaptureFileIndex
         }
 
         return node;
-    }
-
-    private static FolderTreeNode CloneNode(FolderTreeNode source)
-    {
-        var clone = new FolderTreeNode(source.Name, source.Path, source.IconGlyph, source.Detail)
-        {
-            IsExpanded = source.IsExpanded
-        };
-
-        foreach (var child in source.Children)
-        {
-            clone.Children.Add(CloneNode(child));
-        }
-
-        return clone;
     }
 
     private static string? NormalizeFolder(string? folderPath)

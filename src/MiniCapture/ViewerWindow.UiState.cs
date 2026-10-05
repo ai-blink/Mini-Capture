@@ -266,42 +266,11 @@ public partial class ViewerWindow
         _isSelectingFolder = true;
         try
         {
-            ClearFolderSelection(_folderNodes);
-            _ = SelectFolderPath(_folderNodes, folderPath);
+            _ = FolderTreeNode.SelectPath(_folderNodes, folderPath);
         }
         finally
         {
             _isSelectingFolder = false;
         }
-    }
-
-    private static void ClearFolderSelection(IEnumerable<FolderTreeNode> nodes)
-    {
-        foreach (var node in nodes)
-        {
-            node.IsSelected = false;
-            ClearFolderSelection(node.Children);
-        }
-    }
-
-    private static bool SelectFolderPath(IEnumerable<FolderTreeNode> nodes, string folderPath)
-    {
-        foreach (var node in nodes)
-        {
-            if (!string.IsNullOrWhiteSpace(node.Path) &&
-                string.Equals(node.Path, folderPath, StringComparison.OrdinalIgnoreCase))
-            {
-                node.IsSelected = true;
-                return true;
-            }
-
-            if (SelectFolderPath(node.Children, folderPath))
-            {
-                node.IsExpanded = true;
-                return true;
-            }
-        }
-
-        return false;
     }
 }

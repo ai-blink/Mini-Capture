@@ -18,6 +18,7 @@ var tests = new (string Name, Action Run)[]
     ("BuildFolderTree_IncludesExternalPathAndChildFolders", BuildFolderTree_IncludesExternalPathAndChildFolders),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
+    ("BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath", BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
     ("SortFiles_UsesRequestedColumnAndDirection", SortFiles_UsesRequestedColumnAndDirection),
     ("CalculateCropRectangle_ClampsMarginsAndPreservesOnePixel", CalculateCropRectangle_ClampsMarginsAndPreservesOnePixel),
@@ -337,6 +338,46 @@ static void GetImages_DoesNotRecursivelyScanCaptureSubfolders()
     finally
     {
         Directory.Delete(folder, recursive: true);
+    }
+}
+
+static void BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath()
+{
+    var parent = Path.Combine(CaptureFileIndex.RootDirectory, $"MiniCapture.Tests.{Guid.NewGuid():N}");
+    var dayA = Directory.CreateDirectory(Path.Combine(parent, "2026", "10", "05")).FullName;
+    var dayB = Directory.CreateDirectory(Path.Combine(parent, "2026", "11", "02")).FullName;
+    var otherYear = Directory.CreateDirectory(Path.Combine(parent, "2025", "12", "31")).FullName;
+
+    try
+    {
+        var nodes = CaptureFileIndex.BuildFolderTree(dayA);
+        var quickAccess = nodes[0];
+        AssertTrue(quickAccess.Children.Count > 0 && quickAccess.Children.All(node => node.IsShortcut && node.Children.Count == 0),
+            "quick access entries should be childless shortcuts");
+        AssertIntEqual(1, Flatten(nodes).Count(node => !node.IsShortcut && PathsEqual(node.Path, CaptureFileIndex.RootDirectory)),
+            "canonical capture root node count");
+
+        FolderTreeNode Find(string path) => Flatten(nodes).First(node => !node.IsShortcut && PathsEqual(node.Path, path));
+        var parentNode = Find(parent);
+        var year2026 = Find(Path.GetDirectoryName(Path.GetDirectoryName(dayA))!);
+        var year2025 = Find(Path.GetDirectoryName(Path.GetDirectoryName(otherYear))!);
+        var month10 = Find(Path.GetDirectoryName(dayA)!);
+        var month11 = Find(Path.GetDirectoryName(dayB)!);
+
+        AssertTrue(FolderTreeNode.SelectPath(nodes, dayA), "selecting an existing folder should succeed");
+        AssertTrue(Find(dayA).IsSelected, "selected day node should be marked selected");
+        AssertTrue(!quickAccess.Children.Any(node => node.IsSelected), "shortcuts should not take the selection");
+        AssertTrue(parentNode.IsExpanded && year2026.IsExpanded && month10.IsExpanded, "ancestors of the selected folder should open");
+        AssertTrue(!year2025.IsExpanded && !month11.IsExpanded, "siblings of the selected path should stay closed");
+
+        year2025.IsExpanded = true;
+        AssertTrue(FolderTreeNode.SelectPath(nodes, dayB), "selecting another folder should succeed");
+        AssertTrue(month11.IsExpanded && !month10.IsExpanded, "auto-opened month should close when the path moves away");
+        AssertTrue(year2025.IsExpanded, "a node the user expanded should stay open");
+    }
+    finally
+    {
+        Directory.Delete(parent, recursive: true);
     }
 }
 
