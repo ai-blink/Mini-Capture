@@ -445,8 +445,8 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Settings_Line" xml:space="preserve"><value>Polyline settings</value></data>
   <data name="Viewer_Tool_Line" xml:space="preserve"><value>Polyline</value></data>
   <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>Polyline (L) — Click to connect points</value></data>
-  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>Polyline (L): click to connect points. Double-click or Enter to finish; click the start point to close. Esc cancels, Backspace removes the last point. Use Select (V) to move it.</value></data>
-  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>Keep clicking to add points. Double-click or Enter to finish, click the start point to close.</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>Polyline (L): click to connect points. Double-click, start-point click or Close shape = closed shape; Enter or Finish line = open line. Esc cancels, Backspace removes the last point. Use Select (V) to move it.</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>Keep clicking to add points. Double-click = close the shape, Enter = finish as an open line.</value></data>
   <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>Added a polyline.</value></data>
   <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>Added a closed shape.</value></data>
   <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>Changed the line style.</value></data>
@@ -478,6 +478,11 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Line_DetachTip" xml:space="preserve"><value>Release every line end attached to a shape so it no longer follows the shape</value></data>
   <data name="Viewer_Status_LineConnected" xml:space="preserve"><value>Added a line connected to a shape. Its ends follow when the shape is moved or resized.</value></data>
   <data name="Viewer_Status_LineDetached" xml:space="preserve"><value>Released the line from its shapes.</value></data>
+  <data name="Viewer_Line_Finish" xml:space="preserve"><value>Finish line</value></data>
+  <data name="Viewer_Line_FinishTip" xml:space="preserve"><value>End the points placed so far as an open line (Enter)</value></data>
+  <data name="Viewer_Line_Close" xml:space="preserve"><value>Close shape</value></data>
+  <data name="Viewer_Line_CloseTip" xml:space="preserve"><value>Join the last point to the first and make a closed shape (double-click). Also works on a selected open polyline</value></data>
+  <data name="Viewer_Status_LineClosed" xml:space="preserve"><value>Closed the shape.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>Rectangle settings</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>Ellipse settings</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>Text settings</value></data>

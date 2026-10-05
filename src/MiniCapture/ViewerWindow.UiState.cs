@@ -179,6 +179,11 @@ public partial class ViewerWindow
         LineContextGroup.Visibility = showsLineOptions
             ? Visibility.Visible
             : Visibility.Collapsed;
+        // 연결 종료는 그리는 중(2점 이상)에만, 도형 닫기는 3점 이상 그리는 중이거나 선택한 열린 꺾은선일 때만 쓸 수 있다.
+        // 보이고 숨기는 대신 활성·비활성만 바꿔 설정 줄 폭이 흔들리지 않게 한다.
+        LineFinishButton.IsEnabled = _linePoints.Count >= 2;
+        LineCloseButton.IsEnabled = _linePoints.Count >= 3 ||
+            (_linePoints.Count == 0 && _selectedAnnotation is { Kind: ViewerAnnotationKind.Line, IsClosed: false } openLine && openLine.PixelPoints.Count >= 3);
         LineDetachButton.Visibility = _selectedAnnotation is { Kind: ViewerAnnotationKind.Line, HasAnchors: true }
             ? Visibility.Visible
             : Visibility.Collapsed;

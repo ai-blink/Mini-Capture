@@ -229,13 +229,15 @@ public partial class ViewerWindow
             AnnotationOverlay.Children.Add(_previewShape);
             UpdateLinePreview(displayPosition);
             SetViewerStatus(Strings.Viewer_Status_LineDrawing);
+            UpdateToolContext();
             return;
         }
 
         if (clickCount >= 2)
         {
-            // 더블클릭의 첫 클릭이 이미 점을 찍었으므로 여기서는 확정만 한다.
-            FinishLine(closed: false);
+            // 더블클릭의 첫 클릭이 이미 점을 찍었으므로 여기서는 확정만 한다. 3점 이상이면 마지막 점과 시작점을 이어 닫는다
+            // (열린 선으로 끝내려면 Enter 또는 연결 종료 버튼).
+            FinishLine(closed: _linePoints.Count >= 3);
             return;
         }
 
@@ -254,6 +256,7 @@ public partial class ViewerWindow
         _linePoints.Add(snap?.Point ?? pixel);
         _linePointAnchors.Add(snap?.Anchor);
         UpdateLinePreview(displayPosition);
+        UpdateToolContext();
     }
 
     private void FinishLine(bool closed)
@@ -275,6 +278,7 @@ public partial class ViewerWindow
         _linePointAnchors.Clear();
         RemovePreviewShape();
         RemoveLineSnapMarker();
+        UpdateToolContext();
     }
 
     private void RemoveLastLinePoint()
@@ -294,6 +298,30 @@ public partial class ViewerWindow
         }
 
         UpdateLinePreview(null);
+        UpdateToolContext();
+    }
+
+    // 연결 종료 버튼 = Enter: 지금까지 찍은 점을 열린 선으로 끝낸다.
+    private void OnLineFinishClick(object sender, RoutedEventArgs e) => FinishLine(closed: false);
+
+    // 도형 닫기 버튼: 그리는 중이면 닫힌 도형으로 끝내고, 아니면 선택한 열린 꺾은선을 닫는다.
+    private void OnLineCloseClick(object sender, RoutedEventArgs e)
+    {
+        if (_linePoints.Count >= 3)
+        {
+            FinishLine(closed: true);
+        }
+        else if (_selectedAnnotation is { Kind: ViewerAnnotationKind.Line, IsClosed: false } line && line.PixelPoints.Count >= 3)
+        {
+            PushUndoSnapshot();
+            line.CloseShape();
+            _selectedSegment = -1;
+            line.PixelBounds = GetAnnotationBounds(line);
+            RefreshAnnotationVisual(line);
+            RenderSelectionFrame();
+            UpdateToolContext();
+            MarkAnnotationChanged(Strings.Viewer_Status_LineClosed);
+        }
     }
 
     // 확대·축소 등으로 주석을 다시 그릴 때 점을 찍던 중이면 미리보기를 되살린다.

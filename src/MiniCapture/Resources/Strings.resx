@@ -491,8 +491,8 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Settings_Line" xml:space="preserve"><value>꺾은선 설정</value></data>
   <data name="Viewer_Tool_Line" xml:space="preserve"><value>꺾은선</value></data>
   <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>꺾은선 (L) — 클릭으로 점을 이어 그리기</value></data>
-  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>꺾은선(L): 클릭으로 점을 잇습니다. 더블클릭·Enter로 끝내고 시작점을 클릭하면 닫힙니다. Esc 취소, Backspace 마지막 점 취소. 옮기려면 객체 선택(V)을 쓰세요.</value></data>
-  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>계속 클릭해 점을 이으세요. 더블클릭·Enter로 끝, 시작점 클릭으로 닫기.</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>꺾은선(L): 클릭으로 점을 잇습니다. 더블클릭·시작점 클릭·도형 닫기 = 닫힌 도형, Enter·연결 종료 = 열린 선. Esc 취소, Backspace 마지막 점 취소. 옮기려면 객체 선택(V)을 쓰세요.</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>계속 클릭해 점을 이으세요. 더블클릭 = 도형 닫기, Enter = 연결 종료(열린 선).</value></data>
   <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>꺾은선을 추가했습니다.</value></data>
   <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>닫힌 도형을 추가했습니다.</value></data>
   <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>선 스타일을 바꿨습니다.</value></data>
@@ -524,6 +524,11 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Line_DetachTip" xml:space="preserve"><value>도형에 붙은 선 끝을 모두 떼어, 도형을 옮겨도 따라가지 않게 합니다</value></data>
   <data name="Viewer_Status_LineConnected" xml:space="preserve"><value>도형에 연결된 선을 추가했습니다. 도형을 옮기거나 크기를 바꾸면 선 끝이 따라옵니다.</value></data>
   <data name="Viewer_Status_LineDetached" xml:space="preserve"><value>도형과의 연결을 풀었습니다.</value></data>
+  <data name="Viewer_Line_Finish" xml:space="preserve"><value>연결 종료</value></data>
+  <data name="Viewer_Line_FinishTip" xml:space="preserve"><value>지금까지 찍은 점을 열린 선으로 끝냅니다 (Enter)</value></data>
+  <data name="Viewer_Line_Close" xml:space="preserve"><value>도형 닫기</value></data>
+  <data name="Viewer_Line_CloseTip" xml:space="preserve"><value>마지막 점과 시작점을 이어 닫힌 도형으로 만듭니다 (더블클릭). 선택한 열린 꺾은선에도 쓸 수 있습니다</value></data>
+  <data name="Viewer_Status_LineClosed" xml:space="preserve"><value>도형을 닫았습니다.</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>네모 설정</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>원 설정</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>텍스트 설정</value></data>

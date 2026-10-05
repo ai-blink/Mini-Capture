@@ -160,6 +160,20 @@ public partial class ViewerWindow : Window
             Segments.Insert(segmentIndex + 1, LineSegmentShape.Create(original.ControlCount, original.Mode));
         }
 
+        // 열린 선의 마지막 점과 시작점을 잇는 변을 더해 닫힌 도형으로 만든다. 점이 3개 미만이거나 이미 닫혀 있으면 false.
+        public bool CloseShape()
+        {
+            if (IsClosed || PixelPoints.Count < 3)
+            {
+                return false;
+            }
+
+            IsClosed = true;
+            EnsureSegments();
+            EnsureAnchors();
+            return true;
+        }
+
         // 열린 선은 2점, 닫힌 도형은 3점이 최소다.
         public bool CanRemoveVertex() => PixelPoints.Count > (IsClosed ? 3 : 2);
 

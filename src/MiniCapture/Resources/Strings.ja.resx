@@ -445,8 +445,8 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Settings_Line" xml:space="preserve"><value>折れ線設定</value></data>
   <data name="Viewer_Tool_Line" xml:space="preserve"><value>折れ線</value></data>
   <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>折れ線 (L) — クリックで点をつなぐ</value></data>
-  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>折れ線 (L): クリックで点をつなぎます。ダブルクリックまたは Enter で終了、始点をクリックすると閉じます。Esc で取消、Backspace で最後の点を取消。移動にはオブジェクト選択 (V) を使ってください。</value></data>
-  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>クリックして点をつなぎます。ダブルクリックまたは Enter で終了、始点クリックで閉じます。</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>折れ線 (L): クリックで点をつなぎます。ダブルクリック・始点クリック・図形を閉じる = 閉じた図形、Enter・接続終了 = 開いた線。Esc で取消、Backspace で最後の点を取消。移動にはオブジェクト選択 (V) を使ってください。</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>クリックして点をつなぎます。ダブルクリック = 図形を閉じる、Enter = 開いた線で終了。</value></data>
   <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>折れ線を追加しました。</value></data>
   <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>閉じた図形を追加しました。</value></data>
   <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>線のスタイルを変更しました。</value></data>
@@ -478,6 +478,11 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Line_DetachTip" xml:space="preserve"><value>図形に接続した線の端をすべて外し、図形を動かしても追従しないようにします</value></data>
   <data name="Viewer_Status_LineConnected" xml:space="preserve"><value>図形に接続した線を追加しました。図形を移動またはサイズ変更すると線の端が追従します。</value></data>
   <data name="Viewer_Status_LineDetached" xml:space="preserve"><value>図形との接続を解除しました。</value></data>
+  <data name="Viewer_Line_Finish" xml:space="preserve"><value>接続終了</value></data>
+  <data name="Viewer_Line_FinishTip" xml:space="preserve"><value>ここまで打った点を開いた線として終了します (Enter)</value></data>
+  <data name="Viewer_Line_Close" xml:space="preserve"><value>図形を閉じる</value></data>
+  <data name="Viewer_Line_CloseTip" xml:space="preserve"><value>最後の点と始点をつないで閉じた図形にします (ダブルクリック)。選択した開いた折れ線にも使えます</value></data>
+  <data name="Viewer_Status_LineClosed" xml:space="preserve"><value>図形を閉じました。</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>四角形設定</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>楕円設定</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>テキスト設定</value></data>

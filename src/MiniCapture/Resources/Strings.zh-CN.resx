@@ -445,8 +445,8 @@
   <data name="Viewer_Settings_Line" xml:space="preserve"><value>折线设置</value></data>
   <data name="Viewer_Tool_Line" xml:space="preserve"><value>折线</value></data>
   <data name="Viewer_Tool_LineTip" xml:space="preserve"><value>折线 (L) — 单击连接各点</value></data>
-  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>折线 (L)：单击连接各点。双击或按 Enter 结束，单击起点可闭合。Esc 取消，Backspace 撤销最后一个点。移动请使用选择对象 (V)。</value></data>
-  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>继续单击添加点。双击或按 Enter 结束，单击起点闭合。</value></data>
+  <data name="Viewer_ToolHint_Line" xml:space="preserve"><value>折线 (L)：单击连接各点。双击、单击起点或“闭合图形” = 闭合图形，Enter 或“结束连接” = 开放折线。Esc 取消，Backspace 撤销最后一个点。移动请使用选择对象 (V)。</value></data>
+  <data name="Viewer_Status_LineDrawing" xml:space="preserve"><value>继续单击添加点。双击 = 闭合图形，Enter = 以开放折线结束。</value></data>
   <data name="Viewer_Status_LineAdded" xml:space="preserve"><value>已添加折线。</value></data>
   <data name="Viewer_Status_PolygonAdded" xml:space="preserve"><value>已添加闭合图形。</value></data>
   <data name="Viewer_Status_LineStyleChanged" xml:space="preserve"><value>已更改线条样式。</value></data>
@@ -478,6 +478,11 @@
   <data name="Viewer_Line_DetachTip" xml:space="preserve"><value>断开线端与图形的全部连接，移动图形时不再跟随</value></data>
   <data name="Viewer_Status_LineConnected" xml:space="preserve"><value>已添加与图形相连的线。移动图形或调整大小时，线端会跟随。</value></data>
   <data name="Viewer_Status_LineDetached" xml:space="preserve"><value>已断开线与图形的连接。</value></data>
+  <data name="Viewer_Line_Finish" xml:space="preserve"><value>结束连接</value></data>
+  <data name="Viewer_Line_FinishTip" xml:space="preserve"><value>将目前已放置的点作为开放折线结束 (Enter)</value></data>
+  <data name="Viewer_Line_Close" xml:space="preserve"><value>闭合图形</value></data>
+  <data name="Viewer_Line_CloseTip" xml:space="preserve"><value>连接最后一个点与起点，生成闭合图形 (双击)。也可用于选中的开放折线</value></data>
+  <data name="Viewer_Status_LineClosed" xml:space="preserve"><value>已闭合图形。</value></data>
   <data name="Viewer_Settings_Rectangle" xml:space="preserve"><value>矩形设置</value></data>
   <data name="Viewer_Settings_Ellipse" xml:space="preserve"><value>椭圆设置</value></data>
   <data name="Viewer_Settings_Text" xml:space="preserve"><value>文本设置</value></data>

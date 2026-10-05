@@ -39,6 +39,7 @@ var tests = new (string Name, Action Run)[]
     ("EditableAnnotationClone_SegmentShapesAreIndependent", EditableAnnotationClone_SegmentShapesAreIndependent),
     ("LineVertex_InsertSplitsSegmentAndKeepsCountsAligned", LineVertex_InsertSplitsSegmentAndKeepsCountsAligned),
     ("LineVertex_RemoveMergesNeighborsAndRespectsMinimums", LineVertex_RemoveMergesNeighborsAndRespectsMinimums),
+    ("LineShape_CloseAddsClosingSegmentOnlyForThreeOrMorePoints", LineShape_CloseAddsClosingSegmentOnlyForThreeOrMorePoints),
     ("LineCurveMath_ClosestPointProjectsOntoPolyline", LineCurveMath_ClosestPointProjectsOntoPolyline),
     ("LineConnectors_NearestSiteSnapsToSideMidpointsWithinRadius", LineConnectors_NearestSiteSnapsToSideMidpointsWithinRadius),
     ("LineConnectors_AnchorFollowsMoveAndResize", LineConnectors_AnchorFollowsMoveAndResize),
@@ -644,6 +645,21 @@ static void LineVertex_InsertSplitsSegmentAndKeepsCountsAligned()
     AssertIntEqual(4, closed.PixelPoints.Count, "closing-segment insert adds a vertex");
     AssertTrue(closed.PixelPoints[3] == new System.Windows.Point(10, 20), "closing-segment insert appends at the end");
     AssertIntEqual(4, closed.Segments.Count, "closed shape: one segment per vertex");
+}
+
+static void LineShape_CloseAddsClosingSegmentOnlyForThreeOrMorePoints()
+{
+    var open = MakePolyline(false, (0, 0), (40, 0), (40, 40));
+    open.Segments[0].Offsets[0] = new System.Windows.Vector(0, 5);
+    AssertIntEqual(2, open.Segments.Count, "an open triangle has 2 segments");
+    AssertTrue(open.CloseShape(), "3 points can be closed");
+    AssertTrue(open.IsClosed && open.SegmentCount == 3 && open.Segments.Count == 3, "closing adds the last->first segment");
+    AssertTrue(open.GetSegmentEnds(2) == (new System.Windows.Point(40, 40), new System.Windows.Point(0, 0)), "the new segment joins the last point back to the first");
+    AssertTrue(Near(5, open.Segments[0].Offsets[0].Y), "existing segment shapes are kept");
+    AssertTrue(!open.CloseShape(), "an already closed shape cannot be closed again");
+
+    var twoPoints = MakePolyline(false, (0, 0), (40, 0));
+    AssertTrue(!twoPoints.CloseShape() && !twoPoints.IsClosed && twoPoints.Segments.Count == 1, "2 points stay an open line");
 }
 
 static void LineVertex_RemoveMergesNeighborsAndRespectsMinimums()

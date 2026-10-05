@@ -459,6 +459,11 @@ public static class Strings
     public static string Viewer_Line_DetachTip => Get(nameof(Viewer_Line_DetachTip));
     public static string Viewer_Status_LineConnected => Get(nameof(Viewer_Status_LineConnected));
     public static string Viewer_Status_LineDetached => Get(nameof(Viewer_Status_LineDetached));
+    public static string Viewer_Line_Finish => Get(nameof(Viewer_Line_Finish));
+    public static string Viewer_Line_FinishTip => Get(nameof(Viewer_Line_FinishTip));
+    public static string Viewer_Line_Close => Get(nameof(Viewer_Line_Close));
+    public static string Viewer_Line_CloseTip => Get(nameof(Viewer_Line_CloseTip));
+    public static string Viewer_Status_LineClosed => Get(nameof(Viewer_Status_LineClosed));
     public static string Viewer_Settings_Rectangle => Get(nameof(Viewer_Settings_Rectangle));
     public static string Viewer_Settings_Ellipse => Get(nameof(Viewer_Settings_Ellipse));
     public static string Viewer_Settings_Text => Get(nameof(Viewer_Settings_Text));
