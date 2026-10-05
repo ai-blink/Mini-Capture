@@ -249,7 +249,7 @@ public static class CaptureFileIndex
         }
     }
 
-    private static HashSet<string> GetImageExtensions()
+    internal static HashSet<string> GetImageExtensions()
     {
         return FileAssociationRegistrar.GetRegistrationExtensions(
                 MiniCaptureSettingsStore.Load().AdditionalImageExtensions)

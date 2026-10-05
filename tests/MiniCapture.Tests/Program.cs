@@ -19,6 +19,10 @@ var tests = new (string Name, Action Run)[]
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath", BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath),
+    ("CaptureDateIndex_ParsesCaptureTimeFromFileName", CaptureDateIndex_ParsesCaptureTimeFromFileName),
+    ("CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders", CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders),
+    ("CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback", CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback),
+    ("BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath", BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnlyThePath),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
     ("SortFiles_UsesRequestedColumnAndDirection", SortFiles_UsesRequestedColumnAndDirection),
     ("CalculateCropRectangle_ClampsMarginsAndPreservesOnePixel", CalculateCropRectangle_ClampsMarginsAndPreservesOnePixel),
@@ -380,6 +384,122 @@ static void BuildFolderTree_QuickAccessIsChildlessShortcutsAndSelectionOpensOnly
         Directory.Delete(parent, recursive: true);
     }
 }
+static void CaptureDateIndex_ParsesCaptureTimeFromFileName()
+{
+    AssertTrue(CaptureDateIndex.TryParseCaptureTime("20261005_201157_432.png", out var time), "plain capture name should parse");
+    AssertTrue(time == new DateTime(2026, 10, 5, 20, 11, 57, 432), $"parsed time should keep milliseconds, got {time:O}");
+    AssertTrue(CaptureDateIndex.TryParseCaptureTime("20261005_201157_432_window.png", out var suffixed) && suffixed == time,
+        "a suffix after the milliseconds should be ignored");
+    AssertTrue(!CaptureDateIndex.TryParseCaptureTime("photo.png", out _), "a free-form name should not parse");
+    AssertTrue(!CaptureDateIndex.TryParseCaptureTime("20261305_000000_000.png", out _), "an impossible month should not parse");
+    AssertTrue(!CaptureDateIndex.TryParseCaptureTime(null, out _), "null should not parse");
+}
+
+static void CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders()
+{
+    var root = CreateTemporaryFolder();
+    try
+    {
+        var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png" };
+        void Touch(string day, string name)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(root, day)).FullName;
+            File.WriteAllBytes(Path.Combine(folder, name), [1]);
+        }
+
+        Touch(Path.Combine("2026", "10", "05"), "20261005_100000_001.png");
+        Touch(Path.Combine("2026", "10", "05"), "20261005_100001_002.PNG");
+        Touch(Path.Combine("2026", "10", "05"), "20261005_100002_003.png");
+        Touch(Path.Combine("2026", "10", "05"), "note.txt");
+        Touch(Path.Combine("2026", "10", "02"), "20261002_090000_000.png");
+        Touch(Path.Combine("2026", "11", "01"), "20261101_090000_000.png");
+        Touch(Path.Combine("2026", "10", "xx"), "20261010_090000_000.png");
+        Touch(Path.Combine("2026", "10", "31"), "no-image.txt");
+        Touch(Path.Combine("2026", "13", "01"), "20261301_090000_000.png");
+        Touch(Path.Combine("2026", "10", "32"), "20261032_090000_000.png");
+
+        var october = CaptureDateIndex.GetDayCounts(root, 2026, 10, extensions);
+        AssertIntEqual(2, october.Count, "October day count (only valid days with images)");
+        AssertIntEqual(3, october[new DateOnly(2026, 10, 5)], "images on 10/05 (case-insensitive extension, txt ignored)");
+        AssertIntEqual(1, october[new DateOnly(2026, 10, 2)], "images on 10/02");
+        AssertIntEqual(1, CaptureDateIndex.GetDayCounts(root, 2026, 11, extensions).Count, "November day count");
+        AssertIntEqual(0, CaptureDateIndex.GetDayCounts(root, 2025, 10, extensions).Count, "month without folders");
+
+        var months = CaptureDateIndex.GetMonthsWithFolders(root);
+        AssertTrue(months.SequenceEqual([(2026, 10), (2026, 11)]), "months with folders should skip invalid month names");
+    }
+    finally
+    {
+        Directory.Delete(root, recursive: true);
+    }
+}
+
+static void CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback()
+{
+    var root = CreateTemporaryFolder();
+    try
+    {
+        var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png" };
+        string Make(string day, string name, DateTime? writeTime = null)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(root, day)).FullName;
+            var path = Path.Combine(folder, name);
+            File.WriteAllBytes(path, [1]);
+            if (writeTime is { } stamp)
+            {
+                File.SetLastWriteTime(path, stamp);
+            }
+
+            return path;
+        }
+
+        Make(Path.Combine("2026", "10", "05"), "20261005_090000_000.png");
+        Make(Path.Combine("2026", "10", "05"), "20261005_183000_500.png");
+        Make(Path.Combine("2026", "10", "04"), "20261004_120000_000.png");
+        Make(Path.Combine("2026", "10", "03"), "20261003_080000_000.png");
+        Make(Path.Combine("2026", "10", "02"), "renamed.png", new DateTime(2026, 10, 2, 23, 59, 0));
+
+        var range = CaptureDateIndex.GetCaptures(root, new DateOnly(2026, 10, 2), new DateOnly(2026, 10, 5), extensions);
+        AssertTrue(range.Select(item => item.File.FileName).SequenceEqual(
+                ["20261005_183000_500.png", "20261005_090000_000.png", "20261004_120000_000.png", "20261003_080000_000.png", "renamed.png"]),
+            "captures should be newest first: " + string.Join(", ", range.Select(item => item.File.FileName)));
+        AssertTrue(range[^1].CaptureTime == new DateTime(2026, 10, 2, 23, 59, 0), "an unparsable name should fall back to the write time");
+
+        var single = CaptureDateIndex.GetCaptures(root, new DateOnly(2026, 10, 4), new DateOnly(2026, 10, 4), extensions);
+        AssertIntEqual(1, single.Count, "single-day range count");
+        AssertIntEqual(0, CaptureDateIndex.GetCaptures(root, new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 30), extensions).Count, "empty range count");
+    }
+    finally
+    {
+        Directory.Delete(root, recursive: true);
+    }
+}
+
+static void GetImages_DoesNotRecursivelyScanCaptureSubfolders()
+{
+    var folder = Path.Combine(CaptureFileIndex.RootDirectory, $"MiniCapture.Tests.{Guid.NewGuid():N}");
+    Directory.CreateDirectory(folder);
+
+    try
+    {
+        var childFolder = Directory.CreateDirectory(Path.Combine(folder, "child")).FullName;
+        var directPath = Path.Combine(folder, "direct.png");
+        var nestedPath = Path.Combine(childFolder, "nested.png");
+        File.WriteAllBytes(directPath, [1]);
+        File.WriteAllBytes(nestedPath, [2]);
+
+        var images = CaptureFileIndex.GetImages(folder);
+
+        AssertIntEqual(1, images.Count, "capture-folder direct image count");
+        AssertTrue(PathsEqual(images[0].Path, directPath), "capture-folder child images should not be indexed");
+        AssertTrue(images.All(image => !PathsEqual(image.Path, nestedPath)), "capture-folder child folders should not be scanned recursively");
+    }
+    finally
+    {
+        Directory.Delete(folder, recursive: true);
+    }
+}
+
 
 static void OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder()
 {
