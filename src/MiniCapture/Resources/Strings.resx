@@ -562,4 +562,16 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Date_DayAutomation" xml:space="preserve"><value>{0}, {1}개</value></data>
   <data name="Viewer_Date_ListName" xml:space="preserve"><value>날짜별 캡처 목록</value></data>
   <data name="Viewer_Date_PresetGroup" xml:space="preserve"><value>기간 바로 선택</value></data>
+  <data name="Viewer_Search_Name" xml:space="preserve"><value>캡처 검색</value></data>
+  <data name="Viewer_Search_Hint" xml:space="preserve"><value>검색 (파일 이름·날짜)</value></data>
+  <data name="Viewer_Search_Clear" xml:space="preserve"><value>검색어 지우기</value></data>
+  <data name="Viewer_Search_ScopeRoot" xml:space="preserve"><value>캡처 전체</value></data>
+  <data name="Viewer_Search_ScopeFolder" xml:space="preserve"><value>현재 폴더</value></data>
+  <data name="Viewer_Search_ScopeRootTip" xml:space="preserve"><value>캡처 폴더 전체에서 검색</value></data>
+  <data name="Viewer_Search_ScopeFolderTip" xml:space="preserve"><value>선택한 폴더와 하위 폴더에서 검색</value></data>
+  <data name="Viewer_Search_Searching" xml:space="preserve"><value>검색 중...</value></data>
+  <data name="Viewer_Search_Summary" xml:space="preserve"><value>{0}개 찾음</value></data>
+  <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>{0}개 이상 찾음 (일부만 표시)</value></data>
+  <data name="Viewer_Search_Empty" xml:space="preserve"><value>찾는 캡처가 없습니다.</value></data>
+  <data name="Viewer_Search_ListName" xml:space="preserve"><value>검색 결과</value></data>
 </root>

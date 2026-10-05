@@ -256,7 +256,7 @@ public static class CaptureFileIndex
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static IEnumerable<FileInfo> EnumerateImageFiles(
+    internal static IEnumerable<FileInfo> EnumerateImageFiles(
         string folder,
         bool recursive,
         IReadOnlySet<string> imageExtensions)

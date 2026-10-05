@@ -1156,6 +1156,7 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="42" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="42" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
@@ -1194,7 +1195,76 @@
                         </Grid>
                     </Border>
 
-                    <DockPanel Grid.Row="1"
+                    <Border Grid.Row="1"
+                            Margin="10,0,10,2"
+                            Padding="6,2"
+                            Background="{StaticResource ViewerToolbarBackgroundBrush}"
+                            BorderBrush="{StaticResource ViewerMutedBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid>
+                                <TextBox x:Name="SearchBox"
+                                         Height="26"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         AutomationProperties.AutomationId="CaptureSearchBox"
+                                         AutomationProperties.Name="{x:Static res:Strings.Viewer_Search_Name}"
+                                         FontSize="12"
+                                         Foreground="{StaticResource ViewerTextBrush}"
+                                         PreviewKeyDown="OnSearchBoxPreviewKeyDown"
+                                         TextChanged="OnSearchTextChanged"
+                                         VerticalContentAlignment="Center" />
+                                <TextBlock x:Name="SearchHint"
+                                           Margin="4,0,0,0"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           Foreground="{StaticResource ViewerDimTextBrush}"
+                                           IsHitTestVisible="False"
+                                           Text="{x:Static res:Strings.Viewer_Search_Hint}" />
+                            </Grid>
+                            <Button x:Name="SearchClearButton"
+                                    Grid.Column="1"
+                                    Width="24"
+                                    Height="24"
+                                    MinWidth="24"
+                                    Padding="0"
+                                    AutomationProperties.AutomationId="CaptureSearchClearButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Search_Clear}"
+                                    Click="OnSearchClearClick"
+                                    Content="&#xE711;"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    Style="{StaticResource ViewButtonStyle}"
+                                    ToolTip="{x:Static res:Strings.Viewer_Search_Clear}"
+                                    Visibility="Collapsed" />
+                            <StackPanel Grid.Column="2"
+                                        Margin="6,0,0,0"
+                                        Orientation="Horizontal">
+                                <Button x:Name="SearchScopeRootButton"
+                                        AutomationProperties.AutomationId="CaptureSearchScopeRoot"
+                                        Click="OnSearchScopeClick"
+                                        Content="{x:Static res:Strings.Viewer_Search_ScopeRoot}"
+                                        Style="{StaticResource ViewButtonStyle}"
+                                        Tag="Root"
+                                        ToolTip="{x:Static res:Strings.Viewer_Search_ScopeRootTip}" />
+                                <Button x:Name="SearchScopeFolderButton"
+                                        Margin="0"
+                                        AutomationProperties.AutomationId="CaptureSearchScopeFolder"
+                                        Click="OnSearchScopeClick"
+                                        Content="{x:Static res:Strings.Viewer_Search_ScopeFolder}"
+                                        Style="{StaticResource ViewButtonStyle}"
+                                        Tag="Folder"
+                                        ToolTip="{x:Static res:Strings.Viewer_Search_ScopeFolderTip}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <DockPanel Grid.Row="2"
                                Margin="10,4">
                         <StackPanel x:Name="ModeToggle"
                                     DockPanel.Dock="Left"
@@ -1253,7 +1323,7 @@
                     </DockPanel>
 
                     <ListView x:Name="FileList"
-                              Grid.Row="2"
+                              Grid.Row="3"
                               AutomationProperties.AutomationId="CaptureFileList"
                               BorderThickness="0"
                               Background="{StaticResource ViewerPanelRaisedBrush}"
@@ -1267,7 +1337,7 @@
                               VirtualizingPanel.VirtualizationMode="Recycling" />
 
                     <Grid x:Name="DatePanel"
-                          Grid.Row="2"
+                          Grid.Row="3"
                           Background="{StaticResource ViewerPanelRaisedBrush}"
                           Visibility="Collapsed">
                         <Grid.Resources>
@@ -1445,8 +1515,67 @@
                         </Grid>
                     </Grid>
 
+                    <Grid x:Name="SearchPanel"
+                          Grid.Row="3"
+                          Background="{StaticResource ViewerPanelRaisedBrush}"
+                          Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="SearchSummaryText"
+                                   Margin="10,4,10,2"
+                                   FontSize="12"
+                                   Foreground="{StaticResource ViewerDimTextBrush}" />
+                        <ListView x:Name="SearchList"
+                                  Grid.Row="1"
+                                  AutomationProperties.AutomationId="CaptureSearchList"
+                                  AutomationProperties.Name="{x:Static res:Strings.Viewer_Search_ListName}"
+                                  Background="{StaticResource ViewerPanelRaisedBrush}"
+                                  BorderThickness="0"
+                                  Foreground="{StaticResource ViewerTextBrush}"
+                                  ItemContainerStyle="{StaticResource ExplorerListItemStyle}"
+                                  ScrollViewer.CanContentScroll="True"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  SelectionChanged="OnSearchListSelectionChanged"
+                                  VirtualizingPanel.IsVirtualizing="True"
+                                  VirtualizingPanel.VirtualizationMode="Recycling">
+                            <ListView.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:CaptureImageFile}">
+                                    <Grid Margin="4,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Image Width="84"
+                                               Height="52"
+                                               Source="{Binding MediumThumbnail}"
+                                               Stretch="Uniform" />
+                                        <StackPanel Grid.Column="1"
+                                                    Margin="10,0,0,0"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock FontSize="12"
+                                                       Foreground="{StaticResource ViewerTextBrush}"
+                                                       Text="{Binding FileName}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11"
+                                                       Foreground="{StaticResource ViewerMutedTextBrush}"
+                                                       Text="{Binding ModifiedText}" />
+                                            <TextBlock FontSize="11"
+                                                       Foreground="{StaticResource ViewerDimTextBrush}"
+                                                       Text="{Binding FolderPath}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding FolderPath}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Grid>
+
                     <Border x:Name="CropPanel"
-                            Grid.Row="3"
+                            Grid.Row="4"
                             Margin="10,8,10,10"
                             Padding="10"
                             AutomationProperties.AutomationId="ViewerCropPanel"

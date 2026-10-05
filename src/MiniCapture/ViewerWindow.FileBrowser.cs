@@ -159,6 +159,7 @@ public partial class ViewerWindow
         AddressText.Text = folderPath;
         FolderTreeScopeText.Text = CaptureFileIndex.IsUnderRoot(folderPath) ? Strings.Folder_CaptureRoot : Strings.Viewer_FullPath;
         UpdateDateModeUi();
+        OnFolderChangedForSearch();
 
         var switchedToDetailsForLargeFolder = RequiresDetailsView(_activeFolderFileCount) &&
             _viewMode != ExplorerViewMode.Details;
@@ -482,6 +483,12 @@ public partial class ViewerWindow
 
     private void MoveSelection(int offset)
     {
+        if (SearchActive)
+        {
+            MoveSearchSelection(offset);
+            return;
+        }
+
         if (IsDateModeActive)
         {
             MoveDateSelection(offset);

@@ -22,6 +22,8 @@ var tests = new (string Name, Action Run)[]
     ("CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback", CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback),
     ("CaptureDateView_ResolvesPresetRanges", CaptureDateView_ResolvesPresetRanges),
     ("CaptureDateView_BuildsDayAndHourHeadersWithCounts", CaptureDateView_BuildsDayAndHourHeadersWithCounts),
+    ("CaptureSearch_MatchesNameAndTimeWordsTogether", CaptureSearch_MatchesNameAndTimeWordsTogether),
+    ("CaptureSearch_FindsRecursivelyNewestFirstAndHonoursLimitsAndCancel", CaptureSearch_FindsRecursivelyNewestFirstAndHonoursLimitsAndCancel),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
@@ -512,6 +514,85 @@ static void CaptureDateView_BuildsDayAndHourHeadersWithCounts()
     finally
     {
         Directory.Delete(folder, recursive: true);
+    }
+}
+
+static void CaptureSearch_MatchesNameAndTimeWordsTogether()
+{
+    var time = new DateTime(2026, 10, 5, 20, 11, 57, 432);
+    string[] Words(string query) => CaptureSearch.ParseWords(query);
+
+    AssertTrue(CaptureSearch.Matches("20261005_201157_432.png", time, Words("2011")), "digits in the file name match");
+    AssertTrue(CaptureSearch.Matches("20261005_201157_432_window.png", time, Words("WINDOW")), "name match ignores case");
+    AssertTrue(CaptureSearch.Matches("20261005_201157_432.png", time, Words("2026-10-05")), "formatted date matches the capture time");
+    AssertTrue(CaptureSearch.Matches("20261005_201157_432.png", time, Words("10-05 20:11")), "date and time words match together");
+    AssertTrue(CaptureSearch.Matches("20261005_201157_432.png", time, Words("10/05")), "slash separated date matches by digits");
+    AssertTrue(CaptureSearch.Matches("renamed.png", time, Words("2026-10-05")), "a renamed file still matches by its time");
+    AssertTrue(!CaptureSearch.Matches("20261005_201157_432.png", time, Words("2011 window")), "every word must match");
+    AssertTrue(!CaptureSearch.Matches("20261005_201157_432.png", time, Words("2026-10-06")), "another date does not match");
+    AssertTrue(!CaptureSearch.Matches("20261005_201157_432.png", time, Words("   ")), "blank query matches nothing");
+    AssertIntEqual(2, Words(" a  A b ").Length, "duplicate words collapse ignoring case");
+}
+
+static void CaptureSearch_FindsRecursivelyNewestFirstAndHonoursLimitsAndCancel()
+{
+    var root = CreateTemporaryFolder();
+    try
+    {
+        var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png" };
+        void Touch(string relativeFolder, string name)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(root, relativeFolder)).FullName;
+            File.WriteAllBytes(Path.Combine(folder, name), [1]);
+        }
+
+        Touch(Path.Combine("2026", "10", "05"), "20261005_201157_432.png");
+        Touch(Path.Combine("2026", "10", "05"), "20261005_090000_000.png");
+        Touch(Path.Combine("2026", "10", "04"), "20261004_201100_000.png");
+        Touch(Path.Combine("2026", "10", "04"), "20261004_201100_000.txt");
+        Touch("other", "notes_2011.png");
+        // No capture time in the name: its write time is the fallback, so pin it to an old date.
+        File.SetLastWriteTime(Path.Combine(root, "other", "notes_2011.png"), new DateTime(2020, 1, 1));
+
+        var found = CaptureSearch.Find(root, "2011", extensions, CancellationToken.None);
+        AssertTrue(found.Files.Select(file => file.FileName).SequenceEqual(
+                ["20261005_201157_432.png", "20261004_201100_000.png", "notes_2011.png"]),
+            "recursive hits newest first expected: " + string.Join(", ", found.Files.Select(file => file.FileName)));
+        AssertTrue(!found.Files.Any(file => file.FileName.EndsWith(".txt")), "non-image files are skipped");
+        AssertTrue(!found.Truncated, "a small result is not truncated");
+
+        var oneFolder = CaptureSearch.Find(Path.Combine(root, "2026", "10", "04"), "2011", extensions, CancellationToken.None);
+        AssertIntEqual(1, oneFolder.Files.Count, "search limited to one folder");
+        AssertIntEqual(0, CaptureSearch.Find(root, "no-such-word", extensions, CancellationToken.None).Files.Count, "no hits");
+        AssertIntEqual(0, CaptureSearch.Find(Path.Combine(root, "missing"), "2011", extensions, CancellationToken.None).Files.Count, "missing folder");
+
+        var many = Directory.CreateDirectory(Path.Combine(root, "many")).FullName;
+        for (var i = 0; i < CaptureSearch.MaxResults + 2; i++)
+        {
+            File.WriteAllBytes(Path.Combine(many, $"bulk_{i:0000}.png"), [1]);
+        }
+
+        var limited = CaptureSearch.Find(many, "bulk", extensions, CancellationToken.None);
+        AssertIntEqual(CaptureSearch.MaxResults, limited.Files.Count, "result cap");
+        AssertTrue(limited.Truncated, "hitting the cap should be reported");
+
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        var threw = false;
+        try
+        {
+            CaptureSearch.Find(many, "bulk", extensions, cancelled.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            threw = true;
+        }
+
+        AssertTrue(threw, "a cancelled token should stop the search");
+    }
+    finally
+    {
+        Directory.Delete(root, recursive: true);
     }
 }
 

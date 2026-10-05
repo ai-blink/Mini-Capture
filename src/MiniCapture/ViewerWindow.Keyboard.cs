@@ -37,6 +37,13 @@ public partial class ViewerWindow
         var control = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift;
 
+        if (control && key == Key.F)
+        {
+            FocusSearchBox();
+            e.Handled = true;
+            return;
+        }
+
         if (IsTextInputFocused())
         {
             if (key == Key.Escape && IsEditingAnnotationText())

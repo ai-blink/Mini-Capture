@@ -516,4 +516,16 @@
   <data name="Viewer_Date_DayAutomation" xml:space="preserve"><value>{0}，{1} 张</value></data>
   <data name="Viewer_Date_ListName" xml:space="preserve"><value>按日期的截图列表</value></data>
   <data name="Viewer_Date_PresetGroup" xml:space="preserve"><value>快速选择时间段</value></data>
+  <data name="Viewer_Search_Name" xml:space="preserve"><value>搜索截图</value></data>
+  <data name="Viewer_Search_Hint" xml:space="preserve"><value>搜索(文件名或日期)</value></data>
+  <data name="Viewer_Search_Clear" xml:space="preserve"><value>清除搜索</value></data>
+  <data name="Viewer_Search_ScopeRoot" xml:space="preserve"><value>全部截图</value></data>
+  <data name="Viewer_Search_ScopeFolder" xml:space="preserve"><value>当前文件夹</value></data>
+  <data name="Viewer_Search_ScopeRootTip" xml:space="preserve"><value>在整个截图文件夹中搜索</value></data>
+  <data name="Viewer_Search_ScopeFolderTip" xml:space="preserve"><value>在所选文件夹及其子文件夹中搜索</value></data>
+  <data name="Viewer_Search_Searching" xml:space="preserve"><value>搜索中...</value></data>
+  <data name="Viewer_Search_Summary" xml:space="preserve"><value>找到 {0} 个</value></data>
+  <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>找到 {0}+ 个(仅显示部分)</value></data>
+  <data name="Viewer_Search_Empty" xml:space="preserve"><value>没有匹配的截图。</value></data>
+  <data name="Viewer_Search_ListName" xml:space="preserve"><value>搜索结果</value></data>
 </root>

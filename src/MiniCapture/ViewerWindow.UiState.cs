@@ -33,6 +33,12 @@ public partial class ViewerWindow
 {
     private void UpdateNavigationButtons()
     {
+        if (SearchActive)
+        {
+            UpdateSearchNavigationButtons();
+            return;
+        }
+
         if (IsDateModeActive)
         {
             UpdateDateNavigationButtons();

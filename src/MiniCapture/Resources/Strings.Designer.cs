@@ -499,4 +499,17 @@ public static class Strings
     public static string Viewer_Date_DayAutomation => Get(nameof(Viewer_Date_DayAutomation));
     public static string Viewer_Date_ListName => Get(nameof(Viewer_Date_ListName));
     public static string Viewer_Date_PresetGroup => Get(nameof(Viewer_Date_PresetGroup));
+
+    public static string Viewer_Search_Name => Get(nameof(Viewer_Search_Name));
+    public static string Viewer_Search_Hint => Get(nameof(Viewer_Search_Hint));
+    public static string Viewer_Search_Clear => Get(nameof(Viewer_Search_Clear));
+    public static string Viewer_Search_ScopeRoot => Get(nameof(Viewer_Search_ScopeRoot));
+    public static string Viewer_Search_ScopeFolder => Get(nameof(Viewer_Search_ScopeFolder));
+    public static string Viewer_Search_ScopeRootTip => Get(nameof(Viewer_Search_ScopeRootTip));
+    public static string Viewer_Search_ScopeFolderTip => Get(nameof(Viewer_Search_ScopeFolderTip));
+    public static string Viewer_Search_Searching => Get(nameof(Viewer_Search_Searching));
+    public static string Viewer_Search_Summary => Get(nameof(Viewer_Search_Summary));
+    public static string Viewer_Search_SummaryLimited => Get(nameof(Viewer_Search_SummaryLimited));
+    public static string Viewer_Search_Empty => Get(nameof(Viewer_Search_Empty));
+    public static string Viewer_Search_ListName => Get(nameof(Viewer_Search_ListName));
 }

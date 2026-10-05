@@ -82,6 +82,7 @@ public partial class ViewerWindow
             _dateViewShown = false;
         }
 
+        ApplySearchVisibility();
         UpdateNavigationButtons();
     }
 

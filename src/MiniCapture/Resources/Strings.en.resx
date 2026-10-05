@@ -516,4 +516,16 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Date_DayAutomation" xml:space="preserve"><value>{0}, {1} captures</value></data>
   <data name="Viewer_Date_ListName" xml:space="preserve"><value>Captures by date</value></data>
   <data name="Viewer_Date_PresetGroup" xml:space="preserve"><value>Quick range</value></data>
+  <data name="Viewer_Search_Name" xml:space="preserve"><value>Search captures</value></data>
+  <data name="Viewer_Search_Hint" xml:space="preserve"><value>Search (file name or date)</value></data>
+  <data name="Viewer_Search_Clear" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Viewer_Search_ScopeRoot" xml:space="preserve"><value>All captures</value></data>
+  <data name="Viewer_Search_ScopeFolder" xml:space="preserve"><value>This folder</value></data>
+  <data name="Viewer_Search_ScopeRootTip" xml:space="preserve"><value>Search the whole capture folder</value></data>
+  <data name="Viewer_Search_ScopeFolderTip" xml:space="preserve"><value>Search the selected folder and its subfolders</value></data>
+  <data name="Viewer_Search_Searching" xml:space="preserve"><value>Searching...</value></data>
+  <data name="Viewer_Search_Summary" xml:space="preserve"><value>{0} found</value></data>
+  <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>{0}+ found (showing part)</value></data>
+  <data name="Viewer_Search_Empty" xml:space="preserve"><value>No matching captures.</value></data>
+  <data name="Viewer_Search_ListName" xml:space="preserve"><value>Search results</value></data>
 </root>

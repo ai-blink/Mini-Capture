@@ -516,4 +516,16 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Date_DayAutomation" xml:space="preserve"><value>{0}、{1} 枚</value></data>
   <data name="Viewer_Date_ListName" xml:space="preserve"><value>日付別キャプチャ一覧</value></data>
   <data name="Viewer_Date_PresetGroup" xml:space="preserve"><value>期間をすばやく選択</value></data>
+  <data name="Viewer_Search_Name" xml:space="preserve"><value>キャプチャを検索</value></data>
+  <data name="Viewer_Search_Hint" xml:space="preserve"><value>検索 (ファイル名・日付)</value></data>
+  <data name="Viewer_Search_Clear" xml:space="preserve"><value>検索をクリア</value></data>
+  <data name="Viewer_Search_ScopeRoot" xml:space="preserve"><value>キャプチャ全体</value></data>
+  <data name="Viewer_Search_ScopeFolder" xml:space="preserve"><value>このフォルダー</value></data>
+  <data name="Viewer_Search_ScopeRootTip" xml:space="preserve"><value>キャプチャフォルダー全体を検索</value></data>
+  <data name="Viewer_Search_ScopeFolderTip" xml:space="preserve"><value>選択したフォルダーとサブフォルダーを検索</value></data>
+  <data name="Viewer_Search_Searching" xml:space="preserve"><value>検索中...</value></data>
+  <data name="Viewer_Search_Summary" xml:space="preserve"><value>{0} 件見つかりました</value></data>
+  <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>{0} 件以上 (一部のみ表示)</value></data>
+  <data name="Viewer_Search_Empty" xml:space="preserve"><value>一致するキャプチャはありません。</value></data>
+  <data name="Viewer_Search_ListName" xml:space="preserve"><value>検索結果</value></data>
 </root>
