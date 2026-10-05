@@ -78,7 +78,8 @@
 - Plan C: 단계별 1커밋 → 해당 커밋 revert.
 
 ## 11. 확인이 필요한 가정 (구현 전 먼저 검증)
-- **WPF `Calendar`의 날짜 칸에 날짜별 개수를 넣을 수 있는가**(`CalendarDayButton` 스타일/템플릿 + 변환기). 안 되면 UI Automation을 보존하는 커스텀 격자로 대체하되 접근성 항목을 직접 구현. → S2 착수 전 **헤드리스 하네스로 작은 프로토타입** 확인.
+- ✅ **확인됨(2026-10-05 프로토타입)**: 기본 WPF `Calendar`의 컨트롤 템플릿을 교체하지 않고 `CalendarDayButtonStyle`의 `ContentTemplate`(날짜 + 개수)와 `AutomationProperties.Name`(예: "10월 5일, 127개")만 얹어 개수 표시와 접근성 이름이 된다. `CalendarAutomationPeer`의 Selection/Table/ItemContainer 패턴 유지, 오늘/선택/비활성(`IsToday`/`IsSelected`/`IsInactive`) 상태가 그대로 살아 있다. 날짜 칸이 개수 유무로 들쭉날쭉해지는 것은 `MinWidth/MinHeight`와 개수 칸 고정 높이로 해결.
+  - **S2에서 남은 위험**: ① 오늘 칸이 시스템 기본 회색 채움 + 흰 글자라 대비가 낮다 → 라이트/다크 테마 리소스로 색 조정 필요(템플릿 교체 없이 가능한지 확인). ② 캡처 없는 날을 선택·포커스에서 어떻게 제외할지(`BlackoutDates` 등) 미확인. ③ 키보드 이동·Shift 범위 선택·Narrator 읽기는 템플릿을 안 바꿨으니 기본 동작일 것이나 **실측 전**. ④ Calendar 내부 크기는 자동이라 폭 맞춤은 `MinWidth/Height`나 `Viewbox`로.
 - 리서치 보고서의 제품 동작 주장(ShareX SQLite 전환, OneDrive 날짜 오버레이 등)은 원문 미확인. 설계 근거로는 참고만 하고 채택 항목은 직접 확인.
 - 시간대 머리글로 목록이 그룹 구조가 되므로 **행 단위로 평탄화한 가상화 목록**이 필요한지 확인(S2).
 - 씨앗 채우기의 안티앨리어싱 테두리(글자·선 주변): 허용치로 충분한지, "채운 영역 1px 확장" 옵션이 필요한지 실이미지로 측정(S3).
