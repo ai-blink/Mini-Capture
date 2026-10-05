@@ -63,6 +63,15 @@ public sealed class MiniCaptureSettings
 
     public double? ViewerFileListWidth { get; set; }
 
+    // Date view of the capture folder: remembered across folder changes and restarts.
+    public bool? ViewerDateModeActive { get; set; }
+
+    public string? ViewerDatePreset { get; set; }
+
+    public DateTime? ViewerDateStart { get; set; }
+
+    public DateTime? ViewerDateEnd { get; set; }
+
     public List<ViewerImageViewState> ViewerImageStates { get; set; } = [];
 
     public MiniCaptureSettings Clone() =>
@@ -99,6 +108,10 @@ public sealed class MiniCaptureSettings
             ViewerExplorerViewMode = ViewerExplorerViewMode,
             ViewerFolderTreeWidth = ViewerFolderTreeWidth,
             ViewerFileListWidth = ViewerFileListWidth,
+            ViewerDateModeActive = ViewerDateModeActive,
+            ViewerDatePreset = ViewerDatePreset,
+            ViewerDateStart = ViewerDateStart,
+            ViewerDateEnd = ViewerDateEnd,
             ViewerImageStates = ViewerImageStates
                 .Select(state => state.Clone())
                 .ToList()

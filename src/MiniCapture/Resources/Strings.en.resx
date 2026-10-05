@@ -497,4 +497,23 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Follow system</value></data>
   <data name="Settings_Theme_RestartPromptBody" xml:space="preserve"><value>Mini Capture must restart to change the theme. Restart now?</value></data>
+  <data name="Viewer_Mode_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Viewer_Mode_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Viewer_Mode_FilesTip" xml:space="preserve"><value>Show the folder's files</value></data>
+  <data name="Viewer_Mode_DateTip" xml:space="preserve"><value>Browse captures by date (MiniCapture folder)</value></data>
+  <data name="Viewer_Date_Basis" xml:space="preserve"><value>Basis: capture time</value></data>
+  <data name="Viewer_Date_Last7" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Viewer_Date_Last30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Viewer_Date_ThisMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="Viewer_Date_All" xml:space="preserve"><value>All</value></data>
+  <data name="Viewer_Date_Start" xml:space="preserve"><value>From</value></data>
+  <data name="Viewer_Date_End" xml:space="preserve"><value>To</value></data>
+  <data name="Viewer_Date_Summary" xml:space="preserve"><value>{0} · {1} captures · {2} days</value></data>
+  <data name="Viewer_Date_DayHeader" xml:space="preserve"><value>{0} · {1} captures</value></data>
+  <data name="Viewer_Date_HourHeader" xml:space="preserve"><value>{0}:00 · {1} captures</value></data>
+  <data name="Viewer_Date_Empty" xml:space="preserve"><value>No captures in the selected range.</value></data>
+  <data name="Viewer_Date_CalendarName" xml:space="preserve"><value>Capture date calendar</value></data>
+  <data name="Viewer_Date_DayAutomation" xml:space="preserve"><value>{0}, {1} captures</value></data>
+  <data name="Viewer_Date_ListName" xml:space="preserve"><value>Captures by date</value></data>
+  <data name="Viewer_Date_PresetGroup" xml:space="preserve"><value>Quick range</value></data>
 </root>

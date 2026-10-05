@@ -33,6 +33,12 @@ public partial class ViewerWindow
 {
     private void UpdateNavigationButtons()
     {
+        if (IsDateModeActive)
+        {
+            UpdateDateNavigationButtons();
+            return;
+        }
+
         var index = FileList.SelectedIndex;
         PreviousButton.IsEnabled = index > 0;
         NextButton.IsEnabled = index >= 0 && index < _files.Count - 1;
@@ -47,7 +53,7 @@ public partial class ViewerWindow
         UpdateStatusMetadata(position);
     }
 
-    private void UpdateStatusMetadata(int position = 0)
+    private void UpdateStatusMetadata(int position = 0, int? total = null)
     {
         if (_currentFile is null || _editableImage is null)
         {
@@ -61,8 +67,9 @@ public partial class ViewerWindow
             format = "IMG";
         }
 
-        var positionText = position > 0 && _files.Count > 0
-            ? $" | {position}/{_files.Count}"
+        var totalCount = total ?? _files.Count;
+        var positionText = position > 0 && totalCount > 0
+            ? $" | {position}/{totalCount}"
             : string.Empty;
         StatusMetaText.Text = $"{_editableImage.PixelWidth:0}x{_editableImage.PixelHeight:0} | {format} | {_currentFile.SizeText}{positionText}";
     }

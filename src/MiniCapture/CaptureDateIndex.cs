@@ -35,6 +35,22 @@ internal static class CaptureDateIndex
         return true;
     }
 
+    /// <summary>Number of image files per day over every capture folder; days without images are absent.</summary>
+    public static Dictionary<DateOnly, int> GetAllDayCounts(string root, IReadOnlySet<string> imageExtensions)
+    {
+        var counts = new Dictionary<DateOnly, int>();
+        foreach (var (date, path) in EnumerateDayFolders(root))
+        {
+            var count = CountImages(path, imageExtensions);
+            if (count > 0)
+            {
+                counts[date] = count;
+            }
+        }
+
+        return counts;
+    }
+
     /// <summary>Number of image files per day for one month; days without images are absent.</summary>
     public static Dictionary<DateOnly, int> GetDayCounts(
         string root,

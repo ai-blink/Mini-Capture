@@ -20,6 +20,8 @@ var tests = new (string Name, Action Run)[]
     ("CaptureDateIndex_ParsesCaptureTimeFromFileName", CaptureDateIndex_ParsesCaptureTimeFromFileName),
     ("CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders", CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders),
     ("CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback", CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback),
+    ("CaptureDateView_ResolvesPresetRanges", CaptureDateView_ResolvesPresetRanges),
+    ("CaptureDateView_BuildsDayAndHourHeadersWithCounts", CaptureDateView_BuildsDayAndHourHeadersWithCounts),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
@@ -398,6 +400,10 @@ static void CaptureDateIndex_CountsImagesPerDayAndIgnoresStrayFolders()
         AssertIntEqual(3, october[new DateOnly(2026, 10, 5)], "images on 10/05 (case-insensitive extension, txt ignored)");
         AssertIntEqual(1, october[new DateOnly(2026, 10, 2)], "images on 10/02");
         AssertIntEqual(1, CaptureDateIndex.GetDayCounts(root, 2026, 11, extensions).Count, "November day count");
+        var allDays = CaptureDateIndex.GetAllDayCounts(root, extensions);
+        AssertIntEqual(3, allDays.Count, "days with images across all months");
+        AssertIntEqual(3, allDays[new DateOnly(2026, 10, 5)], "all-days count for 10/05");
+        AssertIntEqual(1, allDays[new DateOnly(2026, 11, 1)], "all-days count for 11/01");
         AssertIntEqual(0, CaptureDateIndex.GetDayCounts(root, 2025, 10, extensions).Count, "month without folders");
 
         var months = CaptureDateIndex.GetMonthsWithFolders(root);
@@ -447,6 +453,65 @@ static void CaptureDateIndex_ListsRangeNewestFirstWithWriteTimeFallback()
     finally
     {
         Directory.Delete(root, recursive: true);
+    }
+}
+
+static void CaptureDateView_ResolvesPresetRanges()
+{
+    var today = new DateOnly(2026, 10, 5);
+    var first = new DateOnly(2026, 7, 2);
+
+    AssertTrue(CaptureDateView.ResolveRange(DateRangePreset.Today, today, first) == (today, today), "today range");
+    AssertTrue(CaptureDateView.ResolveRange(DateRangePreset.Last7Days, today, first) == (new DateOnly(2026, 9, 29), today), "last 7 days include today");
+    AssertTrue(CaptureDateView.ResolveRange(DateRangePreset.Last30Days, today, first) == (new DateOnly(2026, 9, 6), today), "last 30 days include today");
+    AssertTrue(CaptureDateView.ResolveRange(DateRangePreset.ThisMonth, today, first) == (new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31)), "this month spans the whole month");
+    AssertTrue(CaptureDateView.ResolveRange(DateRangePreset.All, today, first) == (first, today), "all starts at the first capture day");
+    AssertTrue(CaptureDateView.ResolveRange(DateRangePreset.All, today, null) == (today, today), "all without captures falls back to today");
+    AssertTrue(CaptureDateView.ResolveRange(DateRangePreset.All, today, today.AddDays(3)) == (today, today), "a first day in the future must not invert the range");
+
+    AssertTrue(CaptureDateView.TryParsePreset("Last7Days", out var parsed) && parsed == DateRangePreset.Last7Days, "known preset name parses");
+    AssertTrue(!CaptureDateView.TryParsePreset("last7days", out _), "preset names are case sensitive");
+    AssertTrue(!CaptureDateView.TryParsePreset("99", out _), "a numeric value outside the enum is rejected");
+    AssertTrue(!CaptureDateView.TryParsePreset(null, out _), "null preset is rejected");
+}
+
+static void CaptureDateView_BuildsDayAndHourHeadersWithCounts()
+{
+    var folder = CreateTemporaryFolder();
+    try
+    {
+        DatedCapture Make(string name, DateTime time)
+        {
+            var path = Path.Combine(folder, name);
+            File.WriteAllBytes(path, [1]);
+            return new DatedCapture(new CaptureImageFile(new FileInfo(path)), time);
+        }
+
+        var captures = new List<DatedCapture>
+        {
+            Make("a.png", new DateTime(2026, 10, 5, 20, 11, 0)),
+            Make("b.png", new DateTime(2026, 10, 5, 20, 5, 0)),
+            Make("c.png", new DateTime(2026, 10, 5, 9, 30, 0)),
+            Make("d.png", new DateTime(2026, 10, 4, 12, 0, 0))
+        };
+
+        var rows = CaptureDateView.BuildRows(captures, "{0} · {1}", "{0}:00 · {1}", System.Globalization.CultureInfo.InvariantCulture);
+        AssertTrue(rows.Select(row => row.Kind).SequenceEqual(
+                [DateRowKind.DayHeader, DateRowKind.HourHeader, DateRowKind.Capture, DateRowKind.Capture,
+                 DateRowKind.HourHeader, DateRowKind.Capture, DateRowKind.DayHeader, DateRowKind.HourHeader, DateRowKind.Capture]),
+            "row order should be day, hour, captures per group: " + string.Join(",", rows.Select(row => row.Kind)));
+        AssertTrue(rows[0].Text.StartsWith("2026-10-05") && rows[0].Text.EndsWith("· 3"), "first day header should count 3: " + rows[0].Text);
+        AssertTrue(rows[1].Text == "20:00 · 2", "hour header should count 2: " + rows[1].Text);
+        AssertTrue(rows[4].Text == "09:00 · 1", "second hour header should count 1: " + rows[4].Text);
+        AssertTrue(rows[6].Text.StartsWith("2026-10-04") && rows[6].Text.EndsWith("· 1"), "second day header should count 1: " + rows[6].Text);
+        AssertTrue(rows.Where(row => row.IsHeader).All(row => row.File is null) && rows.Where(row => !row.IsHeader).All(row => row.File is not null),
+            "only capture rows carry a file");
+        AssertTrue(CaptureDateView.BuildRows([], "{0} · {1}", "{0}:00 · {1}", System.Globalization.CultureInfo.InvariantCulture).Count == 0,
+            "no captures should give no rows");
+    }
+    finally
+    {
+        Directory.Delete(folder, recursive: true);
     }
 }
 

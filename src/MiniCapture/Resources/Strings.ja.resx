@@ -497,4 +497,23 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Theme_Dark" xml:space="preserve"><value>ダーク</value></data>
   <data name="Theme_System" xml:space="preserve"><value>システム設定に従う</value></data>
   <data name="Settings_Theme_RestartPromptBody" xml:space="preserve"><value>テーマを変更するには Mini Capture を再起動する必要があります。今すぐ再起動しますか?</value></data>
+  <data name="Viewer_Mode_Files" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Viewer_Mode_Date" xml:space="preserve"><value>日付</value></data>
+  <data name="Viewer_Mode_FilesTip" xml:space="preserve"><value>フォルダーのファイル一覧を表示</value></data>
+  <data name="Viewer_Mode_DateTip" xml:space="preserve"><value>キャプチャ日付で表示 (MiniCapture フォルダー)</value></data>
+  <data name="Viewer_Date_Basis" xml:space="preserve"><value>基準: キャプチャ時刻</value></data>
+  <data name="Viewer_Date_Last7" xml:space="preserve"><value>直近 7 日</value></data>
+  <data name="Viewer_Date_Last30" xml:space="preserve"><value>直近 30 日</value></data>
+  <data name="Viewer_Date_ThisMonth" xml:space="preserve"><value>今月</value></data>
+  <data name="Viewer_Date_All" xml:space="preserve"><value>すべて</value></data>
+  <data name="Viewer_Date_Start" xml:space="preserve"><value>開始</value></data>
+  <data name="Viewer_Date_End" xml:space="preserve"><value>終了</value></data>
+  <data name="Viewer_Date_Summary" xml:space="preserve"><value>{0} · {1} 枚 · {2} 日</value></data>
+  <data name="Viewer_Date_DayHeader" xml:space="preserve"><value>{0} · {1} 枚</value></data>
+  <data name="Viewer_Date_HourHeader" xml:space="preserve"><value>{0} 時 · {1} 枚</value></data>
+  <data name="Viewer_Date_Empty" xml:space="preserve"><value>選択した期間にキャプチャはありません。</value></data>
+  <data name="Viewer_Date_CalendarName" xml:space="preserve"><value>キャプチャ日付カレンダー</value></data>
+  <data name="Viewer_Date_DayAutomation" xml:space="preserve"><value>{0}、{1} 枚</value></data>
+  <data name="Viewer_Date_ListName" xml:space="preserve"><value>日付別キャプチャ一覧</value></data>
+  <data name="Viewer_Date_PresetGroup" xml:space="preserve"><value>期間をすばやく選択</value></data>
 </root>

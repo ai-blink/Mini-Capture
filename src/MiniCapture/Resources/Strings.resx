@@ -543,4 +543,23 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Theme_Dark" xml:space="preserve"><value>다크</value></data>
   <data name="Theme_System" xml:space="preserve"><value>시스템 설정 따르기</value></data>
   <data name="Settings_Theme_RestartPromptBody" xml:space="preserve"><value>테마를 바꾸려면 Mini Capture를 다시 시작해야 합니다. 지금 다시 시작할까요?</value></data>
+  <data name="Viewer_Mode_Files" xml:space="preserve"><value>파일</value></data>
+  <data name="Viewer_Mode_Date" xml:space="preserve"><value>날짜</value></data>
+  <data name="Viewer_Mode_FilesTip" xml:space="preserve"><value>폴더의 파일 목록으로 보기</value></data>
+  <data name="Viewer_Mode_DateTip" xml:space="preserve"><value>캡처 날짜로 보기 (MiniCapture 폴더)</value></data>
+  <data name="Viewer_Date_Basis" xml:space="preserve"><value>기준: 캡처 시각</value></data>
+  <data name="Viewer_Date_Last7" xml:space="preserve"><value>최근 7일</value></data>
+  <data name="Viewer_Date_Last30" xml:space="preserve"><value>최근 30일</value></data>
+  <data name="Viewer_Date_ThisMonth" xml:space="preserve"><value>이번 달</value></data>
+  <data name="Viewer_Date_All" xml:space="preserve"><value>전체</value></data>
+  <data name="Viewer_Date_Start" xml:space="preserve"><value>시작</value></data>
+  <data name="Viewer_Date_End" xml:space="preserve"><value>끝</value></data>
+  <data name="Viewer_Date_Summary" xml:space="preserve"><value>{0} · {1}장 · {2}일</value></data>
+  <data name="Viewer_Date_DayHeader" xml:space="preserve"><value>{0} · {1}장</value></data>
+  <data name="Viewer_Date_HourHeader" xml:space="preserve"><value>{0}시 · {1}장</value></data>
+  <data name="Viewer_Date_Empty" xml:space="preserve"><value>선택한 기간에 캡처가 없습니다.</value></data>
+  <data name="Viewer_Date_CalendarName" xml:space="preserve"><value>캡처 날짜 달력</value></data>
+  <data name="Viewer_Date_DayAutomation" xml:space="preserve"><value>{0}, {1}개</value></data>
+  <data name="Viewer_Date_ListName" xml:space="preserve"><value>날짜별 캡처 목록</value></data>
+  <data name="Viewer_Date_PresetGroup" xml:space="preserve"><value>기간 바로 선택</value></data>
 </root>

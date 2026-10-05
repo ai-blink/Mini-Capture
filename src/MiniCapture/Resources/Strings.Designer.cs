@@ -479,4 +479,24 @@ public static class Strings
     public static string Theme_Dark => Get(nameof(Theme_Dark));
     public static string Theme_System => Get(nameof(Theme_System));
     public static string Settings_Theme_RestartPromptBody => Get(nameof(Settings_Theme_RestartPromptBody));
+
+    public static string Viewer_Mode_Files => Get(nameof(Viewer_Mode_Files));
+    public static string Viewer_Mode_Date => Get(nameof(Viewer_Mode_Date));
+    public static string Viewer_Mode_FilesTip => Get(nameof(Viewer_Mode_FilesTip));
+    public static string Viewer_Mode_DateTip => Get(nameof(Viewer_Mode_DateTip));
+    public static string Viewer_Date_Basis => Get(nameof(Viewer_Date_Basis));
+    public static string Viewer_Date_Last7 => Get(nameof(Viewer_Date_Last7));
+    public static string Viewer_Date_Last30 => Get(nameof(Viewer_Date_Last30));
+    public static string Viewer_Date_ThisMonth => Get(nameof(Viewer_Date_ThisMonth));
+    public static string Viewer_Date_All => Get(nameof(Viewer_Date_All));
+    public static string Viewer_Date_Start => Get(nameof(Viewer_Date_Start));
+    public static string Viewer_Date_End => Get(nameof(Viewer_Date_End));
+    public static string Viewer_Date_Summary => Get(nameof(Viewer_Date_Summary));
+    public static string Viewer_Date_DayHeader => Get(nameof(Viewer_Date_DayHeader));
+    public static string Viewer_Date_HourHeader => Get(nameof(Viewer_Date_HourHeader));
+    public static string Viewer_Date_Empty => Get(nameof(Viewer_Date_Empty));
+    public static string Viewer_Date_CalendarName => Get(nameof(Viewer_Date_CalendarName));
+    public static string Viewer_Date_DayAutomation => Get(nameof(Viewer_Date_DayAutomation));
+    public static string Viewer_Date_ListName => Get(nameof(Viewer_Date_ListName));
+    public static string Viewer_Date_PresetGroup => Get(nameof(Viewer_Date_PresetGroup));
 }

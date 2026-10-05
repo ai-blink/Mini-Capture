@@ -54,6 +54,11 @@ public partial class ViewerWindow
 
     private async void OnRefreshClick(object sender, RoutedEventArgs e)
     {
+        if (IsDateModeActive)
+        {
+            RefreshDateView();
+        }
+
         await RefreshCurrentFolderAsync();
     }
 

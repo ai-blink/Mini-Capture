@@ -389,6 +389,10 @@ public partial class ViewerWindow : Window
     public void NotifyFileSaved(string path)
     {
         _ = TryAddFileFromCurrentFolder(path, out _);
+        if (IsDateModeActive)
+        {
+            RefreshDateView();
+        }
     }
 
     private bool TryAddFileFromCurrentFolder(string? imagePath, out CaptureImageFile? file)
