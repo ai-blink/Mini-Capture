@@ -105,6 +105,7 @@ public partial class ViewerWindow
         _currentFile = file;
         _lastSavedPath = file.Path;
         _editableImage = image;
+        ResetMask();
         ClearAnnotations();
         _pixelSelection = null;
         CloseCropMode();
@@ -164,6 +165,7 @@ public partial class ViewerWindow
         _currentFile = null;
         _lastSavedPath = null;
         _editableImage = null;
+        ResetMask();
         ClearAnnotations();
         _pixelSelection = null;
         CloseCropMode();

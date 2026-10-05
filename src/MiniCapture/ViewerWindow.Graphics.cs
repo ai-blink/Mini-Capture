@@ -37,6 +37,7 @@ public partial class ViewerWindow
             bitmap.Freeze();
         }
 
+        InvalidateMaskIfSizeChanged(bitmap);
         _editableImage = bitmap;
         _isDirty = markDirty || _isDirty;
         PreviewImage.Source = _editableImage;

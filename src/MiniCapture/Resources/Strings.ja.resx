@@ -544,4 +544,29 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Seed_Expand" xml:space="preserve"><value>境界を拡張</value></data>
   <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>{0} ピクセルを塗りつぶしました。</value></data>
   <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>塗りつぶす領域がありません。</value></data>
+  <data name="Viewer_Tool_Mask" xml:space="preserve"><value>マスク</value></data>
+  <data name="Viewer_Tool_MaskTip" xml:space="preserve"><value>マスク (Q) — シード・ブラシ・領域で塗ってマスクを作ります。</value></data>
+  <data name="Viewer_ToolHint_Mask" xml:space="preserve"><value>マスク (Q): 設定行でサブツールを選んで塗ります。Ctrl+Z はまずマスク編集を元に戻します。</value></data>
+  <data name="Viewer_Settings_Mask" xml:space="preserve"><value>マスク設定</value></data>
+  <data name="Viewer_Mask_Seed" xml:space="preserve"><value>シード</value></data>
+  <data name="Viewer_Mask_SeedErase" xml:space="preserve"><value>シード消しゴム</value></data>
+  <data name="Viewer_Mask_Brush" xml:space="preserve"><value>ブラシ</value></data>
+  <data name="Viewer_Mask_Erase" xml:space="preserve"><value>消しゴム</value></data>
+  <data name="Viewer_Mask_Region" xml:space="preserve"><value>領域</value></data>
+  <data name="Viewer_Mask_Point" xml:space="preserve"><value>ポイント</value></data>
+  <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>クリックした場所と似た色の連続領域をマスクに追加します。</value></data>
+  <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>クリックした場所と似た色の連続領域をマスクから除きます。</value></data>
+  <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>ドラッグでマスクを塗ります。</value></data>
+  <data name="Viewer_Mask_EraseTip" xml:space="preserve"><value>ドラッグでマスクを消します。</value></data>
+  <data name="Viewer_Mask_RegionTip" xml:space="preserve"><value>クリックで外周を指定し、Enter（またはダブルクリック）で塗ります。Esc で取り消し。</value></data>
+  <data name="Viewer_Mask_PointTip" xml:space="preserve"><value>番号付きの点を打ちます（マスクには含まれません）。Backspace で最後の点を削除。</value></data>
+  <data name="Viewer_Mask_BrushSize" xml:space="preserve"><value>ブラシサイズ</value></data>
+  <data name="Viewer_Mask_RegionErase" xml:space="preserve"><value>領域を除く</value></data>
+  <data name="Viewer_Mask_RegionEraseTip" xml:space="preserve"><value>領域をマスクに追加せず、除きます。</value></data>
+  <data name="Viewer_Mask_Clear" xml:space="preserve"><value>マスクを消去</value></data>
+  <data name="Viewer_Mask_Invert" xml:space="preserve"><value>反転</value></data>
+  <data name="Viewer_Mask_ClearPoints" xml:space="preserve"><value>ポイントを消去</value></data>
+  <data name="Viewer_Status_MaskChanged" xml:space="preserve"><value>マスク: {0} ピクセル</value></data>
+  <data name="Viewer_Status_MaskCleared" xml:space="preserve"><value>マスクを消去しました。</value></data>
+  <data name="Viewer_Status_MaskNothing" xml:space="preserve"><value>ここにはマスクに追加・除去する領域がありません。</value></data>
 </root>

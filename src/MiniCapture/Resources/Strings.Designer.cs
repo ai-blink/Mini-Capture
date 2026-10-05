@@ -530,4 +530,30 @@ public static class Strings
     public static string Viewer_Seed_Expand => Get(nameof(Viewer_Seed_Expand));
     public static string Viewer_Status_SeedFilled => Get(nameof(Viewer_Status_SeedFilled));
     public static string Viewer_Status_SeedNothing => Get(nameof(Viewer_Status_SeedNothing));
+
+    public static string Viewer_Tool_Mask => Get(nameof(Viewer_Tool_Mask));
+    public static string Viewer_Tool_MaskTip => Get(nameof(Viewer_Tool_MaskTip));
+    public static string Viewer_ToolHint_Mask => Get(nameof(Viewer_ToolHint_Mask));
+    public static string Viewer_Settings_Mask => Get(nameof(Viewer_Settings_Mask));
+    public static string Viewer_Mask_Seed => Get(nameof(Viewer_Mask_Seed));
+    public static string Viewer_Mask_SeedErase => Get(nameof(Viewer_Mask_SeedErase));
+    public static string Viewer_Mask_Brush => Get(nameof(Viewer_Mask_Brush));
+    public static string Viewer_Mask_Erase => Get(nameof(Viewer_Mask_Erase));
+    public static string Viewer_Mask_Region => Get(nameof(Viewer_Mask_Region));
+    public static string Viewer_Mask_Point => Get(nameof(Viewer_Mask_Point));
+    public static string Viewer_Mask_SeedTip => Get(nameof(Viewer_Mask_SeedTip));
+    public static string Viewer_Mask_SeedEraseTip => Get(nameof(Viewer_Mask_SeedEraseTip));
+    public static string Viewer_Mask_BrushTip => Get(nameof(Viewer_Mask_BrushTip));
+    public static string Viewer_Mask_EraseTip => Get(nameof(Viewer_Mask_EraseTip));
+    public static string Viewer_Mask_RegionTip => Get(nameof(Viewer_Mask_RegionTip));
+    public static string Viewer_Mask_PointTip => Get(nameof(Viewer_Mask_PointTip));
+    public static string Viewer_Mask_BrushSize => Get(nameof(Viewer_Mask_BrushSize));
+    public static string Viewer_Mask_RegionErase => Get(nameof(Viewer_Mask_RegionErase));
+    public static string Viewer_Mask_RegionEraseTip => Get(nameof(Viewer_Mask_RegionEraseTip));
+    public static string Viewer_Mask_Clear => Get(nameof(Viewer_Mask_Clear));
+    public static string Viewer_Mask_Invert => Get(nameof(Viewer_Mask_Invert));
+    public static string Viewer_Mask_ClearPoints => Get(nameof(Viewer_Mask_ClearPoints));
+    public static string Viewer_Status_MaskChanged => Get(nameof(Viewer_Status_MaskChanged));
+    public static string Viewer_Status_MaskCleared => Get(nameof(Viewer_Status_MaskCleared));
+    public static string Viewer_Status_MaskNothing => Get(nameof(Viewer_Status_MaskNothing));
 }

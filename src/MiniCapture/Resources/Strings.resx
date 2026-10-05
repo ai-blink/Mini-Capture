@@ -590,4 +590,29 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Seed_Expand" xml:space="preserve"><value>경계 확장</value></data>
   <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>{0}픽셀을 채웠습니다.</value></data>
   <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>채울 영역이 없습니다.</value></data>
+  <data name="Viewer_Tool_Mask" xml:space="preserve"><value>마스크</value></data>
+  <data name="Viewer_Tool_MaskTip" xml:space="preserve"><value>마스크 (Q) — 씨앗·붓·영역으로 칠해 마스크를 만듭니다.</value></data>
+  <data name="Viewer_ToolHint_Mask" xml:space="preserve"><value>마스크(Q): 설정 줄에서 하위 도구를 고르고 칠합니다. Ctrl+Z는 마스크 편집부터 되돌립니다.</value></data>
+  <data name="Viewer_Settings_Mask" xml:space="preserve"><value>마스크 설정</value></data>
+  <data name="Viewer_Mask_Seed" xml:space="preserve"><value>씨앗</value></data>
+  <data name="Viewer_Mask_SeedErase" xml:space="preserve"><value>씨앗 지우개</value></data>
+  <data name="Viewer_Mask_Brush" xml:space="preserve"><value>붓</value></data>
+  <data name="Viewer_Mask_Erase" xml:space="preserve"><value>지우개</value></data>
+  <data name="Viewer_Mask_Region" xml:space="preserve"><value>영역</value></data>
+  <data name="Viewer_Mask_Point" xml:space="preserve"><value>지점</value></data>
+  <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>클릭한 곳과 비슷한 색으로 이어진 영역을 마스크에 더합니다.</value></data>
+  <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>클릭한 곳과 비슷한 색으로 이어진 영역을 마스크에서 뺍니다.</value></data>
+  <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>드래그로 마스크를 칠합니다.</value></data>
+  <data name="Viewer_Mask_EraseTip" xml:space="preserve"><value>드래그로 마스크를 지웁니다.</value></data>
+  <data name="Viewer_Mask_RegionTip" xml:space="preserve"><value>클릭으로 둘레를 찍고 Enter(또는 더블클릭)로 채웁니다. Esc로 취소합니다.</value></data>
+  <data name="Viewer_Mask_PointTip" xml:space="preserve"><value>번호가 붙는 점을 찍습니다(마스크에는 들어가지 않습니다). Backspace로 마지막 점을 지웁니다.</value></data>
+  <data name="Viewer_Mask_BrushSize" xml:space="preserve"><value>붓 크기</value></data>
+  <data name="Viewer_Mask_RegionErase" xml:space="preserve"><value>영역 빼기</value></data>
+  <data name="Viewer_Mask_RegionEraseTip" xml:space="preserve"><value>영역을 마스크에 더하지 않고 뺍니다.</value></data>
+  <data name="Viewer_Mask_Clear" xml:space="preserve"><value>마스크 비우기</value></data>
+  <data name="Viewer_Mask_Invert" xml:space="preserve"><value>반전</value></data>
+  <data name="Viewer_Mask_ClearPoints" xml:space="preserve"><value>지점 지우기</value></data>
+  <data name="Viewer_Status_MaskChanged" xml:space="preserve"><value>마스크: {0}픽셀</value></data>
+  <data name="Viewer_Status_MaskCleared" xml:space="preserve"><value>마스크를 비웠습니다.</value></data>
+  <data name="Viewer_Status_MaskNothing" xml:space="preserve"><value>이 위치에서 마스크에 더하거나 뺄 영역이 없습니다.</value></data>
 </root>

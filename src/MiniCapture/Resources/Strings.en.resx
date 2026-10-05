@@ -544,4 +544,29 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Seed_Expand" xml:space="preserve"><value>Expand edge</value></data>
   <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>Filled {0} pixels.</value></data>
   <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>Nothing to fill here.</value></data>
+  <data name="Viewer_Tool_Mask" xml:space="preserve"><value>Mask</value></data>
+  <data name="Viewer_Tool_MaskTip" xml:space="preserve"><value>Mask (Q) - Paint a mask with seed, brush or region.</value></data>
+  <data name="Viewer_ToolHint_Mask" xml:space="preserve"><value>Mask (Q): pick a sub-tool in the settings row and paint. Ctrl+Z undoes mask edits first.</value></data>
+  <data name="Viewer_Settings_Mask" xml:space="preserve"><value>Mask settings</value></data>
+  <data name="Viewer_Mask_Seed" xml:space="preserve"><value>Seed</value></data>
+  <data name="Viewer_Mask_SeedErase" xml:space="preserve"><value>Seed eraser</value></data>
+  <data name="Viewer_Mask_Brush" xml:space="preserve"><value>Brush</value></data>
+  <data name="Viewer_Mask_Erase" xml:space="preserve"><value>Eraser</value></data>
+  <data name="Viewer_Mask_Region" xml:space="preserve"><value>Region</value></data>
+  <data name="Viewer_Mask_Point" xml:space="preserve"><value>Point</value></data>
+  <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>Add the connected area of similar color to the mask.</value></data>
+  <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>Remove the connected area of similar color from the mask.</value></data>
+  <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>Drag to paint the mask.</value></data>
+  <data name="Viewer_Mask_EraseTip" xml:space="preserve"><value>Drag to erase the mask.</value></data>
+  <data name="Viewer_Mask_RegionTip" xml:space="preserve"><value>Click the outline, then Enter (or double-click) to fill. Esc cancels.</value></data>
+  <data name="Viewer_Mask_PointTip" xml:space="preserve"><value>Place numbered points (not part of the mask). Backspace removes the last one.</value></data>
+  <data name="Viewer_Mask_BrushSize" xml:space="preserve"><value>Brush size</value></data>
+  <data name="Viewer_Mask_RegionErase" xml:space="preserve"><value>Subtract</value></data>
+  <data name="Viewer_Mask_RegionEraseTip" xml:space="preserve"><value>Subtract the region from the mask instead of adding it.</value></data>
+  <data name="Viewer_Mask_Clear" xml:space="preserve"><value>Clear mask</value></data>
+  <data name="Viewer_Mask_Invert" xml:space="preserve"><value>Invert</value></data>
+  <data name="Viewer_Mask_ClearPoints" xml:space="preserve"><value>Clear points</value></data>
+  <data name="Viewer_Status_MaskChanged" xml:space="preserve"><value>Mask: {0} pixels</value></data>
+  <data name="Viewer_Status_MaskCleared" xml:space="preserve"><value>Mask cleared.</value></data>
+  <data name="Viewer_Status_MaskNothing" xml:space="preserve"><value>Nothing to add to or remove from the mask here.</value></data>
 </root>

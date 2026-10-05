@@ -29,6 +29,8 @@ var tests = new (string Name, Action Run)[]
     ("ShapeFill_OpacityPercentRoundTripsToAlpha", ShapeFill_OpacityPercentRoundTripsToAlpha),
     ("SeedFill_StopsAtWallsAndHonoursRadiusAndConnectivity", SeedFill_StopsAtWallsAndHonoursRadiusAndConnectivity),
     ("SeedFill_ToleranceExpandAndBlendBehaveAsDocumented", SeedFill_ToleranceExpandAndBlendBehaveAsDocumented),
+    ("MaskOps_DiscSegmentAndPolygonPaintExactPixels", MaskOps_DiscSegmentAndPolygonPaintExactPixels),
+    ("MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented", MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
@@ -1165,6 +1167,93 @@ static void SeedFill_ToleranceExpandAndBlendBehaveAsDocumented()
     SeedFill.Blend(pixels, [0, 0, 1], red, 128);
     AssertTrue(pixels[10] == 255 && pixels[9] == 0 && pixels[8] == 0 && pixels[11] == 128, "over a transparent backdrop the color stays pure and alpha becomes 128");
     AssertIntEqual(3, blendMask.Length, "blend mask sanity");
+}
+
+static void MaskOps_DiscSegmentAndPolygonPaintExactPixels()
+{
+    // Diameter 1 sets exactly the pixel under the center; outside the buffer changes nothing.
+    var one = new byte[20 * 20];
+    var dirty = MaskOps.StampDisc(one, 20, 20, 7.9, 3.2, 1, MaskOps.On);
+    AssertIntEqual(1, MaskOps.Count(one), "diameter 1 paints one pixel");
+    AssertTrue(one[3 * 20 + 7] == MaskOps.On && dirty.Width == 1 && dirty.Height == 1, "that pixel is floor(center)");
+    AssertTrue(MaskOps.StampDisc(one, 20, 20, -5, 3, 1, MaskOps.On).Width == 0, "a center outside the buffer changes nothing");
+    AssertTrue(MaskOps.StampDisc(one, 20, 20, double.NaN, 3, 4, MaskOps.On).Width == 0, "a non-finite center is ignored");
+
+    // Diameter 5 centered on a pixel corner: the 16 pixels whose centers lie within 2.5.
+    var disc = new byte[20 * 20];
+    MaskOps.StampDisc(disc, 20, 20, 10, 10, 5, MaskOps.On);
+    AssertIntEqual(16, MaskOps.Count(disc), "diameter 5 disc pixel count");
+    MaskOps.StampDisc(disc, 20, 20, 10, 10, 5, 0);
+    AssertIntEqual(0, MaskOps.Count(disc), "stamping value 0 erases the same pixels");
+
+    // A disc partly outside the buffer is clamped, and the dirty rect stays inside.
+    var edge = new byte[20 * 20];
+    var edgeDirty = MaskOps.StampDisc(edge, 20, 20, 0, 0, 10, MaskOps.On);
+    AssertTrue(edgeDirty.X == 0 && edgeDirty.Y == 0 && edgeDirty.X + edgeDirty.Width <= 20 && edgeDirty.Y + edgeDirty.Height <= 20, "dirty rect is clamped to the buffer");
+
+    // A dragged segment leaves no gap.
+    var line = new byte[30 * 10];
+    MaskOps.StampSegment(line, 30, 10, new System.Windows.Point(2.5, 5.5), new System.Windows.Point(20.5, 5.5), 1, MaskOps.On);
+    for (var x = 2; x <= 20; x++)
+    {
+        AssertTrue(line[5 * 30 + x] == MaskOps.On, $"segment pixel x={x} is painted");
+    }
+
+    AssertIntEqual(19, MaskOps.Count(line), "a 1px horizontal segment paints exactly the pixels along it");
+    var diagonal = new byte[10 * 10];
+    MaskOps.StampSegment(diagonal, 10, 10, new System.Windows.Point(0.5, 0.5), new System.Windows.Point(9.5, 9.5), 1, MaskOps.On);
+    for (var i = 0; i < 10; i++)
+    {
+        AssertTrue(diagonal[i * 10 + i] == MaskOps.On, $"diagonal pixel {i} is painted");
+    }
+
+    // Polygon: a square covers exactly the pixels whose centers are inside.
+    var square = new byte[10 * 10];
+    var squareDirty = MaskOps.FillPolygon(square, 10, 10,
+        [new System.Windows.Point(2, 2), new System.Windows.Point(6, 2), new System.Windows.Point(6, 6), new System.Windows.Point(2, 6)], MaskOps.On);
+    AssertIntEqual(16, MaskOps.Count(square), "4x4 square polygon pixel count");
+    AssertTrue(squareDirty.X == 2 && squareDirty.Y == 2 && squareDirty.Width == 4 && squareDirty.Height == 4, "polygon dirty rect");
+    MaskOps.FillPolygon(square, 10, 10,
+        [new System.Windows.Point(3, 3), new System.Windows.Point(5, 3), new System.Windows.Point(5, 5), new System.Windows.Point(3, 5)], 0);
+    AssertIntEqual(12, MaskOps.Count(square), "subtracting an inner square leaves a ring of 12");
+    AssertTrue(MaskOps.FillPolygon(square, 10, 10, [new System.Windows.Point(1, 1), new System.Windows.Point(5, 5)], MaskOps.On).Width == 0, "fewer than three points paints nothing");
+}
+
+static void MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented()
+{
+    var mask = new byte[10 * 10];
+    var region = new byte[10 * 10];
+    region[0] = region[1] = region[55] = 1;
+    AssertIntEqual(3, MaskOps.Merge(mask, region, MaskOps.On), "merge reports the changed pixels");
+    AssertIntEqual(0, MaskOps.Merge(mask, region, MaskOps.On), "merging again changes nothing");
+    AssertIntEqual(3, MaskOps.Merge(mask, region, 0), "subtracting the region clears them");
+    AssertIntEqual(0, MaskOps.Count(mask), "mask is empty again");
+
+    AssertTrue(MaskOps.Bounds(mask, 10, 10) is null, "an empty mask has no bounds");
+    mask[2 * 10 + 3] = MaskOps.On;
+    mask[7 * 10 + 8] = MaskOps.On;
+    var bounds = MaskOps.Bounds(mask, 10, 10)!.Value;
+    AssertTrue(bounds.X == 3 && bounds.Y == 2 && bounds.Width == 6 && bounds.Height == 6, "bounds cover both pixels");
+
+    MaskOps.Invert(mask);
+    AssertIntEqual(98, MaskOps.Count(mask), "inverting 2 set pixels leaves 98");
+    MaskOps.Invert(mask);
+    AssertIntEqual(2, MaskOps.Count(mask), "inverting twice restores");
+
+    // Feather: uniform areas are unchanged, a hard edge becomes a ramp, radius 0 is a copy.
+    var full = Enumerable.Repeat(MaskOps.On, 6 * 6).ToArray();
+    AssertTrue(MaskOps.Feather(full, 6, 6, 2).All(value => value == MaskOps.On), "a full mask stays full");
+    AssertTrue(MaskOps.Feather(new byte[36], 6, 6, 2).All(value => value == 0), "an empty mask stays empty");
+    var edgeRow = new byte[10];
+    for (var x = 0; x < 5; x++)
+    {
+        edgeRow[x] = MaskOps.On;
+    }
+
+    var soft = MaskOps.Feather(edgeRow, 10, 1, 1);
+    AssertTrue(soft[3] == 255 && soft[4] == 170 && soft[5] == 85 && soft[6] == 0, $"edge ramp 255,170,85,0 expected, got {soft[3]},{soft[4]},{soft[5]},{soft[6]}");
+    var copy = MaskOps.Feather(edgeRow, 10, 1, 0);
+    AssertTrue(copy.SequenceEqual(edgeRow) && !ReferenceEquals(copy, edgeRow), "radius 0 returns an equal copy");
 }
 
 static void IsClickGesture_SeparatesClickFromDrag()

@@ -544,4 +544,29 @@
   <data name="Viewer_Seed_Expand" xml:space="preserve"><value>扩展边缘</value></data>
   <data name="Viewer_Status_SeedFilled" xml:space="preserve"><value>已填充 {0} 个像素。</value></data>
   <data name="Viewer_Status_SeedNothing" xml:space="preserve"><value>此处没有可填充的区域。</value></data>
+  <data name="Viewer_Tool_Mask" xml:space="preserve"><value>蒙版</value></data>
+  <data name="Viewer_Tool_MaskTip" xml:space="preserve"><value>蒙版 (Q) — 用种子、画笔或区域绘制蒙版。</value></data>
+  <data name="Viewer_ToolHint_Mask" xml:space="preserve"><value>蒙版 (Q): 在设置行选择子工具并绘制。Ctrl+Z 优先撤销蒙版编辑。</value></data>
+  <data name="Viewer_Settings_Mask" xml:space="preserve"><value>蒙版设置</value></data>
+  <data name="Viewer_Mask_Seed" xml:space="preserve"><value>种子</value></data>
+  <data name="Viewer_Mask_SeedErase" xml:space="preserve"><value>种子橡皮</value></data>
+  <data name="Viewer_Mask_Brush" xml:space="preserve"><value>画笔</value></data>
+  <data name="Viewer_Mask_Erase" xml:space="preserve"><value>橡皮</value></data>
+  <data name="Viewer_Mask_Region" xml:space="preserve"><value>区域</value></data>
+  <data name="Viewer_Mask_Point" xml:space="preserve"><value>标记点</value></data>
+  <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>将相近颜色的连通区域加入蒙版。</value></data>
+  <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>从蒙版中移除相近颜色的连通区域。</value></data>
+  <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>拖动以绘制蒙版。</value></data>
+  <data name="Viewer_Mask_EraseTip" xml:space="preserve"><value>拖动以擦除蒙版。</value></data>
+  <data name="Viewer_Mask_RegionTip" xml:space="preserve"><value>点击勾出轮廓,按 Enter(或双击)填充,Esc 取消。</value></data>
+  <data name="Viewer_Mask_PointTip" xml:space="preserve"><value>放置带编号的点(不属于蒙版)。Backspace 删除最后一个。</value></data>
+  <data name="Viewer_Mask_BrushSize" xml:space="preserve"><value>画笔大小</value></data>
+  <data name="Viewer_Mask_RegionErase" xml:space="preserve"><value>区域减去</value></data>
+  <data name="Viewer_Mask_RegionEraseTip" xml:space="preserve"><value>从蒙版中减去该区域而不是加入。</value></data>
+  <data name="Viewer_Mask_Clear" xml:space="preserve"><value>清空蒙版</value></data>
+  <data name="Viewer_Mask_Invert" xml:space="preserve"><value>反转</value></data>
+  <data name="Viewer_Mask_ClearPoints" xml:space="preserve"><value>清除标记点</value></data>
+  <data name="Viewer_Status_MaskChanged" xml:space="preserve"><value>蒙版: {0} 个像素</value></data>
+  <data name="Viewer_Status_MaskCleared" xml:space="preserve"><value>已清空蒙版。</value></data>
+  <data name="Viewer_Status_MaskNothing" xml:space="preserve"><value>此处没有可加入或移除的蒙版区域。</value></data>
 </root>

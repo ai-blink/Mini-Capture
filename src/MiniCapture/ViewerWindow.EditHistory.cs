@@ -59,6 +59,12 @@ public partial class ViewerWindow
 
     private void UndoEdit()
     {
+        // While the Mask tool is active the mask has its own history; undo it before touching the image or annotations.
+        if (TryUndoMask())
+        {
+            return;
+        }
+
         FinishAnnotationGesture();
         if (CaptureEditSnapshot() is { } current && _editHistory.TryUndo(current, out var previous))
         {
@@ -68,6 +74,11 @@ public partial class ViewerWindow
 
     private void RedoEdit()
     {
+        if (TryRedoMask())
+        {
+            return;
+        }
+
         FinishAnnotationGesture();
         if (CaptureEditSnapshot() is { } current && _editHistory.TryRedo(current, out var next))
         {

@@ -132,7 +132,10 @@ public partial class ViewerWindow
             RemoveLineSnapMarker();
         }
 
+        EndMaskPaint();
+        CancelMaskRegion();
         _editTool = tool;
+        RefreshMaskVisuals();
         if (tool != ViewerEditTool.SeedFill)
         {
             ClearSeedPreview();
@@ -157,6 +160,7 @@ public partial class ViewerWindow
             ViewerEditTool.Arrow => Strings.Viewer_ToolHint_Arrow + moveHint,
             ViewerEditTool.Line => Strings.Viewer_ToolHint_Line,
             ViewerEditTool.SeedFill => Strings.Viewer_ToolHint_SeedFill,
+            ViewerEditTool.Mask => Strings.Viewer_ToolHint_Mask,
             _ => Strings.Viewer_ToolHint_Text + moveHint
         });
     }
@@ -543,6 +547,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_editTool == ViewerEditTool.Mask)
+        {
+            HandleMaskMouseDown(position, e.ClickCount);
+            e.Handled = true;
+            return;
+        }
+
         if (_editTool == ViewerEditTool.Pen)
         {
             _isDrawing = true;
@@ -627,6 +638,23 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_isMaskPainting)
+        {
+            ContinueMaskPaint(ClampToSurface(e.GetPosition(AnnotationOverlay)));
+            e.Handled = true;
+            return;
+        }
+
+        if (_editTool == ViewerEditTool.Mask)
+        {
+            if (_maskTool == MaskSubTool.Region && _maskRegionPoints.Count > 0)
+            {
+                UpdateMaskRegionPreview(ClampToSurface(e.GetPosition(AnnotationOverlay)));
+            }
+
+            return;
+        }
+
         if (!_isDrawing)
         {
             UpdateHoverCursor(ClampToSurface(e.GetPosition(AnnotationOverlay)));
@@ -679,6 +707,13 @@ public partial class ViewerWindow
         // 누른 객체 기억은 이번 누름 한 번에만 유효하다(팬·이동 등 다른 경로로 끝나도 비운다).
         var pressedAnnotation = _pressedAnnotation;
         _pressedAnnotation = null;
+        if (_isMaskPainting)
+        {
+            EndMaskPaint();
+            e.Handled = true;
+            return;
+        }
+
         if (_isPanning)
         {
             _isPanning = false;

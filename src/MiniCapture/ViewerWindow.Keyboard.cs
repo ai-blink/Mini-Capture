@@ -137,8 +137,16 @@ public partial class ViewerWindow
                 FinishLine(closed: false);
                 e.Handled = true;
                 break;
+            case Key.Enter when IsMaskTool && _maskRegionPoints.Count > 0:
+                FinishMaskRegion();
+                e.Handled = true;
+                break;
             case Key.Back when _linePoints.Count > 0:
                 RemoveLastLinePoint();
+                e.Handled = true;
+                break;
+            case Key.Back when IsMaskTool && _maskTool == MaskSubTool.Point && _maskPoints.Count > 0:
+                RemoveLastMaskPoint();
                 e.Handled = true;
                 break;
             case Key.F5:
@@ -218,6 +226,7 @@ public partial class ViewerWindow
             Key.B => ViewerEditTool.Mosaic,
             Key.H => ViewerEditTool.Pan,
             Key.G => ViewerEditTool.SeedFill,
+            Key.Q => ViewerEditTool.Mask,
             _ => (ViewerEditTool)(-1)
         };
         return Enum.IsDefined(tool);
@@ -243,6 +252,18 @@ public partial class ViewerWindow
         if (_linePoints.Count > 0)
         {
             CancelLineDrawing();
+            SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
+            return;
+        }
+
+        if (_isMaskPainting)
+        {
+            EndMaskPaint();
+            return;
+        }
+
+        if (CancelMaskRegion())
+        {
             SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
             return;
         }
