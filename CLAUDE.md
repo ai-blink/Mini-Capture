@@ -13,6 +13,7 @@ Build a lightweight Windows capture app that keeps a transparent always-on-top c
 - Product/UX design: `notes/brainstorm/20260702_mini_capture_design.md`
 - Interactive planning mockup: `notes/brainstorm/mini-capture-interactive.html`
 - Approved design commit: `03d01aa`
+- Editor/viewer expansion design (approved 2026-10-05): `notes/brainstorm/20261005_editor_viewer_expansion_design.md`
 
 ## Completion Discipline
 
@@ -28,7 +29,8 @@ For non-trivial work:
 
 - Preferred stack for first build: C# WPF plus Win32 P/Invoke and Windows.Graphics.Capture.
 - Keep Electron/WebView approaches out of the MVP unless the user explicitly changes the goal.
-- Do not add OCR, upload/cloud sharing, scrolling capture, video/GIF recording, heavy image editing, or a general-purpose file manager in V1.
+- Do not add OCR, upload/cloud sharing, scrolling capture, or video/GIF recording.
+- Scope expansion approved by the user on 2026-10-05 (design `notes/brainstorm/20261005_editor_viewer_expansion_design.md`): seed/shape fill and mask editing (including mask PNG export) in the viewer, and a date view limited to the MiniCapture folder. Still out of scope: layers, filters, a full brush/paint editor, and general file management (move/delete/copy/rename).
 - Preserve the approved Windows Explorer-style file browser direction: left tree, address/search, right file pane, details/small/medium/large image icon views.
 - Floating button and overlays must avoid being captured where Windows support allows it.
 

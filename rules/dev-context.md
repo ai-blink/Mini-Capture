@@ -11,7 +11,7 @@
 
 ## Immediate Next Step
 
-- Start a brainstorming session (`brainstorming` skill) for editor/viewer expansion, newest handoff `notes/transfers/mini-capture/*_1eaa59e0_context.md`: (1) Paint-style seed/flood fill and richer closed-shape fill, (2) calendar-style recent-files viewer, (3) folder tree too long vertically. First question to settle: do these override the V1 guardrails in `CLAUDE.md` (no heavy image editing, no general file manager)? Update `CLAUDE.md` if yes.
+- Editor/viewer expansion design approved 2026-10-05 (`notes/brainstorm/20261005_editor_viewer_expansion_design.md`, mocks in `notes/mocks/2026-10-05_calendar-view/`). Implement in order, each slice = build 0/0 → tests → `C:\app` deploy → user check: **S1** tree cleanup (Quick Access MiniCapture = childless shortcut, one real hierarchy under Pictures, auto-expand only current path ancestors) → **S2** `파일|날짜` date view (verify WPF `Calendar` day-count feasibility with the headless harness first) → **S3** shape fill color + seed fill → **S4** mask mode + 5 mask actions. Open items to verify are listed in design §11.
 - Headless real-window harness (verified this session, repo copy `notes/dev-tools/layout-repro/`): a console project with `<AssemblyName>MiniCapture.Tests</AssemblyName>` (reaches internals), `new Application()` + `ThemeService.Apply`, `new ViewerWindow(null)`, inject an image via private `SetEditableImage`, drive private methods by reflection, measure `ContextToolbar`/`ImageScrollViewer`/`_zoom`/overlay origin. Use it for layout and interaction regressions instead of coordinate automation.
 - User UI checks: continue from item 6 of the ordered list in `rules/dev-progress.md` Next Actions (1-5 passed 2026-09-28).
 - Screen verification recipe (works here): single-instance mutex is global, so verify on the deployed `C:\app` build (publish → stop → copy → start); open settings with `MiniCapture.exe --settings`, find windows with Win32 `EnumWindows` by title (UIA top-level search misses owned windows), select sections via UIA `SelectionItemPattern`, capture with `PrintWindow`. Tests run with `dotnet run --project tests/MiniCapture.Tests/...` (`dotnet test` runs nothing).
@@ -22,7 +22,7 @@
 - Drawing tools always draw on drag; object move belongs to the Select tool (user decision 2026-09-27).
 - Every state-changing edit calls `PushUndoSnapshot()` before mutating (or records a drag-start snapshot); new edit actions must follow this.
 - Selection paste uses the selected area's top-left as its target; without a selection it is centered on the canvas.
-- Do not expand V1 into OCR, cloud sharing, scrolling/video capture, heavy editing, or general file management.
+- Do not expand into OCR, cloud sharing, or scrolling/video capture. Approved 2026-10-05 (S1 tree cleanup → S2 date view → S3 fill → S4 mask mode, design `notes/brainstorm/20261005_editor_viewer_expansion_design.md`): seed/shape fill, mask editing incl. mask PNG, MiniCapture-only date view. Still out: layers, filters, full paint editor, general file management.
 - i18n: one independent `.resx` setup per project; language switch is restart-required.
 - Coordinate-based desktop automation is unreliable here (other windows cover the viewer and input leaks to them); hand real-app checks to the user.
 - Treat `doc/app-dev/05-run-report.md` as the detailed verification baseline.

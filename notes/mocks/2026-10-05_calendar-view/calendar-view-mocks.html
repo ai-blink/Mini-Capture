@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MOCK — 달력으로 캡처 보기</title>
+<style>
+:root{
+  --bg:#f4f6f9; --bg-elev:#fff; --bg-soft:#f8fafc; --bg-sunk:#eef1f5; --bg-hover:#e9eef5;
+  --line:#dde3ea; --line-strong:#c4cdd8;
+  --ink:#1b2430; --ink-2:#425063; --ink-3:#6b7889; --ink-4:#9aa5b3;
+  --accent:#12a594; --accent-soft:#d9f3ef; --accent-ink:#0b6f63;
+  --warn:#d98a1c; --ok:#2e9e6a; --err:#d4483b;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --font-ui:"Segoe UI","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:Consolas,ui-monospace,monospace;
+}
+[data-theme="dark"]{
+  --bg:#12161c; --bg-elev:#1a2028; --bg-soft:#171c23; --bg-sunk:#10141a; --bg-hover:#232b36;
+  --line:#2a323d; --line-strong:#3a4552;
+  --ink:#eef2f7; --ink-2:#c3ccd8; --ink-3:#8f9bab; --ink-4:#667384;
+  --accent:#2fc9b6; --accent-soft:#12403b; --accent-ink:#7be6d8;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--font-ui);font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+h2,h3{margin:0;font-weight:600;}
+code{font-family:var(--font-mono);font-size:12px;background:var(--bg-sunk);padding:1px 5px;border-radius:4px;}
+
+.mk-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;height:52px;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--line);}
+.mk-top__brand{font-weight:700;}
+.mk-top__brand small{color:var(--ink-3);font-weight:500;margin-left:8px;font-size:12px;}
+.mk-tabs{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap;}
+.mk-tab{padding:7px 14px;border-radius:var(--r-sm);color:var(--ink-2);font-size:13px;font-weight:500;border:1px solid transparent;}
+.mk-tab:hover{background:var(--bg-hover);}
+.mk-tab--active{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--line);}
+.mk-spacer{flex:1;}
+.mk-themebtn{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink-2);font-size:12px;}
+.mk-main{max-width:1180px;margin:0 auto;padding:24px 20px 80px;}
+.mk-panel{display:none;}
+.mk-panel--active{display:block;}
+.mk-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+.mk-h h2{font-size:19px;}
+.mk-size{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg-sunk);color:var(--ink-3);}
+.mk-sub{color:var(--ink-3);font-size:13px;margin:0 0 14px;}
+.mk-callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--bg-soft);border-radius:var(--r-md);padding:12px 14px;margin-bottom:16px;font-size:13px;}
+.mk-callout b{color:var(--accent-ink);}
+.mk-callout ul{margin:6px 0 0;padding-left:18px;list-style:disc;color:var(--ink-2);}
+.mk-callout--warn{border-left-color:var(--warn);}
+.mk-dev{border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--bg-soft);margin-top:16px;font-size:13px;}
+.mk-dev>summary{cursor:pointer;padding:10px 14px;color:var(--ink-3);font-weight:600;font-size:12px;list-style:none;}
+.mk-dev>summary::before{content:"🔧 ";}
+.mk-dev__body{padding:4px 14px 12px;color:var(--ink-2);}
+.mk-dev__body ul{margin:6px 0 0;padding-left:18px;list-style:disc;}
+.mk-note{font-size:12px;color:var(--ink-3);margin-top:8px;}
+
+/* ── 뷰어 창 흉내 ── */
+.win{border:1px solid var(--line-strong);border-radius:var(--r-lg);background:var(--bg-elev);overflow:hidden;}
+.win__bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg-soft);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.win__addr{flex:1;min-width:180px;height:30px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--bg-elev);display:flex;align-items:center;padding:0 10px;color:var(--ink-3);font-size:12px;}
+.win__body{display:flex;min-height:420px;}
+.pane-left{width:210px;flex:0 0 auto;border-right:1px solid var(--line);padding:10px;background:var(--bg-soft);font-size:13px;overflow:auto;max-height:520px;}
+.pane-left--narrow{width:236px;}
+.pane-main{flex:1;min-width:0;padding:14px;overflow:auto;max-height:520px;}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-sm);overflow:hidden;}
+.seg button{padding:5px 11px;font-size:12px;color:var(--ink-2);border-right:1px solid var(--line);}
+.seg button:last-child{border-right:0;}
+.seg button.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;}
+.iconbtn{padding:5px 10px;border:1px solid var(--line-strong);border-radius:var(--r-sm);font-size:12px;color:var(--ink-2);background:var(--bg-elev);}
+.iconbtn:hover{background:var(--bg-hover);}
+
+/* 트리 */
+.tr{padding:2px 0;color:var(--ink-2);white-space:nowrap;}
+.tr .tw{color:var(--ink-4);margin-right:4px;}
+.tr.dim{color:var(--ink-4);}
+.tr.hl{color:var(--err);font-weight:600;}
+
+/* 달력 */
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.cal-head strong{font-size:15px;min-width:110px;text-align:center;}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal .dow{font-size:11px;color:var(--ink-3);text-align:center;padding:2px 0;}
+.cal .dow.sun{color:var(--err);} .cal .dow.sat{color:#4a78d4;}
+.day{position:relative;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-elev);text-align:left;padding:4px 5px;overflow:hidden;}
+.day.empty{border:0;background:transparent;pointer-events:none;}
+.day .dn{font-size:11px;color:var(--ink-3);}
+.day.has{cursor:pointer;}
+.day.has:hover{border-color:var(--accent);}
+.day.sel{outline:2px solid var(--accent);border-color:var(--accent);}
+.day.today .dn{color:var(--accent-ink);font-weight:700;}
+.day.today .dn::after{content:" ●";font-size:8px;}
+.day.big{height:92px;}
+.day.big .th{position:absolute;left:0;right:0;bottom:0;top:18px;opacity:.95;}
+.day.big .cnt{position:absolute;right:4px;bottom:3px;z-index:2;font-size:11px;font-weight:700;color:#fff;background:#000a;border-radius:999px;padding:0 7px;}
+.day.sq{height:44px;display:flex;flex-direction:column;justify-content:space-between;}
+.day.sq .cnt{font-size:11px;font-weight:700;text-align:right;}
+.day.mini{height:30px;padding:2px 4px;}
+.day.mini .dn{font-size:11px;}
+.dotrow{display:flex;gap:2px;margin-top:1px;}
+.dotrow i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block;}
+.range{background:var(--accent-soft)!important;}
+.legend-bar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);margin-top:10px;}
+.legend-bar i{width:16px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line);}
+
+/* 썸네일 */
+.thumbs{display:grid;gap:10px;}
+.thumb{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-elev);overflow:hidden;font-size:11px;color:var(--ink-2);}
+.thumb .im{width:100%;}
+.thumb .meta{padding:4px 6px;display:flex;justify-content:space-between;gap:6px;}
+.thumb .meta b{font-weight:600;}
+.dayhead{display:flex;align-items:baseline;gap:8px;margin:10px 0 6px;font-weight:600;font-size:13px;}
+.dayhead small{color:var(--ink-3);font-weight:500;}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.chip{padding:4px 10px;border:1px solid var(--line-strong);border-radius:999px;font-size:12px;color:var(--ink-2);background:var(--bg-elev);}
+.chip.active{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent);font-weight:600;}
+.sliderrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);}
+.sliderrow input{accent-color:var(--accent);width:120px;}
+.empty-msg{color:var(--ink-3);padding:30px 10px;text-align:center;}
+
+/* 4번 탭 */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.cmp .card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg-elev);padding:14px;}
+.cmp .card h3{font-size:13px;color:var(--ink-3);margin-bottom:8px;}
+.big-n{font-size:34px;font-weight:700;}
+.big-n small{font-size:12px;color:var(--ink-3);font-weight:500;margin-left:4px;}
+.treebox{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-soft);padding:8px 10px;font-size:12px;max-height:240px;overflow:auto;}
+@media (max-width:760px){.win__body{flex-direction:column;}.pane-left,.pane-left--narrow{width:auto;max-height:none;border-right:0;border-bottom:1px solid var(--line);}.cmp{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header class="mk-top">
+  <div class="mk-top__brand">달력으로 캡처 보기 <small>2026-10-05 · 검토용 시안 · 샘플 데이터</small></div>
+  <nav class="mk-tabs" id="mk-tabs">
+    <button class="mk-tab mk-tab--active" data-tab="t1">① 달력 + 썸네일</button>
+    <button class="mk-tab" data-tab="t2">② 달력 + 개수만</button>
+    <button class="mk-tab" data-tab="t3">③ 작은 달력 + 큰 목록</button>
+    <button class="mk-tab" data-tab="t4">④ 지금 트리가 긴 이유</button>
+  </nav>
+  <div class="mk-spacer"></div>
+  <button class="mk-themebtn" id="mk-theme">🌙 다크</button>
+</header>
+
+<main class="mk-main">
+
+<!-- ═════════ ① ═════════ -->
+<section class="mk-panel mk-panel--active" data-panel="t1">
+  <div class="mk-h"><h2>① 월 달력 + 날짜 칸에 썸네일</h2><span class="mk-size">중간</span></div>
+  <p class="mk-sub">한 달이 달력으로 보이고, 캡처가 있는 날 칸에 그날의 대표 사진과 개수가 보입니다. 날짜 칸을 누르면 아래에 그날 사진이 펼쳐집니다.</p>
+  <div class="mk-callout"><b>써 보세요</b>
+    <ul><li>◀ ▶ 로 달을 넘기고, 캡처가 있는 날짜를 눌러 보세요.</li><li>왼쪽은 지금과 같은 폴더 트리입니다. 달력은 위쪽 「달력 / 폴더」 버튼으로 바꿉니다.</li></ul></div>
+  <div class="win">
+    <div class="win__bar">
+      <div class="seg" data-view="v1"><button class="active" data-v="cal">달력</button><button data-v="list">폴더</button></div>
+      <div class="win__addr">사진 › MiniCapture › 2026년 10월</div>
+      <button class="iconbtn" data-act="today1">오늘</button>
+    </div>
+    <div class="win__body">
+      <div class="pane-left" id="t1-left"></div>
+      <div class="pane-main">
+        <div class="cal-head"><button class="iconbtn" data-nav="-1">◀</button><strong id="t1-title"></strong><button class="iconbtn" data-nav="1">▶</button></div>
+        <div class="cal" id="t1-cal"></div>
+        <div id="t1-detail"></div>
+      </div>
+    </div>
+  </div>
+  <p class="mk-note">※ 썸네일은 색 블록으로 대신했습니다. 실제로는 그날 가장 최근 캡처의 작은 그림이 들어갑니다.</p>
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body"><ul>
+    <li>날짜별 개수·대표 썸네일은 <code>yyyy\MM\dd</code> 폴더 이름을 읽어 만들 수 있어 이미지를 열지 않고도 개수 집계가 됩니다. 대표 썸네일만 이미지를 한 장씩 읽습니다.</li>
+    <li>썸네일 캐시가 없으면 한 달 치 최대 31장을 읽어야 합니다. 비동기 로드와 캐시가 필요합니다.</li></ul></div></details>
+</section>
+
+<!-- ═════════ ② ═════════ -->
+<section class="mk-panel" data-panel="t2">
+  <div class="mk-h"><h2>② 월 달력 + 개수만 표시</h2><span class="mk-size">작음</span></div>
+  <p class="mk-sub">날짜 칸에 숫자와 색 진하기만 보입니다(잔디처럼). 이미지를 읽지 않아 가장 가볍고, 날짜를 누르면 오른쪽에 그날 목록이 열립니다.</p>
+  <div class="mk-callout"><b>써 보세요</b>
+    <ul><li>진한 날 = 캡처가 많은 날입니다. 눌러 보세요.</li></ul></div>
+  <div class="win">
+    <div class="win__bar">
+      <div class="win__addr">사진 › MiniCapture › 달력</div>
+      <button class="iconbtn" data-act="today2">오늘</button>
+    </div>
+    <div class="win__body">
+      <div class="pane-main" style="flex:0 0 52%;border-right:1px solid var(--line);">
+        <div class="cal-head"><button class="iconbtn" data-nav2="-1">◀</button><strong id="t2-title"></strong><button class="iconbtn" data-nav2="1">▶</button></div>
+        <div class="cal" id="t2-cal"></div>
+        <div class="legend-bar">적음 <i style="background:var(--accent-soft)"></i><i style="background:color-mix(in srgb,var(--accent) 45%,var(--bg-elev))"></i><i style="background:var(--accent)"></i> 많음</div>
+      </div>
+      <div class="pane-main" id="t2-detail"></div>
+    </div>
+  </div>
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body"><ul>
+    <li>폴더 이름과 파일 개수만 필요 → 이미지 디코딩 없음. 1년 치도 한 번에 집계 가능.</li>
+    <li>② 방식은 나중에 ①의 썸네일을 얹기 쉬운 중간 단계로도 쓸 수 있습니다.</li></ul></div></details>
+</section>
+
+<!-- ═════════ ③ ═════════ -->
+<section class="mk-panel" data-panel="t3">
+  <div class="mk-h"><h2>③ 작은 달력 + 큰 썸네일 목록</h2><span class="mk-size">큼</span></div>
+  <p class="mk-sub">왼쪽의 폴더 트리 자리를 작은 달력이 대신합니다. 날짜나 기간을 고르면 오른쪽에 사진이 크게 나열됩니다. 폴더 트리가 길어지는 문제도 같이 풀립니다.</p>
+  <div class="mk-callout"><b>써 보세요</b>
+    <ul><li>날짜를 한 번 누르면 그날, 다른 날을 <b>Shift+클릭</b>하면 그 사이 기간이 선택됩니다. 아래 버튼(오늘/이번 주/이번 달)도 눌러 보세요.</li><li>오른쪽 위 슬라이더로 썸네일 크기를 바꿉니다.</li></ul></div>
+  <div class="win">
+    <div class="win__bar">
+      <div class="win__addr" id="t3-addr">사진 › MiniCapture</div>
+    </div>
+    <div class="win__body">
+      <div class="pane-left pane-left--narrow">
+        <div class="chips" id="t3-chips">
+          <button class="chip" data-q="today">오늘</button>
+          <button class="chip" data-q="week">이번 주</button>
+          <button class="chip active" data-q="month">이번 달</button>
+        </div>
+        <div class="cal-head"><button class="iconbtn" data-nav3="-1">◀</button><strong id="t3-title" style="font-size:13px;min-width:80px;"></strong><button class="iconbtn" data-nav3="1">▶</button></div>
+        <div class="cal" id="t3-cal"></div>
+        <div class="mk-note" style="margin-top:10px;">● 표시가 있는 날 = 캡처가 있는 날</div>
+        <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px;">
+          <div class="tr dim">폴더에서 찾기 (접힌 상태)</div>
+          <div class="tr"><span class="tw">▸</span>📁 MiniCapture</div>
+          <div class="tr"><span class="tw">▸</span>📁 다른 폴더…</div>
+        </div>
+      </div>
+      <div class="pane-main">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
+          <strong id="t3-sum">이번 달</strong>
+          <span class="mk-spacer"></span>
+          <div class="sliderrow">작게 <input type="range" id="t3-size" min="80" max="220" value="120" /> 크게</div>
+        </div>
+        <div id="t3-list"></div>
+      </div>
+    </div>
+  </div>
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body"><ul>
+    <li>기간 선택이 되면 「최근 파일」 개념이 달력 선택과 한 화면에서 해결됩니다. (이번 주/최근 7일 칩)</li>
+    <li>기존 탐색기형 폴더 트리는 완전히 없애지 않고 접힌 보조 영역으로 남깁니다. 다른 폴더나 외부 경로를 쓰려면 필요합니다.</li>
+    <li>사진 수가 많으면 목록을 가상화해야 합니다. 현재 파일 창의 방식을 재사용할 수 있는지 확인이 필요합니다.</li></ul></div></details>
+</section>
+
+<!-- ═════════ ④ ═════════ -->
+<section class="mk-panel" data-panel="t4">
+  <div class="mk-h"><h2>④ 지금 폴더 트리가 긴 이유</h2><span class="mk-size">현황</span></div>
+  <p class="mk-sub">코드를 확인한 결과, 길어지는 원인이 둘입니다. 어떤 달력 안을 고르더라도 이 두 가지는 따로 손볼 수 있습니다.</p>
+  <div class="mk-callout mk-callout--warn"><b>원인 1 · 같은 폴더 목록이 두 번 나옵니다.</b> 「빠른 액세스 › MiniCapture」와 「사진 › MiniCapture」가 둘 다 펼쳐진 채로 연·월·일을 전부 보여줍니다.<br>
+    <b>원인 2 · 연/월/일 3단계 + 전부 펼침</b>이라 하루가 늘 때마다 줄이 하나씩 늘어납니다.</div>
+  <div class="mk-callout"><b>슬라이더로 확인</b> — 캡처한 날이 늘어나면 트리 줄 수가 얼마나 늘어나는지 보세요. (대략치: 연·월·일 줄 수를 단순 계산)
+    <div class="sliderrow" style="margin-top:8px;">캡처한 날 수 <input type="range" id="t4-days" min="5" max="180" value="40" style="width:240px;" /> <b id="t4-dv">40일</b></div></div>
+  <div class="cmp">
+    <div class="card"><h3>지금 (두 벌 + 전부 펼침)</h3>
+      <div class="big-n" id="t4-now">—<small>줄</small></div>
+      <div class="treebox" id="t4-tree"></div></div>
+    <div class="card"><h3>달력으로 대체하면</h3>
+      <div class="big-n" style="color:var(--ok)" id="t4-cal">—<small>줄</small></div>
+      <div class="treebox">
+        <div class="tr">▾ 📁 이 PC</div>
+        <div class="tr" style="padding-left:14px">▸ 📁 MiniCapture <span class="mk-tip">(접힘, 한 벌만)</span></div>
+        <div class="tr" style="padding-left:14px">▸ 📁 다른 폴더…</div>
+        <div class="tr dim" style="margin-top:6px">+ 작은 달력 (고정 크기, 일 수와 무관)</div>
+      </div>
+      <p class="mk-note">날이 늘어도 줄 수가 변하지 않습니다.</p></div>
+  </div>
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body"><ul>
+    <li><code>CaptureFileIndex.BuildFolderTree</code> (53–76행): <code>BuildDirectoryNode</code> 결과를 <code>CloneNode</code>로 복제해 <code>quickAccess</code>와 <code>pictures</code> 두 곳에 붙이고 둘 다 <code>IsExpanded = true</code>.</li>
+    <li>달력 없이도 저비용 완화: 복제 한 벌 제거, 연/월 접힘 기본값, 오늘 노드만 펼침. 이 완화만 먼저 출하할 수도 있습니다.</li>
+    <li>줄 수 슬라이더는 시안용 단순 계산이며 실측이 아닙니다.</li></ul></div></details>
+</section>
+
+</main>
+
+<script>
+// ───── 공통 ─────
+const WD=['일','월','화','수','목','금','토'];
+const TODAY=new Date(2026,9,5);
+const key=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const MODES=['영역','창','전체 화면'];
+const HUES=[172,200,28,330,260,95,10,215];
+function rnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296;};}
+// 샘플 캡처: 2026-08 ~ 2026-10-05
+const CAP={};
+(function gen(){
+  for(const [y,m,last] of [[2026,7,31],[2026,8,30],[2026,9,5]]){
+    for(let d=1;d<=last;d++){
+      const r=rnd(y*400+m*40+d);
+      const dow=new Date(y,m,d).getDay();
+      const p=(dow===0||dow===6)?0.35:0.8;
+      if(r()>p) continue;
+      const n=Math.max(1,Math.round(r()*r()*14));
+      CAP[key(y,m,d)]=Array.from({length:n},(_,i)=>{
+        const h=9+Math.floor(r()*10), mi=Math.floor(r()*60), sc=Math.floor(r()*60);
+        return {t:`${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(sc).padStart(2,'0')}`, mode:MODES[Math.floor(r()*3)], hue:HUES[Math.floor(r()*HUES.length)], ar:[0.56,0.62,0.75,0.5][Math.floor(r()*4)]};
+      }).sort((a,b)=>a.t<b.t?1:-1);
+    }
+  }
+})();
+const grad=(h)=>`linear-gradient(135deg,hsl(${h} 55% 70%),hsl(${(h+40)%360} 50% 52%))`;
+function thumbHTML(c,w){return `<div class="thumb"><div class="im" style="height:${Math.round(w*c.ar)}px;background:${grad(c.hue)}"></div><div class="meta"><b>${c.t}</b><span>${c.mode}</span></div></div>`;}
+function listHTML(k,w,cols){
+  const a=CAP[k]; if(!a) return '<div class="empty-msg">이 날은 캡처가 없습니다.</div>';
+  return `<div class="thumbs" style="grid-template-columns:repeat(auto-fill,minmax(${w}px,1fr))">${a.map(c=>thumbHTML(c,w)).join('')}</div>`;
+}
+function monthCells(y,m){
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  return {first,days};
+}
+const dowRow=()=>WD.map((w,i)=>`<div class="dow ${i===0?'sun':i===6?'sat':''}">${w}</div>`).join('');
+const isToday=(y,m,d)=>y===TODAY.getFullYear()&&m===TODAY.getMonth()&&d===TODAY.getDate();
+const clampMonth=(y,m)=>{ // 샘플은 2026-08 ~ 2026-10
+  let idx=y*12+m; idx=Math.max(2026*12+7,Math.min(2026*12+9,idx)); return [Math.floor(idx/12),idx%12];
+};
+
+// ───── 탭/테마 ─────
+document.getElementById('mk-tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.mk-tab'); if(!b) return;
+  document.querySelectorAll('.mk-tab').forEach(t=>t.classList.toggle('mk-tab--active',t===b));
+  document.querySelectorAll('.mk-panel').forEach(p=>p.classList.toggle('mk-panel--active',p.dataset.panel===b.dataset.tab));
+});
+const tb=document.getElementById('mk-theme');
+tb.onclick=()=>{const d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');tb.textContent=d?'🌙 다크':'☀️ 라이트';};
+
+// ───── ① 썸네일 달력 ─────
+let s1={y:2026,m:9,sel:key(2026,9,5),view:'cal'};
+function treeStatic(){
+  return `<div class="tr dim">빠른 액세스</div><div class="tr"><span class="tw">▾</span>📁 MiniCapture</div>
+  <div class="tr" style="padding-left:14px"><span class="tw">▾</span>📁 2026</div>
+  <div class="tr" style="padding-left:28px"><span class="tw">▾</span>📁 10</div>
+  <div class="tr" style="padding-left:42px">📁 05</div><div class="tr" style="padding-left:42px">📁 04</div><div class="tr" style="padding-left:42px">📁 02</div>
+  <div class="tr" style="padding-left:28px"><span class="tw">▸</span>📁 09</div><div class="tr" style="padding-left:28px"><span class="tw">▸</span>📁 08</div>`;
+}
+function render1(){
+  const {y,m}=s1; const {first,days}=monthCells(y,m);
+  document.getElementById('t1-title').textContent=`${y}년 ${m+1}월`;
+  document.getElementById('t1-left').innerHTML=treeStatic();
+  let h=dowRow();
+  for(let i=0;i<first;i++) h+='<div class="day empty"></div>';
+  for(let d=1;d<=days;d++){
+    const k=key(y,m,d), a=CAP[k];
+    h+=`<button class="day big ${a?'has':''} ${k===s1.sel?'sel':''} ${isToday(y,m,d)?'today':''}" data-k="${k}"><span class="dn">${d}</span>${a?`<div class="th" style="background:${grad(a[0].hue)}"></div><span class="cnt">${a.length}</span>`:''}</button>`;
+  }
+  document.getElementById('t1-cal').innerHTML=h;
+  const det=document.getElementById('t1-detail');
+  if(s1.sel){const a=CAP[s1.sel];det.innerHTML=`<div class="dayhead">${s1.sel} <small>${a?a.length+'장':''}</small></div>${listHTML(s1.sel,110)}`;}
+  else det.innerHTML='';
+  const cal=document.getElementById('t1-cal').closest('.pane-main');
+}
+document.querySelector('[data-panel="t1"]').addEventListener('click',e=>{
+  const n=e.target.closest('[data-nav]'); if(n){[s1.y,s1.m]=clampMonth(s1.y,s1.m+Number(n.dataset.nav));s1.sel=null;render1();return;}
+  const d=e.target.closest('.day.has'); if(d){s1.sel=d.dataset.k;render1();return;}
+  if(e.target.closest('[data-act="today1"]')){s1.y=2026;s1.m=9;s1.sel=key(2026,9,5);render1();return;}
+  const v=e.target.closest('[data-view] button'); if(v){
+    v.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===v));
+    document.getElementById('t1-cal').style.display=v.dataset.v==='cal'?'grid':'none';
+    document.querySelector('#t1-title').parentElement.style.display=v.dataset.v==='cal'?'flex':'none';
+    if(v.dataset.v==='list'){document.getElementById('t1-detail').innerHTML=`<div class="dayhead">폴더 보기 <small>지금 방식과 같음</small></div><div class="mk-note">달력을 끄면 기존 폴더 목록으로 돌아갑니다.</div>`;}
+    else render1();
+  }
+});
+render1();
+
+// ───── ② 개수만 ─────
+let s2={y:2026,m:9,sel:key(2026,9,5)};
+function lvl(n){return n>=8?3:n>=4?2:1;}
+function render2(){
+  const {y,m}=s2; const {first,days}=monthCells(y,m);
+  document.getElementById('t2-title').textContent=`${y}년 ${m+1}월`;
+  let h=dowRow();
+  for(let i=0;i<first;i++) h+='<div class="day empty"></div>';
+  for(let d=1;d<=days;d++){
+    const k=key(y,m,d), a=CAP[k];
+    let bg='';
+    if(a){const L=lvl(a.length);bg=L===1?'background:var(--accent-soft)':L===2?'background:color-mix(in srgb,var(--accent) 45%,var(--bg-elev))':'background:var(--accent);color:#fff';}
+    h+=`<button class="day sq ${a?'has':''} ${k===s2.sel?'sel':''} ${isToday(y,m,d)?'today':''}" data-k="${k}" style="${bg}"><span class="dn" style="${a&&lvl(a.length)===3?'color:#fff':''}">${d}</span><span class="cnt">${a?a.length:''}</span></button>`;
+  }
+  document.getElementById('t2-cal').innerHTML=h;
+  const a=CAP[s2.sel];
+  document.getElementById('t2-detail').innerHTML=s2.sel?`<div class="dayhead">${s2.sel} <small>${a?a.length+'장':'캡처 없음'}</small></div>${listHTML(s2.sel,96)}`:'<div class="empty-msg">날짜를 눌러 보세요.</div>';
+}
+document.querySelector('[data-panel="t2"]').addEventListener('click',e=>{
+  const n=e.target.closest('[data-nav2]'); if(n){[s2.y,s2.m]=clampMonth(s2.y,s2.m+Number(n.dataset.nav2));s2.sel=null;render2();return;}
+  const d=e.target.closest('.day.has'); if(d){s2.sel=d.dataset.k;render2();return;}
+  if(e.target.closest('[data-act="today2"]')){s2.y=2026;s2.m=9;s2.sel=key(2026,9,5);render2();}
+});
+render2();
+
+// ───── ③ 작은 달력 + 기간 선택 ─────
+let s3={y:2026,m:9,a:null,b:null,q:'month'};
+const asDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
+function range3(){
+  const t=TODAY;
+  if(s3.q==='today') return [key(2026,9,5),key(2026,9,5)];
+  if(s3.q==='week'){const s=new Date(t);s.setDate(t.getDate()-t.getDay());return [key(s.getFullYear(),s.getMonth(),s.getDate()),key(2026,9,5)];}
+  if(s3.q==='month') return [key(s3.y,s3.m,1),key(s3.y,s3.m,new Date(s3.y,s3.m+1,0).getDate())];
+  if(s3.a&&!s3.b) return [s3.a,s3.a];
+  if(s3.a&&s3.b){return s3.a<=s3.b?[s3.a,s3.b]:[s3.b,s3.a];}
+  return [key(s3.y,s3.m,1),key(s3.y,s3.m,28)];
+}
+function render3(){
+  const {y,m}=s3; const {first,days}=monthCells(y,m);
+  document.getElementById('t3-title').textContent=`${y}년 ${m+1}월`;
+  const [from,to]=range3();
+  let h=dowRow();
+  for(let i=0;i<first;i++) h+='<div class="day empty"></div>';
+  for(let d=1;d<=days;d++){
+    const k=key(y,m,d), a=CAP[k], inR=k>=from&&k<=to;
+    h+=`<button class="day mini ${a?'has':''} ${inR?'range':''} ${isToday(y,m,d)?'today':''}" data-k="${k}"><span class="dn">${d}</span>${a?'<div class="dotrow"><i></i></div>':''}</button>`;
+  }
+  document.getElementById('t3-cal').innerHTML=h;
+  document.querySelectorAll('#t3-chips .chip').forEach(c=>c.classList.toggle('active',c.dataset.q===s3.q));
+  const w=Number(document.getElementById('t3-size').value);
+  const keys=Object.keys(CAP).filter(k=>k>=from&&k<=to).sort().reverse();
+  const total=keys.reduce((s,k)=>s+CAP[k].length,0);
+  const label=from===to?from:`${from} ~ ${to}`;
+  document.getElementById('t3-sum').textContent=`${label} · ${total}장 · ${keys.length}일`;
+  document.getElementById('t3-addr').textContent=`사진 › MiniCapture › ${label}`;
+  document.getElementById('t3-list').innerHTML=keys.length?keys.map(k=>{const a=CAP[k];return `<div class="dayhead">${k} (${WD[asDate(k).getDay()]}) <small>${a.length}장</small></div>${listHTML(k,w)}`;}).join(''):'<div class="empty-msg">선택한 기간에 캡처가 없습니다.</div>';
+}
+document.querySelector('[data-panel="t3"]').addEventListener('click',e=>{
+  const n=e.target.closest('[data-nav3]'); if(n){[s3.y,s3.m]=clampMonth(s3.y,s3.m+Number(n.dataset.nav3));if(s3.q==='month')render3();else render3();return;}
+  const c=e.target.closest('#t3-chips .chip'); if(c){s3.q=c.dataset.q;s3.a=s3.b=null;render3();return;}
+  const d=e.target.closest('.day.has'); if(d){
+    if(e.shiftKey&&s3.a){s3.b=d.dataset.k;}else{s3.a=d.dataset.k;s3.b=null;}
+    s3.q='custom';render3();
+  }
+});
+document.getElementById('t3-size').addEventListener('input',render3);
+render3();
+
+// ───── ④ 트리 줄 수 ─────
+function treeRows(days){
+  const months=Math.max(1,Math.ceil(days/22)), years=days>300?2:(months>3?2:1);
+  const one=1+years+months+days;               // MiniCapture + 연 + 월 + 일
+  return {one, now:6+one*2+2, months, years};  // 상위 노드(이 PC/사진/빠른 액세스 등) + 두 벌 + 오늘/최근
+}
+function render4(){
+  const days=Number(document.getElementById('t4-days').value);
+  const r=treeRows(days);
+  document.getElementById('t4-dv').textContent=days+'일';
+  document.getElementById('t4-now').innerHTML=`${r.now}<small>줄</small>`;
+  document.getElementById('t4-cal').innerHTML=`5<small>줄 (고정)</small>`;
+  const sample=[];
+  const blk=()=>{sample.push('<div class="tr hl" style="padding-left:14px">▾ 📁 MiniCapture</div>');sample.push(`<div class="tr" style="padding-left:28px">▾ 📁 2026 … 월 ${r.months}개 · 일 ${days}개</div>`);};
+  sample.push('<div class="tr dim">빠른 액세스</div>');blk();
+  sample.push('<div class="tr dim">사진</div>');blk();
+  document.getElementById('t4-tree').innerHTML=sample.join('')+`<div class="mk-note">위는 요약입니다. 실제로는 연·월·일 줄이 모두 펼쳐져서 ${r.one}줄씩 두 번 나옵니다.</div>`;
+}
+document.getElementById('t4-days').addEventListener('input',render4);
+render4();
+</script>
+</body>
+</html>

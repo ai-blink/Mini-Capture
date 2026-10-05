@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MOCK — 날짜 보기 전환</title>
+<style>
+:root{
+  --bg:#f4f6f9; --bg-elev:#fff; --bg-soft:#f8fafc; --bg-sunk:#eef1f5; --bg-hover:#e9eef5;
+  --line:#dde3ea; --line-strong:#c4cdd8;
+  --ink:#1b2430; --ink-2:#425063; --ink-3:#6b7889; --ink-4:#9aa5b3;
+  --accent:#12a594; --accent-soft:#d9f3ef; --accent-ink:#0b6f63;
+  --warn:#d98a1c; --err:#d4483b;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --font-ui:"Segoe UI","Malgun Gothic",system-ui,sans-serif; --font-mono:Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#12161c; --bg-elev:#1a2028; --bg-soft:#171c23; --bg-sunk:#10141a; --bg-hover:#232b36;
+  --line:#2a323d; --line-strong:#3a4552;
+  --ink:#eef2f7; --ink-2:#c3ccd8; --ink-3:#8f9bab; --ink-4:#667384;
+  --accent:#2fc9b6; --accent-soft:#12403b; --accent-ink:#7be6d8;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--font-ui);font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);}
+button,input{font:inherit;color:inherit;}
+button{background:none;border:0;cursor:pointer;}
+code{font-family:var(--font-mono);font-size:12px;background:var(--bg-sunk);padding:1px 5px;border-radius:4px;}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:52px;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--line);}
+.top b{font-size:15px;} .top small{color:var(--ink-3);}
+.sp{flex:1;}
+.themebtn{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink-2);font-size:12px;}
+main{max-width:1180px;margin:0 auto;padding:20px 20px 80px;}
+.callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--bg-soft);border-radius:var(--r-md);padding:12px 14px;margin-bottom:14px;font-size:13px;}
+.callout b{color:var(--accent-ink);} .callout ul{margin:6px 0 0;padding-left:18px;list-style:disc;color:var(--ink-2);}
+.panelbox{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg-elev);padding:12px 14px;margin-bottom:14px;}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.lbl{font-size:12px;color:var(--ink-3);}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-sm);overflow:hidden;}
+.seg button{padding:6px 12px;font-size:12px;color:var(--ink-2);border-right:1px solid var(--line);}
+.seg button:last-child{border-right:0;}
+.seg button.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;}
+.seg button:disabled{color:var(--ink-4);cursor:not-allowed;}
+.hint{font-size:12px;color:var(--ink-3);margin-top:6px;}
+input[type=range]{accent-color:var(--accent);}
+
+.win{border:1px solid var(--line-strong);border-radius:var(--r-lg);background:var(--bg-elev);overflow:hidden;}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg-soft);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.addr{flex:1;min-width:160px;height:30px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--bg-elev);display:flex;align-items:center;padding:0 10px;color:var(--ink-3);font-size:12px;}
+.body{display:flex;height:560px;}
+.left{width:210px;flex:0 0 auto;border-right:1px solid var(--line);padding:10px;background:var(--bg-soft);font-size:13px;overflow:auto;}
+.right{flex:1;min-width:0;display:flex;flex-direction:column;}
+.rhead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.rbody{flex:1;overflow:auto;padding:12px;}
+.tr{padding:3px 6px;color:var(--ink-2);white-space:nowrap;border-radius:4px;cursor:pointer;}
+.tr:hover{background:var(--bg-hover);}
+.tr.sel{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;}
+.tr .tw{color:var(--ink-4);margin-right:4px;display:inline-block;width:10px;}
+.tr.grp{color:var(--ink-4);cursor:default;margin-top:6px;font-size:12px;} .tr.grp:hover{background:none;}
+.tr .tip{font-size:11px;color:var(--ink-4);margin-left:4px;}
+
+/* 날짜 화면 */
+.dategrid{display:flex;gap:14px;min-height:100%;}
+.dside{width:262px;flex:0 0 auto;}
+.dmain{flex:1;min-width:0;}
+.cal-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.cal-head strong{flex:1;text-align:center;font-size:14px;}
+.iconbtn{padding:5px 10px;border:1px solid var(--line-strong);border-radius:var(--r-sm);font-size:12px;color:var(--ink-2);background:var(--bg-elev);}
+.iconbtn:hover{background:var(--bg-hover);}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.dow{font-size:11px;color:var(--ink-3);text-align:center;}
+.dow.sun{color:var(--err);} .dow.sat{color:#4a78d4;}
+.day{position:relative;height:40px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-elev);padding:2px 4px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;}
+.day.empty{border:0;background:none;pointer-events:none;}
+.day.has{cursor:pointer;} .day.has:hover{border-color:var(--accent);}
+.day .n{font-size:11px;color:var(--ink-3);}
+.day .c{font-size:11px;font-weight:700;text-align:right;color:var(--ink-2);}
+.day .bar2{position:absolute;left:3px;right:3px;bottom:2px;height:3px;border-radius:2px;background:var(--accent);opacity:.5;}
+.day.today .n{color:var(--accent-ink);font-weight:700;text-decoration:underline;}
+.day.range{background:var(--accent-soft);border-color:transparent;}
+.day.edge{outline:2px solid var(--accent);background:var(--accent-soft);}
+.field{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:12px;color:var(--ink-3);}
+.field input{flex:1;height:30px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:0 8px;background:var(--bg-elev);}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;}
+.chip{padding:3px 9px;border:1px solid var(--line-strong);border-radius:999px;font-size:12px;color:var(--ink-2);background:var(--bg-elev);}
+.chip.active{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent);font-weight:600;}
+.sum{font-weight:600;margin-bottom:4px;}
+.dayhead{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px;font-weight:700;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:3px;}
+.dayhead small{color:var(--ink-3);font-weight:500;}
+.hourhead{display:flex;align-items:baseline;gap:6px;margin:8px 0 4px 2px;font-size:12px;color:var(--ink-3);font-weight:600;}
+.thumbs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
+.thumb{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;font-size:11px;background:var(--bg-elev);}
+.thumb .im{height:62px;}
+.thumb .m{padding:2px 5px;display:flex;justify-content:space-between;color:var(--ink-2);}
+.files{width:100%;border-collapse:collapse;font-size:13px;}
+.files th,.files td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);}
+.files th{color:var(--ink-3);font-size:12px;}
+.empty-msg{color:var(--ink-3);padding:30px;text-align:center;}
+.stat{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--bg-sunk);font-size:11px;color:var(--ink-3);}
+details.dev{border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--bg-soft);margin-top:14px;font-size:13px;}
+details.dev>summary{cursor:pointer;padding:10px 14px;color:var(--ink-3);font-weight:600;font-size:12px;}
+details.dev .in{padding:2px 14px 12px;color:var(--ink-2);} details.dev ul{margin:6px 0 0;padding-left:18px;list-style:disc;}
+@media (max-width:820px){.body{flex-direction:column;height:auto;}.left{width:auto;max-height:200px;border-right:0;border-bottom:1px solid var(--line);}.dategrid{flex-direction:column;}.dside{width:auto;}}
+</style>
+</head>
+<body>
+<header class="top"><b>날짜 보기 전환</b><small>2026-10-05 · 검토용 시안 · 샘플 데이터</small><span class="sp"></span><button class="themebtn" id="theme">🌙 다크</button></header>
+<main>
+  <div class="callout"><b>확정된 구조를 그대로 그린 시안입니다</b>
+    <ul>
+      <li>왼쪽 폴더 트리는 기존 탐색기 방식 그대로입니다. 지금 보고 있는 폴더의 위 단계만 펼쳐지고, 빠른 액세스의 Mini Capture는 이동 바로가기 한 줄입니다.</li>
+      <li><b>MiniCapture</b> 폴더를 누르면 오른쪽 위에 <b>파일 | 날짜</b> 전환이 나타납니다. 다른 폴더(예: D:\Reference)를 누르면 전환은 사라집니다.</li>
+      <li>날짜 칸에는 사진 대신 날짜와 개수만 넣었습니다(아래 막대는 보조 표시).</li>
+    </ul></div>
+
+  <div class="panelbox">
+    <div class="row">
+      <span class="lbl"><b>9번째 질문 비교</b> — 목록 구성</span>
+      <div class="seg" id="grp">
+        <button data-g="1" class="active">① 날짜 머리글만</button>
+        <button data-g="2">② 날짜 + 시간대 머리글</button>
+        <button data-g="3">③ 많은 날에만 시간대</button>
+      </div>
+      <span class="lbl" id="thrwrap" style="display:none;">기준 <input type="range" id="thr" min="10" max="100" value="40" style="width:120px"> <b id="thrv">40장</b> 넘으면 시간대 표시</span>
+    </div>
+    <div class="hint">10월 5일(127장), 10월 2일(58장), 9월에도 많은 날이 있습니다. 기간을 길게 잡고 위 버튼을 바꿔 가며 목록이 어떻게 달라지는지 보세요.</div>
+  </div>
+
+  <div class="win">
+    <div class="bar">
+      <div class="addr" id="addr">내 PC › 사진 › MiniCapture</div>
+    </div>
+    <div class="body">
+      <div class="left" id="tree"></div>
+      <div class="right">
+        <div class="rhead" id="rhead"></div>
+        <div class="rbody" id="rbody"></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="dev"><summary>🔧 개발 연결 메모 (기술 용어)</summary><div class="in"><ul>
+    <li>날짜 전환 표시 조건: 선택 폴더가 캡처 루트 이하(<code>CaptureFileIndex.IsUnderRoot</code>)일 때만. 날짜 기준은 파일명 <code>yyyyMMdd_HHmmss_fff</code>의 캡처 시각.</li>
+    <li>트리: 빠른 액세스 쪽 MiniCapture는 자식 없이 바로가기 노드, 실제 계층은 사진 아래 한 곳만. 자동 펼침은 현재 경로의 상위 폴더만, 사용자가 직접 연 노드는 유지(<code>IsExpanded</code>는 노드 모델에 저장).</li>
+    <li>날짜별 개수는 <code>yyyy\MM\dd</code> 폴더의 파일 개수 집계로 이미지를 열지 않고 계산 가능. 인덱스(DB)는 실제 캡처 분포를 재 보고 결정.</li>
+    <li>② 시간대 머리글은 목록이 한 줄 격자가 아니라 그룹 구조가 되어 가상화 구현 난이도가 오릅니다.</li></ul></div></details>
+</main>
+
+<script>
+const WD=['일','월','화','수','목','금','토'];
+const TODAY=new Date(2026,9,5);
+const key=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const asDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
+const HUES=[172,200,28,330,260,95,10,215], MODES=['영역','창','전체'];
+function rnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296;};}
+const CAP={};
+(function(){
+  for(const [y,m,last] of [[2026,7,31],[2026,8,30],[2026,9,5]]){
+    for(let d=1;d<=last;d++){
+      const r=rnd(y*400+m*40+d), dow=new Date(y,m,d).getDay();
+      if(r()>((dow===0||dow===6)?0.35:0.8)) continue;
+      let n=Math.max(1,Math.round(r()*r()*30));
+      const k=key(y,m,d);
+      if(k==='2026-10-05') n=127; if(k==='2026-10-02') n=58; if(k==='2026-10-01') n=9;
+      CAP[k]=Array.from({length:n},()=>{
+        const h=9+Math.floor(r()*10)+(n>100&&r()<.3?0:0), mi=Math.floor(r()*60), sc=Math.floor(r()*60);
+        return {h,t:`${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(sc).padStart(2,'0')}`,mode:MODES[Math.floor(r()*3)],hue:HUES[Math.floor(r()*HUES.length)]};
+      }).sort((a,b)=>a.t<b.t?1:-1);
+    }
+  }
+})();
+const grad=h=>`linear-gradient(135deg,hsl(${h} 55% 70%),hsl(${(h+40)%360} 50% 52%))`;
+const thumb=c=>`<div class="thumb"><div class="im" style="background:${grad(c.hue)}"></div><div class="m"><b>${c.t}</b><span>${c.mode}</span></div></div>`;
+
+// 상태
+const S={folder:'mc',mode:'date',y:2026,m:9,a:'2026-10-05',b:'2026-10-05',q:'today',g:1,thr:40,open:{y2026:true,m10:true}};
+const FOLDERS={
+  recent:{label:'최근 캡처',path:'내 PC › 사진 › MiniCapture › 2026 › 10 › 05',cap:true},
+  today:{label:'오늘',path:'내 PC › 사진 › MiniCapture › 2026 › 10 › 05',cap:true},
+  mcq:{label:'Mini Capture',path:'내 PC › 사진 › MiniCapture',cap:true},
+  mc:{label:'MiniCapture',path:'내 PC › 사진 › MiniCapture',cap:true},
+  y2026:{label:'2026',path:'내 PC › 사진 › MiniCapture › 2026',cap:true},
+  m10:{label:'10',path:'내 PC › 사진 › MiniCapture › 2026 › 10',cap:true},
+  ref:{label:'Reference',path:'D:\\Reference',cap:false},
+  docs:{label:'문서',path:'내 PC › 문서',cap:false}
+};
+const tw=(open)=>`<span class="tw">${open===undefined?'':open?'▾':'▸'}</span>`;
+function renderTree(){
+  const row=(id,label,pad,open,extra='')=>`<div class="tr ${S.folder===id?'sel':''}" data-f="${id}" style="padding-left:${6+pad*14}px">${tw(open)}📁 ${label}${extra}</div>`;
+  document.getElementById('tree').innerHTML=
+   `<div class="tr grp">빠른 액세스</div>`+
+   row('recent','최근 캡처',1)+row('today','오늘',1)+row('mcq','Mini Capture',1,undefined,'<span class="tip">바로가기</span>')+
+   `<div class="tr grp">내 PC</div>`+
+   row('docs','문서',1,false)+
+   `<div class="tr" style="padding-left:20px;color:var(--ink-3);cursor:default">${tw(true)}📁 사진</div>`+
+   row('mc','MiniCapture',2,true)+
+   `<div class="tr" data-f="y2025" style="padding-left:62px;color:var(--ink-4)">${tw(false)}📁 2025</div>`+
+   row('y2026','2026',3,true)+
+   `<div class="tr" style="padding-left:76px;color:var(--ink-4);cursor:default">${tw(false)}📁 08, 09</div>`+
+   row('m10','10',4,true)+
+   `<div class="tr" style="padding-left:90px;color:var(--ink-4);cursor:default">…</div>`+
+   row('ref','D:\\Reference',1,false);
+}
+document.getElementById('tree').addEventListener('click',e=>{
+  const t=e.target.closest('[data-f]'); if(!t||!FOLDERS[t.dataset.f]) return;
+  S.folder=t.dataset.f;
+  const f=FOLDERS[S.folder];
+  if(S.folder==='today'){S.a=S.b='2026-10-05';S.q='today';S.mode='date';}
+  if(S.folder==='recent'){S.a=S.b='2026-10-05';S.q='today';S.mode='date';}
+  if(!f.cap) S.mode='files';
+  render();
+});
+
+// 범위
+function rng(){
+  if(S.q==='today') return ['2026-10-05','2026-10-05'];
+  if(S.q==='7d') return ['2026-09-29','2026-10-05'];
+  if(S.q==='30d') return ['2026-09-06','2026-10-05'];
+  if(S.q==='month') return [key(S.y,S.m,1),key(S.y,S.m,new Date(S.y,S.m+1,0).getDate())];
+  if(S.q==='all') return ['2026-08-01','2026-10-05'];
+  const x=[S.a,S.b||S.a].sort(); return x;
+}
+function render(){
+  const f=FOLDERS[S.folder]; renderTree();
+  document.getElementById('addr').textContent=f.path;
+  const head=document.getElementById('rhead'), body=document.getElementById('rbody');
+  if(f.cap){
+    head.innerHTML=`<div class="seg" id="mode"><button data-m="files" class="${S.mode==='files'?'active':''}">파일</button><button data-m="date" class="${S.mode==='date'?'active':''}">날짜</button></div><span class="stat">기준: 캡처 시각</span>`;
+  } else {
+    head.innerHTML=`<div class="seg"><button class="active" disabled>파일</button><button disabled title="MiniCapture 폴더에서만 쓸 수 있습니다">날짜</button></div><span class="stat">일반 폴더 — 날짜 보기는 MiniCapture 폴더에서만 제공</span>`;
+  }
+  if(S.mode==='files'||!f.cap) body.innerHTML=filesHTML(f); else body.innerHTML=dateHTML();
+}
+function filesHTML(f){
+  const rows=f.cap?['20261005_193501_132.png','20261005_184220_017.png','20261005_121004_540.png','20261004_170333_221.png']:['character_a.png','character_b.png','notes.txt','sheet.psd'];
+  return `<table class="files"><thead><tr><th>이름</th><th>수정한 날짜</th><th>크기</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>🖼 ${r}</td><td>2026-10-0${5-i%3} 19:${10+i}</td><td>${180+i*37} KB</td></tr>`).join('')}</tbody></table><p class="hint">지금 쓰는 파일 목록 화면과 같습니다(자세히 보기).</p>`;
+}
+function dateHTML(){
+  const {y,m}=S; const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  const [from,to]=rng(); const max=Math.max(...Object.values(CAP).map(a=>a.length));
+  let cal=WD.map((w,i)=>`<div class="dow ${i===0?'sun':i===6?'sat':''}">${w}</div>`).join('');
+  for(let i=0;i<first;i++) cal+='<div class="day empty"></div>';
+  for(let d=1;d<=days;d++){
+    const k=key(y,m,d), a=CAP[k], inR=k>=from&&k<=to, edge=(k===from||k===to)&&inR;
+    const isT=y===2026&&m===9&&d===5;
+    cal+=`<button class="day ${a?'has':''} ${inR&&a?'range':''} ${edge&&a?'edge':''} ${isT?'today':''}" data-k="${k}" ${a?'':'tabindex="-1"'} aria-label="${m+1}월 ${d}일${a?', '+a.length+'개':''}"><span class="n">${d}</span><span class="c">${a?a.length:''}</span>${a?`<span class="bar2" style="width:${Math.max(6,a[0]?Math.round(a.length/max*100):0)*0.9}%"></span>`:''}</button>`;
+  }
+  const keys=Object.keys(CAP).filter(k=>k>=from&&k<=to).sort().reverse();
+  const total=keys.reduce((s,k)=>s+CAP[k].length,0);
+  const label=from===to?from:`${from} ~ ${to}`;
+  const chips=[['today','오늘'],['7d','최근 7일'],['30d','최근 30일'],['month','이번 달'],['all','전체']].map(([q,t])=>`<button class="chip ${S.q===q?'active':''}" data-q="${q}">${t}</button>`).join('');
+  return `<div class="dategrid">
+   <div class="dside">
+     <div class="cal-head"><button class="iconbtn" data-nav="-1" aria-label="이전 달">‹</button><strong>${y}년 ${m+1}월</strong><button class="iconbtn" data-nav="1" aria-label="다음 달">›</button></div>
+     <div class="cal">${cal}</div>
+     <div class="hint">숫자 = 그날 캡처 수 · 막대는 많고 적음 보조 표시</div>
+     <div class="chips">${chips}</div>
+     <div class="field">시작 <input id="fa" value="${from}" readonly></div>
+     <div class="field">끝 <input id="fb" value="${to}" readonly></div>
+     <div class="hint">Shift+클릭 또는 위 버튼으로 기간을 고릅니다.</div>
+   </div>
+   <div class="dmain">
+     <div class="sum">${label} · ${total}장 · ${keys.length}일</div>
+     ${keys.length?keys.map(k=>groupHTML(k)).join(''):'<div class="empty-msg">선택한 기간에 캡처가 없습니다.</div>'}
+   </div></div>`;
+}
+function groupHTML(k){
+  const a=CAP[k], dt=asDate(k);
+  let h=`<div class="dayhead">${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]}) <small>${a.length}장</small></div>`;
+  const byHour=S.g===2||(S.g===3&&a.length>S.thr);
+  if(!byHour) return h+`<div class="thumbs">${a.map(thumb).join('')}</div>`;
+  const hrs={}; a.forEach(c=>(hrs[c.h]=hrs[c.h]||[]).push(c));
+  return h+Object.keys(hrs).sort((x,y)=>y-x).map(hr=>`<div class="hourhead">${String(hr).padStart(2,'0')}시 · ${hrs[hr].length}장</div><div class="thumbs">${hrs[hr].map(thumb).join('')}</div>`).join('');
+}
+document.getElementById('rhead').addEventListener('click',e=>{
+  const b=e.target.closest('#mode button'); if(b){S.mode=b.dataset.m;render();}
+});
+document.getElementById('rbody').addEventListener('click',e=>{
+  const n=e.target.closest('[data-nav]');
+  if(n){let idx=S.y*12+S.m+Number(n.dataset.nav);idx=Math.max(2026*12+7,Math.min(2026*12+9,idx));S.y=Math.floor(idx/12);S.m=idx%12;render();return;}
+  const c=e.target.closest('.chip'); if(c){S.q=c.dataset.q;if(S.q==='month'){/* 보이는 달 기준 */}render();return;}
+  const d=e.target.closest('.day.has'); if(d){
+    if(e.shiftKey&&S.a&&S.q==='custom'&&!S.b){S.b=d.dataset.k;}
+    else if(e.shiftKey){S.a=rng()[0];S.b=d.dataset.k;}
+    else{S.a=d.dataset.k;S.b=null;}
+    S.q='custom';render();
+  }
+});
+document.getElementById('grp').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  S.g=Number(b.dataset.g);
+  document.querySelectorAll('#grp button').forEach(x=>x.classList.toggle('active',x===b));
+  document.getElementById('thrwrap').style.display=S.g===3?'inline':'none';
+  render();
+});
+document.getElementById('thr').addEventListener('input',e=>{S.thr=Number(e.target.value);document.getElementById('thrv').textContent=S.thr+'장';render();});
+const tb=document.getElementById('theme');
+tb.onclick=()=>{const d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');tb.textContent=d?'🌙 다크':'☀️ 라이트';};
+render();
+</script>
+</body>
+</html>
