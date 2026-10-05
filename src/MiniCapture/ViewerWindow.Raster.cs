@@ -69,7 +69,7 @@ public partial class ViewerWindow
         switch (annotation.Kind)
         {
             case ViewerAnnotationKind.Ellipse:
-                drawing.DrawEllipse(null, pen, new WpfPoint(annotation.PixelBounds.X + annotation.PixelBounds.Width / 2, annotation.PixelBounds.Y + annotation.PixelBounds.Height / 2), annotation.PixelBounds.Width / 2, annotation.PixelBounds.Height / 2);
+                drawing.DrawEllipse(annotation.IsFilled ? CreateFillBrush(annotation) : null, pen, new WpfPoint(annotation.PixelBounds.X + annotation.PixelBounds.Width / 2, annotation.PixelBounds.Y + annotation.PixelBounds.Height / 2), annotation.PixelBounds.Width / 2, annotation.PixelBounds.Height / 2);
                 break;
             case ViewerAnnotationKind.Text:
                 var formatted = new FormattedText(
@@ -104,7 +104,7 @@ public partial class ViewerWindow
                         linePen.DashCap = PenLineCap.Flat;
                     }
 
-                    drawing.DrawGeometry(annotation.IsFilled ? CreateLineFillBrush(annotation) : null, linePen, CreatePixelLineGeometry(annotation));
+                    drawing.DrawGeometry(annotation.IsFilled ? CreateFillBrush(annotation) : null, linePen, CreatePixelLineGeometry(annotation));
                 }
                 break;
             case ViewerAnnotationKind.Mosaic:
@@ -119,7 +119,7 @@ public partial class ViewerWindow
                 }
                 break;
             default:
-                drawing.DrawRectangle(null, pen, annotation.PixelBounds);
+                drawing.DrawRectangle(annotation.IsFilled ? CreateFillBrush(annotation) : null, pen, annotation.PixelBounds);
                 break;
         }
     }

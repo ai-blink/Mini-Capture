@@ -24,6 +24,9 @@ var tests = new (string Name, Action Run)[]
     ("CaptureDateView_BuildsDayAndHourHeadersWithCounts", CaptureDateView_BuildsDayAndHourHeadersWithCounts),
     ("CaptureSearch_MatchesNameAndTimeWordsTogether", CaptureSearch_MatchesNameAndTimeWordsTogether),
     ("CaptureSearch_FindsRecursivelyNewestFirstAndHonoursLimitsAndCancel", CaptureSearch_FindsRecursivelyNewestFirstAndHonoursLimitsAndCancel),
+    ("ShapeFill_BrushUsesFillColorOrLineColorWithAlpha", ShapeFill_BrushUsesFillColorOrLineColorWithAlpha),
+    ("ShapeFill_CloneKeepsFillAndStaysIndependent", ShapeFill_CloneKeepsFillAndStaysIndependent),
+    ("ShapeFill_OpacityPercentRoundTripsToAlpha", ShapeFill_OpacityPercentRoundTripsToAlpha),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),
     ("RequiresDetailsView_ForLargeFolder", RequiresDetailsView_ForLargeFolder),
@@ -1045,6 +1048,54 @@ static void EditableAnnotationClone_KeepsLineStyle()
 
     AssertTrue(clone.Kind == ViewerAnnotationKind.Line && clone.IsClosed && clone.IsFilled && clone.IsDashed && !clone.IsRoundCap, "clone keeps polyline style flags");
     AssertIntEqual(3, clone.PixelPoints.Count, "clone keeps polyline points");
+}
+
+static void ShapeFill_BrushUsesFillColorOrLineColorWithAlpha()
+{
+    var line = System.Windows.Media.Color.FromRgb(10, 20, 30);
+    var annotation = new ViewerWindow.EditableAnnotation { Kind = ViewerAnnotationKind.Rectangle, Color = line, IsFilled = true };
+
+    var sameAsLine = (System.Windows.Media.SolidColorBrush)ViewerWindow.CreateFillBrush(annotation);
+    AssertTrue(sameAsLine.Color == System.Windows.Media.Color.FromArgb(ViewerWindow.EditableAnnotation.DefaultFillAlpha, 10, 20, 30),
+        "no fill color should follow the line color with the default alpha");
+
+    annotation.FillColor = System.Windows.Media.Color.FromRgb(200, 100, 50);
+    annotation.FillAlpha = 128;
+    var custom = (System.Windows.Media.SolidColorBrush)ViewerWindow.CreateFillBrush(annotation);
+    AssertTrue(custom.Color == System.Windows.Media.Color.FromArgb(128, 200, 100, 50), "a fill color and alpha override the line color");
+    AssertTrue(custom.IsFrozen, "fill brushes are frozen so screen and export can share them");
+}
+
+static void ShapeFill_CloneKeepsFillAndStaysIndependent()
+{
+    var original = new ViewerWindow.EditableAnnotation
+    {
+        Kind = ViewerAnnotationKind.Ellipse,
+        Color = System.Windows.Media.Colors.Red,
+        IsFilled = true,
+        FillColor = System.Windows.Media.Colors.Yellow,
+        FillAlpha = 99
+    };
+
+    var clone = original.Clone();
+    original.IsFilled = false;
+    original.FillColor = null;
+    original.FillAlpha = 1;
+
+    AssertTrue(clone.IsFilled && clone.FillColor == System.Windows.Media.Colors.Yellow && clone.FillAlpha == 99,
+        "an undo snapshot keeps the fill settings");
+}
+
+static void ShapeFill_OpacityPercentRoundTripsToAlpha()
+{
+    AssertIntEqual(28, ViewerWindow.FillAlphaToPercent(ViewerWindow.EditableAnnotation.DefaultFillAlpha), "default alpha as percent");
+    AssertIntEqual(255, ViewerWindow.PercentToFillAlpha(100), "100% is fully opaque");
+    AssertIntEqual(13, ViewerWindow.PercentToFillAlpha(5), "5% alpha");
+    AssertIntEqual(255, ViewerWindow.PercentToFillAlpha(250), "percent above 100 is clamped");
+    for (var percent = 5; percent <= 100; percent++)
+    {
+        AssertIntEqual(percent, ViewerWindow.FillAlphaToPercent(ViewerWindow.PercentToFillAlpha(percent)), $"{percent}% round trip");
+    }
 }
 
 static void IsClickGesture_SeparatesClickFromDrag()

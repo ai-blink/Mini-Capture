@@ -528,4 +528,10 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>{0} 件以上 (一部のみ表示)</value></data>
   <data name="Viewer_Search_Empty" xml:space="preserve"><value>一致するキャプチャはありません。</value></data>
   <data name="Viewer_Search_ListName" xml:space="preserve"><value>検索結果</value></data>
+  <data name="Viewer_Fill_Toggle" xml:space="preserve"><value>塗りつぶし</value></data>
+  <data name="Viewer_Fill_ToggleTip" xml:space="preserve"><value>図形の内側を塗りつぶします。</value></data>
+  <data name="Viewer_Fill_Color" xml:space="preserve"><value>塗りの色</value></data>
+  <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>線と同じ色</value></data>
+  <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>塗りつぶしを変更しました。</value></data>
 </root>

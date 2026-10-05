@@ -528,4 +528,10 @@
   <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>找到 {0}+ 个(仅显示部分)</value></data>
   <data name="Viewer_Search_Empty" xml:space="preserve"><value>没有匹配的截图。</value></data>
   <data name="Viewer_Search_ListName" xml:space="preserve"><value>搜索结果</value></data>
+  <data name="Viewer_Fill_Toggle" xml:space="preserve"><value>填充</value></data>
+  <data name="Viewer_Fill_ToggleTip" xml:space="preserve"><value>填充形状内部。</value></data>
+  <data name="Viewer_Fill_Color" xml:space="preserve"><value>填充颜色</value></data>
+  <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>与线条相同</value></data>
+  <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>已更改填充。</value></data>
 </root>

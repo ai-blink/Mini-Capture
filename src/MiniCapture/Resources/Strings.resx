@@ -574,4 +574,10 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>{0}개 이상 찾음 (일부만 표시)</value></data>
   <data name="Viewer_Search_Empty" xml:space="preserve"><value>찾는 캡처가 없습니다.</value></data>
   <data name="Viewer_Search_ListName" xml:space="preserve"><value>검색 결과</value></data>
+  <data name="Viewer_Fill_Toggle" xml:space="preserve"><value>채우기</value></data>
+  <data name="Viewer_Fill_ToggleTip" xml:space="preserve"><value>도형 안쪽을 채웁니다.</value></data>
+  <data name="Viewer_Fill_Color" xml:space="preserve"><value>채우기 색</value></data>
+  <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>선과 같은 색</value></data>
+  <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>불투명도</value></data>
+  <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>채우기를 바꿨습니다.</value></data>
 </root>

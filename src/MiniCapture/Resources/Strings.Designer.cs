@@ -512,4 +512,11 @@ public static class Strings
     public static string Viewer_Search_SummaryLimited => Get(nameof(Viewer_Search_SummaryLimited));
     public static string Viewer_Search_Empty => Get(nameof(Viewer_Search_Empty));
     public static string Viewer_Search_ListName => Get(nameof(Viewer_Search_ListName));
+
+    public static string Viewer_Fill_Toggle => Get(nameof(Viewer_Fill_Toggle));
+    public static string Viewer_Fill_ToggleTip => Get(nameof(Viewer_Fill_ToggleTip));
+    public static string Viewer_Fill_Color => Get(nameof(Viewer_Fill_Color));
+    public static string Viewer_Fill_SameAsLine => Get(nameof(Viewer_Fill_SameAsLine));
+    public static string Viewer_Fill_Opacity => Get(nameof(Viewer_Fill_Opacity));
+    public static string Viewer_Status_FillChanged => Get(nameof(Viewer_Status_FillChanged));
 }

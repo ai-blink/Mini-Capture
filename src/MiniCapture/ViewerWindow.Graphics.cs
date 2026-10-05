@@ -470,13 +470,17 @@ public partial class ViewerWindow
         return points;
     }
 
-    // 채우기는 선 색을 옅게 깐다(원본이 비치게). 화면·저장이 같은 값을 쓴다.
-    private static System.Windows.Media.Brush CreateLineFillBrush(EditableAnnotation annotation)
+    // 채우기 색(없으면 선 색)을 객체의 알파로 깐다(원본이 비치게). 화면·저장이 같은 값을 쓴다.
+    internal static System.Windows.Media.Brush CreateFillBrush(EditableAnnotation annotation)
     {
-        var brush = new SolidColorBrush(WpfColor.FromArgb(72, annotation.Color.R, annotation.Color.G, annotation.Color.B));
+        var color = annotation.FillColor ?? annotation.Color;
+        var brush = new SolidColorBrush(WpfColor.FromArgb(annotation.FillAlpha, color.R, color.G, color.B));
         brush.Freeze();
         return brush;
     }
+
+    private static System.Windows.Media.Brush GetFillBrushOrTransparent(EditableAnnotation annotation) =>
+        annotation.IsFilled ? CreateFillBrush(annotation) : WpfBrushes.Transparent;
 
     private static readonly DoubleCollection LineDashPattern = new() { 4, 3 };
 

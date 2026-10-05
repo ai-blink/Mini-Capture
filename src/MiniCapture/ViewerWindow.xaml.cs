@@ -110,10 +110,17 @@ public partial class ViewerWindow : Window
 
         public string Text { get; set; } = string.Empty;
 
-        // 꺾은선(Line) 전용. 닫힘·채우기·점선·둥근 끝.
+        // 꺾은선(Line) 전용. 닫힘·점선·둥근 끝.
         public bool IsClosed { get; set; }
 
+        // 채우기: 사각형·타원·닫힌 꺾은선. 색이 null이면 선 색을 따른다. 알파는 0~255.
         public bool IsFilled { get; set; }
+
+        public WpfColor? FillColor { get; set; }
+
+        public byte FillAlpha { get; set; } = DefaultFillAlpha;
+
+        public const byte DefaultFillAlpha = 72;
 
         public bool IsDashed { get; set; }
 
@@ -248,6 +255,8 @@ public partial class ViewerWindow : Window
                 Text = Text,
                 IsClosed = IsClosed,
                 IsFilled = IsFilled,
+                FillColor = FillColor,
+                FillAlpha = FillAlpha,
                 IsDashed = IsDashed,
                 IsRoundCap = IsRoundCap,
                 MosaicType = MosaicType,
@@ -271,7 +280,11 @@ public partial class ViewerWindow : Window
     private readonly List<LineAnchor?> _linePointAnchors = new();
     // 꺾은선 도구를 쓰는 동안 커서가 붙을 연결점을 보여 주는 표시.
     private WpfShape? _lineSnapMarker;
-    private bool _lineFilled;
+    // 채우기 도구 상태(새 객체에 쓰이고, 객체를 선택하면 그 값으로 바뀐다). 색이 null이면 선 색을 따른다.
+    private bool _fillOn;
+    private WpfColor? _fillColor;
+    private byte _fillAlpha = EditableAnnotation.DefaultFillAlpha;
+    private bool _isSyncingFillOptions;
     private bool _lineDashed;
     private bool _lineRoundCap = true;
     private bool _isSyncingLineOptions;
@@ -357,6 +370,7 @@ public partial class ViewerWindow : Window
         ApplyStoredViewerLayout();
         UpdateToolButtons();
         UpdateColorSwatches();
+        BuildFillSwatches();
     }
 
     public void OpenImage(string? imagePath)

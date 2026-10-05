@@ -38,7 +38,10 @@ public partial class ViewerWindow
             Kind = ellipse ? ViewerAnnotationKind.Ellipse : ViewerAnnotationKind.Rectangle,
             Color = _selectedColor,
             StrokeThickness = GetPixelStrokeThickness(),
-            PixelBounds = new WpfRect(pixelRect.X, pixelRect.Y, pixelRect.Width, pixelRect.Height)
+            PixelBounds = new WpfRect(pixelRect.X, pixelRect.Y, pixelRect.Width, pixelRect.Height),
+            IsFilled = _fillOn,
+            FillColor = _fillColor,
+            FillAlpha = _fillAlpha
         };
 
         AddAnnotation(annotation, ellipse ? Strings.Viewer_Status_EllipseAdded : Strings.Viewer_Status_RectangleAdded);
@@ -143,7 +146,9 @@ public partial class ViewerWindow
             Color = _selectedColor,
             StrokeThickness = GetPixelStrokeThickness(),
             IsClosed = closed,
-            IsFilled = closed && _lineFilled,
+            IsFilled = closed && _fillOn,
+            FillColor = _fillColor,
+            FillAlpha = _fillAlpha,
             IsDashed = _lineDashed,
             IsRoundCap = _lineRoundCap
         };
@@ -267,7 +272,7 @@ public partial class ViewerWindow
             {
                 Stroke = brush,
                 StrokeThickness = Math.Max(1, annotation.StrokeThickness * _zoom),
-                Fill = WpfBrushes.Transparent
+                Fill = GetFillBrushOrTransparent(annotation)
             },
             ViewerAnnotationKind.Text => CreateAnnotationTextBox(annotation, brush),
             ViewerAnnotationKind.Mosaic => CreateMosaicElement(annotation),
@@ -293,7 +298,7 @@ public partial class ViewerWindow
             {
                 Stroke = brush,
                 StrokeThickness = Math.Max(1, annotation.StrokeThickness * _zoom),
-                Fill = WpfBrushes.Transparent
+                Fill = GetFillBrushOrTransparent(annotation)
             }
         };
     }
@@ -308,7 +313,7 @@ public partial class ViewerWindow
             StrokeStartLineCap = cap,
             StrokeEndLineCap = cap,
             StrokeLineJoin = PenLineJoin.Round,
-            Fill = annotation.IsFilled ? CreateLineFillBrush(annotation) : WpfBrushes.Transparent,
+            Fill = GetFillBrushOrTransparent(annotation),
             Data = CreateDisplayLineGeometry(annotation)
         };
         if (annotation.IsDashed)
@@ -415,13 +420,16 @@ public partial class ViewerWindow
         {
             // 선택한 꺾은선의 옵션을 설정 줄에 반영한다(핸들러가 객체를 다시 바꾸지 않게 동기화 표시).
             _isSyncingLineOptions = true;
-            _lineFilled = annotation.IsFilled;
             _lineDashed = annotation.IsDashed;
             _lineRoundCap = annotation.IsRoundCap;
-            LineFillToggle.IsChecked = _lineFilled;
             LineDashToggle.IsChecked = _lineDashed;
             LineRoundCapToggle.IsChecked = _lineRoundCap;
             _isSyncingLineOptions = false;
+        }
+
+        if (annotation is { Kind: ViewerAnnotationKind.Rectangle or ViewerAnnotationKind.Ellipse or ViewerAnnotationKind.Line })
+        {
+            SyncFillOptionsFrom(annotation);
         }
 
         RenderSelectionFrame();

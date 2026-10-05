@@ -340,19 +340,17 @@ public partial class ViewerWindow
     private void OnLineOptionChanged(object sender, RoutedEventArgs e)
     {
         // IsChecked="True" 초기값이 InitializeComponent 중 Checked를 일으켜, 아직 없는 컨트롤을 건드리지 않게 막는다.
-        if (_isSyncingLineOptions || LineFillToggle is null || LineDashToggle is null || LineRoundCapToggle is null)
+        if (_isSyncingLineOptions || LineDashToggle is null || LineRoundCapToggle is null)
         {
             return;
         }
 
-        _lineFilled = LineFillToggle.IsChecked == true;
         _lineDashed = LineDashToggle.IsChecked == true;
         _lineRoundCap = LineRoundCapToggle.IsChecked == true;
         if (_selectedAnnotation is { Kind: ViewerAnnotationKind.Line } line &&
-            (line.IsFilled != _lineFilled || line.IsDashed != _lineDashed || line.IsRoundCap != _lineRoundCap))
+            (line.IsDashed != _lineDashed || line.IsRoundCap != _lineRoundCap))
         {
             PushUndoSnapshot();
-            line.IsFilled = _lineFilled;
             line.IsDashed = _lineDashed;
             line.IsRoundCap = _lineRoundCap;
             ReplaceAnnotationElement(line);

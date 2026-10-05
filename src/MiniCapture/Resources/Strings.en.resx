@@ -528,4 +528,10 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Search_SummaryLimited" xml:space="preserve"><value>{0}+ found (showing part)</value></data>
   <data name="Viewer_Search_Empty" xml:space="preserve"><value>No matching captures.</value></data>
   <data name="Viewer_Search_ListName" xml:space="preserve"><value>Search results</value></data>
+  <data name="Viewer_Fill_Toggle" xml:space="preserve"><value>Fill</value></data>
+  <data name="Viewer_Fill_ToggleTip" xml:space="preserve"><value>Fill the inside of the shape.</value></data>
+  <data name="Viewer_Fill_Color" xml:space="preserve"><value>Fill color</value></data>
+  <data name="Viewer_Fill_SameAsLine" xml:space="preserve"><value>Same as line</value></data>
+  <data name="Viewer_Fill_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Viewer_Status_FillChanged" xml:space="preserve"><value>Fill changed.</value></data>
 </root>
