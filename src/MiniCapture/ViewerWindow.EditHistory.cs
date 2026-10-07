@@ -34,6 +34,12 @@ public partial class ViewerWindow
     // 동작 1회 = 스냅샷 1개: 상태를 바꾸기 직전에 부른다. coalesceKey가 직전 기록과 같으면 같은 동작의 연속으로 보고 건너뛴다.
     private void PushUndoSnapshot(object? coalesceKey = null)
     {
+        // A floating overlay piece is merged first (its own undo step) so the edit that follows works on the merged image.
+        if (_pieceActive && !_pieceApplying)
+        {
+            ApplyPiece();
+        }
+
         if (coalesceKey is not null && Equals(coalesceKey, _undoCoalesceKey))
         {
             return;
@@ -59,6 +65,11 @@ public partial class ViewerWindow
 
     private void UndoEdit()
     {
+        if (TryCancelPieceForHistory())
+        {
+            return;
+        }
+
         // While the Mask tool is active the mask has its own history; undo it before touching the image or annotations.
         if (TryUndoMask())
         {
@@ -74,6 +85,11 @@ public partial class ViewerWindow
 
     private void RedoEdit()
     {
+        if (TryCancelPieceForHistory())
+        {
+            return;
+        }
+
         if (TryRedoMask())
         {
             return;

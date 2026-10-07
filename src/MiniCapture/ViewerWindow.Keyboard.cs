@@ -44,6 +44,12 @@ public partial class ViewerWindow
             return;
         }
 
+        if (!control && !IsTextInputFocused() && HandlePieceKey(key, shift))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (IsTextInputFocused())
         {
             if (key == Key.Escape && IsEditingAnnotationText())

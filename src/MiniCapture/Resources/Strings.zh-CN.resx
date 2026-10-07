@@ -268,6 +268,28 @@
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>刷新文件列表 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>标注</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>简单模式</value></data>
+  <data name="Viewer_AddImage" xml:space="preserve"><value>图像</value></data>
+  <data name="Viewer_AddImageTip" xml:space="preserve"><value>添加图像 — 在此图像上叠加另一张图片</value></data>
+  <data name="Piece_FromFile" xml:space="preserve"><value>从文件…</value></data>
+  <data name="Piece_FromClipboard" xml:space="preserve"><value>从剪贴板</value></data>
+  <data name="Piece_DialogTitle" xml:space="preserve"><value>选择要添加的图像</value></data>
+  <data name="Piece_FileFilter" xml:space="preserve"><value>图像文件|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|所有文件|*.*</value></data>
+  <data name="Piece_Title" xml:space="preserve"><value>已添加的图像</value></data>
+  <data name="Piece_ModeMove" xml:space="preserve"><value>移动·大小</value></data>
+  <data name="Piece_ModeRotate" xml:space="preserve"><value>旋转</value></data>
+  <data name="Piece_X" xml:space="preserve"><value>X (px)</value></data>
+  <data name="Piece_Y" xml:space="preserve"><value>Y (px)</value></data>
+  <data name="Piece_Angle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="Piece_Scale" xml:space="preserve"><value>大小 (%)</value></data>
+  <data name="Piece_Opacity" xml:space="preserve"><value>不透明度 (%)</value></data>
+  <data name="Piece_Sharp" xml:space="preserve"><value>锐利 (像素画)</value></data>
+  <data name="Piece_Apply" xml:space="preserve"><value>应用</value></data>
+  <data name="Piece_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Piece_Status_Added" xml:space="preserve"><value>已添加图像 — 拖动移动，拖角调整大小/旋转 (R)，方向键 1px (Shift 10px)，Enter 应用，Esc 取消。</value></data>
+  <data name="Piece_Status_Applied" xml:space="preserve"><value>已应用添加的图像。</value></data>
+  <data name="Piece_Status_Cancelled" xml:space="preserve"><value>已取消添加的图像。</value></data>
+  <data name="Piece_NoClipboardImage" xml:space="preserve"><value>剪贴板中没有图像。</value></data>
+  <data name="Piece_LoadFailed" xml:space="preserve"><value>无法加载图像：{0}</value></data>
   <data name="Viewer_ZoomInToolTip" xml:space="preserve"><value>放大 (Z) — 单击：放大该处，拖动：放大到该区域</value></data>
   <data name="Viewer_ZoomOutToolTip" xml:space="preserve"><value>缩小 (X) — 单击：从该处缩小</value></data>
   <data name="Viewer_ToolHint_ZoomIn" xml:space="preserve"><value>放大 — 单击放大，拖动可放大到所选区域。</value></data>

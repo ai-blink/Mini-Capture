@@ -268,6 +268,28 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>ファイル一覧を更新 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>マークアップ</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>かんたんモード</value></data>
+  <data name="Viewer_AddImage" xml:space="preserve"><value>画像</value></data>
+  <data name="Viewer_AddImageTip" xml:space="preserve"><value>画像を追加 — この画像の上に別の画像を重ねます</value></data>
+  <data name="Piece_FromFile" xml:space="preserve"><value>ファイルから…</value></data>
+  <data name="Piece_FromClipboard" xml:space="preserve"><value>クリップボードから</value></data>
+  <data name="Piece_DialogTitle" xml:space="preserve"><value>追加する画像を選択</value></data>
+  <data name="Piece_FileFilter" xml:space="preserve"><value>画像ファイル|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|すべてのファイル|*.*</value></data>
+  <data name="Piece_Title" xml:space="preserve"><value>追加した画像</value></data>
+  <data name="Piece_ModeMove" xml:space="preserve"><value>移動・サイズ</value></data>
+  <data name="Piece_ModeRotate" xml:space="preserve"><value>回転</value></data>
+  <data name="Piece_X" xml:space="preserve"><value>X (px)</value></data>
+  <data name="Piece_Y" xml:space="preserve"><value>Y (px)</value></data>
+  <data name="Piece_Angle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="Piece_Scale" xml:space="preserve"><value>サイズ (%)</value></data>
+  <data name="Piece_Opacity" xml:space="preserve"><value>不透明度 (%)</value></data>
+  <data name="Piece_Sharp" xml:space="preserve"><value>くっきり (ピクセルアート)</value></data>
+  <data name="Piece_Apply" xml:space="preserve"><value>適用</value></data>
+  <data name="Piece_Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Piece_Status_Added" xml:space="preserve"><value>画像を追加しました — ドラッグで移動、角でサイズ/回転 (R)、矢印キーで1px (Shiftで10px)、Enterで適用、Escで取消。</value></data>
+  <data name="Piece_Status_Applied" xml:space="preserve"><value>追加した画像を適用しました。</value></data>
+  <data name="Piece_Status_Cancelled" xml:space="preserve"><value>追加した画像を取り消しました。</value></data>
+  <data name="Piece_NoClipboardImage" xml:space="preserve"><value>クリップボードに画像がありません。</value></data>
+  <data name="Piece_LoadFailed" xml:space="preserve"><value>画像を読み込めませんでした: {0}</value></data>
   <data name="Viewer_ZoomInToolTip" xml:space="preserve"><value>拡大 (Z) — クリック: その位置を拡大、ドラッグ: その範囲に拡大</value></data>
   <data name="Viewer_ZoomOutToolTip" xml:space="preserve"><value>縮小 (X) — クリック: その位置から縮小</value></data>
   <data name="Viewer_ToolHint_ZoomIn" xml:space="preserve"><value>拡大 — クリックで拡大、ドラッグした範囲に拡大します。</value></data>

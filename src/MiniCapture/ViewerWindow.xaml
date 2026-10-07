@@ -836,6 +836,13 @@
                                     Content="&#xE77F;"
                                     ToolTip="{x:Static res:Strings.Viewer_PasteTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button x:Name="AddImageButton"
+                                    AutomationProperties.AutomationId="ViewerAddImageButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_AddImage}"
+                                    Click="OnAddImageClick"
+                                    Content="&#xE91B;"
+                                    ToolTip="{x:Static res:Strings.Viewer_AddImageTip}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                             <Button x:Name="CropToolButton"
                                     AutomationProperties.AutomationId="ViewerCropToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Crop}"
@@ -2182,6 +2189,9 @@
                 <ScrollViewer x:Name="ImageScrollViewer"
                               Background="Transparent"
                               CanContentScroll="False"
+                              AllowDrop="True"
+                              DragOver="OnStageDragOver"
+                              Drop="OnStageDrop"
                               PreviewMouseMove="OnStageMouseMove"
                               MouseLeave="OnStageMouseLeave"
                               HorizontalScrollBarVisibility="Auto"
@@ -2212,10 +2222,21 @@
                                         MouseMove="OnImageMouseMove" />
                                 <Canvas x:Name="GuideCanvas"
                                         IsHitTestVisible="False" />
+                                <Canvas x:Name="PieceCanvas"
+                                        Visibility="Collapsed" />
                             </Grid>
                         </Border>
                     </Grid>
                 </ScrollViewer>
+                <Border x:Name="PiecePanel"
+                        Margin="0,12,24,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource ViewerPanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource ViewerBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Visibility="Collapsed" />
                 <TextBlock x:Name="EmptyMessage"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"

@@ -314,6 +314,28 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>파일 목록 새로고침 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>마크업</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>간단 모드</value></data>
+  <data name="Viewer_AddImage" xml:space="preserve"><value>이미지</value></data>
+  <data name="Viewer_AddImageTip" xml:space="preserve"><value>이미지 올리기 — 다른 그림을 이 이미지 위에 올립니다</value></data>
+  <data name="Piece_FromFile" xml:space="preserve"><value>파일에서…</value></data>
+  <data name="Piece_FromClipboard" xml:space="preserve"><value>클립보드에서</value></data>
+  <data name="Piece_DialogTitle" xml:space="preserve"><value>올릴 이미지 선택</value></data>
+  <data name="Piece_FileFilter" xml:space="preserve"><value>이미지 파일|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|모든 파일|*.*</value></data>
+  <data name="Piece_Title" xml:space="preserve"><value>올린 이미지</value></data>
+  <data name="Piece_ModeMove" xml:space="preserve"><value>이동·크기</value></data>
+  <data name="Piece_ModeRotate" xml:space="preserve"><value>회전</value></data>
+  <data name="Piece_X" xml:space="preserve"><value>X (px)</value></data>
+  <data name="Piece_Y" xml:space="preserve"><value>Y (px)</value></data>
+  <data name="Piece_Angle" xml:space="preserve"><value>각도 (°)</value></data>
+  <data name="Piece_Scale" xml:space="preserve"><value>크기 (%)</value></data>
+  <data name="Piece_Opacity" xml:space="preserve"><value>투명도 (%)</value></data>
+  <data name="Piece_Sharp" xml:space="preserve"><value>선명하게(픽셀 아트)</value></data>
+  <data name="Piece_Apply" xml:space="preserve"><value>적용</value></data>
+  <data name="Piece_Cancel" xml:space="preserve"><value>취소</value></data>
+  <data name="Piece_Status_Added" xml:space="preserve"><value>이미지를 올렸습니다 — 끌어서 이동, 모서리로 크기/회전(R), 방향키 1px(Shift 10px), Enter 적용, Esc 취소.</value></data>
+  <data name="Piece_Status_Applied" xml:space="preserve"><value>올린 이미지를 적용했습니다.</value></data>
+  <data name="Piece_Status_Cancelled" xml:space="preserve"><value>올린 이미지를 취소했습니다.</value></data>
+  <data name="Piece_NoClipboardImage" xml:space="preserve"><value>클립보드에 이미지가 없습니다.</value></data>
+  <data name="Piece_LoadFailed" xml:space="preserve"><value>이미지를 불러오지 못했습니다: {0}</value></data>
   <data name="Viewer_ZoomInToolTip" xml:space="preserve"><value>확대 (Z) — 클릭: 그 지점 확대, 드래그: 그 영역으로 확대</value></data>
   <data name="Viewer_ZoomOutToolTip" xml:space="preserve"><value>축소 (X) — 클릭: 그 지점에서 축소</value></data>
   <data name="Viewer_ToolHint_ZoomIn" xml:space="preserve"><value>확대 — 클릭하면 확대, 드래그한 영역으로 확대합니다.</value></data>

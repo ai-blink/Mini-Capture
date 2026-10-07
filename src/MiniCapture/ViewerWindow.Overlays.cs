@@ -43,7 +43,11 @@ public partial class ViewerWindow
         });
     }
 
-    private void OnImageSurfaceSizeChanged(object sender, SizeChangedEventArgs e) => RedrawGuides();
+    private void OnImageSurfaceSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        RedrawGuides();
+        LayoutPiece();
+    }
 
     private void OnStageMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
     {

@@ -66,4 +66,31 @@ internal static class ImageTransformService
         result.Freeze();
         return result;
     }
+
+    /// <summary>Merges <paramref name="piece"/> onto <paramref name="baseImage"/>: centre in base-image pixels, scale 1 = piece's own pixel size, angle in degrees, opacity 0..1.</summary>
+    public static BitmapSource Overlay(BitmapSource baseImage, BitmapSource piece, double centerX, double centerY, double scale, double angleDegrees, double opacity, bool sharp)
+    {
+        var width = baseImage.PixelWidth;
+        var height = baseImage.PixelHeight;
+        var visual = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(visual, sharp ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
+        using (var context = visual.RenderOpen())
+        {
+            context.DrawImage(baseImage, new Rect(0, 0, width, height));
+            context.PushTransform(new TranslateTransform(centerX, centerY));
+            context.PushTransform(new RotateTransform(angleDegrees));
+            context.PushOpacity(Math.Clamp(opacity, 0, 1));
+            var pieceWidth = piece.PixelWidth * scale;
+            var pieceHeight = piece.PixelHeight * scale;
+            context.DrawImage(piece, new Rect(-pieceWidth / 2, -pieceHeight / 2, pieceWidth, pieceHeight));
+            context.Pop();
+            context.Pop();
+            context.Pop();
+        }
+
+        var target = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        target.Render(visual);
+        target.Freeze();
+        return target;
+    }
 }

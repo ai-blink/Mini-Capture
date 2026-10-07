@@ -74,6 +74,7 @@ var tests = new (string Name, Action Run)[]
     ("ClipboardService_CreatesDetachedBitmap", ClipboardService_CreatesDetachedBitmap),
     ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
     ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),
+    ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
     ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
     ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
 };
@@ -1763,6 +1764,32 @@ static void ZoomCursors_BuildMagnifierCursors()
     AssertTrue(ZoomCursors.ZoomIn is not null, "zoom-in cursor should build");
     AssertTrue(ZoomCursors.ZoomOut is not null, "zoom-out cursor should build");
     AssertTrue(!ReferenceEquals(ZoomCursors.ZoomIn, ZoomCursors.ZoomOut), "in/out cursors differ");
+}
+
+static void ImageOverlay_PlacesRotatesAndBlendsPiece()
+{
+    const uint white = 0xFFFFFFFF, red = 0xFFFF0000, black = 0xFF000000;
+    var baseImage = MakeFlipSource(6, 6, (_, _) => white);
+    var redPiece = MakeFlipSource(2, 2, (_, _) => red);
+    var placed = ImageTransformService.Overlay(baseImage, redPiece, 3, 3, 1, 0, 1, sharp: true);
+    AssertIntEqual(6, placed.PixelWidth, "overlay width");
+    AssertTrue(ReadFlipPixel(placed, 3, 3) == red && ReadFlipPixel(placed, 2, 2) == red, "piece should cover its centre pixels");
+    AssertTrue(ReadFlipPixel(placed, 0, 0) == white && ReadFlipPixel(placed, 5, 5) == white, "pixels outside the piece stay untouched");
+
+    var scaled = ImageTransformService.Overlay(baseImage, redPiece, 3, 3, 2, 0, 1, sharp: true);
+    AssertTrue(ReadFlipPixel(scaled, 1, 1) == red && ReadFlipPixel(scaled, 4, 4) == red && ReadFlipPixel(scaled, 0, 0) == white, "scale 2 should cover a 4x4 area");
+
+    // 4x2 piece rotated 90 degrees about (5,5) on a 10x10 image covers x 4..5, y 3..6 instead of x 3..6, y 4..5.
+    var wide = MakeFlipSource(4, 2, (_, _) => red);
+    var big = MakeFlipSource(10, 10, (_, _) => white);
+    var rotated = ImageTransformService.Overlay(big, wide, 5, 5, 1, 90, 1, sharp: true);
+    AssertTrue(ReadFlipPixel(rotated, 4, 3) == red && ReadFlipPixel(rotated, 5, 6) == red, "rotated piece should be tall");
+    AssertTrue(ReadFlipPixel(rotated, 3, 4) == white && ReadFlipPixel(rotated, 6, 5) == white, "rotated piece should no longer reach the old sides");
+
+    var half = ImageTransformService.Overlay(baseImage, MakeFlipSource(2, 2, (_, _) => black), 3, 3, 1, 0, 0.5, sharp: true);
+    var blended = ReadFlipPixel(half, 3, 3);
+    var channel = (int)(blended & 0xFF);
+    AssertTrue(channel is > 110 and < 145, $"50% black over white should be mid grey, got {blended:X8}");
 }
 
 static void AssertTrue(bool condition, string message)

@@ -403,6 +403,7 @@ public partial class ViewerWindow
 
     private void ClearAnnotations()
     {
+        DiscardPieceForImageChange();
         CancelLineDrawing();
         _annotations.Clear();
         SelectAnnotation(null);

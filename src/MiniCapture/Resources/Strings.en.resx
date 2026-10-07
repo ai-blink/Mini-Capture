@@ -268,6 +268,28 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>Refresh file list (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>Markup</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>Simple mode</value></data>
+  <data name="Viewer_AddImage" xml:space="preserve"><value>Image</value></data>
+  <data name="Viewer_AddImageTip" xml:space="preserve"><value>Add image - place another picture over this image</value></data>
+  <data name="Piece_FromFile" xml:space="preserve"><value>From file...</value></data>
+  <data name="Piece_FromClipboard" xml:space="preserve"><value>From clipboard</value></data>
+  <data name="Piece_DialogTitle" xml:space="preserve"><value>Choose an image to add</value></data>
+  <data name="Piece_FileFilter" xml:space="preserve"><value>Image files|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|All files|*.*</value></data>
+  <data name="Piece_Title" xml:space="preserve"><value>Added image</value></data>
+  <data name="Piece_ModeMove" xml:space="preserve"><value>Move/Size</value></data>
+  <data name="Piece_ModeRotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="Piece_X" xml:space="preserve"><value>X (px)</value></data>
+  <data name="Piece_Y" xml:space="preserve"><value>Y (px)</value></data>
+  <data name="Piece_Angle" xml:space="preserve"><value>Angle (deg)</value></data>
+  <data name="Piece_Scale" xml:space="preserve"><value>Size (%)</value></data>
+  <data name="Piece_Opacity" xml:space="preserve"><value>Opacity (%)</value></data>
+  <data name="Piece_Sharp" xml:space="preserve"><value>Sharp (pixel art)</value></data>
+  <data name="Piece_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Piece_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Piece_Status_Added" xml:space="preserve"><value>Image added - drag to move, corners to resize/rotate (R), arrow keys 1px (Shift 10px), Enter to apply, Esc to cancel.</value></data>
+  <data name="Piece_Status_Applied" xml:space="preserve"><value>Added image applied.</value></data>
+  <data name="Piece_Status_Cancelled" xml:space="preserve"><value>Added image cancelled.</value></data>
+  <data name="Piece_NoClipboardImage" xml:space="preserve"><value>There is no image on the clipboard.</value></data>
+  <data name="Piece_LoadFailed" xml:space="preserve"><value>Could not load the image: {0}</value></data>
   <data name="Viewer_ZoomInToolTip" xml:space="preserve"><value>Zoom in (Z) - click: zoom in there, drag: zoom to that area</value></data>
   <data name="Viewer_ZoomOutToolTip" xml:space="preserve"><value>Zoom out (X) - click: zoom out from there</value></data>
   <data name="Viewer_ToolHint_ZoomIn" xml:space="preserve"><value>Zoom in - click to zoom in, drag to zoom to an area.</value></data>

@@ -117,6 +117,7 @@ public partial class ViewerWindow
 
     private void OnSaveClick(object sender, RoutedEventArgs e)
     {
+        ApplyPiece();
         if (_editableImage is null)
         {
             SetViewerStatus(Strings.Viewer_Status_NothingToSave);
@@ -241,6 +242,7 @@ public partial class ViewerWindow
 
     private void OnCopyImageClick(object sender, RoutedEventArgs e)
     {
+        ApplyPiece();
         if (_editableImage is null)
         {
             SetViewerStatus(Strings.Viewer_Status_NoImageToCopy);
