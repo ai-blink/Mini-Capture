@@ -267,6 +267,9 @@
   <data name="Viewer_Refresh" xml:space="preserve"><value>刷新</value></data>
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>刷新文件列表 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>标注</value></data>
+  <data name="Viewer_Mode_Simple" xml:space="preserve"><value>简单模式</value></data>
+  <data name="Viewer_Mode_Advanced" xml:space="preserve"><value>高级模式</value></data>
+  <data name="Viewer_ModeTip" xml:space="preserve"><value>切换编辑工具显示 — 简单：仅常用工具 / 高级：同时显示填充和蒙版</value></data>
   <data name="Viewer_Tool_Hand" xml:space="preserve"><value>抓手</value></data>
   <data name="Viewer_Tool_HandTip" xml:space="preserve"><value>抓手 (H) — 拖动：移动画面。使用其他工具时按住 Space 拖动</value></data>
   <data name="Viewer_Tool_Select" xml:space="preserve"><value>选择对象</value></data>

@@ -69,6 +69,9 @@ public sealed class MiniCaptureSettings
     // Date view of the capture folder: remembered across folder changes and restarts.
     public bool? ViewerDateModeActive { get; set; }
 
+    /// <summary>Editor shows the specialist tools (Hand, Fill, Mask). Null/false = simple mode.</summary>
+    public bool? ViewerAdvancedMode { get; set; }
+
     public string? ViewerDatePreset { get; set; }
 
     public DateTime? ViewerDateStart { get; set; }
@@ -113,6 +116,7 @@ public sealed class MiniCaptureSettings
             ViewerFolderTreeWidth = ViewerFolderTreeWidth,
             ViewerFileListWidth = ViewerFileListWidth,
             ViewerDateModeActive = ViewerDateModeActive,
+            ViewerAdvancedMode = ViewerAdvancedMode,
             ViewerDatePreset = ViewerDatePreset,
             ViewerDateStart = ViewerDateStart,
             ViewerDateEnd = ViewerDateEnd,

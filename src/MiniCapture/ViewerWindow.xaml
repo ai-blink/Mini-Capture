@@ -476,6 +476,11 @@
                 <StackPanel Grid.Column="2"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
+                    <Button x:Name="EditorModeButton"
+                            AutomationProperties.AutomationId="ViewerEditorModeButton"
+                            Click="OnEditorModeClick"
+                            ToolTip="{x:Static res:Strings.Viewer_ModeTip}"
+                            Style="{StaticResource HeaderActionButtonStyle}" />
                     <Button AutomationProperties.AutomationId="ViewerHeaderSaveButton"
                             AutomationProperties.Name="{x:Static res:Strings.Viewer_Save}"
                             Click="OnSaveClick"

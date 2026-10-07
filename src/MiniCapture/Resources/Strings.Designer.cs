@@ -31,6 +31,9 @@ public static class Strings
     public static string Settings_Capture_ShortcutTimerLabel => Get(nameof(Settings_Capture_ShortcutTimerLabel));
     public static string Settings_Capture_QuickButtonVisible => Get(nameof(Settings_Capture_QuickButtonVisible));
     public static string Settings_Capture_LauncherVisible => Get(nameof(Settings_Capture_LauncherVisible));
+    public static string Viewer_Mode_Simple => Get(nameof(Viewer_Mode_Simple));
+    public static string Viewer_Mode_Advanced => Get(nameof(Viewer_Mode_Advanced));
+    public static string Viewer_ModeTip => Get(nameof(Viewer_ModeTip));
     public static string Settings_Capture_UiExcluded => Get(nameof(Settings_Capture_UiExcluded));
 
     public static string Hotkey_Window => Get(nameof(Hotkey_Window));

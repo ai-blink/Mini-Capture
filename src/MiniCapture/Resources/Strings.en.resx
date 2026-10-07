@@ -267,6 +267,9 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>Refresh file list (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>Markup</value></data>
+  <data name="Viewer_Mode_Simple" xml:space="preserve"><value>Simple mode</value></data>
+  <data name="Viewer_Mode_Advanced" xml:space="preserve"><value>Advanced mode</value></data>
+  <data name="Viewer_ModeTip" xml:space="preserve"><value>Switch editor tools - Simple: everyday tools only / Advanced: also Fill and Mask</value></data>
   <data name="Viewer_Tool_Hand" xml:space="preserve"><value>Hand</value></data>
   <data name="Viewer_Tool_HandTip" xml:space="preserve"><value>Hand (H) — Drag: pan the view. In other tools, hold Space and drag</value></data>
   <data name="Viewer_Tool_Select" xml:space="preserve"><value>Select</value></data>

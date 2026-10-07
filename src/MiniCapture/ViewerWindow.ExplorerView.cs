@@ -98,6 +98,7 @@ public partial class ViewerWindow
             ? viewMode.GetValueOrDefault()
             : ExplorerViewMode.Details);
         RestoreDateViewState(settings);
+        RestoreEditorMode(settings);
     }
 
     private void ApplyStoredWindowBounds(MiniCaptureSettings settings)
@@ -167,6 +168,7 @@ public partial class ViewerWindow
             ? FileListColumn.ActualWidth
             : FileListColumn.Width.Value;
         SaveDateViewState(settings);
+        SaveEditorMode(settings);
         MiniCaptureSettingsStore.Save(settings);
     }
 

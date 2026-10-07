@@ -120,6 +120,11 @@ public partial class ViewerWindow
     // 도구를 바꾸면(객체 선택으로 가는 경우 제외) 객체 선택을 푼다. 버튼·단축키가 모두 이 경로를 쓴다.
     private void SetEditTool(ViewerEditTool tool)
     {
+        if (!_advancedMode && IsAdvancedOnlyTool(tool))
+        {
+            return;
+        }
+
         if (_isCropMode)
         {
             CloseCropMode();

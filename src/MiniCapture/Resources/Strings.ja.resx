@@ -267,6 +267,9 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Refresh" xml:space="preserve"><value>更新</value></data>
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>ファイル一覧を更新 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>マークアップ</value></data>
+  <data name="Viewer_Mode_Simple" xml:space="preserve"><value>かんたんモード</value></data>
+  <data name="Viewer_Mode_Advanced" xml:space="preserve"><value>詳細モード</value></data>
+  <data name="Viewer_ModeTip" xml:space="preserve"><value>編集ツールの表示切替 — かんたん: よく使うツールのみ / 詳細: 塗りつぶし・マスクも表示</value></data>
   <data name="Viewer_Tool_Hand" xml:space="preserve"><value>手のひら</value></data>
   <data name="Viewer_Tool_HandTip" xml:space="preserve"><value>手のひら (H) — ドラッグ: 画面を移動。他のツール中は Space を押しながらドラッグ</value></data>
   <data name="Viewer_Tool_Select" xml:space="preserve"><value>オブジェクト選択</value></data>

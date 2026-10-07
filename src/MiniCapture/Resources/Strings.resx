@@ -313,6 +313,9 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Refresh" xml:space="preserve"><value>새로고침</value></data>
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>파일 목록 새로고침 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>마크업</value></data>
+  <data name="Viewer_Mode_Simple" xml:space="preserve"><value>간단 모드</value></data>
+  <data name="Viewer_Mode_Advanced" xml:space="preserve"><value>고급 모드</value></data>
+  <data name="Viewer_ModeTip" xml:space="preserve"><value>편집 도구 표시 전환 — 간단: 자주 쓰는 도구만 / 고급: 채우기·마스크까지 모두 표시</value></data>
   <data name="Viewer_Tool_Hand" xml:space="preserve"><value>핸드</value></data>
   <data name="Viewer_Tool_HandTip" xml:space="preserve"><value>핸드툴 (H) — 드래그: 화면 이동. 다른 도구 중에는 Space를 누른 채 드래그</value></data>
   <data name="Viewer_Tool_Select" xml:space="preserve"><value>객체 선택</value></data>
