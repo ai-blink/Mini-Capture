@@ -268,13 +268,12 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>ファイル一覧を更新 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>マークアップ</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>かんたんモード</value></data>
-  <data name="Viewer_Magnifier" xml:space="preserve"><value>拡大鏡</value></data>
-  <data name="Viewer_MagnifierTip" xml:space="preserve"><value>拡大鏡の切替 — カーソル周辺を拡大表示します (Alt+ホイール: 倍率)</value></data>
+  <data name="Viewer_ZoomInToolTip" xml:space="preserve"><value>拡大 (Z) — クリック: その位置を拡大、ドラッグ: その範囲に拡大</value></data>
+  <data name="Viewer_ZoomOutToolTip" xml:space="preserve"><value>縮小 (X) — クリック: その位置から縮小</value></data>
+  <data name="Viewer_ToolHint_ZoomIn" xml:space="preserve"><value>拡大 — クリックで拡大、ドラッグした範囲に拡大します。</value></data>
+  <data name="Viewer_ToolHint_ZoomOut" xml:space="preserve"><value>縮小 — クリックで縮小します。</value></data>
   <data name="Viewer_Guides" xml:space="preserve"><value>ガイド</value></data>
   <data name="Viewer_GuidesTip" xml:space="preserve"><value>ガイドの切替 — オフ → 中央十字 → グリッド 10/50/100px。画像には保存されません。</value></data>
-  <data name="Viewer_Status_MagnifierOn" xml:space="preserve"><value>拡大鏡 {0:0.#}倍 — Alt+ホイールで倍率を変更します。</value></data>
-  <data name="Viewer_Status_MagnifierOff" xml:space="preserve"><value>拡大鏡をオフにしました。</value></data>
-  <data name="Viewer_Status_MagnifierZoom" xml:space="preserve"><value>拡大鏡 {0:0.#}倍</value></data>
   <data name="Viewer_Status_GuideOff" xml:space="preserve"><value>ガイドをオフにしました。</value></data>
   <data name="Viewer_Status_GuideCenter" xml:space="preserve"><value>中央十字ガイド</value></data>
   <data name="Viewer_Status_GuideGrid" xml:space="preserve"><value>グリッドガイド {0}px</value></data>

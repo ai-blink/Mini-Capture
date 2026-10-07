@@ -32,13 +32,12 @@ public static class Strings
     public static string Settings_Capture_QuickButtonVisible => Get(nameof(Settings_Capture_QuickButtonVisible));
     public static string Settings_Capture_LauncherVisible => Get(nameof(Settings_Capture_LauncherVisible));
     public static string Viewer_Mode_Simple => Get(nameof(Viewer_Mode_Simple));
-    public static string Viewer_Magnifier => Get(nameof(Viewer_Magnifier));
-    public static string Viewer_MagnifierTip => Get(nameof(Viewer_MagnifierTip));
+    public static string Viewer_ZoomInToolTip => Get(nameof(Viewer_ZoomInToolTip));
+    public static string Viewer_ZoomOutToolTip => Get(nameof(Viewer_ZoomOutToolTip));
+    public static string Viewer_ToolHint_ZoomIn => Get(nameof(Viewer_ToolHint_ZoomIn));
+    public static string Viewer_ToolHint_ZoomOut => Get(nameof(Viewer_ToolHint_ZoomOut));
     public static string Viewer_Guides => Get(nameof(Viewer_Guides));
     public static string Viewer_GuidesTip => Get(nameof(Viewer_GuidesTip));
-    public static string Viewer_Status_MagnifierOn => Get(nameof(Viewer_Status_MagnifierOn));
-    public static string Viewer_Status_MagnifierOff => Get(nameof(Viewer_Status_MagnifierOff));
-    public static string Viewer_Status_MagnifierZoom => Get(nameof(Viewer_Status_MagnifierZoom));
     public static string Viewer_Status_GuideOff => Get(nameof(Viewer_Status_GuideOff));
     public static string Viewer_Status_GuideCenter => Get(nameof(Viewer_Status_GuideCenter));
     public static string Viewer_Status_GuideGrid => Get(nameof(Viewer_Status_GuideGrid));

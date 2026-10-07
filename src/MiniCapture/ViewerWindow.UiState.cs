@@ -134,6 +134,8 @@ public partial class ViewerWindow
         SetViewButtonState(LineToolButton, _editTool == ViewerEditTool.Line);
         SetViewButtonState(SeedFillToolButton, _editTool == ViewerEditTool.SeedFill);
         SetViewButtonState(MaskToolButton, _editTool == ViewerEditTool.Mask);
+        SetViewButtonState(ZoomInToolButton, _editTool == ViewerEditTool.ZoomIn);
+        SetViewButtonState(ZoomOutToolButton, _editTool == ViewerEditTool.ZoomOut);
         SetViewButtonState(CropToolButton, _isCropMode);
         UpdateToolContext();
         AnnotationOverlay.Cursor = GetToolCursor();
@@ -146,6 +148,8 @@ public partial class ViewerWindow
         ViewerEditTool.Pan => WpfCursors.SizeAll,
         _ when _spacePanActive => WpfCursors.SizeAll,
         ViewerEditTool.Select => WpfCursors.Arrow,
+        ViewerEditTool.ZoomIn => ZoomCursors.ZoomIn ?? WpfCursors.Cross,
+        ViewerEditTool.ZoomOut => ZoomCursors.ZoomOut ?? WpfCursors.Cross,
         _ => WpfCursors.Cross
     };
 

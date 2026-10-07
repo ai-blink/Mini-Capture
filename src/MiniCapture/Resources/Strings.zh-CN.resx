@@ -268,13 +268,12 @@
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>刷新文件列表 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>标注</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>简单模式</value></data>
-  <data name="Viewer_Magnifier" xml:space="preserve"><value>放大镜</value></data>
-  <data name="Viewer_MagnifierTip" xml:space="preserve"><value>切换放大镜 — 放大显示光标周围 (Alt+滚轮：倍率)</value></data>
+  <data name="Viewer_ZoomInToolTip" xml:space="preserve"><value>放大 (Z) — 单击：放大该处，拖动：放大到该区域</value></data>
+  <data name="Viewer_ZoomOutToolTip" xml:space="preserve"><value>缩小 (X) — 单击：从该处缩小</value></data>
+  <data name="Viewer_ToolHint_ZoomIn" xml:space="preserve"><value>放大 — 单击放大，拖动可放大到所选区域。</value></data>
+  <data name="Viewer_ToolHint_ZoomOut" xml:space="preserve"><value>缩小 — 单击缩小。</value></data>
   <data name="Viewer_Guides" xml:space="preserve"><value>参考线</value></data>
   <data name="Viewer_GuidesTip" xml:space="preserve"><value>切换参考线 — 关闭 → 中心十字 → 网格 10/50/100px。不会保存到图像中。</value></data>
-  <data name="Viewer_Status_MagnifierOn" xml:space="preserve"><value>放大镜 {0:0.#} 倍 — 按 Alt+滚轮调整倍率。</value></data>
-  <data name="Viewer_Status_MagnifierOff" xml:space="preserve"><value>已关闭放大镜。</value></data>
-  <data name="Viewer_Status_MagnifierZoom" xml:space="preserve"><value>放大镜 {0:0.#} 倍</value></data>
   <data name="Viewer_Status_GuideOff" xml:space="preserve"><value>已关闭参考线。</value></data>
   <data name="Viewer_Status_GuideCenter" xml:space="preserve"><value>中心十字参考线</value></data>
   <data name="Viewer_Status_GuideGrid" xml:space="preserve"><value>网格参考线 {0}px</value></data>

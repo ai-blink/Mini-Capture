@@ -7,7 +7,7 @@ using MiniCapture.Resources;
 
 namespace MiniCapture;
 
-// View-only overlays (UX rework S2c-2): magnifier lens and guide lines/grid. Nothing here touches the image,
+// View-only overlay (UX rework S2c-2): guide lines/grid + cursor coordinates. Nothing here touches the image,
 // the annotations or the saved file, and the state is not persisted (both start off).
 public partial class ViewerWindow
 {
@@ -20,25 +20,12 @@ public partial class ViewerWindow
         Grid100
     }
 
-    private const double LensSize = 150;
-    private const double MinMagnification = 2;
-    private const double MaxMagnification = 16;
     private const double MinGridStepDips = 6;
 
     private GuideMode _guideMode;
-    private bool _magnifierOn;
-    private double _magnification = 4;
-    private VisualBrush? _lensBrush;
 
-    private void OnMagnifierClick(object sender, RoutedEventArgs e)
-    {
-        _magnifierOn = !_magnifierOn;
-        SetViewButtonState(MagnifierButton, _magnifierOn);
-        MagnifierLens.Visibility = Visibility.Collapsed;
-        SetViewerStatus(_magnifierOn
-            ? string.Format(Strings.Viewer_Status_MagnifierOn, _magnification)
-            : Strings.Viewer_Status_MagnifierOff);
-    }
+
+
 
     private void OnGuidesClick(object sender, RoutedEventArgs e)
     {
@@ -70,51 +57,11 @@ public partial class ViewerWindow
             ? $"{(int)(surface.X / ImageSurface.ActualWidth * imageWidth)}, {(int)(surface.Y / ImageSurface.ActualHeight * imageHeight)}"
             : string.Empty;
 
-        if (!_magnifierOn || !inside)
-        {
-            MagnifierLens.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        UpdateLens(surface, e.GetPosition(LensLayer));
     }
 
     private void OnStageMouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        MagnifierLens.Visibility = Visibility.Collapsed;
         CursorPositionText.Text = string.Empty;
-    }
-
-    private void UpdateLens(System.Windows.Point surface, System.Windows.Point stage)
-    {
-        _lensBrush ??= new VisualBrush(ImageSurface) { Stretch = Stretch.Fill, ViewboxUnits = BrushMappingMode.RelativeToBoundingBox };
-        var width = LensSize / _magnification / ImageSurface.ActualWidth;
-        var height = LensSize / _magnification / ImageSurface.ActualHeight;
-        _lensBrush.Viewbox = new Rect((surface.X / ImageSurface.ActualWidth) - (width / 2), (surface.Y / ImageSurface.ActualHeight) - (height / 2), width, height);
-        MagnifierLens.Background = _lensBrush;
-
-        // Sit to the lower right of the cursor; flip to the other side near the stage edge.
-        const double offset = 22;
-        var left = stage.X + offset + LensSize > LensLayer.ActualWidth ? stage.X - offset - LensSize : stage.X + offset;
-        var top = stage.Y + offset + LensSize > LensLayer.ActualHeight ? stage.Y - offset - LensSize : stage.Y + offset;
-        Canvas.SetLeft(MagnifierLens, Math.Max(0, left));
-        Canvas.SetTop(MagnifierLens, Math.Max(0, top));
-        MagnifierLens.Visibility = Visibility.Visible;
-    }
-
-    // Alt + wheel changes the lens magnification; returns true when the wheel event was consumed.
-    private bool TryAdjustMagnification(MouseWheelEventArgs e)
-    {
-        if (!_magnifierOn || (Keyboard.Modifiers & ModifierKeys.Alt) != ModifierKeys.Alt)
-        {
-            return false;
-        }
-
-        _magnification = Math.Clamp(e.Delta > 0 ? _magnification * 1.5 : _magnification / 1.5, MinMagnification, MaxMagnification);
-        SetViewerStatus(string.Format(Strings.Viewer_Status_MagnifierZoom, _magnification));
-        OnStageMouseMove(ImageScrollViewer, e);
-        e.Handled = true;
-        return true;
     }
 
     private void RedrawGuides()

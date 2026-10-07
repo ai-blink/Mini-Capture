@@ -268,13 +268,12 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>Refresh file list (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>Markup</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>Simple mode</value></data>
-  <data name="Viewer_Magnifier" xml:space="preserve"><value>Magnifier</value></data>
-  <data name="Viewer_MagnifierTip" xml:space="preserve"><value>Toggle magnifier - enlarges the area around the cursor (Alt+wheel: zoom level)</value></data>
+  <data name="Viewer_ZoomInToolTip" xml:space="preserve"><value>Zoom in (Z) - click: zoom in there, drag: zoom to that area</value></data>
+  <data name="Viewer_ZoomOutToolTip" xml:space="preserve"><value>Zoom out (X) - click: zoom out from there</value></data>
+  <data name="Viewer_ToolHint_ZoomIn" xml:space="preserve"><value>Zoom in - click to zoom in, drag to zoom to an area.</value></data>
+  <data name="Viewer_ToolHint_ZoomOut" xml:space="preserve"><value>Zoom out - click to zoom out.</value></data>
   <data name="Viewer_Guides" xml:space="preserve"><value>Guides</value></data>
   <data name="Viewer_GuidesTip" xml:space="preserve"><value>Cycle guides - off, center cross, grid 10/50/100 px. Not saved into the image.</value></data>
-  <data name="Viewer_Status_MagnifierOn" xml:space="preserve"><value>Magnifier {0:0.#}x - change with Alt+wheel.</value></data>
-  <data name="Viewer_Status_MagnifierOff" xml:space="preserve"><value>Magnifier off.</value></data>
-  <data name="Viewer_Status_MagnifierZoom" xml:space="preserve"><value>Magnifier {0:0.#}x</value></data>
   <data name="Viewer_Status_GuideOff" xml:space="preserve"><value>Guides off.</value></data>
   <data name="Viewer_Status_GuideCenter" xml:space="preserve"><value>Center cross guide</value></data>
   <data name="Viewer_Status_GuideGrid" xml:space="preserve"><value>Grid guide {0}px</value></data>

@@ -227,6 +227,8 @@ public partial class ViewerWindow
             Key.H => ViewerEditTool.Pan,
             Key.G => ViewerEditTool.SeedFill,
             Key.Q => ViewerEditTool.Mask,
+            Key.Z => ViewerEditTool.ZoomIn,
+            Key.X => ViewerEditTool.ZoomOut,
             _ => (ViewerEditTool)(-1)
         };
         return Enum.IsDefined(tool);

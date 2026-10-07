@@ -73,6 +73,7 @@ var tests = new (string Name, Action Run)[]
     ("ClipboardService_RetriesClipboardCannotOpen", ClipboardService_RetriesClipboardCannotOpen),
     ("ClipboardService_CreatesDetachedBitmap", ClipboardService_CreatesDetachedBitmap),
     ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
+    ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),
     ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
     ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
 };
@@ -1755,6 +1756,13 @@ static void ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges()
     var threw = false;
     try { ImageTransformService.Resize(source, 0, 5, sharp: false); } catch (ArgumentOutOfRangeException) { threw = true; }
     AssertTrue(threw, "zero size must be rejected");
+}
+
+static void ZoomCursors_BuildMagnifierCursors()
+{
+    AssertTrue(ZoomCursors.ZoomIn is not null, "zoom-in cursor should build");
+    AssertTrue(ZoomCursors.ZoomOut is not null, "zoom-out cursor should build");
+    AssertTrue(!ReferenceEquals(ZoomCursors.ZoomIn, ZoomCursors.ZoomOut), "in/out cursors differ");
 }
 
 static void AssertTrue(bool condition, string message)

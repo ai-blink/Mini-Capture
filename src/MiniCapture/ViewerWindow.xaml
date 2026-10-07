@@ -613,13 +613,24 @@
                                     Content="&#xE72C;"
                                     ToolTip="{x:Static res:Strings.Viewer_RefreshTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="MagnifierButton"
-                                    AutomationProperties.AutomationId="ViewerMagnifierButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Magnifier}"
-                                    Click="OnMagnifierClick"
-                                    Content="&#xE721;"
-                                    ToolTip="{x:Static res:Strings.Viewer_MagnifierTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button x:Name="ZoomInToolButton"
+                                    AutomationProperties.AutomationId="ViewerZoomInToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomIn}"
+                                    Click="OnToolButtonClick"
+                                    Content="&#xE8A3;"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    ToolTip="{x:Static res:Strings.Viewer_ZoomInToolTip}"
+                                    Style="{StaticResource ToolGlyphButtonStyle}"
+                                    Tag="ZoomIn" />
+                            <Button x:Name="ZoomOutToolButton"
+                                    AutomationProperties.AutomationId="ViewerZoomOutToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomOut}"
+                                    Click="OnToolButtonClick"
+                                    Content="&#xE71F;"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    ToolTip="{x:Static res:Strings.Viewer_ZoomOutToolTip}"
+                                    Style="{StaticResource ToolGlyphButtonStyle}"
+                                    Tag="ZoomOut" />
                             <Button x:Name="GuidesButton"
                                     AutomationProperties.AutomationId="ViewerGuidesButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Guides}"
@@ -2211,22 +2222,6 @@
                            FontSize="14"
                            Foreground="{StaticResource ViewerMutedTextBrush}"
                            Text="{x:Static res:Strings.Viewer_NoImage}" />
-                <Canvas x:Name="LensLayer"
-                        ClipToBounds="True"
-                        IsHitTestVisible="False">
-                    <Border x:Name="MagnifierLens"
-                            Width="150"
-                            Height="150"
-                            BorderBrush="White"
-                            BorderThickness="2"
-                            CornerRadius="75"
-                            RenderOptions.BitmapScalingMode="NearestNeighbor"
-                            Visibility="Collapsed">
-                        <Path Data="M 73,61 L 73,85 M 61,73 L 85,73"
-                              Stroke="#CCFF3DCB"
-                              StrokeThickness="1" />
-                    </Border>
-                </Canvas>
             </Grid>
         </Grid>
 

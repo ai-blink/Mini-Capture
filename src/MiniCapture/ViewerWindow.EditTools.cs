@@ -166,6 +166,8 @@ public partial class ViewerWindow
             ViewerEditTool.Line => Strings.Viewer_ToolHint_Line,
             ViewerEditTool.SeedFill => Strings.Viewer_ToolHint_SeedFill,
             ViewerEditTool.Mask => Strings.Viewer_ToolHint_Mask,
+            ViewerEditTool.ZoomIn => Strings.Viewer_ToolHint_ZoomIn,
+            ViewerEditTool.ZoomOut => Strings.Viewer_ToolHint_ZoomOut,
             _ => Strings.Viewer_ToolHint_Text + moveHint
         });
     }
@@ -508,6 +510,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_editTool is ViewerEditTool.ZoomIn or ViewerEditTool.ZoomOut)
+        {
+            BeginZoomDrag(position);
+            e.Handled = true;
+            return;
+        }
+
         if (_editTool == ViewerEditTool.Select)
         {
             SelectAnnotation(null);
@@ -598,6 +607,13 @@ public partial class ViewerWindow
             var current = e.GetPosition(ImageScrollViewer);
             ImageScrollViewer.ScrollToHorizontalOffset(_panStartHorizontalOffset - (current.X - _panStartPoint.X));
             ImageScrollViewer.ScrollToVerticalOffset(_panStartVerticalOffset - (current.Y - _panStartPoint.Y));
+            e.Handled = true;
+            return;
+        }
+
+        if (_isZoomDragging)
+        {
+            UpdateZoomDrag(ClampToSurface(e.GetPosition(AnnotationOverlay)));
             e.Handled = true;
             return;
         }
@@ -715,6 +731,13 @@ public partial class ViewerWindow
         if (_isMaskPainting)
         {
             EndMaskPaint();
+            e.Handled = true;
+            return;
+        }
+
+        if (_isZoomDragging)
+        {
+            EndZoomDrag(ClampToSurface(e.GetPosition(AnnotationOverlay)), e.GetPosition(ImageScrollViewer));
             e.Handled = true;
             return;
         }
