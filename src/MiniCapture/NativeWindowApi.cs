@@ -13,6 +13,7 @@ internal static class NativeWindowApi
     private const uint WdaExcludeFromCapture = 0x00000011;
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private const int MaximumProcessImagePathLength = 32768;
+    private const uint PwRenderFullContent = 0x00000002;
 
     public static IReadOnlyList<IntPtr> EnumerateTopLevelWindows()
     {
@@ -154,6 +155,90 @@ internal static class NativeWindowApi
         return GetWindowRect(hwnd, out var windowRect) && TryToRectangle(windowRect, out bounds);
     }
 
+    /// <summary>
+    /// Renders only the target window (windows stacked on top of it are not included) and crops it to
+    /// <paramref name="visibleBounds"/>. Returns null when the window cannot render itself this way
+    /// (PrintWindow fails or yields a single flat color, e.g. some GPU-accelerated apps), so the caller
+    /// can fall back to copying the screen.
+    /// </summary>
+    public static Bitmap? TryRenderWindow(IntPtr hwnd, Rectangle visibleBounds)
+    {
+        if (hwnd == IntPtr.Zero ||
+            !GetWindowRect(hwnd, out var windowRect) ||
+            !TryToRectangle(windowRect, out var windowBounds))
+        {
+            return null;
+        }
+
+        var crop = Rectangle.Intersect(visibleBounds, windowBounds);
+        if (crop.Width <= 0 || crop.Height <= 0)
+        {
+            return null;
+        }
+
+        using var full = new Bitmap(windowBounds.Width, windowBounds.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var graphics = Graphics.FromImage(full))
+        {
+            var hdc = graphics.GetHdc();
+            try
+            {
+                if (!PrintWindow(hwnd, hdc, PwRenderFullContent))
+                {
+                    return null;
+                }
+            }
+            finally
+            {
+                graphics.ReleaseHdc(hdc);
+            }
+        }
+
+        var result = full.Clone(
+            new Rectangle(crop.Left - windowBounds.Left, crop.Top - windowBounds.Top, crop.Width, crop.Height),
+            System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        if (IsSingleColor(result))
+        {
+            result.Dispose();
+            return null;
+        }
+
+        return result;
+    }
+
+    internal static bool IsSingleColor(Bitmap bitmap)
+    {
+        // Full scan (stops at the first differing pixel): sampling missed windows whose only content is small.
+        var area = new Rectangle(0, 0, bitmap.Width, bitmap.Height);
+        var data = bitmap.LockBits(area, System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        try
+        {
+            var row = new int[bitmap.Width];
+            Marshal.Copy(data.Scan0, row, 0, row.Length);
+            var first = row[0];
+            for (var y = 0; y < bitmap.Height; y++)
+            {
+                if (y > 0)
+                {
+                    Marshal.Copy(data.Scan0 + (y * data.Stride), row, 0, row.Length);
+                }
+
+                foreach (var pixel in row)
+                {
+                    if (pixel != first)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            bitmap.UnlockBits(data);
+        }
+    }
+
     public static bool TryExcludeFromCapture(IntPtr hwnd)
     {
         return TrySetCaptureExclusion(hwnd, exclude: true);
@@ -204,6 +289,9 @@ internal static class NativeWindowApi
 
     [DllImport("user32.dll")]
     private static extern bool IsIconic(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);

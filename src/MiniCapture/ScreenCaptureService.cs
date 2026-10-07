@@ -13,9 +13,36 @@ public static class ScreenCaptureService
         return CaptureRegion(GetVirtualScreenBounds());
     }
 
-    public static string CaptureWindow(WindowCaptureTarget target)
+    private static readonly TimeSpan WindowRenderTimeout = TimeSpan.FromMilliseconds(1500);
+
+    public static async Task<string> CaptureWindowAsync(WindowCaptureTarget target)
     {
-        return CaptureRegion(target.Bounds);
+        // Render the window itself so excluded/overlapping windows on top of it are not captured.
+        using var rendered = await TryRenderWindowAsync(target);
+        return rendered is null ? CaptureRegion(target.Bounds) : SaveBitmap(rendered);
+    }
+
+    /// <summary>
+    /// PrintWindow waits for the target app to paint, so it runs off the UI thread with a timeout;
+    /// a hung target yields null (caller falls back to a screen copy) instead of freezing Mini Capture.
+    /// </summary>
+    public static async Task<Bitmap?> TryRenderWindowAsync(WindowCaptureTarget target)
+    {
+        var render = Task.Run(() => NativeWindowApi.TryRenderWindow(target.Hwnd, target.Bounds));
+        if (await Task.WhenAny(render, Task.Delay(WindowRenderTimeout)) == render)
+        {
+            return await render;
+        }
+
+        _ = render.ContinueWith(late => late.Result?.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
+        return null;
+    }
+
+    public static string SaveBitmap(Bitmap bitmap)
+    {
+        var filePath = CreateCapturePath(DateTime.Now);
+        bitmap.Save(filePath, ImageFormat.Png);
+        return filePath;
     }
 
     public static string CaptureRegion(Rectangle region)

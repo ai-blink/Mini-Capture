@@ -409,11 +409,14 @@ public partial class SettingsWindow : Window
     {
         var selectedProcessId = (RunningProcessBox.SelectedItem as RunningProcessItem)?.ProcessId;
         var items = new List<RunningProcessItem>();
+        var windowProcessIds = WindowPickerService.GetProcessIdsWithUserWindows();
         foreach (var process in Process.GetProcesses())
         {
             try
             {
-                if (process.Id == Environment.ProcessId)
+                if (process.Id == Environment.ProcessId ||
+                    !windowProcessIds.Contains(process.Id) ||
+                    WindowPickerService.IsIgnoredProcessName(process.ProcessName))
                 {
                     continue;
                 }

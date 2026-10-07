@@ -134,6 +134,80 @@ public static class WindowPickerService
         return !IgnoredWindowTitles.Contains(NativeWindowApi.GetTitle(hwnd));
     }
 
+    /// <summary>
+    /// Processes that own a titled, visible top-level window (minimized included) — the ones worth
+    /// offering as window-exclusion targets, instead of every background process.
+    /// </summary>
+    internal static HashSet<int> GetProcessIdsWithUserWindows()
+    {
+        var processIds = new HashSet<int>();
+        foreach (var hwnd in NativeWindowApi.EnumerateTopLevelWindows())
+        {
+            if (!NativeWindowApi.IsVisible(hwnd) ||
+                NativeWindowApi.IsCloaked(hwnd) ||
+                string.IsNullOrWhiteSpace(NativeWindowApi.GetTitle(hwnd)) ||
+                IgnoredWindowClasses.Contains(NativeWindowApi.GetClassName(hwnd)))
+            {
+                continue;
+            }
+
+            processIds.Add(NativeWindowApi.GetProcessId(hwnd));
+        }
+
+        return processIds;
+    }
+
+    /// <summary>
+    /// Targets that have a window of an excluded app stacked on top of them, overlapping their bounds.
+    /// A screen copy of such a target would include the excluded app, so it must be rendered on its own.
+    /// </summary>
+    public static IReadOnlyList<WindowCaptureTarget> GetTargetsCoveredByExcludedWindows(
+        IReadOnlyList<WindowCaptureTarget> targets)
+    {
+        var excludedTargets = MiniCaptureSettingsStore.Load().WindowCaptureExclusionTargets;
+        if (excludedTargets.Count == 0 || targets.Count == 0)
+        {
+            return [];
+        }
+
+        var targetsByHandle = targets.ToDictionary(target => target.Hwnd);
+        var excludedBoundsAbove = new List<Rectangle>();
+        var covered = new List<WindowCaptureTarget>();
+        foreach (var hwnd in NativeWindowApi.EnumerateTopLevelWindows())
+        {
+            if (targetsByHandle.TryGetValue(hwnd, out var target))
+            {
+                if (IsCoveredBy(target.Bounds, excludedBoundsAbove))
+                {
+                    covered.Add(target);
+                }
+
+                continue;
+            }
+
+            if (!NativeWindowApi.IsVisible(hwnd) ||
+                NativeWindowApi.IsMinimized(hwnd) ||
+                NativeWindowApi.IsCloaked(hwnd) ||
+                !NativeWindowApi.TryGetVisibleBounds(hwnd, out var bounds))
+            {
+                continue;
+            }
+
+            var process = NativeWindowApi.GetProcessInfo(hwnd);
+            if (IsExcludedWindowTarget(process.ExecutablePath, process.Name, excludedTargets))
+            {
+                excludedBoundsAbove.Add(bounds);
+            }
+        }
+
+        return covered;
+    }
+
+    internal static bool IsCoveredBy(Rectangle bounds, IEnumerable<Rectangle> windowsAbove)
+    {
+        return windowsAbove.Any(above => above.IntersectsWith(bounds));
+    }
+
     internal static bool IsIgnoredProcessName(string? processName)
     {
         return !string.IsNullOrWhiteSpace(processName) && IgnoredProcessNames.Contains(processName);

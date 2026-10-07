@@ -581,11 +581,21 @@ public partial class MainWindow : Window
 
         ScreenCaptureSnapshot? frozenSnapshot = null;
         IReadOnlyList<WindowCaptureTarget>? frozenTargets = null;
+        // Targets covered by an excluded app, rendered on their own at freeze time (the snapshot would show the app).
+        var frozenRenders = new Dictionary<IntPtr, System.Drawing.Bitmap>();
         if (_captureDelaySeconds > 0)
         {
             await Task.Delay(180);
             frozenTargets = WindowPickerService.GetSelectableTargetsInZOrder(Environment.ProcessId);
             frozenSnapshot = ScreenCaptureService.CaptureSnapshot();
+            foreach (var covered in WindowPickerService.GetTargetsCoveredByExcludedWindows(frozenTargets))
+            {
+                if (await ScreenCaptureService.TryRenderWindowAsync(covered) is { } rendered)
+                {
+                    frozenRenders[covered.Hwnd] = rendered;
+                }
+            }
+
             ShowStatus(Strings.Main_Status_PickWindowFrozen);
         }
 
@@ -601,17 +611,26 @@ public partial class MainWindow : Window
                 return null;
             }
 
+            if (frozenRenders.TryGetValue(target.Hwnd, out var frozenRender))
+            {
+                return ScreenCaptureService.SaveBitmap(frozenRender);
+            }
+
             if (frozenSnapshot is not null)
             {
                 return ScreenCaptureService.SaveSnapshotRegion(frozenSnapshot, target.Bounds);
             }
 
             await Task.Delay(180);
-            return ScreenCaptureService.CaptureWindow(target);
+            return await ScreenCaptureService.CaptureWindowAsync(target);
         }
         finally
         {
             frozenSnapshot?.Dispose();
+            foreach (var render in frozenRenders.Values)
+            {
+                render.Dispose();
+            }
         }
     }
 

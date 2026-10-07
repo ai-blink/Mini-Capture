@@ -9,6 +9,8 @@ var tests = new (string Name, Action Run)[]
     ("SelectTargetAt_SkipsCandidatesOutsideCursorPoint", SelectTargetAt_SkipsCandidatesOutsideCursorPoint),
     ("SelectTargetAt_ReturnsNullWhenNoCandidateContainsPoint", SelectTargetAt_ReturnsNullWhenNoCandidateContainsPoint),
     ("IsIgnoredProcessName_RecognizesDimScreenOverlay", IsIgnoredProcessName_RecognizesDimScreenOverlay),
+    ("IsSingleColor_DetectsBlankWindowRender", IsSingleColor_DetectsBlankWindowRender),
+    ("IsCoveredBy_OnlyOverlappingWindowsAboveCount", IsCoveredBy_OnlyOverlappingWindowsAboveCount),
     ("WindowExclusions_NormalizeAndMatchExecutablePaths", WindowExclusions_NormalizeAndMatchExecutablePaths),
     ("WindowExclusions_RetainProcessNameAndSwitchOnlyByMode", WindowExclusions_RetainProcessNameAndSwitchOnlyByMode),
     ("ImageExtensions_NormalizeAndPreserveCustomRegistration", ImageExtensions_NormalizeAndPreserveCustomRegistration),
@@ -125,6 +127,29 @@ static void IsIgnoredProcessName_RecognizesDimScreenOverlay()
 {
     AssertTrue(WindowPickerService.IsIgnoredProcessName("DimScreen"), "DimScreen overlay process should not be selectable");
     AssertTrue(!WindowPickerService.IsIgnoredProcessName("notepad"), "ordinary processes should remain selectable");
+}
+
+static void IsSingleColor_DetectsBlankWindowRender()
+{
+    using var blank = new Bitmap(300, 200);
+    using (var graphics = Graphics.FromImage(blank))
+    {
+        graphics.Clear(Color.Black);
+    }
+
+    AssertTrue(NativeWindowApi.IsSingleColor(blank), "an all-black PrintWindow result should fall back to screen copy");
+
+    blank.SetPixel(1, 1, Color.White);
+    AssertTrue(!NativeWindowApi.IsSingleColor(blank), "a single off-grid content pixel should keep the render");
+}
+
+static void IsCoveredBy_OnlyOverlappingWindowsAboveCount()
+{
+    var target = new Rectangle(100, 100, 400, 300);
+
+    AssertTrue(WindowPickerService.IsCoveredBy(target, [new Rectangle(450, 350, 200, 200)]), "overlapping excluded window covers the target");
+    AssertTrue(!WindowPickerService.IsCoveredBy(target, [new Rectangle(600, 100, 200, 200)]), "a window beside the target does not cover it");
+    AssertTrue(!WindowPickerService.IsCoveredBy(target, []), "no excluded window above means no cover");
 }
 
 static void WindowExclusions_NormalizeAndMatchExecutablePaths()
