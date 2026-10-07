@@ -72,7 +72,9 @@ var tests = new (string Name, Action Run)[]
     ("IsGifFile_RecognizesGifExtensionOnly", IsGifFile_RecognizesGifExtensionOnly),
     ("ClipboardService_RetriesClipboardCannotOpen", ClipboardService_RetriesClipboardCannotOpen),
     ("ClipboardService_CreatesDetachedBitmap", ClipboardService_CreatesDetachedBitmap),
-    ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary)
+    ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
+    ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
+    ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
 };
 
 foreach (var test in tests)
@@ -1695,6 +1697,64 @@ static bool PathsEqual(string? left, string? right)
     return !string.IsNullOrWhiteSpace(left) &&
         !string.IsNullOrWhiteSpace(right) &&
         string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
+}
+
+static System.Windows.Media.Imaging.BitmapSource MakeFlipSource(int width, int height, Func<int, int, uint> pixel)
+{
+    var pixels = new byte[width * height * 4];
+    for (var y = 0; y < height; y++)
+    {
+        for (var x = 0; x < width; x++)
+        {
+            BitConverter.GetBytes(pixel(x, y)).CopyTo(pixels, ((y * width) + x) * 4);
+        }
+    }
+
+    return System.Windows.Media.Imaging.BitmapSource.Create(width, height, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, pixels, width * 4);
+}
+
+static uint ReadFlipPixel(System.Windows.Media.Imaging.BitmapSource image, int x, int y)
+{
+    var converted = new System.Windows.Media.Imaging.FormatConvertedBitmap(image, System.Windows.Media.PixelFormats.Bgra32, null, 0);
+    var pixel = new byte[4];
+    converted.CopyPixels(new System.Windows.Int32Rect(x, y, 1, 1), pixel, 4, 0);
+    return BitConverter.ToUInt32(pixel, 0);
+}
+
+static void ImageTransform_FlipMovesPixelsAndKeepsSize()
+{
+    // 3x2 image: left column red, right column blue; top row opaque, bottom row opaque.
+    const uint red = 0xFFFF0000, blue = 0xFF0000FF, green = 0xFF00FF00;
+    var source = MakeFlipSource(3, 2, (x, y) => y == 1 ? green : x == 0 ? red : blue);
+    var horizontal = ImageTransformService.Flip(source, horizontal: true);
+    AssertIntEqual(3, horizontal.PixelWidth, "flipH width");
+    AssertIntEqual(2, horizontal.PixelHeight, "flipH height");
+    AssertTrue(ReadFlipPixel(horizontal, 2, 0) == red && ReadFlipPixel(horizontal, 0, 0) == blue, "horizontal flip should swap columns");
+    var vertical = ImageTransformService.Flip(source, horizontal: false);
+    AssertTrue(ReadFlipPixel(vertical, 0, 0) == green && ReadFlipPixel(vertical, 0, 1) == red, "vertical flip should swap rows");
+}
+
+static void ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges()
+{
+    const uint black = 0xFF000000, white = 0xFFFFFFFF;
+    var source = MakeFlipSource(2, 2, (x, y) => (x + y) % 2 == 0 ? black : white);
+    var sharp = ImageTransformService.Resize(source, 8, 6, sharp: true);
+    AssertIntEqual(8, sharp.PixelWidth, "resize width");
+    AssertIntEqual(6, sharp.PixelHeight, "resize height");
+    for (var y = 0; y < 6; y++)
+    {
+        for (var x = 0; x < 8; x++)
+        {
+            var value = ReadFlipPixel(sharp, x, y);
+            AssertTrue(value == black || value == white, $"sharp resize must not blend colours (pixel {x},{y} = {value:X8})");
+        }
+    }
+
+    var smooth = ImageTransformService.Resize(source, 5, 7, sharp: false);
+    AssertTrue(smooth.PixelWidth == 5 && smooth.PixelHeight == 7, "smooth resize size");
+    var threw = false;
+    try { ImageTransformService.Resize(source, 0, 5, sharp: false); } catch (ArgumentOutOfRangeException) { threw = true; }
+    AssertTrue(threw, "zero size must be rejected");
 }
 
 static void AssertTrue(bool condition, string message)

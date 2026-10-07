@@ -268,6 +268,25 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>ファイル一覧を更新 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>マークアップ</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>かんたんモード</value></data>
+  <data name="Viewer_FlipH" xml:space="preserve"><value>左右</value></data>
+  <data name="Viewer_FlipHTip" xml:space="preserve"><value>左右反転</value></data>
+  <data name="Viewer_FlipV" xml:space="preserve"><value>上下</value></data>
+  <data name="Viewer_FlipVTip" xml:space="preserve"><value>上下反転</value></data>
+  <data name="Viewer_Resize" xml:space="preserve"><value>サイズ</value></data>
+  <data name="Viewer_ResizeTip" xml:space="preserve"><value>画像サイズ変更 — ピクセルまたは % で指定</value></data>
+  <data name="Viewer_Status_FlippedH" xml:space="preserve"><value>左右に反転しました。</value></data>
+  <data name="Viewer_Status_FlippedV" xml:space="preserve"><value>上下に反転しました。</value></data>
+  <data name="Viewer_Status_Resized" xml:space="preserve"><value>サイズを {0}×{1}px に変更しました。</value></data>
+  <data name="Viewer_Status_CommittedBeforeEdit" xml:space="preserve"><value>編集前に注釈を画像に適用しました。</value></data>
+  <data name="Resize_Title" xml:space="preserve"><value>画像サイズ変更</value></data>
+  <data name="Resize_Width" xml:space="preserve"><value>幅 (px)</value></data>
+  <data name="Resize_Height" xml:space="preserve"><value>高さ (px)</value></data>
+  <data name="Resize_Percent" xml:space="preserve"><value>倍率 (%)</value></data>
+  <data name="Resize_KeepRatio" xml:space="preserve"><value>縦横比を維持</value></data>
+  <data name="Resize_Sharp" xml:space="preserve"><value>ピクセルアート用 — くっきり (補間なし)</value></data>
+  <data name="Resize_Ok" xml:space="preserve"><value>適用</value></data>
+  <data name="Resize_Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Resize_Invalid" xml:space="preserve"><value>1～{0} の数値を入力してください。</value></data>
   <data name="Viewer_Mode_Advanced" xml:space="preserve"><value>詳細モード</value></data>
   <data name="Viewer_ModeTip" xml:space="preserve"><value>編集ツールの表示切替 — かんたん: よく使うツールのみ / 詳細: 塗りつぶし・マスクも表示</value></data>
   <data name="Viewer_Tool_Hand" xml:space="preserve"><value>手のひら</value></data>

@@ -9,7 +9,7 @@
 
 ## Immediate Next Step
 
-- S1c and S2a are done (S2a = simple/advanced mode, `ViewerWindow.Mode.cs`). Next **S2c**: flips + resize first, then magnifier and guides (new tools; write Finish Line in `rules/dev-roadmap.md`, show target/change/impact, get consent, then implement).
+- S1c and S2a are done (S2a = simple/advanced mode, `ViewerWindow.Mode.cs`). S2c-1 (flips + resize) is built and deployed, user check pending. Next **S2c-2**: magnifier and guides (new tools; write Finish Line in `rules/dev-roadmap.md`, show target/change/impact, get consent, then implement).
 - User checks still pending (`NEEDS_USER_UI_CHECK`): window-capture rendering (`2e31682`). User-confirmed 2026-10-07: exclusion for region/full-screen with Everything, elevated launch, image double-click.
 
 ## Operating notes

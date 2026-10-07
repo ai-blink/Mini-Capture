@@ -757,6 +757,27 @@
                                     FontFamily="Segoe UI Symbol"
                                     ToolTip="{x:Static res:Strings.Viewer_RotateRightTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button AutomationProperties.AutomationId="ViewerFlipHorizontalButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_FlipH}"
+                                    Click="OnFlipHorizontalClick"
+                                    Content="&#x21C6;"
+                                    FontFamily="Segoe UI Symbol"
+                                    ToolTip="{x:Static res:Strings.Viewer_FlipHTip}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button AutomationProperties.AutomationId="ViewerFlipVerticalButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_FlipV}"
+                                    Click="OnFlipVerticalClick"
+                                    Content="&#x21C5;"
+                                    FontFamily="Segoe UI Symbol"
+                                    ToolTip="{x:Static res:Strings.Viewer_FlipVTip}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button AutomationProperties.AutomationId="ViewerResizeButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Resize}"
+                                    Click="OnResizeImageClick"
+                                    Content="&#x2922;"
+                                    FontFamily="Segoe UI Symbol"
+                                    ToolTip="{x:Static res:Strings.Viewer_ResizeTip}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource RibbonGroupStyle}">
