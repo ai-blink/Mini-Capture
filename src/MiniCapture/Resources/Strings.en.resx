@@ -178,6 +178,8 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Main_Mode_FullTooltip" xml:space="preserve"><value>Capture the full screen</value></data>
   <data name="Main_Mode_Timer" xml:space="preserve"><value>Timer</value></data>
   <data name="Main_Mode_TimerTooltip" xml:space="preserve"><value>Choose a delay before capture</value></data>
+  <data name="Main_Mode_Viewer" xml:space="preserve"><value>Viewer</value></data>
+  <data name="Main_Mode_ViewerTooltip" xml:space="preserve"><value>Open the latest capture in the viewer</value></data>
   <data name="Main_SecondsFormat" xml:space="preserve"><value>{0}s</value></data>
   <data name="Main_Result_Saved" xml:space="preserve"><value>Saved</value></data>
   <data name="Main_Result_Open" xml:space="preserve"><value>Open</value></data>

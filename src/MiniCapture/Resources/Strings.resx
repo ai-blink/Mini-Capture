@@ -224,6 +224,8 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Main_Mode_FullTooltip" xml:space="preserve"><value>전체 화면 캡처</value></data>
   <data name="Main_Mode_Timer" xml:space="preserve"><value>타이머</value></data>
   <data name="Main_Mode_TimerTooltip" xml:space="preserve"><value>캡처 전 지연 시간 선택</value></data>
+  <data name="Main_Mode_Viewer" xml:space="preserve"><value>뷰어</value></data>
+  <data name="Main_Mode_ViewerTooltip" xml:space="preserve"><value>최근 캡처를 뷰어에서 열기</value></data>
   <data name="Main_SecondsFormat" xml:space="preserve"><value>{0}초</value></data>
   <data name="Main_Result_Saved" xml:space="preserve"><value>저장됨</value></data>
   <data name="Main_Result_Open" xml:space="preserve"><value>열기</value></data>

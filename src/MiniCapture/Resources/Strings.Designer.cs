@@ -157,6 +157,8 @@ public static class Strings
     public static string Main_Mode_FullTooltip => Get(nameof(Main_Mode_FullTooltip));
     public static string Main_Mode_Timer => Get(nameof(Main_Mode_Timer));
     public static string Main_Mode_TimerTooltip => Get(nameof(Main_Mode_TimerTooltip));
+    public static string Main_Mode_Viewer => Get(nameof(Main_Mode_Viewer));
+    public static string Main_Mode_ViewerTooltip => Get(nameof(Main_Mode_ViewerTooltip));
     public static string Main_SecondsFormat => Get(nameof(Main_SecondsFormat));
     public static string Main_Result_Saved => Get(nameof(Main_Result_Saved));
     public static string Main_Result_Open => Get(nameof(Main_Result_Open));

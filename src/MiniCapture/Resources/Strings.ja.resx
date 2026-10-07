@@ -178,6 +178,8 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Main_Mode_FullTooltip" xml:space="preserve"><value>画面全体をキャプチャ</value></data>
   <data name="Main_Mode_Timer" xml:space="preserve"><value>タイマー</value></data>
   <data name="Main_Mode_TimerTooltip" xml:space="preserve"><value>キャプチャ前の待ち時間を選択</value></data>
+  <data name="Main_Mode_Viewer" xml:space="preserve"><value>ビューア</value></data>
+  <data name="Main_Mode_ViewerTooltip" xml:space="preserve"><value>最新のキャプチャをビューアで開く</value></data>
   <data name="Main_SecondsFormat" xml:space="preserve"><value>{0}秒</value></data>
   <data name="Main_Result_Saved" xml:space="preserve"><value>保存済み</value></data>
   <data name="Main_Result_Open" xml:space="preserve"><value>開く</value></data>

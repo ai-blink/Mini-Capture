@@ -69,6 +69,39 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Viewer slot: same size/shape as the mode buttons but accent-filled so "view" reads apart from "capture".
+             Own template because the default template's hover trigger would paint light blue under the white text. -->
+        <Style x:Key="ViewerModeButtonStyle" TargetType="Button" BasedOn="{StaticResource ModeButtonStyle}">
+            <Setter Property="Background" Value="#197F78" />
+            <Setter Property="BorderBrush" Value="#ffffff" />
+            <Setter Property="Foreground" Value="#ffffff" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="22">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#146660" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#0F4F4A" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderThickness" Value="3" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -130,9 +163,11 @@
                PopupAnimation="Fade"
                StaysOpen="True"
                HorizontalOffset="-48"
-               VerticalOffset="49">
-            <Canvas Width="150"
-                    Height="155">
+               VerticalOffset="70">
+            <!-- Fan arc: centre (77,135), radius ~58, 45° steps; the 5th (viewer) slot continues the arc at +15° and hangs 17px below the old canvas bottom.
+                 Hence Height 155->176 and ModePopup VerticalOffset 49->70 (Placement=Top pins the bottom edge), which leaves every older Top unchanged. -->
+            <Canvas Width="160"
+                    Height="176">
                 <Button x:Name="ModeDragButton"
                         Canvas.Left="27"
                         Canvas.Top="63"
@@ -186,6 +221,19 @@
                     <Button.ToolTip>
                         <ToolTip Opened="OnOverlayToolTipOpened"
                                  Content="{x:Static res:Strings.Main_Mode_TimerTooltip}" />
+                    </Button.ToolTip>
+                </Button>
+                <Button x:Name="ModeViewerButton"
+                        Canvas.Left="111"
+                        Canvas.Top="128"
+                        AutomationProperties.AutomationId="ModeViewerButton"
+                        AutomationProperties.Name="Viewer"
+                        Click="OnOpenViewerEntryClick"
+                        Content="{x:Static res:Strings.Main_Mode_Viewer}"
+                        Style="{StaticResource ViewerModeButtonStyle}">
+                    <Button.ToolTip>
+                        <ToolTip Opened="OnOverlayToolTipOpened"
+                                 Content="{x:Static res:Strings.Main_Mode_ViewerTooltip}" />
                     </Button.ToolTip>
                 </Button>
             </Canvas>

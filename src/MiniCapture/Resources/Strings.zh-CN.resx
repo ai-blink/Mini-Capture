@@ -178,6 +178,8 @@
   <data name="Main_Mode_FullTooltip" xml:space="preserve"><value>截取全屏</value></data>
   <data name="Main_Mode_Timer" xml:space="preserve"><value>定时</value></data>
   <data name="Main_Mode_TimerTooltip" xml:space="preserve"><value>选择截图前的延迟</value></data>
+  <data name="Main_Mode_Viewer" xml:space="preserve"><value>查看</value></data>
+  <data name="Main_Mode_ViewerTooltip" xml:space="preserve"><value>在查看器中打开最新截图</value></data>
   <data name="Main_SecondsFormat" xml:space="preserve"><value>{0}秒</value></data>
   <data name="Main_Result_Saved" xml:space="preserve"><value>已保存</value></data>
   <data name="Main_Result_Open" xml:space="preserve"><value>打开</value></data>
