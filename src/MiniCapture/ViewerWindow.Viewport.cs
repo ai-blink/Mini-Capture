@@ -361,6 +361,11 @@ public partial class ViewerWindow
 
     private void OnImagePreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
+        if (TryAdjustMagnification(e))
+        {
+            return;
+        }
+
         if ((Keyboard.Modifiers & ModifierKeys.Control) != ModifierKeys.Control)
         {
             return;

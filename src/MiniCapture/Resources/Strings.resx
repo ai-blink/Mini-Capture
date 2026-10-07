@@ -314,6 +314,16 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>파일 목록 새로고침 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>마크업</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>간단 모드</value></data>
+  <data name="Viewer_Magnifier" xml:space="preserve"><value>돋보기</value></data>
+  <data name="Viewer_MagnifierTip" xml:space="preserve"><value>돋보기 켜기/끄기 — 마우스 주변을 확대해 보여 줍니다 (Alt+휠: 배율)</value></data>
+  <data name="Viewer_Guides" xml:space="preserve"><value>안내선</value></data>
+  <data name="Viewer_GuidesTip" xml:space="preserve"><value>안내선 전환 — 끔 → 가운데 십자 → 격자 10/50/100px. 저장에는 들어가지 않습니다.</value></data>
+  <data name="Viewer_Status_MagnifierOn" xml:space="preserve"><value>돋보기 {0:0.#}배 — Alt+휠로 배율을 바꿉니다.</value></data>
+  <data name="Viewer_Status_MagnifierOff" xml:space="preserve"><value>돋보기를 껐습니다.</value></data>
+  <data name="Viewer_Status_MagnifierZoom" xml:space="preserve"><value>돋보기 {0:0.#}배</value></data>
+  <data name="Viewer_Status_GuideOff" xml:space="preserve"><value>안내선을 껐습니다.</value></data>
+  <data name="Viewer_Status_GuideCenter" xml:space="preserve"><value>가운데 십자 안내선</value></data>
+  <data name="Viewer_Status_GuideGrid" xml:space="preserve"><value>격자 안내선 {0}px</value></data>
   <data name="Viewer_FlipH" xml:space="preserve"><value>좌우</value></data>
   <data name="Viewer_FlipHTip" xml:space="preserve"><value>좌우 반전</value></data>
   <data name="Viewer_FlipV" xml:space="preserve"><value>상하</value></data>

@@ -613,6 +613,21 @@
                                     Content="&#xE72C;"
                                     ToolTip="{x:Static res:Strings.Viewer_RefreshTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button x:Name="MagnifierButton"
+                                    AutomationProperties.AutomationId="ViewerMagnifierButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Magnifier}"
+                                    Click="OnMagnifierClick"
+                                    Content="&#xE721;"
+                                    ToolTip="{x:Static res:Strings.Viewer_MagnifierTip}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button x:Name="GuidesButton"
+                                    AutomationProperties.AutomationId="ViewerGuidesButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Guides}"
+                                    Click="OnGuidesClick"
+                                    Content="&#x229E;"
+                                    FontFamily="Segoe UI Symbol"
+                                    ToolTip="{x:Static res:Strings.Viewer_GuidesTip}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource ViewerToolbarGroupAltBrush}"
@@ -2156,6 +2171,8 @@
                 <ScrollViewer x:Name="ImageScrollViewer"
                               Background="Transparent"
                               CanContentScroll="False"
+                              PreviewMouseMove="OnStageMouseMove"
+                              MouseLeave="OnStageMouseLeave"
                               HorizontalScrollBarVisibility="Auto"
                               PreviewMouseWheel="OnImagePreviewMouseWheel"
                               ScrollChanged="OnImageScrollChanged"
@@ -2168,7 +2185,8 @@
                                 Background="#0C0F0F"
                                 BorderBrush="#3A4148"
                                 BorderThickness="1">
-                            <Grid x:Name="ImageSurface">
+                            <Grid x:Name="ImageSurface"
+                                  SizeChanged="OnImageSurfaceSizeChanged">
                                 <Image x:Name="PreviewImage"
                                        AutomationProperties.AutomationId="ViewerPreviewImage"
                                        AutomationProperties.Name="Viewer preview image"
@@ -2181,6 +2199,8 @@
                                         MouseLeftButtonDown="OnImageMouseLeftButtonDown"
                                         MouseLeftButtonUp="OnImageMouseLeftButtonUp"
                                         MouseMove="OnImageMouseMove" />
+                                <Canvas x:Name="GuideCanvas"
+                                        IsHitTestVisible="False" />
                             </Grid>
                         </Border>
                     </Grid>
@@ -2191,6 +2211,22 @@
                            FontSize="14"
                            Foreground="{StaticResource ViewerMutedTextBrush}"
                            Text="{x:Static res:Strings.Viewer_NoImage}" />
+                <Canvas x:Name="LensLayer"
+                        ClipToBounds="True"
+                        IsHitTestVisible="False">
+                    <Border x:Name="MagnifierLens"
+                            Width="150"
+                            Height="150"
+                            BorderBrush="White"
+                            BorderThickness="2"
+                            CornerRadius="75"
+                            RenderOptions.BitmapScalingMode="NearestNeighbor"
+                            Visibility="Collapsed">
+                        <Path Data="M 73,61 L 73,85 M 61,73 L 85,73"
+                              Stroke="#CCFF3DCB"
+                              StrokeThickness="1" />
+                    </Border>
+                </Canvas>
             </Grid>
         </Grid>
 
@@ -2202,6 +2238,11 @@
                 <StackPanel DockPanel.Dock="Right"
                             Margin="10,0,6,0"
                             Orientation="Horizontal">
+                    <TextBlock x:Name="CursorPositionText"
+                               Margin="0,0,10,0"
+                               VerticalAlignment="Center"
+                               FontSize="11"
+                               Foreground="{StaticResource ViewerDimTextBrush}" />
                     <TextBlock x:Name="StatusMetaText"
                                VerticalAlignment="Center"
                                FontSize="11"
