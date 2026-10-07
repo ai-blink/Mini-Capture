@@ -466,8 +466,13 @@ public partial class MainWindow : Window
         await ExecuteModeAsync(mode);
     }
 
+    // Any setting save (viewer layout, timer delay, ...) raises SettingsChanged; only a real hotkey edit is worth a status popup.
+    private static string HotkeySignature(MiniCaptureSettings settings) =>
+        string.Join("|", Enum.GetValues<CaptureHotkeyKind>().Select(kind => $"{kind}:{string.Join(",", settings.GetHotkeySlots(kind))}"));
+
     private void OnSettingsChanged(object? sender, MiniCaptureSettings settings)
     {
+        var hotkeysChanged = HotkeySignature(_settings) != HotkeySignature(settings);
         _settings = settings.Clone();
         _captureDelaySeconds = Math.Clamp(_settings.TimerDelaySeconds, 0, 60);
         _shortcutTimerDelaySeconds = Math.Clamp(_settings.ShortcutTimerDelaySeconds, 1, 60);
@@ -483,7 +488,11 @@ public partial class MainWindow : Window
 
         if (_hotkeyManager is not null)
         {
-            ShowStatus(_hotkeyManager.Register(_settings).Message);
+            var registration = _hotkeyManager.Register(_settings);
+            if (hotkeysChanged || !registration.Succeeded)
+            {
+                ShowStatus(registration.Message);
+            }
         }
     }
 
@@ -776,6 +785,7 @@ public partial class MainWindow : Window
             if (_settingsWindow is null || !_settingsWindow.IsVisible)
             {
                 _hotkeyManager?.Suspend();
+                var signatureAtOpen = HotkeySignature(_settings);
                 _settingsWindow = new SettingsWindow
                 {
                     Owner = IsVisible ? this : null
@@ -785,7 +795,11 @@ public partial class MainWindow : Window
                     _settingsWindow = null;
                     if (_hotkeyManager is not null)
                     {
-                        ShowStatus(_hotkeyManager.Register(_settings).Message);
+                        var registration = _hotkeyManager.Register(_settings);
+                        if (!registration.Succeeded || HotkeySignature(_settings) != signatureAtOpen)
+                        {
+                            ShowStatus(registration.Message);
+                        }
                     }
                 };
                 _settingsWindow.Show();
