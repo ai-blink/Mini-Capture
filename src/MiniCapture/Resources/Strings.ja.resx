@@ -56,7 +56,7 @@
 
   <!-- Window exclusions panel -->
   <data name="Settings_WindowExclusion_Title" xml:space="preserve"><value>ウィンドウ除外リスト</value></data>
-  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>登録した対象のウィンドウは、ウィンドウ指定キャプチャの候補から除外されます。プロセスを選ぶとパスとプロセス名が一緒に保存され、適用基準は下のラジオボタンでのみ変更できます。</value></data>
+  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>登録した対象のウィンドウは、ウィンドウ指定キャプチャの候補から除外され、範囲指定・全画面キャプチャでは撮影の瞬間だけ画面外へ移動して元に戻ります。プロセスを選ぶとパスとプロセス名が一緒に保存され、適用基準は下のラジオボタンでのみ変更できます。</value></data>
   <data name="Settings_WindowExclusion_RunningProcessLabel" xml:space="preserve"><value>実行中のプロセス</value></data>
   <data name="Settings_WindowExclusion_RunningProcessTooltip" xml:space="preserve"><value>実行ファイルのパスを確認できる実行中のプロセスです。パスを確認できないプロセスも名前基準で追加できます。</value></data>
   <data name="Settings_WindowExclusion_RunningProcessHelp" xml:space="preserve"><value>選択したプロセスの実行ファイルのパスとプロセス名が一緒に保存されます。パスを確認できない場合は、プロセス名基準のみ使用できます。</value></data>

@@ -102,7 +102,7 @@
 
   <!-- Window exclusions panel -->
   <data name="Settings_WindowExclusion_Title" xml:space="preserve"><value>창 제외 목록</value></data>
-  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>등록한 대상의 창은 창 지정 캡처 후보에서 제외됩니다. 프로세스를 고르면 경로와 프로세스명을 함께 저장하며, 적용 기준은 아래 라디오 버튼으로만 바꿉니다.</value></data>
+  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>등록한 대상의 창은 창 지정 캡처 후보에서 제외되고, 영역·전체 화면 캡처 때는 찍는 순간 잠깐 화면 밖으로 옮겨졌다가 돌아옵니다. 프로세스를 고르면 경로와 프로세스명을 함께 저장하며, 적용 기준은 아래 라디오 버튼으로만 바꿉니다.</value></data>
   <data name="Settings_WindowExclusion_RunningProcessLabel" xml:space="preserve"><value>실행 중인 프로세스</value></data>
   <data name="Settings_WindowExclusion_RunningProcessTooltip" xml:space="preserve"><value>실행 파일 경로를 확인할 수 있는 실행 중 프로세스입니다. 경로를 확인할 수 없는 프로세스도 이름 기준으로 추가할 수 있습니다.</value></data>
   <data name="Settings_WindowExclusion_RunningProcessHelp" xml:space="preserve"><value>선택한 프로세스의 실행 파일 경로와 프로세스명이 함께 저장됩니다. 경로를 확인할 수 없으면 프로세스명 기준만 사용할 수 있습니다.</value></data>

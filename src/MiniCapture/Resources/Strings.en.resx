@@ -56,7 +56,7 @@
 
   <!-- Window exclusions panel -->
   <data name="Settings_WindowExclusion_Title" xml:space="preserve"><value>Window Exclusion List</value></data>
-  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>Windows belonging to registered targets are excluded from window-select capture candidates. Choosing a process saves both its path and process name; change the matching rule only with the radio buttons below.</value></data>
+  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>Windows belonging to registered targets are excluded from window-select capture candidates, and for region and full-screen captures they are briefly moved off-screen at the moment of capture, then put back. Choosing a process saves both its path and process name; change the matching rule only with the radio buttons below.</value></data>
   <data name="Settings_WindowExclusion_RunningProcessLabel" xml:space="preserve"><value>Running Processes</value></data>
   <data name="Settings_WindowExclusion_RunningProcessTooltip" xml:space="preserve"><value>Running processes whose executable path could be resolved. Processes whose path cannot be resolved can still be added by name.</value></data>
   <data name="Settings_WindowExclusion_RunningProcessHelp" xml:space="preserve"><value>The selected process's executable path and process name are saved together. If the path cannot be resolved, only the process-name rule is available.</value></data>

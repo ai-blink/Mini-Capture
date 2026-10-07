@@ -56,7 +56,7 @@
 
   <!-- Window exclusions panel -->
   <data name="Settings_WindowExclusion_Title" xml:space="preserve"><value>窗口排除列表</value></data>
-  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>已注册对象的窗口将从窗口指定捕获候选中排除。选择进程时会同时保存路径和进程名，应用规则仅可通过下方的单选按钮更改。</value></data>
+  <data name="Settings_WindowExclusion_Subtitle" xml:space="preserve"><value>已注册对象的窗口将从窗口指定捕获候选中排除；区域和全屏捕获时，这些窗口会在拍摄瞬间被临时移到屏幕外，随后恢复原位。选择进程时会同时保存路径和进程名，应用规则仅可通过下方的单选按钮更改。</value></data>
   <data name="Settings_WindowExclusion_RunningProcessLabel" xml:space="preserve"><value>正在运行的进程</value></data>
   <data name="Settings_WindowExclusion_RunningProcessTooltip" xml:space="preserve"><value>可确认可执行文件路径的正在运行的进程。无法确认路径的进程也可以按名称添加。</value></data>
   <data name="Settings_WindowExclusion_RunningProcessHelp" xml:space="preserve"><value>选中进程的可执行文件路径和进程名将一并保存。若无法确认路径，则只能使用进程名规则。</value></data>

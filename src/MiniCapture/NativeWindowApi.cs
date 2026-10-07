@@ -155,6 +155,24 @@ internal static class NativeWindowApi
         return GetWindowRect(hwnd, out var windowRect) && TryToRectangle(windowRect, out bounds);
     }
 
+    public static bool TryGetWindowOrigin(IntPtr hwnd, out Point origin)
+    {
+        origin = Point.Empty;
+        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var rect))
+        {
+            return false;
+        }
+
+        origin = new Point(rect.Left, rect.Top);
+        return true;
+    }
+
+    /// <summary>Moves a window without resizing, re-stacking or activating it (SWP_NOSIZE | NOZORDER | NOACTIVATE).</summary>
+    public static bool TryMoveWindow(IntPtr hwnd, int x, int y)
+    {
+        return hwnd != IntPtr.Zero && IsWindow(hwnd) && SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010);
+    }
+
     /// <summary>
     /// Renders only the target window (windows stacked on top of it are not included) and crops it to
     /// <paramref name="visibleBounds"/>. Returns null when the window cannot render itself this way
@@ -292,6 +310,12 @@ internal static class NativeWindowApi
 
     [DllImport("user32.dll")]
     private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindow(IntPtr hwnd);
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);

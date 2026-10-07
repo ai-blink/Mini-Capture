@@ -203,6 +203,41 @@ public static class WindowPickerService
         return covered;
     }
 
+    /// <summary>
+    /// Visible, non-minimized top-level windows of excluded apps (owned dialogs and tool windows included).
+    /// Region and full-screen captures hide these for the instant of the copy, because unlike window picking
+    /// they have no candidate list to filter.
+    /// </summary>
+    internal static IReadOnlyList<IntPtr> GetExcludedWindowHandles(int currentProcessId)
+    {
+        var excludedTargets = MiniCaptureSettingsStore.Load().WindowCaptureExclusionTargets;
+        if (excludedTargets.Count == 0)
+        {
+            return [];
+        }
+
+        var handles = new List<IntPtr>();
+        foreach (var hwnd in NativeWindowApi.EnumerateTopLevelWindows())
+        {
+            if (!NativeWindowApi.IsVisible(hwnd) ||
+                NativeWindowApi.IsMinimized(hwnd) ||
+                NativeWindowApi.IsCloaked(hwnd) ||
+                NativeWindowApi.GetProcessId(hwnd) == currentProcessId ||
+                !NativeWindowApi.TryGetVisibleBounds(hwnd, out _))
+            {
+                continue;
+            }
+
+            var process = NativeWindowApi.GetProcessInfo(hwnd);
+            if (IsExcludedWindowTarget(process.ExecutablePath, process.Name, excludedTargets))
+            {
+                handles.Add(hwnd);
+            }
+        }
+
+        return handles;
+    }
+
     internal static bool IsCoveredBy(Rectangle bounds, IEnumerable<Rectangle> windowsAbove)
     {
         return windowsAbove.Any(above => above.IntersectsWith(bounds));
