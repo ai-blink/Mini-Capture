@@ -38,6 +38,7 @@
   <data name="Settings_Capture_TimerLabel" xml:space="preserve"><value>グローバルタイマー(秒)</value></data>
   <data name="Settings_Capture_ShortcutTimerLabel" xml:space="preserve"><value>タイマーホットキー(秒)</value></data>
   <data name="Settings_Capture_QuickButtonVisible" xml:space="preserve"><value>透明クイックアイコンをデスクトップに表示</value></data>
+  <data name="Settings_Capture_LauncherVisible" xml:space="preserve"><value>ランチャーウィンドウを表示</value></data>
   <data name="Settings_Capture_UiExcluded" xml:space="preserve"><value>クイックアイコン、サブボタン、右クリックメニューをキャプチャから除外</value></data>
 
   <!-- Hotkey labels -->

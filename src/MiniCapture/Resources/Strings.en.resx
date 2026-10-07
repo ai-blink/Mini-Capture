@@ -38,6 +38,7 @@
   <data name="Settings_Capture_TimerLabel" xml:space="preserve"><value>Global Timer (sec)</value></data>
   <data name="Settings_Capture_ShortcutTimerLabel" xml:space="preserve"><value>Timer Hotkey (sec)</value></data>
   <data name="Settings_Capture_QuickButtonVisible" xml:space="preserve"><value>Show transparent quick button on desktop</value></data>
+  <data name="Settings_Capture_LauncherVisible" xml:space="preserve"><value>Show launcher window</value></data>
   <data name="Settings_Capture_UiExcluded" xml:space="preserve"><value>Exclude the quick button, sub-buttons, and right-click menu from captures</value></data>
 
   <!-- Hotkey labels -->

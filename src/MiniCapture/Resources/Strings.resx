@@ -84,6 +84,7 @@
   <data name="Settings_Capture_TimerLabel" xml:space="preserve"><value>전역 타이머(초)</value></data>
   <data name="Settings_Capture_ShortcutTimerLabel" xml:space="preserve"><value>타이머 단축키(초)</value></data>
   <data name="Settings_Capture_QuickButtonVisible" xml:space="preserve"><value>투명 퀵 아이콘을 바탕화면에 표시</value></data>
+  <data name="Settings_Capture_LauncherVisible" xml:space="preserve"><value>런처 창 표시</value></data>
   <data name="Settings_Capture_UiExcluded" xml:space="preserve"><value>퀵 아이콘, 하위 버튼, 우클릭 메뉴를 캡처에서 제외</value></data>
 
   <!-- Hotkey labels -->

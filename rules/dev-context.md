@@ -2,15 +2,15 @@
 
 ## Resume Point
 
-- Branch `main`, last commits: `d227b0f` (single-instance ACL for an elevated primary), `3ffc522` (exclusion list for region/full-screen), `64f809e` (hotkey popup only on change), `91eb589` (S1a viewer button), `2e31682` (window capture rendering), `8fbbebb` (UX rework design + mocks). Working tree clean except untracked tool folders. `C:\app` runs the latest build, started elevated through the shortcut. v0.2.0 is the last release; v0.2.1 is an unreleased candidate (layout fixes + everything since).
+- Branch `main`, last commits: S1c-2 commit, `abd0f62` (S1c-1), `d227b0f` (single-instance ACL for an elevated primary), `3ffc522` (exclusion list for region/full-screen), `64f809e` (hotkey popup only on change), `91eb589` (S1a viewer button), `2e31682` (window capture rendering), `8fbbebb` (UX rework design + mocks). Working tree clean except untracked tool folders. `C:\app` runs the latest build, started elevated through the shortcut. v0.2.0 is the last release; v0.2.1 is an unreleased candidate (layout fixes + everything since).
 - Design to follow: `notes/brainstorm/20261007_ux_rework_design.md` (approved 2026-10-07; decisions D-021..D-023). HTML mocks: `notes/mocks/2026-10-07_ux-rework/ux-rework-mocks.html` (tabs: launcher, simple/advanced editor, palette/precision, region precision, image overlay, layers, order) and `quick-layouts.html` (five fan layouts).
-- Slice order and Finish Lines: `rules/dev-roadmap.md`. Done: S1a. Queue: **S1c** launcher-window panel + `DisplayMode` (window/button/both) + fan keyboard navigation + mirrored flip arc -> S2 simple/advanced editor (labeled icons; adds resize, magnifier, guides, flips) -> S2b image overlay -> S3 pixel palette/precision -> S3b region precision (check DPI scale first) -> S1b alternative layouts -> S4 layers.
+- Slice order and Finish Lines: `rules/dev-roadmap.md`. Done: S1a, S1c. Queue: S2 simple/advanced editor (labeled icons; adds resize, magnifier, guides, flips) -> S2b image overlay -> S3 pixel palette/precision -> S3b region precision (check DPI scale first) -> S1b alternative layouts -> S4 layers.
 - GitHub: if `gh`/`git push` return 401, an invalid `GITHUB_TOKEN` env var is overriding the keyring login — run with it removed (`Remove-Item Env:GITHUB_TOKEN`).
 
 ## Immediate Next Step
 
-- Start **S1c**: write its Finish Line / Acceptance / Scope Limit in `rules/dev-roadmap.md`, show target files + change + impact, get consent, then implement (build 0/0 -> tests -> deploy -> user check). Known S1c inputs: on a top-edge quick button WPF flips the popup below and the fan sits ~34 px lower (mirror the arc instead); keyboard Tab/arrow/Enter through the fan; `Strings.*` keys in 4 `.resx` + `Strings.Designer.cs`.
-- User checks still pending (`NEEDS_USER_UI_CHECK`): S1a button look/hover/edge positions; window-capture rendering (`2e31682`). User-confirmed 2026-10-07: exclusion for region/full-screen with Everything, elevated launch, image double-click.
+- S1c is done (S1c-1 `abd0f62` fan mirror + keyboard nav; S1c-2 launcher window + `LauncherWindowVisible` setting, user-confirmed). Start **S2** (simple/advanced editor with labeled icons; adds resize, magnifier, guides, flips): write its Finish Line / Acceptance / Scope Limit in `rules/dev-roadmap.md`, show target files + change + impact, get consent, then implement.
+- User checks still pending (`NEEDS_USER_UI_CHECK`): window-capture rendering (`2e31682`). User-confirmed 2026-10-07: exclusion for region/full-screen with Everything, elevated launch, image double-click.
 
 ## Operating notes
 

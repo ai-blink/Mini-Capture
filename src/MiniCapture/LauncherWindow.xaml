@@ -1,0 +1,63 @@
+<Window x:Class="MiniCapture.LauncherWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:MiniCapture.Resources"
+        Title="Mini Capture"
+        Icon="Assets/App/MiniCapture.ico"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="CanMinimize"
+        Background="{DynamicResource ViewerWindowBackgroundBrush}"
+        FontFamily="Segoe UI"
+        ShowInTaskbar="True"
+        UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="LauncherButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Resources>
+    <WrapPanel Margin="12"
+               MaxWidth="420"
+               KeyboardNavigation.TabNavigation="Cycle">
+        <Button AutomationProperties.AutomationId="LauncherRegionButton"
+                Click="OnActionClick"
+                Content="{x:Static res:Strings.Main_Mode_Region}"
+                Style="{StaticResource LauncherButtonStyle}"
+                Tag="Drag"
+                ToolTip="{x:Static res:Strings.Main_Mode_RegionTooltip}" />
+        <Button AutomationProperties.AutomationId="LauncherWindowButton"
+                Click="OnActionClick"
+                Content="{x:Static res:Strings.Main_Mode_Window}"
+                Style="{StaticResource LauncherButtonStyle}"
+                Tag="Window"
+                ToolTip="{x:Static res:Strings.Main_Mode_WindowTooltip}" />
+        <Button AutomationProperties.AutomationId="LauncherFullButton"
+                Click="OnActionClick"
+                Content="{x:Static res:Strings.Main_Mode_Full}"
+                Style="{StaticResource LauncherButtonStyle}"
+                Tag="FullScreen"
+                ToolTip="{x:Static res:Strings.Main_Mode_FullTooltip}" />
+        <Button AutomationProperties.AutomationId="LauncherTimerButton"
+                Click="OnActionClick"
+                Content="{x:Static res:Strings.Main_Mode_Timer}"
+                Style="{StaticResource LauncherButtonStyle}"
+                Tag="Timer"
+                ToolTip="{x:Static res:Strings.Main_Mode_TimerTooltip}" />
+        <Button AutomationProperties.AutomationId="LauncherViewerButton"
+                Click="OnActionClick"
+                Content="{x:Static res:Strings.Main_Mode_Viewer}"
+                Style="{StaticResource LauncherButtonStyle}"
+                Tag="Viewer"
+                ToolTip="{x:Static res:Strings.Main_Mode_ViewerTooltip}" />
+        <Button AutomationProperties.AutomationId="LauncherSettingsButton"
+                Click="OnActionClick"
+                Content="{x:Static res:Strings.Main_Menu_Settings}"
+                Style="{StaticResource LauncherButtonStyle}"
+                Tag="Settings" />
+    </WrapPanel>
+</Window>

@@ -462,13 +462,20 @@
                                     <ComboBoxItem Content="10" />
                                 </ComboBox>
 
-                                <CheckBox x:Name="QuickButtonVisibleCheck"
-                                          Grid.Row="2"
-                                          Grid.Column="1"
-                                          AutomationProperties.AutomationId="QuickButtonVisibleCheck"
-                                          Foreground="{StaticResource SettingsTextBrush}">
-                                    <TextBlock Text="{x:Static res:Strings.Settings_Capture_QuickButtonVisible}" />
-                                </CheckBox>
+                                <StackPanel Grid.Row="2"
+                                            Grid.Column="1">
+                                    <CheckBox x:Name="QuickButtonVisibleCheck"
+                                              AutomationProperties.AutomationId="QuickButtonVisibleCheck"
+                                              Foreground="{StaticResource SettingsTextBrush}">
+                                        <TextBlock Text="{x:Static res:Strings.Settings_Capture_QuickButtonVisible}" />
+                                    </CheckBox>
+                                    <CheckBox x:Name="LauncherVisibleCheck"
+                                              Margin="0,6,0,0"
+                                              AutomationProperties.AutomationId="LauncherVisibleCheck"
+                                              Foreground="{StaticResource SettingsTextBrush}">
+                                        <TextBlock Text="{x:Static res:Strings.Settings_Capture_LauncherVisible}" />
+                                    </CheckBox>
+                                </StackPanel>
 
                                 <CheckBox x:Name="CaptureUiExcludedCheck"
                                           Grid.Row="3"

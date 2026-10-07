@@ -59,6 +59,7 @@ public partial class MainWindow : Window
         UpdatePopupPlacement();
         SelectMode(_selectedMode, showStatus: false);
         ApplyQuickButtonVisibility();
+        ApplyLauncherVisibility();
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e)
@@ -340,6 +341,61 @@ public partial class MainWindow : Window
         Hide();
     }
 
+    private LauncherWindow? _launcherWindow;
+
+    private void ApplyLauncherVisibility()
+    {
+        if (!_settings.LauncherWindowVisible)
+        {
+            _launcherWindow?.Close();
+            return;
+        }
+
+        if (_launcherWindow is null)
+        {
+            var launcher = new LauncherWindow();
+            launcher.SourceInitialized += (_, _) => ApplyCaptureExclusion(new WindowInteropHelper(launcher).Handle);
+            launcher.ActionRequested += OnLauncherActionRequested;
+            launcher.Closed += OnLauncherClosed;
+            _launcherWindow = launcher;
+            launcher.Show();
+        }
+        else
+        {
+            ApplyCaptureExclusion(new WindowInteropHelper(_launcherWindow).Handle);
+        }
+    }
+
+    private void OnLauncherClosed(object? sender, EventArgs e)
+    {
+        _launcherWindow = null;
+
+        // The user closed it with X: remember that. Skip on app exit so the setting survives a restart.
+        if (_settings.LauncherWindowVisible && System.Windows.Application.Current is App { IsExitRequested: false })
+        {
+            _settings.LauncherWindowVisible = false;
+            MiniCaptureSettingsStore.Save(_settings, notify: false);
+        }
+    }
+
+    private async void OnLauncherActionRequested(string action)
+    {
+        switch (action)
+        {
+            case "Viewer":
+                OpenInternalViewer(CaptureFileIndex.GetLatestImage()?.Path);
+                break;
+            case "Settings":
+                OpenSettings();
+                break;
+            default:
+                var mode = CaptureModeInfo.FromKey(action);
+                SelectMode(mode, showStatus: false);
+                await ExecuteModeAsync(mode);
+                break;
+        }
+    }
+
     private void ApplyTimerButtonText()
     {
         ModeTimerButton.Content = _captureDelaySeconds > 0 ? string.Format(Strings.Main_SecondsFormat, _captureDelaySeconds) : Strings.Main_Mode_Timer;
@@ -484,6 +540,13 @@ public partial class MainWindow : Window
         _captureInProgress = true;
         ResultPopup.IsOpen = false;
 
+        var launcherHidden = _launcherWindow is { IsVisible: true };
+        if (launcherHidden)
+        {
+            _launcherWindow!.Hide();
+            await Task.Delay(150);
+        }
+
         try
         {
             var savedPath = mode switch
@@ -513,6 +576,11 @@ public partial class MainWindow : Window
         }
         finally
         {
+            if (launcherHidden)
+            {
+                _launcherWindow?.Show();
+            }
+
             if (_settings.QuickButtonVisible)
             {
                 Show();
@@ -553,6 +621,7 @@ public partial class MainWindow : Window
         ApplyStoredPosition();
         UpdatePopupPlacement();
         ApplyQuickButtonVisibility();
+        ApplyLauncherVisibility();
 
         if (_hotkeyManager is not null)
         {

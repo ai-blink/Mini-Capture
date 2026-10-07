@@ -38,6 +38,7 @@
   <data name="Settings_Capture_TimerLabel" xml:space="preserve"><value>全局计时器(秒)</value></data>
   <data name="Settings_Capture_ShortcutTimerLabel" xml:space="preserve"><value>计时器快捷键(秒)</value></data>
   <data name="Settings_Capture_QuickButtonVisible" xml:space="preserve"><value>在桌面上显示透明快速图标</value></data>
+  <data name="Settings_Capture_LauncherVisible" xml:space="preserve"><value>显示启动器窗口</value></data>
   <data name="Settings_Capture_UiExcluded" xml:space="preserve"><value>在捕获中排除快速图标、子按钮和右键菜单</value></data>
 
   <!-- Hotkey labels -->

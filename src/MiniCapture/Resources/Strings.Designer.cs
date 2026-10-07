@@ -30,6 +30,7 @@ public static class Strings
     public static string Settings_Capture_TimerLabel => Get(nameof(Settings_Capture_TimerLabel));
     public static string Settings_Capture_ShortcutTimerLabel => Get(nameof(Settings_Capture_ShortcutTimerLabel));
     public static string Settings_Capture_QuickButtonVisible => Get(nameof(Settings_Capture_QuickButtonVisible));
+    public static string Settings_Capture_LauncherVisible => Get(nameof(Settings_Capture_LauncherVisible));
     public static string Settings_Capture_UiExcluded => Get(nameof(Settings_Capture_UiExcluded));
 
     public static string Hotkey_Window => Get(nameof(Hotkey_Window));

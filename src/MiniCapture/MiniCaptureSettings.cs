@@ -13,6 +13,9 @@ public sealed class MiniCaptureSettings
 
     public bool QuickButtonVisible { get; set; } = true;
 
+    /// <summary>Show the launcher window (capture modes + viewer). Independent of the floating quick button; both off = tray only.</summary>
+    public bool LauncherWindowVisible { get; set; }
+
     public bool CaptureUiExcludedFromCapture { get; set; } = true;
 
     public AppLanguage Language { get; set; } = AppLanguage.Korean;
@@ -80,6 +83,7 @@ public sealed class MiniCaptureSettings
             TimerDelaySeconds = TimerDelaySeconds,
             ShortcutTimerDelaySeconds = ShortcutTimerDelaySeconds,
             QuickButtonVisible = QuickButtonVisible,
+            LauncherWindowVisible = LauncherWindowVisible,
             CaptureUiExcludedFromCapture = CaptureUiExcludedFromCapture,
             Language = Language,
             Theme = Theme,
