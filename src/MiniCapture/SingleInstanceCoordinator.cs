@@ -1,6 +1,8 @@
 using System.IO;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 
@@ -29,7 +31,21 @@ internal sealed class SingleInstanceCoordinator : IDisposable
 
     internal static bool TryCreate(string mutexName, string pipeName, out SingleInstanceCoordinator? coordinator)
     {
-        var mutex = new Mutex(initiallyOwned: true, mutexName, out var createdNew);
+        Mutex mutex;
+        bool createdNew;
+        try
+        {
+            // An elevated primary otherwise creates the mutex with a DACL that only admits the elevated token, so a
+            // normal-rights launch (file association, Explorer) could neither open it nor forward its arguments.
+            mutex = MutexAcl.Create(initiallyOwned: true, mutexName, out createdNew, CreateCurrentUserMutexSecurity());
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // The mutex exists and this token may not open it: another (higher-rights) instance is the primary.
+            coordinator = null;
+            return false;
+        }
+
         if (!createdNew)
         {
             mutex.Dispose();
@@ -39,6 +55,35 @@ internal sealed class SingleInstanceCoordinator : IDisposable
 
         coordinator = new SingleInstanceCoordinator(mutex, pipeName);
         return true;
+    }
+
+    private static MutexSecurity CreateCurrentUserMutexSecurity()
+    {
+        var security = new MutexSecurity();
+        security.AddAccessRule(new MutexAccessRule(CurrentUserSid(), MutexRights.FullControl, AccessControlType.Allow));
+        return security;
+    }
+
+    // The same user owns the elevated and the normal token, so the user SID is the one grant both can use.
+    private static SecurityIdentifier CurrentUserSid() =>
+        WindowsIdentity.GetCurrent().User ?? throw new InvalidOperationException("The current user SID is unavailable.");
+
+    private NamedPipeServerStream CreatePipeServer()
+    {
+        var security = new PipeSecurity();
+        security.AddAccessRule(new PipeAccessRule(
+            CurrentUserSid(),
+            PipeAccessRights.ReadWrite | PipeAccessRights.CreateNewInstance,
+            AccessControlType.Allow));
+        return NamedPipeServerStreamAcl.Create(
+            _pipeName,
+            PipeDirection.In,
+            1,
+            PipeTransmissionMode.Byte,
+            PipeOptions.Asynchronous,
+            inBufferSize: 0,
+            outBufferSize: 0,
+            security);
     }
 
     public static bool NotifyPrimary(string[] arguments)
@@ -112,7 +157,7 @@ internal sealed class SingleInstanceCoordinator : IDisposable
     {
         while (!_cancellation.IsCancellationRequested)
         {
-            using var server = new NamedPipeServerStream(_pipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+            using var server = CreatePipeServer();
 
             try
             {
