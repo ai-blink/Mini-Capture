@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MOCK — 퀵 아이콘 배치 5안</title>
+<style>
+:root{--bg:#EEF1F1;--bg-elev:#FAFBFB;--bg-soft:#F6F8F8;--bg-sunk:#E4EAEA;--line:#CCD4D4;--line-strong:#B9C4C5;--ink:#293638;--ink-2:#59686A;--ink-3:#748184;--accent:#197F78;--accent-soft:#D8EEEB;--accent-ink:#146660;--err:#B4432F;--ok:#15803D;--warn:#C98A1B;--r:12px;}
+[data-theme="dark"]{--bg:#1A2123;--bg-elev:#222B2D;--bg-soft:#1F2829;--bg-sunk:#161C1D;--line:#34403F;--line-strong:#465453;--ink:#E6EEEE;--ink-2:#B5C3C3;--ink-3:#8A9A9B;--accent:#3FB5AB;--accent-soft:#1F3E3B;--accent-ink:#7FD8CF;}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Segoe UI","Malgun Gothic",system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:9;background:var(--bg-elev);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header b{font-size:15px}
+header small{color:var(--ink-3)}
+.sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.seg button{padding:7px 12px;font-size:13px;color:var(--ink-2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:20px}
+.note{background:var(--bg-soft);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:13px;color:var(--ink-2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px}
+.card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .tag{font-size:12px;color:var(--ink-3);margin-bottom:8px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;margin-left:6px;vertical-align:1px}
+.desk{position:relative;width:100%;max-width:360px;height:300px;margin:0 auto 10px;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(135deg,#bcd6ef,#7fa7d6)}
+[data-theme="dark"] .desk{background:linear-gradient(135deg,#27384f,#142033)}
+.main{position:absolute;width:58px;height:58px;border-radius:50%;background:#b812a594;border:1px solid #ffffffe6;box-shadow:0 10px 24px #075e5750;z-index:3;transform:translate(-50%,-50%)}
+.main::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;border:2px solid #fff;border-radius:6px;transform:translate(-50%,-50%)}
+.ic{position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #cbd5e1;box-shadow:0 8px 18px #1f293730;font-size:12px;font-weight:700;color:#263245;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:left .2s,top .2s,opacity .2s,transform .2s;z-index:2;white-space:nowrap}
+.ic.view{background:#197F78;color:#fff;border-color:#fff}
+.ic.sub{background:#e6ecee;color:#44525a}
+.ic.sm{width:34px;height:34px;font-size:11px}
+.ic.cut{outline:2px dashed var(--err);outline-offset:2px;background:#ffe7e2}
+.ic.hide{opacity:0;transform:translate(-50%,-50%) scale(.3);pointer-events:none}
+.cap{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;background:#0007;padding:1px 8px;border-radius:999px}
+.cutinfo{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:#b4432fcc;padding:1px 8px;border-radius:999px;display:none}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px}
+.pc h4{margin:0 0 4px;font-size:12px}
+.pros h4{color:var(--ok)}.cons h4{color:var(--err)}
+.pc ul{margin:0;padding-left:16px;color:var(--ink-2)}
+.pc li{margin:2px 0}
+.stars{margin-top:10px;font-size:12px;color:var(--ink-2);display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 10px}
+.stars b{font-weight:600}
+.star{color:var(--warn);letter-spacing:1px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--bg-elev);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:22px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--bg-soft);font-size:12px;color:var(--ink-3)}
+.reco{margin-top:22px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:14px 16px}
+.reco h3{margin:0 0 6px;color:var(--accent-ink)}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>퀵 아이콘 배치 5안</b><small>2026-10-07 · 비교용 · 모두 같은 5개 버튼(영역·창·전체·타이머·뷰어)</small>
+  <span class="sp"></span>
+  <span class="small" style="font-size:12px;color:var(--ink-3)">퀵 버튼 위치</span>
+  <div class="seg" id="place">
+    <button data-v="center" class="on">가운데</button>
+    <button data-v="top">위쪽 가장자리</button>
+    <button data-v="bottom">아래쪽 가장자리</button>
+    <button data-v="right">오른쪽 가장자리</button>
+  </div>
+  <button class="seg" style="padding:7px 12px;font-size:12px" id="theme">🌙 다크</button>
+</header>
+<main>
+  <div class="note"><b>보는 법</b> — 각 화면의 둥근 큰 버튼(퀵 버튼)을 눌러 펼치고 접어 보세요. 위 <b>퀵 버튼 위치</b>를 바꾸면, 화면 밖으로 나가 <span style="color:var(--err);font-weight:700">잘리는 버튼</span>이 빨간 점선으로 표시됩니다. 실제 앱에서는 이런 경우 펼치는 방향을 자동으로 뒤집어 줘야 합니다.</div>
+  <div class="grid" id="grid"></div>
+
+  <table>
+    <thead><tr><th>안</th><th>한 줄 요약</th><th>현재와 닮음</th><th>뷰어까지 클릭</th><th>가장자리 안전</th><th>확장성</th><th>접근성</th><th>구현 난이도(낮을수록 쉬움)</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div class="reco">
+    <h3>추천</h3>
+    <div><b>기본값 = ① 부채꼴 5개 + 색 구분</b>(현재 방식 유지, 뷰어만 초록색으로 끝에 추가). 사용자 요구("현재 부채꼴 패턴을 유사하게 유지")에 가장 맞고 변경이 가장 작습니다.</div>
+    <div style="margin-top:6px"><b>설정으로 고르는 선택지 = ② 뷰어 분리형</b>(뷰어를 자주 쓰는 사람용, 클릭 1번), <b>⑤ 가로 막대형</b>(마우스·키보드 조작이 어려운 사람용, 큰 버튼과 방향키 이동).</div>
+    <div style="margin-top:6px">③ 이중 호는 기능이 7개 이상으로 늘 때, ④ 마름모는 방향 근육기억을 원하는 사용자가 많을 때 다시 검토합니다.</div>
+  </div>
+
+  <div class="note" style="margin-top:18px"><b>공통 아이콘 디자인 규칙 제안</b>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li>원형 44px(기본), "큰 버튼" 설정 시 56px · 원 안에는 현재처럼 <b>짧은 글자 라벨</b>(영역/창/전체/타이머/뷰어)</li>
+      <li>색 규칙: 캡처 4개 = 흰색, <b>뷰어 = 초록(앱 강조색)</b>, 부가 기능(폴더·설정) = 연회색 → 캡처와 보기를 색으로 구분</li>
+      <li>눌렀을 때: 1단계 확대 + 그림자 강조, 키보드 포커스 = 굵은 초록 테두리(Tab·방향키 이동, Enter 선택)</li>
+      <li>타이머는 누르면 3·5·7·10초 선택이 옆에 뜸(지금 방식 유지)</li>
+    </ul></div>
+</main>
+
+<script>
+const R=92;
+const rad=a=>a*Math.PI/180;
+const P=(r,a)=>[Math.cos(rad(a))*r,Math.sin(rad(a))*r];
+const OPTS=[
+ {id:1,name:'① 부채꼴 5개 (현재 방식 + 뷰어)',tag:'위쪽 반원에 5개, 맨 끝 뷰어만 초록색',rec:true,
+  items:[['타이머',...P(R,-165)],['영역',...P(R,-127)],['창',...P(R,-90)],['전체',...P(R,-53)],['뷰어',...P(R,-15),'view']],
+  pros:['지금 쓰는 사람이 바로 적응(학습 비용 0)','위쪽만 쓰므로 아래·옆 공간을 안 가림','코드 변경 최소(Canvas에 버튼 1개 추가)'],
+  cons:['버튼이 5개로 늘어 호가 길어짐(각 버튼 간격 좁아짐)','화면 위쪽 가장자리에서는 잘림 → 아래로 뒤집는 처리 필요','뷰어가 캡처 모드와 같은 위계로 보임(색으로만 구분)'],
+  stars:[['현재와 닮음',5],['뷰어 접근',3],['가장자리 안전',3],['확장성',2],['접근성',3],['구현 쉬움',5]],
+  row:['부채꼴 5개','현재 방식 그대로 + 뷰어','★★★★★','2번','★★★','★★','★★★','쉬움']},
+ {id:2,name:'② 부채꼴 4개 + 뷰어 분리 (항상 보이는 작은 버튼)',tag:'캡처 모드 4개는 부채꼴, 뷰어는 퀵 버튼 옆에 늘 붙어 있음',
+  items:[['타이머',...P(R,-155)],['영역',...P(R,-118)],['창',...P(R,-80)],['전체',...P(R,-42)],['뷰어',46,30,'view sm always']],
+  pros:['뷰어까지 클릭 1번(펼칠 필요 없음)','"찍기"와 "보기"가 시각적으로 분리됨','부채꼴 4개라 지금보다 간격이 여유로움'],
+  cons:['접힌 상태에서도 작은 버튼이 화면을 가림(차지 면적 증가)','작은 버튼(34px)은 정밀 클릭이 어려운 사용자에게 불리','투명 창 크기·히트 테스트 조정이 필요해 구현이 중간 난이도'],
+  stars:[['현재와 닮음',4],['뷰어 접근',5],['가장자리 안전',3],['확장성',3],['접근성',3],['구현 쉬움',3]],
+  row:['부채꼴 4 + 뷰어 분리','뷰어가 항상 보임','★★★★','1번','★★★','★★★','★★★','중간']},
+ {id:3,name:'③ 이중 호 (안쪽 캡처 4개 · 바깥쪽 관리)',tag:'안쪽 호는 캡처, 바깥쪽 호는 뷰어·폴더·설정 (기능 확장 예)',
+  items:[['타이머',...P(80,-155)],['영역',...P(80,-118)],['창',...P(80,-80)],['전체',...P(80,-42)],['뷰어',...P(138,-115),'view'],['폴더',...P(138,-82),'sub'],['설정',...P(138,-49),'sub']],
+  pros:['캡처 / 관리가 단계로 나뉘어 의미가 분명함','폴더·설정 등 기능이 늘어도 자리가 있음','바깥 호 접근 시 뷰어를 크게 만들 수 있음'],
+  cons:['차지 면적이 가장 큼 → 가장자리에서 가장 많이 잘림','뷰어까지 손 이동이 길고 조준이 필요(미세 조작 어려운 사람에게 불리)','7개가 한꺼번에 떠서 "간단함"이 줄어듦'],
+  stars:[['현재와 닮음',3],['뷰어 접근',3],['가장자리 안전',1],['확장성',5],['접근성',2],['구현 쉬움',2]],
+  row:['이중 호','캡처/관리 2단','★★★','2번','★','★★★★★','★★','어려움']},
+ {id:4,name:'④ 마름모 (상·우·하·좌 + 대각 뷰어)',tag:'방향으로 외우기: 위=영역, 오른쪽=창, 아래=전체, 왼쪽=타이머',
+  items:[['타이머',-R,0],['영역',0,-R],['창',R,0],['전체',0,R],['뷰어',R*1.15,-R*1.15,'view']],
+  pros:['방향으로 외울 수 있어 익숙해지면 눈 안 보고도 선택','상하좌우 대칭이라 보기 깔끔','4방향 + 대각이라 키보드 방향키와 1:1 대응'],
+  cons:['아래쪽까지 쓰므로 화면 가장자리 어디서든 잘림(가장 불리)','5번째 버튼(뷰어)을 대각에 두면 위계가 어색함','현재 부채꼴과 달라 기존 사용자 재학습 필요'],
+  stars:[['현재와 닮음',2],['뷰어 접근',3],['가장자리 안전',1],['확장성',2],['접근성',3],['구현 쉬움',4]],
+  row:['마름모','방향 근육기억','★★','2번','★','★★','★★★','쉬움~중간']},
+ {id:5,name:'⑤ 가로 막대 (퀵 바)',tag:'퀵 버튼 옆으로 일렬로 펼침. 큰 버튼 + 방향키 이동에 최적',
+  items:[['타이머',66,0],['영역',118,0],['창',170,0],['전체',222,0],['뷰어',274,0,'view']],
+  pros:['한 줄이라 시선·손 이동이 단순, Tab/방향키 이동이 자연스러움','가장자리 처리가 쉬움(왼쪽/오른쪽 방향만 정하면 됨)','버튼을 크게 키우거나 글자 라벨을 길게 쓰기 쉬움','항목이 늘어도 막대만 길어짐'],
+  cons:['가로폭 약 330px을 차지함','현재 부채꼴과 모양이 달라 "퀵 아이콘 정체성"이 약해짐','화면 오른쪽 끝에서는 왼쪽으로 펼쳐야 함'],
+  stars:[['현재와 닮음',2],['뷰어 접근',3],['가장자리 안전',4],['확장성',4],['접근성',5],['구현 쉬움',4]],
+  row:['가로 막대','한 줄 · 큰 버튼','★★','2번','★★★★','★★★★','★★★★★','쉬움~중간']},
+];
+const W=360,H=300;
+function mainPos(place){ return place==='top'?[180,40]:place==='bottom'?[180,260]:place==='right'?[300,150]:place==='left'?[60,150]:[180,150]; }
+let place='center';
+const state={}; OPTS.forEach(o=>state[o.id]=true);
+const grid=document.getElementById('grid');
+function stars(n){ return '<span class="star">'+'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span></span>'; }
+function build(){
+  grid.innerHTML='';
+  OPTS.forEach(o=>{
+    const c=document.createElement('div'); c.className='card';
+    c.innerHTML='<h3>'+o.name+(o.rec?'<span class="badge">추천 기본</span>':'')+'</h3><div class="tag">'+o.tag+'</div>'+
+      '<div class="desk" id="d'+o.id+'"><div class="main" id="m'+o.id+'" title="눌러서 펼치기/접기"></div><div class="cap" id="c'+o.id+'">펼침</div><div class="cutinfo" id="x'+o.id+'"></div></div>'+
+      '<div class="pc"><div class="pros"><h4>장점</h4><ul>'+o.pros.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><div class="cons"><h4>단점</h4><ul>'+o.cons.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'+
+      '<div class="stars">'+o.stars.map(s=>'<b>'+s[0]+'</b>'+stars(s[1])).join('')+'</div>';
+    grid.appendChild(c);
+    const desk=c.querySelector('.desk'), main=c.querySelector('.main');
+    o.els=o.items.map(it=>{ const e=document.createElement('div'); e.className='ic'+(it[3]?' '+it[3].replace('always','').trim():'')+''; e.textContent=it[0]; e.title=it[0]; desk.appendChild(e); e.dataset.always=(it[3]||'').indexOf('always')>=0?1:0; return e; });
+    main.addEventListener('click',()=>{ state[o.id]=!state[o.id]; place_(); });
+    o.desk=desk; o.main=main;
+  });
+  place_();
+}
+function place_(){
+  const [mx,my]=mainPos(place);
+  OPTS.forEach(o=>{
+    o.main.style.left=mx+'px'; o.main.style.top=my+'px';
+    let cut=0; const flip=false;
+    o.items.forEach((it,i)=>{
+      const e=o.els[i]; let dx=it[1], dy=it[2];
+      const x=mx+dx, y=my+dy, half=e.classList.contains('sm')?17:22;
+      e.style.left=x+'px'; e.style.top=y+'px';
+      const show=state[o.id] || e.dataset.always==='1';
+      e.classList.toggle('hide',!show);
+      const isCut = show && (x-half<0||x+half>W||y-half<0||y+half>H);
+      e.classList.toggle('cut',isCut); if(isCut) cut++;
+    });
+    const info=document.getElementById('x'+o.id);
+    info.style.display=cut?'block':'none'; info.textContent=cut+'개 잘림';
+    document.getElementById('c'+o.id).textContent=state[o.id]?'펼침 (눌러서 접기)':'접힘 (눌러서 펼치기)';
+  });
+}
+document.getElementById('place').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#place button').forEach(x=>x.classList.toggle('on',x===b)); place=b.dataset.v; place_(); });
+document.getElementById('theme').addEventListener('click',e=>{ const d=document.documentElement.getAttribute('data-theme')==='dark'; document.documentElement.setAttribute('data-theme',d?'light':'dark'); e.target.textContent=d?'🌙 다크':'☀️ 라이트'; });
+document.getElementById('tbody').innerHTML=OPTS.map(o=>'<tr><td><b>'+o.id+'</b></td><td>'+o.row[1]+'</td><td>'+o.row[2]+'</td><td>'+o.row[3]+'</td><td>'+o.row[4]+'</td><td>'+o.row[5]+'</td><td>'+o.row[6]+'</td><td>'+o.row[7]+'</td></tr>').join('');
+build();
+</script>
+</body>
+</html>

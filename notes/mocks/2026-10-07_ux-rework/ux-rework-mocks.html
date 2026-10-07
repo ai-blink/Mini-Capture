@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MOCK — Mini Capture 버튼·에디터 재배치</title>
+<style>
+:root{
+  --bg:#EEF1F1; --bg-elev:#FAFBFB; --bg-soft:#F6F8F8; --bg-sunk:#E4EAEA; --bg-hover:#E8EEEE;
+  --line:#CCD4D4; --line-strong:#B9C4C5;
+  --ink:#293638; --ink-2:#59686A; --ink-3:#748184; --ink-4:#9AA6A8;
+  --accent:#197F78; --accent-soft:#D8EEEB; --accent-ink:#146660;
+  --warn:#C98A1B; --ok:#15803D; --err:#B4432F;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --font-ui:"Segoe UI","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:Consolas,"Cascadia Mono",monospace;
+}
+[data-theme="dark"]{
+  --bg:#1A2123; --bg-elev:#222B2D; --bg-soft:#1F2829; --bg-sunk:#161C1D; --bg-hover:#2A3537;
+  --line:#34403F; --line-strong:#465453;
+  --ink:#E6EEEE; --ink-2:#B5C3C3; --ink-3:#8A9A9B; --ink-4:#677677;
+  --accent:#3FB5AB; --accent-soft:#1F3E3B; --accent-ink:#7FD8CF;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--font-ui);font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);}
+code,kbd{font-family:var(--font-mono);font-size:12px;}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+input,select{font:inherit;color:inherit;}
+h1,h2,h3,h4{margin:0;font-weight:600;}
+
+.mk-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;min-height:52px;padding:6px 20px;background:var(--bg-elev);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.mk-top__brand{font-weight:700;}
+.mk-top__brand small{color:var(--ink-3);font-weight:500;margin-left:8px;font-size:12px;}
+.mk-tabs{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap;}
+.mk-tab{padding:7px 14px;border-radius:var(--r-sm);color:var(--ink-2);font-size:13px;font-weight:500;border:1px solid transparent;}
+.mk-tab:hover{background:var(--bg-hover);}
+.mk-tab--active{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--line);}
+.mk-top__spacer{flex:1;}
+.mk-themebtn{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink-2);font-size:12px;}
+.mk-main{max-width:1180px;margin:0 auto;padding:24px 20px 80px;}
+.mk-panel{display:none;}
+.mk-panel--active{display:block;animation:fade .18s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.mk-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+.mk-h h2{font-size:19px;}
+.mk-size{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg-sunk);color:var(--ink-3);}
+.mk-sub{color:var(--ink-3);font-size:13px;margin:0 0 18px;}
+.mk-callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--bg-soft);border-radius:var(--r-md);padding:12px 14px;margin-bottom:20px;font-size:13px;}
+.mk-callout b{color:var(--accent-ink);}
+.mk-callout--warn{border-left-color:var(--warn);}
+.mk-callout ul{margin:8px 0 0;padding-left:18px;list-style:disc;color:var(--ink-2);}
+.mk-dev{border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--bg-soft);margin:20px 0;font-size:13px;}
+.mk-dev>summary{cursor:pointer;padding:10px 14px;color:var(--ink-3);font-weight:600;font-size:12px;list-style:none;}
+.mk-dev>summary::before{content:"🔧 ";}
+.mk-dev[open]>summary{border-bottom:1px dashed var(--line);}
+.mk-dev__body{padding:12px 14px;}
+.mk-dev__body code{background:var(--bg-sunk);padding:1px 5px;border-radius:4px;}
+.mk-dev__body ul{margin:8px 0 0;padding-left:18px;list-style:disc;color:var(--ink-2);}
+.mk-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:16px;}
+.mk-card__title{font-size:13px;color:var(--ink-3);margin-bottom:12px;font-weight:600;}
+.mk-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.mk-seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-md);overflow:hidden;}
+.mk-seg button{padding:8px 14px;font-size:13px;color:var(--ink-2);border-right:1px solid var(--line);}
+.mk-seg button:last-child{border-right:0;}
+.mk-seg button.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;}
+.mk-muted{color:var(--ink-3);}
+.mk-note{font-size:12px;color:var(--ink-3);margin-top:10px;}
+.mk-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--bg-sunk);color:var(--ink-3);}
+.mk-badge--ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);}
+.mk-badge--adv{background:color-mix(in srgb,var(--warn) 22%,transparent);color:#9a6a10;}
+.mk-lbl{font-size:12px;color:var(--ink-3);margin-bottom:6px;}
+.mk-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:860px){.mk-grid2{grid-template-columns:1fr;}}
+.mk-table{width:100%;border-collapse:collapse;font-size:13px;}
+.mk-table th,.mk-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+.mk-table th{color:var(--ink-3);font-weight:600;font-size:12px;}
+
+/* ── 탭1: 바탕화면 ── */
+.desk{position:relative;height:520px;border-radius:var(--r-lg);border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(135deg,#9fc6e8,#6c9fd1 55%,#4b7fc0);}
+[data-theme="dark"] .desk{background:linear-gradient(135deg,#27384f,#1c2a3d 55%,#142033);}
+.desk__icons{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:14px;color:#fff;font-size:11px;text-shadow:0 1px 2px #0006;}
+.desk__icon{width:54px;text-align:center;}
+.desk__icon i{display:block;width:34px;height:34px;margin:0 auto 3px;border-radius:8px;background:#ffffff55;}
+.qbtn{position:absolute;width:58px;height:58px;border-radius:50%;background:#b812a594;border:1px solid #ffffffe6;
+  box-shadow:0 12px 28px #075e5747;cursor:grab;display:flex;align-items:center;justify-content:center;left:860px;top:400px;z-index:3;}
+.qbtn::after{content:"";width:35px;height:35px;border:2px solid #fff;border-radius:6px;}
+.qbtn--hidden{display:none;}
+.fanbtn{position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #cbd5e1;
+  box-shadow:0 10px 22px #1f293729;font-size:12px;font-weight:700;color:#263245;display:flex;align-items:center;justify-content:center;
+  transition:transform .18s,opacity .18s,left .18s,top .18s;cursor:pointer;opacity:0;pointer-events:none;transform:scale(.3);z-index:2;}
+.fanbtn.view{background:#197F78;color:#fff;border-color:#fff;}
+.fanbtn:hover{filter:brightness(.95);}
+.cap-panel{position:absolute;left:300px;top:70px;width:440px;background:var(--bg-elev);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px #0004;overflow:hidden;}
+.cap-panel--hidden{display:none;}
+.cap-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg-soft);}
+.cap-head b{flex:1;font-size:13px;}
+.cap-head button{width:28px;height:28px;border-radius:6px;color:var(--ink-2);}
+.cap-head button:hover{background:var(--bg-hover);}
+.cap-head button.on{background:var(--accent-soft);color:var(--accent-ink);}
+.cap-body{display:grid;grid-template-columns:1fr 150px;}
+.cap-modes{padding:8px;display:flex;flex-direction:column;gap:2px;}
+.cap-modes button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-align:left;font-size:13px;}
+.cap-modes button:hover{background:var(--bg-hover);}
+.cap-modes button span.ic{width:22px;text-align:center;font-size:16px;}
+.cap-timer{display:flex;gap:6px;padding:2px 10px 8px 42px;}
+.cap-timer button{padding:3px 9px;border:1px solid var(--line-strong);border-radius:6px;font-size:12px;}
+.cap-timer button.active{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent);}
+.cap-recent{border-left:1px solid var(--line);padding:8px;background:var(--bg-soft);}
+.cap-recent h4{font-size:11px;color:var(--ink-3);margin-bottom:6px;}
+.thumb{height:46px;border-radius:6px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;}
+.thumb:hover{outline:2px solid var(--accent);}
+.cap-foot{display:flex;border-top:1px solid var(--line);}
+.cap-foot button{flex:1;padding:10px 6px;font-size:12.5px;color:var(--ink-2);border-right:1px solid var(--line);}
+.cap-foot button:last-child{border-right:0;}
+.cap-foot button:hover{background:var(--bg-hover);}
+.cap-foot button.primary{color:var(--accent-ink);font-weight:700;background:var(--accent-soft);}
+.toast{position:absolute;left:300px;top:20px;padding:8px 14px;border-radius:8px;background:#18212f;color:#fff;font-size:12.5px;max-width:440px;}
+.clickcount{font-size:13px;margin-top:10px;}
+.clickcount b{color:var(--accent-ink);font-size:16px;}
+
+/* ── 탭2: 에디터 ── */
+.viewer{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--bg-elev);}
+.vbar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bg-soft);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.vbar .grp{display:flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg-elev);}
+.vbar .grp small{font-size:10px;color:var(--ink-4);margin-right:3px;}
+.tbtn{min-width:46px;height:50px;padding:3px 4px;border-radius:6px;font-size:16px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;}
+.tbtn .lb{font-size:10px;color:var(--ink-2);white-space:nowrap;}
+.tbtn.sel .lb{color:var(--accent-ink);font-weight:700;}
+.tbtn:hover{background:var(--bg-hover);}
+.tbtn.sel{background:var(--accent-soft);color:var(--accent-ink);outline:1px solid var(--accent);}
+.tbtn.adv{box-shadow:inset 0 -2px 0 var(--warn);}
+.vmode{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;}
+.vbody{display:grid;grid-template-columns:1fr auto;min-height:300px;}
+.vcanvas{padding:16px;background:var(--bg-sunk);display:flex;align-items:center;justify-content:center;}
+.stage{position:relative;width:340px;height:220px;box-shadow:0 4px 14px #0003;transform-origin:center;}
+.stage canvas{position:absolute;left:0;top:0;}
+#ovl{pointer-events:none;}
+#lens{display:none;border-radius:50%;border:3px solid var(--accent);box-shadow:0 6px 18px #0006;pointer-events:none;background:#fff;}
+.vside .row2{display:flex;gap:6px;align-items:center;margin-bottom:8px;}
+.vside input[type=number]{width:70px;height:30px;text-align:center;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-elev);}
+.vside .btn{padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-elev);font-size:12px;margin:0 4px 6px 0;}
+.vside .btn:hover{background:var(--bg-hover);}
+.vside .btn.p{background:var(--accent);color:#fff;border-color:var(--accent);}
+.vside{width:210px;border-left:1px solid var(--line);padding:12px;background:var(--bg-soft);font-size:12.5px;}
+.vside h4{font-size:12px;color:var(--ink-3);margin-bottom:8px;}
+.vside .ctl{margin-bottom:12px;}
+.vside input[type=range]{width:100%;accent-color:var(--accent);}
+.vside .hide{display:none;}
+.vstatus{padding:6px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);display:flex;gap:12px;flex-wrap:wrap;}
+
+/* ── 탭3: 픽셀 ── */
+.px-wrap{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;}
+@media(max-width:860px){.px-wrap{grid-template-columns:1fr;}}
+#pxc{border:1px solid var(--line-strong);border-radius:4px;image-rendering:pixelated;background:#fff;max-width:100%;}
+.pal{display:grid;grid-template-columns:repeat(8,30px);gap:4px;}
+.sw{width:30px;height:30px;border-radius:5px;border:2px solid transparent;outline:1px solid var(--line-strong);cursor:pointer;}
+.sw.sel{border-color:var(--ink);}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;}
+.dpad button,.big{border:1px solid var(--line-strong);border-radius:8px;background:var(--bg-elev);font-size:18px;}
+.dpad button:hover,.big:hover{background:var(--bg-hover);}
+.dpad .ok{background:var(--accent);color:#fff;font-size:12px;font-weight:700;border-color:var(--accent);}
+.big{padding:8px 14px;font-size:13px;}
+.step{display:inline-flex;align-items:center;gap:4px;margin-right:10px;}
+.step input{width:56px;height:34px;text-align:center;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-elev);}
+.step button{width:34px;height:34px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-elev);font-size:16px;}
+.cur{display:inline-block;width:22px;height:22px;border-radius:4px;border:2px solid var(--ink);vertical-align:middle;}
+
+/* ── 탭4: 레이어 ── */
+.ly-wrap{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;}
+@media(max-width:860px){.ly-wrap{grid-template-columns:1fr;}}
+#lyc{border:1px solid var(--line-strong);border-radius:4px;background:repeating-conic-gradient(#d9dede 0 25%,#fff 0 50%) 0 0/16px 16px;max-width:100%;}
+.layer{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--bg-elev);cursor:pointer;}
+.layer.sel{outline:2px solid var(--accent);background:var(--accent-soft);}
+.layer .nm{flex:1;font-size:13px;}
+.layer button{width:28px;height:28px;border-radius:6px;font-size:14px;}
+.layer button:hover{background:var(--bg-hover);}
+.layer input[type=range]{width:90px;accent-color:var(--accent);}
+.rg-wrap{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;}
+@media(max-width:980px){.rg-wrap{grid-template-columns:1fr;}}
+.rg-stage{position:relative;width:480px;height:300px;max-width:100%;outline:none;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;}
+.rg-stage:focus{box-shadow:0 0 0 3px var(--accent-soft);}
+.rg-stage canvas{position:absolute;left:0;top:0;}
+.io-wrap{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;}
+@media(max-width:980px){.io-wrap{grid-template-columns:1fr;}}
+.io-stage{position:relative;width:480px;max-width:100%;height:300px;outline:none;border:2px dashed var(--line-strong);border-radius:8px;overflow:hidden;}
+.io-stage:focus{box-shadow:0 0 0 3px var(--accent-soft);}
+.io-stage.over{border-color:var(--accent);background:var(--accent-soft);}
+.io-stage canvas{position:absolute;left:0;top:0;}
+.io-hint{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:#0007;padding:2px 8px;border-radius:999px;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<header class="mk-top">
+  <div class="mk-top__brand">Mini Capture 화면 재배치 <small>2026-10-07 · 검토용 · 추천안 C 기준</small></div>
+  <nav class="mk-tabs" id="mk-tabs">
+    <button class="mk-tab mk-tab--active" data-tab="t1">① 시작 화면 (접힘/펼침)</button>
+    <button class="mk-tab" data-tab="t2">② 간단 / 고급 에디터</button>
+    <button class="mk-tab" data-tab="t3">③ 팔레트·정밀 조작</button>
+    <button class="mk-tab" data-tab="t6">③-b 캡처 영역 정밀 선택</button>
+    <button class="mk-tab" data-tab="t7">③-c 이미지 올리기</button>
+    <button class="mk-tab" data-tab="t4">④ 레이어</button>
+    <button class="mk-tab" data-tab="t5">⑤ 순서·완료 기준</button>
+  </nav>
+  <div class="mk-top__spacer"></div>
+  <button class="mk-themebtn" id="mk-theme">🌙 다크</button>
+</header>
+
+<main class="mk-main">
+
+<!-- ═══════ ① 시작 화면 ═══════ -->
+<section class="mk-panel mk-panel--active" data-panel="t1">
+  <div class="mk-h"><h2>시작 화면 — 부채꼴 퀵 버튼 유지 + 뷰어 버튼 + (선택) 창</h2><span class="mk-size">중간</span></div>
+  <p class="mk-sub">퀵 버튼을 누르면 지금처럼 모드 버튼이 둥글게 펼쳐지고, 같은 줄 끝에 초록색 <b>🖼 뷰어</b> 버튼이 하나 더 생깁니다. 창(런처)은 쓰고 싶은 사람만 켜는 선택 기능입니다.</p>
+
+  <div class="mk-callout">
+    <b>이번에 풀려는 막힘</b>
+    <ul>
+      <li>퀵 버튼에서 뷰어로 가는 눈에 보이는 길이 없었음 → 부채꼴 맨 끝에 <b>🖼 뷰어</b> 버튼(색을 달리해 눈에 띄게). 클릭 2번.</li>
+      <li>창으로 쓰고 싶은 사람 / 버튼만 쓰고 싶은 사람 → 설정의 "표시 방식"으로 <b>창만 / 버튼만 / 둘 다</b> 선택. 버튼만 고르면 지금과 똑같이 쓰고, 뷰어 버튼만 추가됩니다.</li>
+      <li><b>마름모</b>도 만들 수는 있습니다. 아래에서 모양을 바꿔 눌러 보세요. 다만 화면 가장자리·아래쪽에 버튼이 있을 때 일부가 잘리는 문제는 마름모가 부채꼴보다 더 자주 생기고(아래쪽에도 버튼이 나옴), 부채꼴은 위쪽만 쓰므로 안전합니다. 그래서 기본은 부채꼴을 권합니다.</li>
+    </ul>
+  </div>
+
+  <div class="mk-card">
+    <div class="mk-row">
+      <div>
+        <div class="mk-lbl">표시 방식 <span class="mk-muted">(설정에서 고르는 값)</span></div>
+        <div class="mk-seg" id="disp">
+          <button data-v="both" class="active">둘 다</button>
+          <button data-v="window">창만</button>
+          <button data-v="button">버튼만</button>
+        </div>
+      </div>
+      <div>
+        <div class="mk-lbl">퀵 버튼 펼침 모양 <span class="mk-muted">(버튼을 눌러 보세요)</span></div>
+        <div class="mk-seg" id="lay">
+          <button data-v="fan" class="active">부채꼴 (현재 방식 유지)</button>
+          <button data-v="diamond">마름모</button>
+        </div>
+      </div>
+      <div class="clickcount">뷰어 열기까지 클릭: <b id="cc">2</b>번 <span class="mk-muted" id="cc-why"></span></div>
+    </div>
+    <div class="desk" id="desk">
+      <div class="desk__icons">
+        <div class="desk__icon"><i></i>내 PC</div>
+        <div class="desk__icon"><i></i>휴지통</div>
+        <div class="desk__icon"><i></i>메모</div>
+      </div>
+      <div class="toast" id="toast" style="display:none"></div>
+      <div class="qbtn" id="qbtn" title="캡처 메뉴 열기 (끌어서 이동)"></div>
+      <div class="cap-panel" id="panel">
+        <div class="cap-head">
+          <b>Mini Capture <span class="mk-muted" style="font-weight:400">· 창 모드</span></b>
+        </div>
+        <div class="cap-body">
+          <div class="cap-modes" id="modes">
+            <button data-m="영역 캡처"><span class="ic">⛶</span>영역 캡처</button>
+            <button data-m="창 캡처"><span class="ic">▭</span>창 캡처</button>
+            <button data-m="전체 화면"><span class="ic">🖵</span>전체 화면</button>
+            <button data-m="timer"><span class="ic">⏱</span>타이머 캡처</button>
+            <div class="cap-timer" id="timer">
+              <button data-s="3" class="active">3초</button><button data-s="5">5초</button><button data-s="7">7초</button><button data-s="10">10초</button>
+            </div>
+          </div>
+          <div class="cap-recent">
+            <h4>최근 이미지</h4>
+            <div class="thumb" style="background:linear-gradient(135deg,#f7e3b5,#e7a97b)" data-t="캡처 001"></div>
+            <div class="thumb" style="background:linear-gradient(135deg,#b5d6f7,#7ba0e7)" data-t="캡처 002"></div>
+            <div class="thumb" style="background:linear-gradient(135deg,#c9f7b5,#7be79b)" data-t="캡처 003"></div>
+          </div>
+        </div>
+        <div class="cap-foot">
+          <button class="primary" id="openviewer">🖼 뷰어 열기</button>
+          <button id="openfolder">📂 저장 폴더</button>
+          <button id="openset">⚙ 설정</button>
+        </div>
+      </div>
+    </div>
+    <p class="mk-note">버튼은 끌어서 옮길 수 있고(예시에서는 고정), 패널을 접으면 마지막 버튼 위치로 돌아갑니다.</p>
+  </div>
+
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body">
+    <ul>
+      <li>현재 <code>MainWindow</code>는 96×96 투명 창 + <code>ModePopup</code>(Canvas 150×155에 Button 4개를 절대 좌표 배치) 외 3개 Popup. 뷰어 버튼은 <code>ModePopup</code> Canvas에 5번째 Button을 같은 방식으로 추가(<code>OnOpenViewerEntryClick</code> 재사용)하는 작은 변경. 창 모드 패널은 별도 신규 창.</li>
+      <li>마름모: 같은 Canvas에 좌표만 바꾸면 되지만 Popup이 <code>Placement=Top</code>이라 아래쪽 버튼은 Placement 변경과 화면 가장자리 뒤집기(flip) 처리가 필요.</li>
+      <li>표시 방식 값: <code>DisplayMode = Both | WindowOnly | ButtonOnly</code> (설정 저장). WindowOnly는 접기 버튼 숨김 + 작업표시줄 표시, ButtonOnly는 시작 시 접힘.</li>
+      <li>최근 이미지 = 저장 폴더 최신 N개(이미 뷰어가 폴더 목록을 갖고 있음). 새 저장소 불필요.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ═══════ ② 에디터 모드 ═══════ -->
+<section class="mk-panel" data-panel="t2">
+  <div class="mk-h"><h2>에디터 — 간단 / 고급 모드</h2><span class="mk-size">중간</span></div>
+  <p class="mk-sub">오른쪽 위 스위치로 바꿔 보세요. 간단 모드에도 선택·복사·오리기·붙이기·자르기(4방향)·크기 조절·돋보기·안내선을 넣었습니다. 고급 모드는 전문 도구(채우기·마스크·곡선·레이어·팔레트)가 더 붙습니다. 도구를 눌러 오른쪽 설정을 확인하고, 🔍 돋보기는 그림 위에서 마우스를 움직여 보세요.</p>
+
+  <div class="mk-card">
+    <div class="viewer">
+      <div class="vbar" id="vbar">
+        <div class="grp"><small>파일</small>
+          <button class="tbtn" title="이전 그림"><span>◀</span><span class="lb">이전</span></button><button class="tbtn" title="다음 그림"><span>▶</span><span class="lb">다음</span></button>
+          <button class="tbtn" title="파일 목록(탐색기) 열기"><span>📁</span><span class="lb">파일목록</span></button>
+        </div>
+        <div class="grp" id="grpTools"><small>도구</small></div>
+        <div class="grp" id="grpActs"><small>편집</small></div>
+        <div class="vmode"><span>모드</span>
+          <div class="mk-seg" id="vmode"><button data-v="simple" class="active">간단</button><button data-v="adv">고급</button></div>
+        </div>
+      </div>
+      <div class="vbody">
+        <div class="vcanvas"><div class="stage" id="stage"><canvas id="src" width="340" height="220"></canvas><canvas id="ovl" width="340" height="220"></canvas><canvas id="lens" width="140" height="140"></canvas></div></div>
+        <div class="vside" id="vside"></div>
+      </div>
+      <div class="vstatus"><span>보이는 도구 <b id="cnt">0</b>개</span><span id="modeNote" class="mk-muted"></span></div>
+    </div>
+    <p class="mk-note">고급 도구에는 주황 밑줄이 있습니다. 마우스를 올려 쉬운 이름을 확인할 수 있고, 고급 모드로 한 번 바꾸면 다음 실행에도 기억합니다.</p>
+  </div>
+
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body">
+    <ul>
+      <li>간단: 이동/선택(Select), 영역(PixelSelect), 펜, 선(Line), 화살표, 사각형, 타원, 글자, 모자이크, 자르기(Crop, 기존 4방향 슬라이더), 크기 조절(<b>신규</b>), 돋보기(<b>신규</b>), 안내선(<b>신규</b>) + 복사·잘라내기·붙여넣기·회전·좌우/상하 뒤집기(<b>뒤집기 신규</b>)·실행취소/다시.</li>
+      <li>고급에서 추가: 손바닥(Pan), 곡선 조절(Line 베지어), 시드 채우기, 마스크, 팔레트·정밀(③), 레이어(④).</li>
+      <li>신규 3개의 의미를 제가 이렇게 읽었습니다 — "선분 표시"=안내선/격자/눈금자 보기, "돋보기"=마우스 주변 확대 렌즈(줌과 다름). 다르면 알려 주세요.</li>
+      <li>구현: <code>ViewerWindow.xaml</code>의 각 버튼 그룹에 <code>Tag="adv"</code> + <code>Visibility</code> 바인딩 한 개(<code>EditorMode</code>). 도구 코드는 건드리지 않음 → 도구별 컨텍스트 툴바(<code>ContextToolbar</code>)도 모드로 접기.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ═══════ ③ 팔레트·정밀 조작 ═══════ -->
+<section class="mk-panel" data-panel="t3">
+  <div class="mk-h"><h2>픽셀 아트용 팔레트와 정밀 조작</h2><span class="mk-size">큼</span></div>
+  <p class="mk-sub">마우스로 정확히 누르기 어려운 사람을 위해, 같은 일을 <b>화면 버튼 / 숫자 칸 / 키보드</b>로도 할 수 있게 합니다. 아래에서 직접 찍어 보세요.</p>
+
+  <div class="mk-card">
+    <div class="px-wrap">
+      <div>
+        <canvas id="pxc" width="320" height="320"></canvas>
+        <div class="mk-note">클릭으로 찍거나, 오른쪽 방향 버튼으로 칸을 옮기고 [찍기]. 키보드: 방향키 이동 · 스페이스 찍기 · [ ] 색 바꾸기.</div>
+      </div>
+      <div>
+        <div class="mk-lbl">팔레트 <span class="mk-muted">(현재 색 <span class="cur" id="curSw"></span> <code id="curHex"></code>)</span></div>
+        <div class="pal" id="pal"></div>
+        <div class="mk-row" style="margin-top:10px">
+          <button class="big" id="lighter">밝게 ＋</button>
+          <button class="big" id="darker">어둡게 －</button>
+          <button class="big" id="prevc">◀ 이전 색</button>
+          <button class="big" id="nextc">다음 색 ▶</button>
+        </div>
+        <div class="mk-lbl">위치 · 크기 <span class="mk-muted">(숫자 칸 / ± 버튼)</span></div>
+        <div class="mk-row">
+          <span class="step">X <button data-a="x" data-d="-1">−</button><input id="ix" value="0"><button data-a="x" data-d="1">＋</button></span>
+          <span class="step">Y <button data-a="y" data-d="-1">−</button><input id="iy" value="0"><button data-a="y" data-d="1">＋</button></span>
+          <span class="step">붓 크기 <button data-a="b" data-d="-1">−</button><input id="ib" value="1"><button data-a="b" data-d="1">＋</button></span>
+        </div>
+        <div class="mk-row" style="align-items:flex-start">
+          <div class="dpad">
+            <span></span><button data-dx="0" data-dy="-1">▲</button><span></span>
+            <button data-dx="-1" data-dy="0">◀</button><button class="ok" id="stamp">찍기</button><button data-dx="1" data-dy="0">▶</button>
+            <span></span><button data-dx="0" data-dy="1">▼</button><span></span>
+          </div>
+          <div>
+            <label class="step" style="margin:0 0 8px"><input type="checkbox" id="auto" style="width:auto;height:auto"> 이동하면서 자동으로 찍기</label><br>
+            <button class="big" id="erase">지우개(투명)</button>
+            <button class="big" id="clear">전체 지우기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body">
+    <ul>
+      <li>이번 범위에 "브러시 에디터"는 넣지 않고(범위 밖 유지 가능), 팔레트·정밀 패널은 <b>기존 도구(펜/사각형/시드 채우기)의 색·위치 입력</b>에 붙이는 것으로 시작. 격자 찍기(픽셀 펜)는 고급 모드의 한 도구로 추가하는 안 — 승인 필요.</li>
+      <li>팔레트 = 색 목록(<code>List&lt;Color&gt;</code>) + 현재 색 인덱스. 저장/불러오기·외부 가져오기는 2차(<code>.hex</code>/<code>.gpl</code>).</li>
+      <li>정밀 패널 = 선택 객체의 <code>X, Y, W, H</code>를 숫자 칸·±·방향 패드로 편집. 키보드는 Shift+방향키 = 10칸.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ═══════ ④ 레이어 ═══════ -->
+<section class="mk-panel" data-panel="t4">
+  <div class="mk-h"><h2>레이어 (고급 모드 전용)</h2><span class="mk-size">큼 · 마지막 단계</span></div>
+  <p class="mk-sub">층마다 켜고 끄기, 순서 바꾸기, 투명도 조절. 층을 눌러 고른 뒤 ▲▼로 순서를, 눈 아이콘으로 보이기를 바꿔 보세요.</p>
+
+  <div class="mk-callout mk-callout--warn"><b>이 단계만 구조 변경이 큽니다.</b> 지금은 "그림 1장 + 위에 얹는 표시(화살표·글자)"인데, 레이어는 그림 자체를 층으로 쪼갭니다. 그래서 ①~③이 끝난 뒤 마지막에 따로 진행하고, 간단 모드에서는 보이지 않습니다.</div>
+
+  <div class="mk-card">
+    <div class="ly-wrap">
+      <div>
+        <canvas id="lyc" width="320" height="220"></canvas>
+        <div class="mk-note">바둑판 무늬 = 투명한 부분</div>
+      </div>
+      <div>
+        <div class="mk-lbl">층 목록 (위에 있을수록 앞에 보임)</div>
+        <div id="layers"></div>
+        <div class="mk-row" style="margin-top:10px">
+          <button class="big" id="addLayer">＋ 새 층</button>
+          <button class="big" id="delLayer">🗑 선택한 층 삭제</button>
+          <button class="big" id="mergeDown">⬇ 아래 층과 합치기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body">
+    <ul>
+      <li>모델: <code>Layer { Name, Bitmap, Visible, Opacity, Order }</code> 목록 + 기존 주석(Annotation) 객체는 "맨 위 고정 층"으로 유지(처음엔 건드리지 않음).</li>
+      <li>저장: PNG는 합친 결과로 저장(지금과 동일), 레이어 보존이 필요하면 별도 확장 포맷은 2차(범위 밖 후보).</li>
+      <li><code>EditHistory</code>의 한 번 되돌리기 단위에 "층 추가/삭제/순서/투명도"를 같은 규칙으로 넣어야 함.</li>
+      <li>CLAUDE.md의 "레이어 범위 밖" 문구는 설계 승인 시 이 확장으로 개정.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ═══════ ⑤ 순서·완료 기준 ═══════ -->
+<section class="mk-panel" data-panel="t5">
+  <div class="mk-h"><h2>진행 순서와 "진짜 됐다"의 기준</h2><span class="mk-size">정리</span></div>
+  <p class="mk-sub">한 단계가 끝나면 커밋하고, 직접 써 보고 확인한 뒤 다음으로 갑니다.</p>
+
+  <div class="mk-card">
+    <table class="mk-table">
+      <thead><tr><th>단계</th><th>하는 일</th><th>직접 확인하는 방법 (사용자가 눈으로)</th></tr></thead>
+      <tbody>
+        <tr><td><b>S1</b> 시작 화면</td><td>부채꼴 퀵 버튼에 🖼 뷰어 버튼 추가(모양은 현재 부채꼴 유지, 마름모는 선택안), 창 모드(선택), 표시 방식 설정(창만/버튼만/둘 다)</td><td>설정에서 3가지를 바꿔 실제로 동작. 앱 켜고 <b>클릭 2번 안에</b> 뷰어가 열림.</td></tr>
+        <tr><td><b>S2</b> 간단/고급</td><td>도구 막대를 모드별로 접기, 선택 기억</td><td>간단 모드에서 평소 쓰는 도구(선택·복사·오리기·붙이기·자르기·크기·돋보기)가 다 보이고 전문 도구만 숨음. 고급으로 바꾸면 전체가 나옴.</td></tr>
+        <tr><td><b>S3</b> 팔레트·정밀</td><td>색 목록, 숫자 칸·±·방향 패드, 키보드 이동</td><td><b>마우스 없이</b> 버튼과 숫자만으로 픽셀 위치를 옮기고 색을 골라 칸을 채울 수 있음.</td></tr>
+        <tr><td><b>S2b</b> 이미지 올리기</td><td>파일을 그림 위로 끌어다 놓기·붙여넣기·[이미지] 버튼 → 올린 그림을 끌어 옮기고 회전·크기를 마우스와 숫자·± 버튼으로 미세 조절, [적용]으로 합치기</td><td>탐색기에서 PNG를 끌어다 놓으면 그림 위에 나타나고, 회전 1°·크기 1%·위치 1px 단위로 맞춘 뒤 저장한 PNG에 그대로 합쳐져 있음. 적용 전에는 되돌리기·다시 옮기기 가능.</td></tr>
+        <tr><td><b>S3b</b> 캡처 영역 정밀 선택</td><td>영역 캡처 중 방향키 1px·10px 이동, 숫자 칸(X/Y/W/H), 확대경 + 픽셀 격자</td><td>마우스를 거의 안 쓰고 숫자와 방향키만으로 원하는 크기 영역을 정확히 캡처함(저장된 PNG 크기가 입력한 W×H와 같음).</td></tr>
+        <tr><td><b>S4</b> 레이어</td><td>층 목록, 보이기/순서/투명도, 합치기</td><td>층을 끄고 켜면 그림이 바뀌고, 저장한 PNG가 보이는 그대로임.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mk-callout"><b>이번에 하지 않는 것</b>: 직접 지정한 항목 없음(전부 포함). 다만 <b>스크롤 캡처 등 새 캡처 모드·팔레트 외부 가져오기·다국어 문구 정리</b>는 위 4단계가 끝난 뒤 남은 만큼 이어서 합니다. (스크롤·OCR 등은 프로젝트 규칙상 별도 승인이 필요)</div>
+
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body">
+    <ul>
+      <li>각 단계 Finish Line / Acceptance / Scope Limit / Review Budget(수정·검토 2회) / Stop Rule을 단계 시작 전에 <code>rules/dev-roadmap.md</code>에 기록.</li>
+      <li>승인 후 <code>CLAUDE.md</code> Implementation Guardrails의 확장 문구 갱신(레이어·간단/고급·퀵 패널).</li>
+    </ul>
+  </div></details>
+</section>
+
+
+<!-- ═══════ ③-b 캡처 영역 정밀 선택 ═══════ -->
+<section class="mk-panel" data-panel="t6">
+  <div class="mk-h"><h2>영역 캡처 중 정밀 선택</h2><span class="mk-size">중간</span></div>
+  <p class="mk-sub">영역을 드래그로 대충 잡은 뒤 <b>숫자 칸·± 버튼·방향키</b>로 정확히 맞추고, 확대경으로 가장자리 1픽셀을 확인한 다음 캡처합니다. 아래 화면에서 직접 해 보세요.</p>
+  <div class="mk-callout"><b>조작 규칙 (화면에 한 번만 안내)</b>
+    <ul><li>방향키 = 영역 1px 이동 · Shift+방향키 = 10px 이동</li><li>Alt+방향키 = 오른쪽·아래 경계 1px 키우기/줄이기 (Shift 더하면 10px)</li><li>Enter = 캡처 · Esc = 취소</li></ul></div>
+  <div class="mk-card">
+    <div class="rg-wrap">
+      <div class="rg-stagewrap">
+        <div class="rg-stage" id="rgStage" tabindex="0">
+          <canvas id="rgBg" width="480" height="300"></canvas>
+          <canvas id="rgSel" width="480" height="300"></canvas>
+        </div>
+        <div class="mk-note" id="rgInfo"></div>
+      </div>
+      <div>
+        <div class="mk-lbl">확대경 (영역 왼쪽 위 모서리 · 16배 + 픽셀 격자, 빨간 칸 = 영역 안쪽 첫 픽셀)</div>
+        <canvas id="rgLens" width="160" height="160" style="border:2px solid var(--accent);border-radius:8px;image-rendering:pixelated"></canvas>
+        <div class="mk-lbl" style="margin-top:12px">위치 · 크기 <span class="mk-muted">(숫자 직접 입력, ± 버튼)</span></div>
+        <div class="mk-row">
+          <span class="step">X <button data-k="x" data-d="-1">−</button><input id="rx" value="60"><button data-k="x" data-d="1">＋</button></span>
+          <span class="step">Y <button data-k="y" data-d="-1">−</button><input id="ry" value="50"><button data-k="y" data-d="1">＋</button></span>
+        </div>
+        <div class="mk-row">
+          <span class="step">W <button data-k="w" data-d="-1">−</button><input id="rw" value="200"><button data-k="w" data-d="1">＋</button></span>
+          <span class="step">H <button data-k="h" data-d="-1">−</button><input id="rh" value="120"><button data-k="h" data-d="1">＋</button></span>
+        </div>
+        <div class="mk-row">
+          <button class="big" id="rg10">± 를 10px 단위로: <b id="rg10v">끔</b></button>
+          <button class="big" id="rgPreset">자주 쓰는 크기 400×300</button>
+        </div>
+        <button class="big" id="rgShot" style="background:var(--accent);color:#fff;border-color:var(--accent)">📸 이 영역 캡처 (Enter)</button>
+        <div class="mk-note" id="rgMsg"></div>
+      </div>
+    </div>
+  </div>
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body"><ul>
+    <li>대상: <code>RegionCaptureOverlay.xaml</code>(+ 코드비하인드). 선택 사각형을 <code>Rect</code> 하나로 두고 마우스 드래그·방향키·숫자 칸이 모두 같은 <code>Rect</code>를 갱신하게 하면 상태가 하나로 모입니다.</li>
+    <li>확대경: 선택 모서리 주변 10×10px를 16배로 최근접(NearestNeighbor) 확대 + 격자선. 오버레이가 자기 자신을 찍지 않도록 기존 캡처 제외 설정 유지 확인 필요.</li>
+    <li>"자주 쓰는 크기" 목록과 마지막 숫자 값은 설정에 저장.</li>
+    <li>DPI: 화면 배율(125%·150%)에서 W/H 숫자가 실제 저장 PNG 픽셀과 같아야 함 → 가장 먼저 검증할 항목.</li>
+  </ul></div></details>
+</section>
+
+
+<!-- ═══════ ③-c 이미지 올리기 ═══════ -->
+<section class="mk-panel" data-panel="t7">
+  <div class="mk-h"><h2>이미지 올리기 — 끌어다 놓고, 옮기고, 돌리고, 키우기</h2><span class="mk-size">중간</span></div>
+  <p class="mk-sub">탐색기나 바탕화면의 그림 파일을 <b>아래 그림 위로 끌어다 놓아 보세요</b>(진짜 파일이 올라갑니다). 파일이 없으면 [예시 그림 넣기]를 누르세요. 올린 그림은 아직 합쳐지지 않은 "움직이는 조각"이라 언제든 다시 옮길 수 있고, [적용]을 누르면 그림에 합쳐집니다.</p>
+  <div class="mk-callout"><b>미세 조작 방법 (마우스가 어려워도 되게)</b>
+    <ul><li>마우스는 <b>모드를 나눴습니다</b>(손잡이가 한꺼번에 있으면 헷갈리고 잘못 잡기 쉬워서). <b>이동·크기 모드</b>: 본체 끌기 = 이동 · 모서리 네모 끌기 = 크기. <b>회전 모드</b>: 큰 원의 초록 손잡이를 끌거나 <b>그림 어디든 끌어도</b> 회전 (Shift = 15° 단위). 모드 전환은 위 버튼·R 키·그림 더블클릭.</li>
+    <li>숫자 칸과 ± 버튼: 위치 1px · 회전 1° · 크기 1% · 투명도 1%, 빠른 버튼으로 −15° / +15° / 0°</li>
+    <li>키보드(그림 클릭 후): 방향키 = 1px (Shift = 10px) · [ ] = 회전 1° · − = 크기 1% · Delete = 지우기 · Enter = 적용</li></ul></div>
+  <div class="mk-card">
+    <div class="io-wrap">
+      <div>
+        <div class="mk-row" style="margin-bottom:8px">
+          <div class="mk-seg" id="ioMode"><button data-v="move" class="active">✥ 이동·크기 모드</button><button data-v="rot">⟳ 회전 모드</button></div>
+          <span class="mk-muted" style="font-size:12px">전환: 위 버튼 · 키보드 R · 그림 더블클릭</span>
+        </div>
+        <div class="io-stage" id="ioStage" tabindex="0"><canvas id="ioc" width="480" height="300"></canvas><div class="io-hint" id="ioHint">여기로 그림 파일을 끌어다 놓으세요</div></div>
+        <div class="mk-note" id="ioInfo"></div>
+      </div>
+      <div>
+        <div class="mk-row">
+          <button class="big" id="ioPick">📂 파일에서 고르기</button><input type="file" id="ioFile" accept="image/*" style="display:none">
+          <button class="big" id="ioDemo">🖼 예시 그림 넣기</button>
+        </div>
+        <div class="mk-lbl">위치 (가운데 기준)</div>
+        <div class="mk-row">
+          <span class="step">X <button data-k="x" data-d="-1">−</button><input id="iox" value="0"><button data-k="x" data-d="1">＋</button></span>
+          <span class="step">Y <button data-k="y" data-d="-1">−</button><input id="ioy" value="0"><button data-k="y" data-d="1">＋</button></span>
+        </div>
+        <div class="mk-lbl">회전</div>
+        <div class="mk-row">
+          <span class="step"><button data-k="r" data-d="-1">−</button><input id="ior" value="0"> °<button data-k="r" data-d="1">＋</button></span>
+          <button class="big" data-rq="-15">−15°</button><button class="big" data-rq="15">＋15°</button><button class="big" data-rq="0">0°</button>
+        </div>
+        <div class="mk-lbl">크기</div>
+        <div class="mk-row">
+          <span class="step"><button data-k="s" data-d="-1">−</button><input id="ios" value="100"> %<button data-k="s" data-d="1">＋</button></span>
+          <button class="big" data-sq="50">50%</button><button class="big" data-sq="100">100%</button><button class="big" data-sq="200">200%</button>
+        </div>
+        <div class="mk-lbl">투명도</div>
+        <div class="mk-row"><span class="step"><button data-k="a" data-d="-1">−</button><input id="ioa" value="100"> %<button data-k="a" data-d="1">＋</button></span>
+          <label class="step" style="margin:0"><input type="checkbox" id="iobig" style="width:auto;height:auto"> ± 를 10단위로</label></div>
+        <div class="mk-row">
+          <button class="big" id="ioApply" style="background:var(--accent);color:#fff;border-color:var(--accent)">✔ 적용 (그림에 합치기)</button>
+          <button class="big" id="ioDel">🗑 지우기</button>
+        </div>
+        <div class="mk-note" id="ioMsg"></div>
+      </div>
+    </div>
+  </div>
+  <details class="mk-dev"><summary>개발 연결 메모 (기술 용어)</summary><div class="mk-dev__body"><ul>
+    <li>기존 주석 객체(<code>Annotation</code>: 이동·크기 핸들 이미 있음)에 <code>ImageAnnotation { Bitmap, Center, Rotation, Scale, Opacity }</code>를 하나 추가하는 방식. 레이어(S4) 없이도 가능하고, S4가 오면 그대로 한 층이 됩니다.</li>
+    <li>끌어다 놓기: <code>ViewerWindow</code>에 <code>AllowDrop=True</code> + <code>Drop</code> 이벤트(<code>DataFormats.FileDrop</code>, 이미지 확장자만). 클립보드 붙여넣기는 기존 붙여넣기 명령에서 "그림이 클립보드에 있으면 조각으로" 분기.</li>
+    <li>회전·크기의 저장: 적용 시 <code>RotateTransform + ScaleTransform</code>을 <code>DrawingVisual</code>로 그려 비트맵에 합성(보간은 고품질, 픽셀 아트용은 "근접 보간(선명하게)" 옵션).</li>
+    <li><code>EditHistory</code>: 올리기·이동·회전·크기·적용을 각각 한 번 되돌리기 단위로(드래그 한 번 = 1단계, 숫자 연속 입력은 합침).</li>
+    <li>주의: 큰 그림(수천 px)을 올릴 때 미리 줄여서 올리는 기본값(긴 변 기준 화면에 맞춤)과, 고DPI 파일의 DPI 해석.</li>
+  </ul></div></details>
+</section>
+
+</main>
+
+<script>
+// ── 탭 / 테마 ──
+document.getElementById('mk-tabs').addEventListener('click', e => {
+  const b = e.target.closest('.mk-tab'); if (!b) return;
+  document.querySelectorAll('.mk-tab').forEach(t => t.classList.toggle('mk-tab--active', t === b));
+  document.querySelectorAll('.mk-panel').forEach(p => p.classList.toggle('mk-panel--active', p.dataset.panel === b.dataset.tab));
+});
+const themeBtn = document.getElementById('mk-theme');
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  themeBtn.textContent = dark ? '🌙 다크' : '☀️ 라이트';
+});
+
+// ═══ ① 시작 화면 ═══
+(function(){
+  const $ = id => document.getElementById(id);
+  const st = { disp:'both', lay:'fan', open:false };
+  const panel=$('panel'), qbtn=$('qbtn'), toast=$('toast'), desk=$('desk');
+  let toastT, seconds=3;
+  function say(msg){ toast.textContent=msg; toast.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>toast.style.display='none',2600); }
+  // 왼쪽→오른쪽 순서: 타이머, 영역, 창, 전체, 뷰어(새로 추가)
+  const FAN=[
+    {k:'timer', t:'타이머', tip:'타이머 캡처'},
+    {k:'영역 캡처', t:'영역', tip:'영역 캡처'},
+    {k:'창 캡처', t:'창', tip:'창 캡처'},
+    {k:'전체 화면', t:'전체', tip:'전체 화면'},
+    {k:'viewer', t:'뷰어', tip:'뷰어 열기', view:true},
+  ];
+  const R=92;
+  const rad=a=>a*Math.PI/180;
+  const POS={
+    fan:[-165,-127,-90,-53,-15].map(a=>[Math.cos(rad(a))*R, Math.sin(rad(a))*R]),
+    diamond:[[-R,0],[0,-R],[R,0],[0,R],[R*1.2,-R*1.2]],
+  };
+  const fanEls=FAN.map(f=>{
+    const el=document.createElement('div');
+    el.className='fanbtn'+(f.view?' view':''); el.textContent=f.t; el.title=f.tip;
+    el.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(f.k==='viewer'){ say('뷰어가 열렸어요 (마지막 캡처 선택됨)'); }
+      else if(f.k==='timer'){ say(`${seconds}초 뒤 캡처`); seconds = seconds===3?5:seconds===5?7:seconds===7?10:3; }
+      else say(f.k+' → 저장됨 · 🖼 뷰어 버튼으로 바로 편집');
+      if(f.k!=='timer'){ st.open=false; render(); }
+    });
+    desk.appendChild(el); return el;
+  });
+  function render(){
+    panel.classList.toggle('cap-panel--hidden', st.disp==='button');
+    qbtn.classList.toggle('qbtn--hidden', st.disp==='window');
+    const show = st.open && st.disp!=='window';
+    const cx=qbtn.offsetLeft+29, cy=qbtn.offsetTop+29;
+    fanEls.forEach((el,i)=>{
+      const [dx,dy]=POS[st.lay][i];
+      el.style.left=(cx+dx-22)+'px'; el.style.top=(cy+dy-22)+'px';
+      el.style.opacity=show?1:0; el.style.pointerEvents=show?'auto':'none'; el.style.transform=show?'scale(1)':'scale(.3)';
+    });
+    const clicks = st.disp==='window' ? 1 : (st.disp==='both' ? 1 : 2);
+    $('cc').textContent=clicks;
+    $('cc-why').textContent = st.disp==='window' ? '(창의 [🖼 뷰어 열기] 한 번)'
+      : st.disp==='both' ? '(창에서 1번 / 퀵 버튼에서는 버튼 → 🖼 = 2번)' : '(퀵 버튼 → 🖼 뷰어)';
+  }
+  $('disp').addEventListener('click', e => {
+    const b=e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#disp button').forEach(x=>x.classList.toggle('active',x===b));
+    st.disp=b.dataset.v; st.open=false; render();
+  });
+  $('lay').addEventListener('click', e => {
+    const b=e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#lay button').forEach(x=>x.classList.toggle('active',x===b));
+    st.lay=b.dataset.v; st.open=true; if(st.disp==='window'){ st.disp='both'; document.querySelectorAll('#disp button').forEach(x=>x.classList.toggle('active',x.dataset.v==='both')); } render();
+  });
+  qbtn.addEventListener('click', () => { st.open=!st.open; render(); });
+  $('timer').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#timer button').forEach(x=>x.classList.toggle('active',x===b)); seconds=Number(b.dataset.s); });
+  $('modes').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-m]'); if(!b) return;
+    say((b.dataset.m==='timer' ? `${seconds}초 뒤 캡처` : b.dataset.m)+' → 저장됨 · [뷰어 열기]로 바로 편집할 수 있어요');
+  });
+  document.querySelectorAll('.thumb').forEach(t=>t.addEventListener('click',()=>say(`뷰어에서 "${t.dataset.t}" 열림`)));
+  $('openviewer').addEventListener('click',()=>say('뷰어가 열렸어요 (마지막 캡처 선택됨)'));
+  $('openfolder').addEventListener('click',()=>say('저장 폴더가 열렸어요'));
+  $('openset').addEventListener('click',()=>say('설정 창: 표시 방식 / 저장 위치 / 단축키'));
+  render();
+})();
+
+// ═══ ② 에디터 모드 ═══
+(function(){
+  const $=id=>document.getElementById(id);
+  // adv:true 만 간단 모드에서 숨김
+  const TOOLS = [
+    {g:'이동',   ic:'↖', name:'이동/선택', adv:false},
+    {g:'영역',   ic:'▧', name:'영역 선택 (네모로 골라 복사·오리기)', adv:false},
+    {g:'자르기', ic:'⌗', name:'자르기 (왼·오른·위·아래)', adv:false},
+    {g:'펜',     ic:'✎', name:'펜', adv:false},
+    {g:'형광펜', ic:'🖍', name:'형광펜', adv:false},
+    {g:'선',     ic:'⟋', name:'선 (직선)', adv:false},
+    {g:'화살표', ic:'↗', name:'화살표', adv:false},
+    {g:'사각형', ic:'□', name:'사각형', adv:false},
+    {g:'타원',   ic:'○', name:'타원', adv:false},
+    {g:'글자',   ic:'A', name:'글자', adv:false},
+    {g:'모자이크', ic:'▦', name:'모자이크', adv:false},
+    {g:'이미지', ic:'🖼', name:'이미지 올리기 (끌어다 놓기 → 이동·회전·크기 · ③-c 탭에서 시연)', adv:false},
+    {g:'크기',   ic:'⤢', name:'이미지 크기 조절', adv:false},
+    {g:'돋보기', ic:'🔍', name:'돋보기 (마우스 주변 확대 · 접근성)', adv:false},
+    {g:'안내선', ic:'⋕', name:'안내선·격자·눈금자 보기', adv:false},
+    {g:'손',     ic:'✋', name:'화면 끌기', adv:true},
+    {g:'곡선',   ic:'〰', name:'선을 곡선으로 조절', adv:true},
+    {g:'채우기', ic:'◍', name:'같은 색 영역 채우기(시드 채우기)', adv:true},
+    {g:'마스크', ic:'◩', name:'영역 마스크(PNG로 내보내기)', adv:true},
+    {g:'픽셀',   ic:'🎨', name:'픽셀 작업 패널: 팔레트·격자·색 추출(③)', adv:true},
+    {g:'레이어', ic:'☰', name:'레이어 패널(④)', adv:true},
+  ];
+  const ACTS = [
+    {ic:'💾', name:'저장', adv:false}, {ic:'⎘', name:'그림을 클립보드로 복사', adv:false},
+    {ic:'⧉', name:'복사', adv:false}, {ic:'✂', name:'오리기(잘라내기)', adv:false}, {ic:'📋', name:'붙이기', adv:false},
+    {ic:'⟲', name:'왼쪽으로 돌리기', adv:false}, {ic:'⟳', name:'오른쪽으로 돌리기', adv:false},
+    {ic:'⇋', name:'좌우 뒤집기', adv:false}, {ic:'⇵', name:'상하 뒤집기', adv:false},
+    {ic:'↶', name:'실행 취소', adv:false}, {ic:'↷', name:'다시 실행', adv:false},
+  ];
+  const grp=$('grpTools'), grpA=$('grpActs');
+  const src=$('src'), sx=src.getContext('2d'), ovl=$('ovl'), ox=ovl.getContext('2d'), lens=$('lens'), lx=lens.getContext('2d'), stage=$('stage');
+  // 예시 이미지
+  (function(){ const g=sx.createLinearGradient(0,0,340,220); g.addColorStop(0,'#f7e3b5'); g.addColorStop(1,'#e7a97b'); sx.fillStyle=g; sx.fillRect(0,0,340,220);
+    sx.fillStyle='#5b3a1a'; sx.font='13px Segoe UI, sans-serif'; sx.fillText('캡처된 화면 (예시)',12,22);
+    sx.font='9px Segoe UI, sans-serif'; sx.fillText('작은 글씨: 파일 이름 · 12:34 · 저장됨',14,44);
+    sx.fillStyle='#fff'; sx.fillRect(30,70,120,70); sx.fillStyle='#197F78'; sx.fillRect(40,80,40,8); sx.fillStyle='#999'; for(let i=0;i<5;i++) sx.fillRect(40,96+i*8,100-i*10,3);
+    sx.fillStyle='#d62828'; sx.beginPath(); sx.arc(230,110,30,0,7); sx.fill(); sx.fillStyle='#fff'; sx.font='bold 11px Segoe UI'; sx.fillText('OK',221,114); })();
+  let mode='simple', sel='이동', crop={l:0,r:0,t:0,b:0}, size={w:340,h:220,lock:true}, mag={z:4,s:140,pin:false}, guide={grid:true,step:20,ruler:true}, lensXY=null;
+
+  function drawOvl(){
+    ox.clearRect(0,0,340,220);
+    if(sel==='안내선'){
+      if(guide.grid){ ox.strokeStyle='#0a6b6455'; ox.lineWidth=1; for(let x=0;x<=340;x+=guide.step){ox.beginPath();ox.moveTo(x+.5,0);ox.lineTo(x+.5,220);ox.stroke();} for(let y=0;y<=220;y+=guide.step){ox.beginPath();ox.moveTo(0,y+.5);ox.lineTo(340,y+.5);ox.stroke();} }
+      if(guide.ruler){ ox.fillStyle='#000a'; ox.fillRect(0,0,340,12); ox.fillRect(0,0,12,220); ox.fillStyle='#fff'; ox.font='8px sans-serif'; for(let x=0;x<=340;x+=guide.step*(guide.step<30?2:1)) ox.fillText(String(x),x+2,9); for(let y=guide.step;y<=220;y+=guide.step*(guide.step<30?2:1)) ox.fillText(String(y),1,y+3); }
+    }
+    if(sel==='자르기'){
+      ox.fillStyle='#0008'; ox.fillRect(0,0,340,crop.t); ox.fillRect(0,220-crop.b,340,crop.b); ox.fillRect(0,crop.t,crop.l,220-crop.t-crop.b); ox.fillRect(340-crop.r,crop.t,crop.r,220-crop.t-crop.b);
+      ox.strokeStyle='#fff'; ox.setLineDash([5,3]); ox.lineWidth=2; ox.strokeRect(crop.l+1,crop.t+1,340-crop.l-crop.r-2,220-crop.t-crop.b-2); ox.setLineDash([]);
+    }
+    lens.style.display = (sel==='돋보기' && lensXY) ? 'block' : 'none';
+    if(sel==='돋보기' && lensXY) drawLens();
+  }
+  function drawLens(){
+    const L=mag.s, z=mag.z; lens.width=L; lens.height=L; lens.style.width=L+'px'; lens.style.height=L+'px';
+    lx.imageSmoothingEnabled=false;
+    const [x,y]=lensXY; lx.clearRect(0,0,L,L);
+    lx.drawImage(src, x-L/(2*z), y-L/(2*z), L/z, L/z, 0,0,L,L);
+    lx.strokeStyle='#d62828'; lx.lineWidth=1; lx.beginPath(); lx.moveTo(L/2,L/2-8); lx.lineTo(L/2,L/2+8); lx.moveTo(L/2-8,L/2); lx.lineTo(L/2+8,L/2); lx.stroke();
+    lens.style.left=(x-L/2)+'px'; lens.style.top=(y-L/2-L*0.7)+'px';
+  }
+  stage.addEventListener('mousemove',e=>{
+    if(sel!=='돋보기' || mag.pin) return;
+    const r=stage.getBoundingClientRect(); lensXY=[(e.clientX-r.left)*340/r.width,(e.clientY-r.top)*220/r.height]; drawOvl();
+  });
+  stage.addEventListener('click',()=>{ if(sel==='돋보기'){ mag.pin=!mag.pin; side(); } });
+
+  function sl(label,id,min,max,val,unit){ return `<div class="ctl"><div>${label} <b id="${id}v">${val}${unit||''}</b></div><input type="range" id="${id}" min="${min}" max="${max}" value="${val}"></div>`; }
+  function side(){
+    const t=TOOLS.find(x=>x.g===sel)||{name:''}; let h=`<h4>${t.name}</h4>`;
+    if(sel==='자르기'){
+      h+=sl('왼쪽 자르기','cl',0,120,crop.l,'px')+sl('오른쪽 자르기','cr',0,120,crop.r,'px')+sl('위쪽 자르기','ct',0,80,crop.t,'px')+sl('아래쪽 자르기','cb',0,80,crop.b,'px')
+        +`<div class="mk-muted" style="margin-bottom:8px">결과 크기 <b id="cres">${340-crop.l-crop.r}×${220-crop.t-crop.b}</b> · 버튼 ± 와 숫자 입력도 가능</div><button class="btn p">적용</button><button class="btn" id="cz">초기화</button>`;
+    } else if(sel==='크기'){
+      h+=`<div class="row2">가로 <input type="number" id="sw_" value="${size.w}"> 세로 <input type="number" id="sh_" value="${size.h}"></div>
+        <label class="row2"><input type="checkbox" id="slock" ${size.lock?'checked':''}> 가로·세로 비율 유지</label>
+        <div class="mk-muted" style="margin-bottom:6px">한 번에 맞추기</div>
+        <button class="btn" data-p="25">25%</button><button class="btn" data-p="50">50%</button><button class="btn" data-p="75">75%</button><button class="btn" data-p="100">원래대로</button><button class="btn" data-p="200">200%</button>
+        <div class="mk-muted">지금 <b id="sres">${size.w}×${size.h}</b></div><button class="btn p" style="margin-top:8px">적용</button>`;
+    } else if(sel==='돋보기'){
+      h+=sl('확대 배율','mz',2,8,mag.z,'배')+sl('돋보기 크기','ms',80,200,mag.s,'px')
+        +`<div class="mk-muted">그림 위에서 마우스를 움직이면 따라옵니다. <b>클릭하면 그 자리에 고정</b>, 다시 클릭하면 풀립니다. <b id="pinst">${mag.pin?'(지금: 고정됨)':'(지금: 따라다님)'}</b></div>`;
+    } else if(sel==='안내선'){
+      h+=`<label class="row2"><input type="checkbox" id="gg" ${guide.grid?'checked':''}> 격자 보기</label><label class="row2"><input type="checkbox" id="gr" ${guide.ruler?'checked':''}> 눈금자(가로·세로 숫자) 보기</label>`+sl('격자 간격','gs',10,60,guide.step,'px')
+        +`<div class="mk-muted">※ 보기용이며 저장되는 그림에는 들어가지 않습니다.</div>`;
+    } else if(sel==='이미지'){
+      h+=`<div class="mk-muted" style="margin-bottom:8px">탐색기의 그림 파일을 이 그림 위로 <b>끌어다 놓거나</b>, 아래 버튼으로 고르거나, 복사한 그림을 <b>붙여넣기</b> 하세요. 올린 그림은 끌어서 옮기고 회전·크기를 숫자와 ± 로 1단위까지 맞춥니다.</div><button class="btn p">📂 파일에서 고르기</button><button class="btn">📋 클립보드에서</button><div class="mk-muted" style="margin-top:8px">직접 해 보기 → 위쪽 탭 <b>③-c 이미지 올리기</b></div>`;
+    } else if(sel==='영역'){
+      h+=`<div class="mk-muted" style="margin-bottom:8px">네모를 그려 영역을 고른 뒤, 위쪽 [복사] [오리기] [붙이기]를 쓰세요. 붙인 조각은 끌어서 옮길 수 있습니다.</div><button class="btn">전체 선택</button><button class="btn">선택 해제</button>`;
+    } else {
+      h+=sl('굵기','sw',1,20,4,'')+`<div class="ctl"><div>색</div><div style="display:flex;gap:4px"><span class="sw" style="background:#d62828"></span><span class="sw" style="background:#f7b500"></span><span class="sw" style="background:#197F78"></span><span class="sw" style="background:#111"></span></div></div>`;
+      if(mode==='adv') h+=`<div class="ctl" style="padding-top:8px;border-top:1px solid var(--line)"><div>허용 오차 <b>32</b></div><input type="range" min="0" max="100" value="32"></div><div class="ctl"><div>번짐(경계 부드럽게) <b>2</b></div><input type="range" min="0" max="20" value="2"></div>`;
+    }
+    const v=$('vside'); v.innerHTML=h; bind();
+  }
+  function bind(){
+    const g=id=>document.getElementById(id);
+    const sync=()=>{ drawOvl(); const r=g('cres'); if(r) r.textContent=`${340-crop.l-crop.r}×${220-crop.t-crop.b}`; };
+    [['cl','l'],['cr','r'],['ct','t'],['cb','b']].forEach(([id,k])=>{ const e=g(id); if(e) e.addEventListener('input',()=>{ crop[k]=+e.value; g(id+'v').textContent=e.value+'px'; sync(); }); });
+    if(g('cz')) g('cz').addEventListener('click',()=>{ crop={l:0,r:0,t:0,b:0}; side(); drawOvl(); });
+    const applySize=()=>{ stage.style.transform=`scale(${size.w/340})`; if(g('sres')) g('sres').textContent=`${size.w}×${size.h}`; };
+    if(g('sw_')){
+      g('sw_').addEventListener('input',e=>{ size.w=Math.max(10,+e.target.value||10); if(size.lock){ size.h=Math.round(size.w*220/340); g('sh_').value=size.h; } applySize(); });
+      g('sh_').addEventListener('input',e=>{ size.h=Math.max(10,+e.target.value||10); if(size.lock){ size.w=Math.round(size.h*340/220); g('sw_').value=size.w; } applySize(); });
+      g('slock').addEventListener('change',e=>size.lock=e.target.checked);
+      document.querySelectorAll('.vside [data-p]').forEach(b=>b.addEventListener('click',()=>{ const p=+b.dataset.p/100; size.w=Math.round(340*p); size.h=Math.round(220*p); g('sw_').value=size.w; g('sh_').value=size.h; applySize(); }));
+    }
+    if(g('mz')){ g('mz').addEventListener('input',e=>{ mag.z=+e.target.value; g('mzv').textContent=e.target.value+'배'; drawOvl(); }); g('ms').addEventListener('input',e=>{ mag.s=+e.target.value; g('msv').textContent=e.target.value+'px'; drawOvl(); }); }
+    if(g('gg')){ g('gg').addEventListener('change',e=>{guide.grid=e.target.checked;drawOvl();}); g('gr').addEventListener('change',e=>{guide.ruler=e.target.checked;drawOvl();}); g('gs').addEventListener('input',e=>{guide.step=+e.target.value;g('gsv').textContent=e.target.value+'px';drawOvl();}); }
+    if(g('sw')) g('sw').addEventListener('input',e=>g('swv').textContent=e.target.value);
+  }
+  function render(){
+    grp.querySelectorAll('.tbtn').forEach(x=>x.remove()); grpA.querySelectorAll('.tbtn').forEach(x=>x.remove());
+    let n=0;
+    TOOLS.filter(t=>mode==='adv' || !t.adv).forEach(t=>{
+      const b=document.createElement('button');
+      b.className='tbtn'+(t.adv?' adv':'')+(sel===t.g?' sel':'');
+      b.title=t.name; b.innerHTML='<span>'+t.ic+'</span><span class="lb">'+t.g+'</span>';
+      b.addEventListener('click',()=>{ sel=t.g; if(sel!=='돋보기') lensXY=null; render(); });
+      grp.appendChild(b); n++;
+    });
+    const SHORT={'저장':'저장','그림을 클립보드로 복사':'그림복사','복사':'복사','오리기(잘라내기)':'오리기','붙이기':'붙이기','왼쪽으로 돌리기':'좌회전','오른쪽으로 돌리기':'우회전','좌우 뒤집기':'좌우반전','상하 뒤집기':'상하반전','실행 취소':'되돌리기','다시 실행':'다시'};
+    ACTS.forEach(a=>{ const b=document.createElement('button'); b.className='tbtn'; b.title=a.name; b.innerHTML='<span>'+a.ic+'</span><span class="lb">'+(SHORT[a.name]||a.name)+'</span>'; grpA.appendChild(b); n++; });
+    $('cnt').textContent=n;
+    $('modeNote').textContent = mode==='simple'
+      ? '간단 모드: 오리기·붙이기·크기·자르기·돋보기까지 평소 쓰는 것은 다 있고, 전문 도구만 숨김.' : '고급 모드: 모든 도구와 세부 설정이 보입니다 (주황 밑줄 = 고급에서만 추가).';
+    side(); drawOvl();
+  }
+  $('vmode').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#vmode button').forEach(x=>x.classList.toggle('active',x===b));
+    mode=b.dataset.v;
+    if(mode==='simple' && TOOLS.find(t=>t.g===sel).adv) sel='이동';
+    render();
+  });
+  render();
+})();
+
+// ═══ ③ 팔레트·정밀 ═══
+(function(){
+  const N=16, S=20;
+  const PAL=['#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8',
+             '#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa'];
+  const cv=document.getElementById('pxc'), cx=cv.getContext('2d');
+  const grid=Array.from({length:N},()=>Array(N).fill(null));
+  let ci=8, px=0, py=0, brush=1;
+  const $=id=>document.getElementById(id);
+  const pal=$('pal');
+  PAL.forEach((c,i)=>{ const d=document.createElement('div'); d.className='sw'; d.style.background=c; d.title=c; d.addEventListener('click',()=>{ci=i;draw();}); pal.appendChild(d); });
+  let custom=null;
+  function curColor(){ return custom || PAL[ci]; }
+  function shade(hex,f){ let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+    const m=v=>Math.max(0,Math.min(255,Math.round(v+(f>0?(255-v)*f:v*f)))); return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+  function stamp(erase){
+    for(let dy=0;dy<brush;dy++)for(let dx=0;dx<brush;dx++){
+      const x=px+dx,y=py+dy; if(x<N&&y<N) grid[y][x]= erase?null:curColor();
+    }
+    draw();
+  }
+  function move(dx,dy){ px=Math.max(0,Math.min(N-1,px+dx)); py=Math.max(0,Math.min(N-1,py+dy)); if($('auto').checked) stamp(false); else draw(); }
+  function draw(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      cx.fillStyle=(x+y)%2?'#eef1f1':'#ffffff'; cx.fillRect(x*S,y*S,S,S);
+      if(grid[y][x]){ cx.fillStyle=grid[y][x]; cx.fillRect(x*S,y*S,S,S); }
+    }
+    cx.strokeStyle='#0002'; cx.lineWidth=1;
+    for(let i=0;i<=N;i++){ cx.beginPath(); cx.moveTo(i*S+.5,0); cx.lineTo(i*S+.5,cv.height); cx.stroke(); cx.beginPath(); cx.moveTo(0,i*S+.5); cx.lineTo(cv.width,i*S+.5); cx.stroke(); }
+    cx.strokeStyle='#e11'; cx.lineWidth=2; cx.strokeRect(px*S+1,py*S+1,brush*S-2,brush*S-2);
+    pal.querySelectorAll('.sw').forEach((d,i)=>d.classList.toggle('sel',!custom && i===ci));
+    $('curSw').style.background=curColor(); $('curHex').textContent=curColor();
+    $('ix').value=px; $('iy').value=py; $('ib').value=brush;
+  }
+  cv.addEventListener('click',e=>{ const r=cv.getBoundingClientRect(); const k=cv.width/r.width;
+    px=Math.min(N-1,Math.floor((e.clientX-r.left)*k/S)); py=Math.min(N-1,Math.floor((e.clientY-r.top)*k/S)); stamp(false); });
+  document.querySelectorAll('.dpad button[data-dx]').forEach(b=>b.addEventListener('click',()=>move(+b.dataset.dx,+b.dataset.dy)));
+  $('stamp').addEventListener('click',()=>stamp(false));
+  $('erase').addEventListener('click',()=>stamp(true));
+  $('clear').addEventListener('click',()=>{ grid.forEach(r=>r.fill(null)); draw(); });
+  $('lighter').addEventListener('click',()=>{ custom=shade(curColor(),.15); draw(); });
+  $('darker').addEventListener('click',()=>{ custom=shade(curColor(),-.15); draw(); });
+  $('prevc').addEventListener('click',()=>{ custom=null; ci=(ci+PAL.length-1)%PAL.length; draw(); });
+  $('nextc').addEventListener('click',()=>{ custom=null; ci=(ci+1)%PAL.length; draw(); });
+  document.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{
+    const d=+b.dataset.d, a=b.dataset.a;
+    if(a==='x') px=Math.max(0,Math.min(N-1,px+d)); if(a==='y') py=Math.max(0,Math.min(N-1,py+d));
+    if(a==='b') brush=Math.max(1,Math.min(8,brush+d)); draw(); }));
+  [['ix',v=>px=v],['iy',v=>py=v],['ib',v=>brush=v]].forEach(([id,f])=>$(id).addEventListener('change',e=>{
+    const v=parseInt(e.target.value,10); if(!isNaN(v)) f(Math.max(id==='ib'?1:0,Math.min(id==='ib'?8:N-1,v))); draw(); }));
+  document.addEventListener('keydown',e=>{
+    if(!document.querySelector('[data-panel="t3"]').classList.contains('mk-panel--active')) return;
+    if(e.target.tagName==='INPUT' && e.target.type!=='checkbox') return;
+    const s=e.shiftKey?4:1;
+    if(e.key==='ArrowLeft'){move(-s,0);e.preventDefault();}
+    else if(e.key==='ArrowRight'){move(s,0);e.preventDefault();}
+    else if(e.key==='ArrowUp'){move(0,-s);e.preventDefault();}
+    else if(e.key==='ArrowDown'){move(0,s);e.preventDefault();}
+    else if(e.key===' '){stamp(false);e.preventDefault();}
+    else if(e.key==='['){custom=null;ci=(ci+PAL.length-1)%PAL.length;draw();}
+    else if(e.key===']'){custom=null;ci=(ci+1)%PAL.length;draw();}
+  });
+  draw();
+})();
+
+// ═══ ④ 레이어 ═══
+(function(){
+  const $=id=>document.getElementById(id);
+  const cv=$('lyc'), cx=cv.getContext('2d');
+  // 위 → 아래 순서 (배열 0번이 맨 앞)
+  let layers=[
+    {id:1,name:'글자',visible:true,opacity:1,paint:c=>{c.fillStyle='#fff';c.strokeStyle='#111';c.lineWidth=4;c.font='bold 42px Segoe UI, sans-serif';c.strokeText('HELLO',70,125);c.fillText('HELLO',70,125);}},
+    {id:2,name:'붉은 표시',visible:true,opacity:.85,paint:c=>{c.strokeStyle='#d62828';c.lineWidth=6;c.strokeRect(50,60,220,90);}},
+    {id:3,name:'배경 그림',visible:true,opacity:1,paint:c=>{const g=c.createLinearGradient(0,0,320,220);g.addColorStop(0,'#f7e3b5');g.addColorStop(1,'#7ba0e7');c.fillStyle=g;c.fillRect(0,0,320,220);c.fillStyle='#ffffff88';c.beginPath();c.arc(250,50,26,0,7);c.fill();}},
+  ];
+  let sel=1, next=4;
+  function render(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    [...layers].reverse().forEach(l=>{ if(!l.visible) return; cx.save(); cx.globalAlpha=l.opacity; l.paint(cx); cx.restore(); });
+    const box=$('layers'); box.innerHTML='';
+    layers.forEach((l,i)=>{
+      const d=document.createElement('div'); d.className='layer'+(l.id===sel?' sel':'');
+      d.innerHTML=`<button data-a="eye" title="보이기/숨기기">${l.visible?'👁':'⌀'}</button>
+        <span class="nm">${l.name}</span>
+        <input type="range" min="0" max="100" value="${Math.round(l.opacity*100)}" title="투명도"><span class="mk-muted" style="width:34px;font-size:12px">${Math.round(l.opacity*100)}%</span>
+        <button data-a="up" title="앞으로">▲</button><button data-a="dn" title="뒤로">▼</button>`;
+      d.addEventListener('click',e=>{
+        const a=e.target.dataset.a;
+        if(a==='eye') l.visible=!l.visible;
+        else if(a==='up'&&i>0) [layers[i-1],layers[i]]=[layers[i],layers[i-1]];
+        else if(a==='dn'&&i<layers.length-1) [layers[i+1],layers[i]]=[layers[i],layers[i+1]];
+        if(e.target.tagName!=='INPUT') sel=l.id;
+        render();
+      });
+      d.querySelector('input').addEventListener('input',e=>{ l.opacity=e.target.value/100; cx.clearRect(0,0,cv.width,cv.height);
+        [...layers].reverse().forEach(x=>{ if(!x.visible) return; cx.save(); cx.globalAlpha=x.opacity; x.paint(cx); cx.restore(); });
+        d.querySelector('span.mk-muted').textContent=e.target.value+'%'; });
+      d.querySelector('input').addEventListener('click',e=>e.stopPropagation());
+      box.appendChild(d);
+    });
+  }
+  $('addLayer').addEventListener('click',()=>{ const id=next++; const col=['#29adff','#00e436','#ffa300','#ff77a8'][id%4]; const x=40+(id*37)%200, y=30+(id*53)%120;
+    layers.unshift({id,name:'새 층 '+(id-3),visible:true,opacity:1,paint:c=>{c.fillStyle=col;c.fillRect(x,y,60,40);}}); sel=id; render(); });
+  $('delLayer').addEventListener('click',()=>{ if(layers.length<=1) return; layers=layers.filter(l=>l.id!==sel); sel=layers[0].id; render(); });
+  $('mergeDown').addEventListener('click',()=>{ const i=layers.findIndex(l=>l.id===sel); if(i<0||i>=layers.length-1) return;
+    const a=layers[i], b=layers[i+1];
+    layers.splice(i,2,{id:next++,name:b.name+' + '+a.name,visible:true,opacity:1,paint:c=>{c.save();c.globalAlpha=b.opacity;b.paint(c);c.restore();c.save();c.globalAlpha=a.opacity;a.paint(c);c.restore();}});
+    sel=layers[i].id; render(); });
+  render();
+})();
+
+// ═══ ③-b 캡처 영역 정밀 선택 ═══
+(function(){
+  const $=id=>document.getElementById(id);
+  const W=480,H=300, bg=$('rgBg'), bx=bg.getContext('2d'), sc=$('rgSel'), sx=sc.getContext('2d'), lc=$('rgLens'), lx=lc.getContext('2d'), stage=$('rgStage');
+  (function(){ const g=bx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#cfe3f7'); g.addColorStop(1,'#8fb4e0'); bx.fillStyle=g; bx.fillRect(0,0,W,H);
+    bx.fillStyle='#fff'; bx.fillRect(40,30,220,150); bx.fillStyle='#197F78'; bx.fillRect(40,30,220,18);
+    bx.fillStyle='#333'; bx.font='11px Segoe UI'; bx.fillText('메모장 - 제목 없음',46,43);
+    bx.fillStyle='#bbb'; for(let i=0;i<8;i++) bx.fillRect(52,64+i*13,170-(i%3)*30,4);
+    bx.fillStyle='#f7b500'; bx.fillRect(300,60,120,80); bx.fillStyle='#d62828'; bx.fillRect(320,150,60,60);
+    bx.fillStyle='#fff'; bx.font='bold 14px Segoe UI'; bx.fillText('12345',316,106); })();
+  const r={x:60,y:50,w:200,h:120}; let snap=false;
+  const clamp=()=>{ r.w=Math.max(1,Math.min(W,r.w)); r.h=Math.max(1,Math.min(H,r.h)); r.x=Math.max(0,Math.min(W-r.w,r.x)); r.y=Math.max(0,Math.min(H-r.h,r.y)); };
+  function draw(){
+    clamp(); sx.clearRect(0,0,W,H); sx.fillStyle='#0007'; sx.fillRect(0,0,W,H); sx.clearRect(r.x,r.y,r.w,r.h);
+    sx.strokeStyle='#fff'; sx.lineWidth=1; sx.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+    sx.strokeStyle='#197F78'; sx.setLineDash([4,3]); sx.strokeRect(r.x-.5,r.y-.5,r.w+1,r.h+1); sx.setLineDash([]);
+    [[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].forEach(([x,y])=>{ sx.fillStyle='#fff'; sx.fillRect(x-4,y-4,8,8); sx.strokeStyle='#197F78'; sx.strokeRect(x-4.5,y-4.5,9,9); });
+    sx.fillStyle='#000c'; sx.fillRect(r.x,Math.max(0,r.y-20),92,18); sx.fillStyle='#fff'; sx.font='11px Consolas'; sx.fillText(r.w+' × '+r.h,r.x+6,Math.max(13,r.y-6));
+    ['x','y','w','h'].forEach(k=>$('r'+k).value=r[k]);
+    $('rgInfo').textContent='영역 ('+r.x+', '+r.y+') 크기 '+r.w+'×'+r.h+' px · 이 화면을 클릭한 뒤 방향키를 쓰세요';
+    lx.imageSmoothingEnabled=false; lx.clearRect(0,0,160,160);
+    lx.drawImage(bg, r.x-5, r.y-5, 10, 10, 0,0,160,160);
+    lx.fillStyle='#0008'; lx.fillRect(0,0,160,80); lx.fillRect(0,80,80,80);
+    lx.strokeStyle='#0003'; lx.lineWidth=1; for(let i=0;i<=10;i++){ lx.beginPath(); lx.moveTo(i*16+.5,0); lx.lineTo(i*16+.5,160); lx.stroke(); lx.beginPath(); lx.moveTo(0,i*16+.5); lx.lineTo(160,i*16+.5); lx.stroke(); }
+    lx.strokeStyle='#d62828'; lx.lineWidth=2; lx.strokeRect(81,81,14,14); lx.lineWidth=1;
+  }
+  document.querySelectorAll('[data-panel="t6"] .step button').forEach(b=>b.addEventListener('click',()=>{ r[b.dataset.k]+=(+b.dataset.d)*(snap?10:1); draw(); }));
+  ['x','y','w','h'].forEach(k=>$('r'+k).addEventListener('change',e=>{ const v=parseInt(e.target.value,10); if(!isNaN(v)) r[k]=v; draw(); }));
+  $('rg10').addEventListener('click',()=>{ snap=!snap; $('rg10v').textContent=snap?'켬 (± = 10px)':'끔'; });
+  $('rgPreset').addEventListener('click',()=>{ r.w=400; r.h=300; r.x=40; r.y=0; draw(); });
+  function shot(){ $('rgMsg').textContent='캡처됨 → PNG '+r.w+'×'+r.h+' px 로 저장 (입력한 숫자와 같음)'; }
+  $('rgShot').addEventListener('click',shot);
+  stage.addEventListener('keydown',e=>{
+    const m=e.shiftKey?10:1, k=e.key;
+    if(k==='Enter'){ shot(); e.preventDefault(); return; }
+    if(k.indexOf('Arrow')!==0) return; e.preventDefault();
+    const dx=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0, dy=k==='ArrowDown'?1:k==='ArrowUp'?-1:0;
+    if(e.altKey){ r.w+=dx*m; r.h+=dy*m; } else { r.x+=dx*m; r.y+=dy*m; }
+    draw();
+  });
+  let drag=null;
+  const pt=e=>{ const b=stage.getBoundingClientRect(); return {x:Math.round((e.clientX-b.left)*W/b.width), y:Math.round((e.clientY-b.top)*H/b.height)}; };
+  stage.addEventListener('mousedown',e=>{ stage.focus(); drag=pt(e); r.x=drag.x; r.y=drag.y; r.w=1; r.h=1; draw(); });
+  window.addEventListener('mousemove',e=>{ if(!drag) return; const q=pt(e); r.x=Math.min(drag.x,q.x); r.y=Math.min(drag.y,q.y); r.w=Math.abs(q.x-drag.x)||1; r.h=Math.abs(q.y-drag.y)||1; draw(); });
+  window.addEventListener('mouseup',()=>{ drag=null; });
+  draw();
+})();
+
+// ═══ ③-c 이미지 올리기 ═══
+(function(){
+  const $=id=>document.getElementById(id);
+  const W=480,H=300, cv=$('ioc'), cx=cv.getContext('2d'), stage=$('ioStage');
+  const base=document.createElement('canvas'); base.width=W; base.height=H; const bx=base.getContext('2d');
+  (function(){ const g=bx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#f7e3b5'); g.addColorStop(1,'#e7a97b'); bx.fillStyle=g; bx.fillRect(0,0,W,H);
+    bx.fillStyle='#fff'; bx.fillRect(40,40,200,120); bx.fillStyle='#197F78'; bx.fillRect(40,40,200,16);
+    bx.fillStyle='#bbb'; for(let i=0;i<6;i++) bx.fillRect(52,70+i*13,150-(i%3)*25,4);
+    bx.fillStyle='#5b3a1a'; bx.font='13px Segoe UI'; bx.fillText('캡처된 화면 (예시)',14,24); })();
+  let o=null; // {img,w,h,x,y,rot,s,a}
+  let ioMode='move';
+  const ringR=()=>Math.hypot(o.w/2,o.h/2)*o.s/100+18;
+  function setMode(m){ ioMode=m; document.querySelectorAll('#ioMode button').forEach(x=>x.classList.toggle('active',x.dataset.v===m)); stage.style.cursor=m==='rot'?'alias':'move'; draw(); }
+  $('ioMode').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setMode(b.dataset.v); });
+  stage.addEventListener('dblclick',()=>{ if(o) setMode(ioMode==='move'?'rot':'move'); });
+  const rad=d=>d*Math.PI/180;
+  function demoImg(){ const c=document.createElement('canvas'); c.width=160; c.height=120; const t=c.getContext('2d');
+    t.fillStyle='#29adff'; t.fillRect(0,0,160,120); t.fillStyle='#ffec27'; t.beginPath(); t.arc(80,60,40,0,7); t.fill();
+    t.fillStyle='#111'; t.fillRect(66,50,8,12); t.fillRect(88,50,8,12); t.strokeStyle='#111'; t.lineWidth=4; t.beginPath(); t.arc(80,66,20,.15*Math.PI,.85*Math.PI); t.stroke();
+    t.fillStyle='#fff'; t.font='bold 12px Segoe UI'; t.fillText('위쪽',68,14); return c; }
+  function setImage(img){ const k=Math.min(1,120/Math.max(img.width,img.height)); o={img,w:img.width*k,h:img.height*k,x:W/2,y:H/2,rot:0,s:100,a:100};
+    $('ioMsg').textContent='그림을 올렸어요. 끌어서 옮기거나 오른쪽 숫자로 맞추세요.'; draw(); stage.focus(); }
+  function xf(lx,ly){ const sc=o.s/100, r=rad(o.rot); return [o.x+(lx*sc)*Math.cos(r)-(ly*sc)*Math.sin(r), o.y+(lx*sc)*Math.sin(r)+(ly*sc)*Math.cos(r)]; }
+  function inv(px,py){ const sc=o.s/100, r=rad(o.rot), dx=px-o.x, dy=py-o.y; return [(dx*Math.cos(r)+dy*Math.sin(r))/sc, (-dx*Math.sin(r)+dy*Math.cos(r))/sc]; }
+  const handles=()=>{ const hw=o.w/2, hh=o.h/2; return {c:[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(q=>xf(q[0],q[1])), r:xf(0,-hh-26/(o.s/100))}; };
+  function draw(){
+    cx.clearRect(0,0,W,H); cx.drawImage(base,0,0);
+    if(o){ cx.save(); cx.globalAlpha=o.a/100; cx.translate(o.x,o.y); cx.rotate(rad(o.rot)); cx.scale(o.s/100,o.s/100); cx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h); cx.restore();
+      const h=handles(); cx.strokeStyle='#197F78'; cx.lineWidth=1.5; cx.setLineDash([5,3]); cx.beginPath(); h.c.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])); cx.closePath(); cx.stroke(); cx.setLineDash([]);
+      if(ioMode==='move'){
+        h.c.forEach(q=>{ cx.fillStyle='#fff'; cx.fillRect(q[0]-6,q[1]-6,12,12); cx.strokeRect(q[0]-6,q[1]-6,12,12); });
+        cx.fillStyle='#197F78'; cx.font='18px Segoe UI'; cx.fillText('✥',o.x-9,o.y+6);
+      } else {
+        const R=ringR(), a=rad(o.rot-90), hx=o.x+R*Math.cos(a), hy=o.y+R*Math.sin(a);
+        cx.lineWidth=2; cx.beginPath(); cx.arc(o.x,o.y,R,0,7); cx.stroke();
+        cx.beginPath(); cx.moveTo(o.x,o.y); cx.lineTo(hx,hy); cx.stroke();
+        cx.beginPath(); cx.arc(hx,hy,13,0,7); cx.fillStyle='#197F78'; cx.fill();
+        cx.fillStyle='#fff'; cx.font='15px Segoe UI'; cx.fillText('⟳',hx-7,hy+5);
+        cx.fillStyle='#000b'; cx.fillRect(o.x-24,o.y-11,48,22); cx.fillStyle='#fff'; cx.font='12px Consolas'; cx.fillText((Math.round(o.rot*10)/10)+'°',o.x-18,o.y+4);
+      } }
+    $('iox').value=o?Math.round(o.x):0; $('ioy').value=o?Math.round(o.y):0; $('ior').value=o?Math.round(o.rot*10)/10:0; $('ios').value=o?Math.round(o.s):100; $('ioa').value=o?o.a:100;
+    $('ioInfo').textContent=o?('위치 ('+Math.round(o.x)+', '+Math.round(o.y)+') · 회전 '+(Math.round(o.rot*10)/10)+'° · 크기 '+Math.round(o.s)+'% · 투명도 '+o.a+'%'):'아직 올린 그림이 없어요.';
+  }
+  function load(file){ if(!file||file.type.indexOf('image/')!==0){ $('ioMsg').textContent='이미지 파일만 올릴 수 있어요.'; return; }
+    const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ setImage(im); }; im.src=u; }
+  $('ioPick').addEventListener('click',()=>$('ioFile').click());
+  $('ioFile').addEventListener('change',e=>load(e.target.files[0]));
+  $('ioDemo').addEventListener('click',()=>setImage(demoImg()));
+  ['dragenter','dragover'].forEach(n=>stage.addEventListener(n,e=>{ e.preventDefault(); stage.classList.add('over'); }));
+  ['dragleave','drop'].forEach(n=>stage.addEventListener(n,e=>{ e.preventDefault(); stage.classList.remove('over'); }));
+  stage.addEventListener('drop',e=>{ const f=e.dataTransfer.files&&e.dataTransfer.files[0]; load(f); });
+  window.addEventListener('paste',e=>{ if(!document.querySelector('[data-panel="t7"]').classList.contains('mk-panel--active')) return;
+    const it=[...(e.clipboardData.items||[])].find(i=>i.type.indexOf('image/')===0); if(it) load(it.getAsFile()); });
+  const big=()=>$('iobig').checked?10:1;
+  document.querySelectorAll('[data-panel="t7"] .step button').forEach(b=>b.addEventListener('click',()=>{ if(!o) return; const k=b.dataset.k, d=(+b.dataset.d)*big();
+    if(k==='x') o.x+=d; if(k==='y') o.y+=d; if(k==='r') o.rot+=d; if(k==='s') o.s=Math.max(1,Math.min(800,o.s+d)); if(k==='a') o.a=Math.max(0,Math.min(100,o.a+d)); draw(); }));
+  document.querySelectorAll('[data-rq]').forEach(b=>b.addEventListener('click',()=>{ if(!o) return; o.rot = (+b.dataset.rq===0)?0:o.rot+(+b.dataset.rq); draw(); }));
+  document.querySelectorAll('[data-sq]').forEach(b=>b.addEventListener('click',()=>{ if(!o) return; o.s=+b.dataset.sq; draw(); }));
+  [['iox','x'],['ioy','y'],['ior','rot'],['ios','s'],['ioa','a']].forEach(([id,k])=>$(id).addEventListener('change',e=>{ if(!o) return; const v=parseFloat(e.target.value); if(!isNaN(v)){ o[k]=v; if(k==='s') o.s=Math.max(1,Math.min(800,v)); if(k==='a') o.a=Math.max(0,Math.min(100,v)); } draw(); }));
+  $('ioApply').addEventListener('click',()=>{ if(!o) return; bx.save(); bx.globalAlpha=o.a/100; bx.translate(o.x,o.y); bx.rotate(rad(o.rot)); bx.scale(o.s/100,o.s/100); bx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h); bx.restore(); o=null; $('ioMsg').textContent='그림에 합쳐졌어요 (이제 저장하면 PNG에 포함됩니다).'; draw(); });
+  $('ioDel').addEventListener('click',()=>{ o=null; $('ioMsg').textContent='지웠어요.'; draw(); });
+  // 마우스: 이동 / 모서리 크기 / 회전
+  let drag=null;
+  const pt=e=>{ const b=stage.getBoundingClientRect(); return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]; };
+  stage.addEventListener('mousedown',e=>{ stage.focus(); if(!o) return; const [px,py]=pt(e), h=handles();
+    if(ioMode==='rot'){ drag={m:'rot'}; return; }
+    if(h.c.some(q=>Math.hypot(px-q[0],py-q[1])<12)){ drag={m:'scale'}; return; }
+    const [lx,ly]=inv(px,py); if(Math.abs(lx)<=o.w/2&&Math.abs(ly)<=o.h/2) drag={m:'move',dx:o.x-px,dy:o.y-py}; });
+  window.addEventListener('mousemove',e=>{ if(!drag||!o) return; const [px,py]=pt(e);
+    if(drag.m==='move'){ o.x=px+drag.dx; o.y=py+drag.dy; }
+    else if(drag.m==='rot'){ let a=Math.atan2(py-o.y,px-o.x)*180/Math.PI+90; if(e.shiftKey) a=Math.round(a/15)*15; o.rot=a; }
+    else { o.s=Math.max(1,Math.min(800,Math.hypot(px-o.x,py-o.y)/Math.hypot(o.w/2,o.h/2)*100)); }
+    draw(); });
+  window.addEventListener('mouseup',()=>{ drag=null; });
+  stage.addEventListener('keydown',e=>{ if(!o) return; const m=e.shiftKey?10:1, k=e.key; let hit=true;
+    if(k==='ArrowLeft') o.x-=m; else if(k==='ArrowRight') o.x+=m; else if(k==='ArrowUp') o.y-=m; else if(k==='ArrowDown') o.y+=m;
+    else if(k==='[') o.rot-=m; else if(k===']') o.rot+=m; else if(k==='-') o.s=Math.max(1,o.s-m); else if(k==='='||k==='+') o.s=Math.min(800,o.s+m);
+    else if(k==='r'||k==='R'){ setMode(ioMode==='move'?'rot':'move'); e.preventDefault(); return; }
+    else if(k==='Delete'){ o=null; } else if(k==='Enter'){ $('ioApply').click(); return; } else hit=false;
+    if(hit){ e.preventDefault(); draw(); } });
+  draw();
+})();
+</script>
+</body>
+</html>
