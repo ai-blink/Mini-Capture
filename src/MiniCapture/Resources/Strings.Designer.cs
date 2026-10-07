@@ -250,6 +250,12 @@ public static class Strings
     public static string Tray_Open => Get(nameof(Tray_Open));
     public static string Overlay_RegionHint => Get(nameof(Overlay_RegionHint));
     public static string Overlay_RegionHintFrozen => Get(nameof(Overlay_RegionHintFrozen));
+    public static string Settings_Capture_RegionAdjust => Get(nameof(Settings_Capture_RegionAdjust));
+    public static string Overlay_Confirm => Get(nameof(Overlay_Confirm));
+    public static string Overlay_Cancel => Get(nameof(Overlay_Cancel));
+    public static string Overlay_AdjustMove => Get(nameof(Overlay_AdjustMove));
+    public static string Overlay_AdjustSize => Get(nameof(Overlay_AdjustSize));
+    public static string Overlay_AdjustHint => Get(nameof(Overlay_AdjustHint));
     public static string Overlay_WindowHint => Get(nameof(Overlay_WindowHint));
     public static string Overlay_WindowHintFrozen => Get(nameof(Overlay_WindowHintFrozen));
     public static string Overlay_SelectedWindow => Get(nameof(Overlay_SelectedWindow));

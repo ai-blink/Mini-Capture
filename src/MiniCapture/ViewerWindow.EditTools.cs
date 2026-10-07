@@ -602,6 +602,12 @@ public partial class ViewerWindow
 
     private void OnImageMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
     {
+        if (TryUpdateCropDrag(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (_isPanning)
         {
             var current = e.GetPosition(ImageScrollViewer);
@@ -728,6 +734,12 @@ public partial class ViewerWindow
         // 누른 객체 기억은 이번 누름 한 번에만 유효하다(팬·이동 등 다른 경로로 끝나도 비운다).
         var pressedAnnotation = _pressedAnnotation;
         _pressedAnnotation = null;
+        if (TryEndCropDrag())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (_isMaskPainting)
         {
             EndMaskPaint();

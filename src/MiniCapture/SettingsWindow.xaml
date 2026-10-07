@@ -475,6 +475,13 @@
                                               Foreground="{StaticResource SettingsTextBrush}">
                                         <TextBlock Text="{x:Static res:Strings.Settings_Capture_LauncherVisible}" />
                                     </CheckBox>
+                                    <CheckBox x:Name="RegionAdjustCheck"
+                                              Margin="0,6,0,0"
+                                              AutomationProperties.AutomationId="RegionAdjustCheck"
+                                              Foreground="{StaticResource SettingsTextBrush}">
+                                        <TextBlock Text="{x:Static res:Strings.Settings_Capture_RegionAdjust}"
+                                                   TextWrapping="Wrap" />
+                                    </CheckBox>
                                 </StackPanel>
 
                                 <CheckBox x:Name="CaptureUiExcludedCheck"

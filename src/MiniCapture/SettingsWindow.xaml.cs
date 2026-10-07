@@ -267,6 +267,7 @@ public partial class SettingsWindow : Window
         ShortcutTimerDelayBox.Text = _captureSettings.ShortcutTimerDelaySeconds.ToString();
         QuickButtonVisibleCheck.IsChecked = _captureSettings.QuickButtonVisible;
         LauncherVisibleCheck.IsChecked = _captureSettings.LauncherWindowVisible;
+        RegionAdjustCheck.IsChecked = _captureSettings.RegionAdjustAfterSelect;
         CaptureUiExcludedCheck.IsChecked = _captureSettings.CaptureUiExcludedFromCapture;
     }
 
@@ -612,6 +613,7 @@ public partial class SettingsWindow : Window
         settings.ShortcutTimerDelaySeconds = shortcutTimerSeconds;
         settings.QuickButtonVisible = QuickButtonVisibleCheck.IsChecked == true;
         settings.LauncherWindowVisible = LauncherVisibleCheck.IsChecked == true;
+        settings.RegionAdjustAfterSelect = RegionAdjustCheck.IsChecked == true;
         settings.CaptureUiExcludedFromCapture = CaptureUiExcludedCheck.IsChecked == true;
         return true;
     }

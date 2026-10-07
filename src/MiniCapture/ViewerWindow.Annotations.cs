@@ -225,6 +225,7 @@ public partial class ViewerWindow
         Canvas.SetTop(_cropPreviewFrame, rect.Top);
         AnnotationOverlay.Children.Add(_cropPreviewMask);
         AnnotationOverlay.Children.Add(_cropPreviewFrame);
+        AddCropHandles(rect);
     }
 
     private void RenderPixelSelectionFrame()

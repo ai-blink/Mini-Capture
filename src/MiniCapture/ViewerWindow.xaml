@@ -2219,7 +2219,8 @@
                                         Background="Transparent"
                                         MouseLeftButtonDown="OnImageMouseLeftButtonDown"
                                         MouseLeftButtonUp="OnImageMouseLeftButtonUp"
-                                        MouseMove="OnImageMouseMove" />
+                                        MouseMove="OnImageMouseMove"
+                                        LostMouseCapture="OnOverlayLostMouseCapture" />
                                 <Canvas x:Name="GuideCanvas"
                                         IsHitTestVisible="False" />
                                 <Canvas x:Name="PieceCanvas"

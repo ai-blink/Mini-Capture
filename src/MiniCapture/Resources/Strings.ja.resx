@@ -218,6 +218,12 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Tray_Open" xml:space="preserve"><value>開く</value></data>
   <data name="Overlay_RegionHint" xml:space="preserve"><value>ドラッグでキャプチャ範囲を選択 / Escでキャンセル</value></data>
   <data name="Overlay_RegionHintFrozen" xml:space="preserve"><value>静止画面でドラッグしてキャプチャ範囲を選択 / Escでキャンセル</value></data>
+  <data name="Settings_Capture_RegionAdjust" xml:space="preserve"><value>領域選択後に位置・サイズの調整を行う (オフ = 離した時点でキャプチャ、Shiftを押しながら離すと1回だけ調整)</value></data>
+  <data name="Overlay_Confirm" xml:space="preserve"><value>確定</value></data>
+  <data name="Overlay_Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Overlay_AdjustMove" xml:space="preserve"><value>移動</value></data>
+  <data name="Overlay_AdjustSize" xml:space="preserve"><value>サイズ</value></data>
+  <data name="Overlay_AdjustHint" xml:space="preserve"><value>矢印キーまたは下のボタンで移動・サイズ調整 (Shift/Alt不要)・数値入力後Enter・Enterで確定・Escで取消・ドラッグで選び直し</value></data>
   <data name="Overlay_WindowHint" xml:space="preserve"><value>キャプチャするウィンドウにマウスを合わせてクリック / Escでキャンセル</value></data>
   <data name="Overlay_WindowHintFrozen" xml:space="preserve"><value>静止画面でキャプチャするウィンドウをクリック / Escでキャンセル</value></data>
   <data name="Overlay_SelectedWindow" xml:space="preserve"><value>選択したウィンドウ</value></data>

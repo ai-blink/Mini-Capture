@@ -218,6 +218,12 @@
   <data name="Tray_Open" xml:space="preserve"><value>打开</value></data>
   <data name="Overlay_RegionHint" xml:space="preserve"><value>拖动选择截图区域 / Esc 取消</value></data>
   <data name="Overlay_RegionHintFrozen" xml:space="preserve"><value>在冻结的屏幕上拖动选择截图区域 / Esc 取消</value></data>
+  <data name="Settings_Capture_RegionAdjust" xml:space="preserve"><value>选择区域后调整位置和大小 (关闭 = 松开即截图，松开时按住 Shift 仅调整一次)</value></data>
+  <data name="Overlay_Confirm" xml:space="preserve"><value>确定</value></data>
+  <data name="Overlay_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Overlay_AdjustMove" xml:space="preserve"><value>移动</value></data>
+  <data name="Overlay_AdjustSize" xml:space="preserve"><value>大小</value></data>
+  <data name="Overlay_AdjustHint" xml:space="preserve"><value>用方向键或下方按钮移动/调整大小（无需 Shift/Alt）· 输入数字后 Enter · Enter 确定 · Esc 取消 · 拖动重新选择</value></data>
   <data name="Overlay_WindowHint" xml:space="preserve"><value>将鼠标移到要截图的窗口上并单击 / Esc 取消</value></data>
   <data name="Overlay_WindowHintFrozen" xml:space="preserve"><value>在冻结的屏幕上单击要截图的窗口 / Esc 取消</value></data>
   <data name="Overlay_SelectedWindow" xml:space="preserve"><value>所选窗口</value></data>

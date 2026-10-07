@@ -75,6 +75,7 @@ var tests = new (string Name, Action Run)[]
     ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
     ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
+    ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
     ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
     ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
 };
@@ -1790,6 +1791,21 @@ static void ImageOverlay_PlacesRotatesAndBlendsPiece()
     var blended = ReadFlipPixel(half, 3, 3);
     var channel = (int)(blended & 0xFF);
     AssertTrue(channel is > 110 and < 145, $"50% black over white should be mid grey, got {blended:X8}");
+}
+
+static void RegionAdjustMath_MovesResizesAndClampsInsideBounds()
+{
+    var bounds = new System.Drawing.Rectangle(0, 0, 100, 80);
+    var rect = new System.Drawing.Rectangle(10, 10, 20, 20);
+    AssertTrue(RegionAdjustMath.Move(rect, 1, 0, bounds) == new System.Drawing.Rectangle(11, 10, 20, 20), "move right by 1");
+    AssertTrue(RegionAdjustMath.Move(rect, -50, -50, bounds) == new System.Drawing.Rectangle(0, 0, 20, 20), "move clamps to the top-left");
+    AssertTrue(RegionAdjustMath.Move(rect, 500, 500, bounds) == new System.Drawing.Rectangle(80, 60, 20, 20), "move keeps the size inside the bottom-right");
+    AssertTrue(RegionAdjustMath.Resize(rect, 10, -5, bounds) == new System.Drawing.Rectangle(10, 10, 30, 15), "resize moves only right/bottom edges");
+    AssertTrue(RegionAdjustMath.Resize(rect, -500, -500, bounds) == new System.Drawing.Rectangle(10, 10, 1, 1), "resize never drops below 1x1");
+    AssertTrue(RegionAdjustMath.Resize(rect, 500, 500, bounds) == new System.Drawing.Rectangle(10, 10, 90, 70), "resize stops at the bounds");
+    var typed = RegionAdjustMath.Clamp(95, 75, 40, 40, bounds);
+    AssertTrue(typed == new System.Drawing.Rectangle(60, 40, 40, 40), $"typed values are pulled inside the bounds, got {typed}");
+    AssertTrue(RegionAdjustMath.Clamp(5, 5, 0, -3, bounds).Width == 1, "typed zero size becomes 1");
 }
 
 static void AssertTrue(bool condition, string message)

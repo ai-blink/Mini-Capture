@@ -33,5 +33,55 @@
                    Foreground="White"
                    Background="#cc18212f"
                    Text="{x:Static res:Strings.Overlay_RegionHint}" />
+
+        <!-- Adjust stage (S3b): numeric fields + confirm/cancel; shown only after a drag when adjusting is enabled. -->
+        <Border x:Name="AdjustPanel"
+                Visibility="Collapsed"
+                Padding="8"
+                Background="#e618212f"
+                BorderBrush="#12a594"
+                BorderThickness="1"
+                CornerRadius="4">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="X" Foreground="White" VerticalAlignment="Center" Margin="0,0,3,0" />
+                    <TextBox x:Name="AdjustXBox" Width="52" Margin="0,0,8,0" Tag="X" AutomationProperties.AutomationId="RegionAdjustX" />
+                    <TextBlock Text="Y" Foreground="White" VerticalAlignment="Center" Margin="0,0,3,0" />
+                    <TextBox x:Name="AdjustYBox" Width="52" Margin="0,0,8,0" Tag="Y" AutomationProperties.AutomationId="RegionAdjustY" />
+                    <TextBlock Text="W" Foreground="White" VerticalAlignment="Center" Margin="0,0,3,0" />
+                    <TextBox x:Name="AdjustWBox" Width="52" Margin="0,0,8,0" Tag="W" AutomationProperties.AutomationId="RegionAdjustW" />
+                    <TextBlock Text="H" Foreground="White" VerticalAlignment="Center" Margin="0,0,3,0" />
+                    <TextBox x:Name="AdjustHBox" Width="52" Margin="0,0,10,0" Tag="H" AutomationProperties.AutomationId="RegionAdjustH" />
+                    <Button Content="{x:Static res:Strings.Overlay_Confirm}" Padding="10,2" Margin="0,0,4,0" Click="OnAdjustConfirmClick" AutomationProperties.AutomationId="RegionAdjustConfirm" />
+                    <Button Content="{x:Static res:Strings.Overlay_Cancel}" Padding="10,2" Click="OnAdjustCancelClick" AutomationProperties.AutomationId="RegionAdjustCancel" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="{x:Static res:Strings.Overlay_AdjustMove}" Foreground="White" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <Button Content="&#x25C0;" Tag="move:-1,0" Click="OnAdjustNudgeClick" Focusable="False" Width="28" Margin="0,0,2,0" AutomationProperties.AutomationId="RegionMoveLeft" />
+                    <Button Content="&#x25B6;" Tag="move:1,0" Click="OnAdjustNudgeClick" Focusable="False" Width="28" Margin="0,0,2,0" AutomationProperties.AutomationId="RegionMoveRight" />
+                    <Button Content="&#x25B2;" Tag="move:0,-1" Click="OnAdjustNudgeClick" Focusable="False" Width="28" Margin="0,0,2,0" AutomationProperties.AutomationId="RegionMoveUp" />
+                    <Button Content="&#x25BC;" Tag="move:0,1" Click="OnAdjustNudgeClick" Focusable="False" Width="28" Margin="0,0,12,0" AutomationProperties.AutomationId="RegionMoveDown" />
+                    <TextBlock Text="{x:Static res:Strings.Overlay_AdjustSize}" Foreground="White" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <Button Content="W&#x2212;" Tag="size:-1,0" Click="OnAdjustNudgeClick" Focusable="False" Width="32" Margin="0,0,2,0" AutomationProperties.AutomationId="RegionWidthMinus" />
+                    <Button Content="W+" Tag="size:1,0" Click="OnAdjustNudgeClick" Focusable="False" Width="32" Margin="0,0,2,0" AutomationProperties.AutomationId="RegionWidthPlus" />
+                    <Button Content="H&#x2212;" Tag="size:0,-1" Click="OnAdjustNudgeClick" Focusable="False" Width="32" Margin="0,0,2,0" AutomationProperties.AutomationId="RegionHeightMinus" />
+                    <Button Content="H+" Tag="size:0,1" Click="OnAdjustNudgeClick" Focusable="False" Width="32" Margin="0,0,12,0" AutomationProperties.AutomationId="RegionHeightPlus" />
+                    <Button x:Name="AdjustStepButton" Content="1px" Click="OnAdjustStepClick" Focusable="False" Width="44" AutomationProperties.AutomationId="RegionStep" />
+                </StackPanel>
+                <TextBlock Text="{x:Static res:Strings.Overlay_AdjustHint}" Foreground="#ccffffff" FontSize="11" Margin="0,6,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- 16x magnifier with pixel grid around the point being adjusted. -->
+        <Border x:Name="Lens"
+                Visibility="Collapsed"
+                Width="160"
+                Height="160"
+                BorderBrush="White"
+                BorderThickness="2"
+                IsHitTestVisible="False"
+                RenderOptions.BitmapScalingMode="NearestNeighbor">
+            <Canvas x:Name="LensGrid" ClipToBounds="True" />
+        </Border>
     </Canvas>
 </Window>

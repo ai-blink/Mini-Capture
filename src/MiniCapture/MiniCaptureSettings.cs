@@ -16,6 +16,9 @@ public sealed class MiniCaptureSettings
     /// <summary>Show the launcher window (capture modes + viewer). Independent of the floating quick button; both off = tray only.</summary>
     public bool LauncherWindowVisible { get; set; }
 
+    /// <summary>After dragging a capture region keep it editable (keys, X/Y/W/H, lens) instead of capturing on release. Shift on release does the same once.</summary>
+    public bool RegionAdjustAfterSelect { get; set; }
+
     public bool CaptureUiExcludedFromCapture { get; set; } = true;
 
     public AppLanguage Language { get; set; } = AppLanguage.Korean;
@@ -87,6 +90,7 @@ public sealed class MiniCaptureSettings
             ShortcutTimerDelaySeconds = ShortcutTimerDelaySeconds,
             QuickButtonVisible = QuickButtonVisible,
             LauncherWindowVisible = LauncherWindowVisible,
+            RegionAdjustAfterSelect = RegionAdjustAfterSelect,
             CaptureUiExcludedFromCapture = CaptureUiExcludedFromCapture,
             Language = Language,
             Theme = Theme,

@@ -218,6 +218,12 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Tray_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Overlay_RegionHint" xml:space="preserve"><value>Drag to select a capture area / Esc to cancel</value></data>
   <data name="Overlay_RegionHintFrozen" xml:space="preserve"><value>Drag on the frozen screen to select a capture area / Esc to cancel</value></data>
+  <data name="Settings_Capture_RegionAdjust" xml:space="preserve"><value>Adjust position/size after selecting a region (off = capture on release; hold Shift when releasing to adjust once)</value></data>
+  <data name="Overlay_Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Overlay_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Overlay_AdjustMove" xml:space="preserve"><value>Move</value></data>
+  <data name="Overlay_AdjustSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Overlay_AdjustHint" xml:space="preserve"><value>Move/resize with arrow keys or the buttons below (no Shift/Alt needed) - type numbers then Enter - Enter confirms - Esc cancels - drag to reselect</value></data>
   <data name="Overlay_WindowHint" xml:space="preserve"><value>Hover over a window and click to capture / Esc to cancel</value></data>
   <data name="Overlay_WindowHintFrozen" xml:space="preserve"><value>Click the window to capture on the frozen screen / Esc to cancel</value></data>
   <data name="Overlay_SelectedWindow" xml:space="preserve"><value>Selected window</value></data>

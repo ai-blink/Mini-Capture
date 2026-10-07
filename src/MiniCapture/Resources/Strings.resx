@@ -264,6 +264,12 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Tray_Open" xml:space="preserve"><value>열기</value></data>
   <data name="Overlay_RegionHint" xml:space="preserve"><value>드래그해서 캡처 영역 선택 / Esc 취소</value></data>
   <data name="Overlay_RegionHintFrozen" xml:space="preserve"><value>정지 화면에서 드래그해서 캡처 영역 선택 / Esc 취소</value></data>
+  <data name="Settings_Capture_RegionAdjust" xml:space="preserve"><value>영역 선택 후 위치·크기 조정 단계 사용 (끄면 놓는 즉시 캡처, Shift를 누른 채 놓으면 한 번만 조정)</value></data>
+  <data name="Overlay_Confirm" xml:space="preserve"><value>확정</value></data>
+  <data name="Overlay_Cancel" xml:space="preserve"><value>취소</value></data>
+  <data name="Overlay_AdjustMove" xml:space="preserve"><value>이동</value></data>
+  <data name="Overlay_AdjustSize" xml:space="preserve"><value>크기</value></data>
+  <data name="Overlay_AdjustHint" xml:space="preserve"><value>방향키 또는 아래 버튼으로 이동·크기 조정 (Shift/Alt 없이 가능) · 숫자 입력 후 Enter · Enter 확정 · Esc 취소 · 드래그하면 새로 선택</value></data>
   <data name="Overlay_WindowHint" xml:space="preserve"><value>캡처할 창 위에 마우스를 올리고 클릭 / Esc 취소</value></data>
   <data name="Overlay_WindowHintFrozen" xml:space="preserve"><value>정지 화면에서 캡처할 창을 클릭 / Esc 취소</value></data>
   <data name="Overlay_SelectedWindow" xml:space="preserve"><value>선택된 창</value></data>
