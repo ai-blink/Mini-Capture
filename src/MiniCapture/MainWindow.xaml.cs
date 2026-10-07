@@ -206,10 +206,16 @@ public partial class MainWindow : Window
             return;
         }
 
+        var fanWasOpen = ModePopup.IsOpen;
         ModePopup.IsOpen = false;
         TimerPopup.IsOpen = false;
         StatusPopup.IsOpen = false;
         ResultPopup.IsOpen = false;
+        if (fanWasOpen)
+        {
+            CaptureButton.Focus();
+        }
+
         e.Handled = true;
     }
 
@@ -345,7 +351,69 @@ public partial class MainWindow : Window
     private void ToggleModePopup()
     {
         UpdatePopupPlacement();
+        UpdateFanOrientation();
         ModePopup.IsOpen = !ModePopup.IsOpen;
+        if (ModePopup.IsOpen)
+        {
+            Dispatcher.BeginInvoke(new Action(() => ModeDragButton.Focus()), System.Windows.Threading.DispatcherPriority.Input);
+        }
+    }
+
+    // Fan canvas height 176 and popup offset 70 are defined in MainWindow.xaml; the fan occupies [btnTop-106, btnTop+70].
+    private const double FanCanvasHeight = 176;
+    private const double FanButtonSize = 44;
+    private const double FanTopClearance = 106;
+    private const double FanPopupOffset = 70;
+
+    private Dictionary<System.Windows.Controls.Button, double>? _fanDefaultTops;
+
+    /// <summary>
+    /// When the fan would be cut off at the top of the work area, place it below the button and mirror
+    /// the five slots vertically about the button centre instead of letting WPF flip the popup (which shifts it ~34px).
+    /// </summary>
+    private void UpdateFanOrientation()
+    {
+        var buttonTop = Top + ((Height - CaptureButton.Height) / 2);
+        var flip = buttonTop - FanTopClearance < SystemParameters.WorkArea.Top;
+
+        _fanDefaultTops ??= FanButtons.ToDictionary(b => b, b => Canvas.GetTop(b));
+        foreach (var (button, top) in _fanDefaultTops)
+        {
+            Canvas.SetTop(button, flip ? FanCanvasHeight - FanButtonSize - top : top);
+        }
+
+        ModePopup.Placement = flip ? PlacementMode.Bottom : PlacementMode.Top;
+        ModePopup.VerticalOffset = flip ? -FanPopupOffset : FanPopupOffset;
+    }
+
+    // Arc order (left to right) is the keyboard order, not XAML order.
+    private System.Windows.Controls.Button[] FanButtons =>
+        new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeViewerButton };
+
+    private void OnFanPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        int step;
+        switch (e.Key)
+        {
+            case Key.Right:
+            case Key.Down:
+                step = 1;
+                break;
+            case Key.Left:
+            case Key.Up:
+                step = -1;
+                break;
+            case Key.Tab:
+                step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1;
+                break;
+            default:
+                return;
+        }
+
+        var buttons = FanButtons;
+        var index = Array.FindIndex(buttons, b => b.IsKeyboardFocused);
+        buttons[(index + step + buttons.Length) % buttons.Length].Focus();
+        e.Handled = true;
     }
 
     private WpfPoint GetCursorScreenPosition()

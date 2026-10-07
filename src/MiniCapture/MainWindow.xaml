@@ -68,6 +68,35 @@
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
+            <!-- Own template so keyboard focus is clearly visible (thick accent ring); hover/pressed keep the light-blue feel. -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="22">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#dbeafe" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#3b82f6" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#bfdbfe" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#197F78" />
+                                <Setter TargetName="Root" Property="BorderThickness" Value="3" />
+                                <Setter TargetName="Root" Property="Background" Value="#e6fffb" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- Viewer slot: same size/shape as the mode buttons but accent-filled so "view" reads apart from "capture".
@@ -96,6 +125,7 @@
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Root" Property="BorderThickness" Value="3" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#fbbf24" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -166,8 +196,10 @@
                VerticalOffset="70">
             <!-- Fan arc: centre (77,135), radius ~58, 45° steps; the 5th (viewer) slot continues the arc at +15° and hangs 17px below the old canvas bottom.
                  Hence Height 155->176 and ModePopup VerticalOffset 49->70 (Placement=Top pins the bottom edge), which leaves every older Top unchanged. -->
-            <Canvas Width="160"
-                    Height="176">
+            <Canvas x:Name="FanCanvas"
+                    Width="160"
+                    Height="176"
+                    PreviewKeyDown="OnFanPreviewKeyDown">
                 <Button x:Name="ModeDragButton"
                         Canvas.Left="27"
                         Canvas.Top="63"
