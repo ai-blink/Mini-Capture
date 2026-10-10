@@ -10,6 +10,8 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
     private const uint MouseEventWheel = 0x0800;
     private const int WheelDelta = 120;
     private const int VkEscape = 0x1B;
+    private const int SmCxVScroll = 2;
+    private const uint GaRoot = 2;
 
     private readonly Rectangle _area;
     private readonly IntPtr _window;
@@ -25,6 +27,23 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
 
     public int SettleDelayMilliseconds => 220;
 
+    /// <summary>The window's own scrollbar width at its DPI (+ margin): that strip changes on every step and must not be compared.</summary>
+    public int IgnoreRightPixels
+    {
+        get
+        {
+            try
+            {
+                var dpi = GetDpiForWindow(_window);
+                return dpi == 0 ? ScrollMatch.IgnoreRightPixels : GetSystemMetricsForDpi(SmCxVScroll, dpi) + 10;
+            }
+            catch (EntryPointNotFoundException)
+            {
+                return ScrollMatch.IgnoreRightPixels;
+            }
+        }
+    }
+
     /// <summary>True while Esc is held; polled so the abort works wherever the keyboard focus is.</summary>
     public static bool IsEscapeDown() => (GetAsyncKeyState(VkEscape) & 0x8000) != 0;
 
@@ -37,14 +56,25 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
         await Task.Delay(60);
     }
 
-    public async Task ScrollDownAsync(int notches)
+    /// <summary>
+    /// Scrolls only while the pointer is over the target window. When the user moves it away (e.g. to the control card to
+    /// press a button) nothing is sent and the pointer is left alone, so their click never lands on the page.
+    /// </summary>
+    public async Task<bool> ScrollDownAsync(int notches)
     {
-        SetCursorPos(_area.Left + (_area.Width / 2), _area.Top + (_area.Height / 2));
+        if (!PointerOverTarget())
+        {
+            await Task.Delay(120);
+            return false;
+        }
+
         for (var i = 0; i < notches; i++)
         {
             mouse_event(MouseEventWheel, 0, 0, unchecked((uint)-WheelDelta), UIntPtr.Zero);
             await Task.Delay(12);
         }
+
+        return true;
     }
 
     public Bitmap CaptureFrame()
@@ -63,6 +93,17 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
         }
     }
 
+    private bool PointerOverTarget()
+    {
+        if (!GetCursorPos(out var point))
+        {
+            return true;
+        }
+
+        var under = WindowFromPoint(point);
+        return under != IntPtr.Zero && GetAncestor(under, GaRoot) == GetAncestor(_window, GaRoot);
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct NativePoint
     {
@@ -75,6 +116,18 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(NativePoint point);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetricsForDpi(int index, uint dpi);
 
     [DllImport("user32.dll")]
     private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);

@@ -97,7 +97,7 @@ internal static class ImageLayerOps
     public static ImageLayer Duplicate(ImageLayer layer, string name) =>
         layer with { Id = Guid.NewGuid(), Name = name, X = layer.X + 12, Y = layer.Y + 12, Locked = false };
 
-    /// <summary>Draws <paramref name="upper"/> (with its opacity) onto <paramref name="lower"/> (opacity 1) over their union; the result keeps the lower layer's name, opacity and lock.</summary>
+    /// <summary>Draws <paramref name="upper"/> (with its opacity) onto <paramref name="lower"/> over their union; both opacities are baked into the pixels (the result is opaque, keeping the lower layer's name and lock).</summary>
     public static ImageLayer MergeDown(ImageLayer lower, ImageLayer upper)
     {
         var left = Math.Min(lower.X, upper.X);
@@ -109,7 +109,9 @@ internal static class ImageLayerOps
         var visual = new DrawingVisual();
         using (var context = visual.RenderOpen())
         {
+            context.PushOpacity(Math.Clamp(lower.Opacity, 0, 1));
             context.DrawImage(lower.Image, new Rect(lower.X - left, lower.Y - top, lower.Image.PixelWidth, lower.Image.PixelHeight));
+            context.Pop();
             if (upper.Visible)
             {
                 context.PushOpacity(Math.Clamp(upper.Opacity, 0, 1));
@@ -121,7 +123,7 @@ internal static class ImageLayerOps
         var target = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
         target.Render(visual);
         target.Freeze();
-        return lower with { Image = target, X = left, Y = top };
+        return lower with { Image = target, X = left, Y = top, Opacity = 1 };
     }
 
     /// <summary>Draws the visible layers into an existing drawing context, shifted by (<paramref name="offsetX"/>, <paramref name="offsetY"/>).</summary>

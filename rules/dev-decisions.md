@@ -63,3 +63,7 @@
 ## D-030 (2026-10-10) S4 layers - v1 scope
 - Layers hold pictures only (from the image overlay); pen/arrow/text/mosaic stay in the fixed annotation layer and raster tools (fill, pixel pen, mask) paint the background. Annotation-layer "hidden" also drops the annotations from saved/copied images.
 - Layers are not kept through canvas-changing edits (crop, rotate, flip, resize, cut, paste): those flatten the layers into the background first, as the annotations already were. Per-layer transform and a layer-preserving file format stay out of scope (design 2026-10-07).
+
+## D-031 (2026-10-11) Review fixes
+- The debug-port browser is started non-elevated (`runas /trustlevel:0x20000`, plain start as fallback) because the DevTools port has no authentication. Scroll capture only sends wheel events while the pointer is over the target window, so users can reach the control card without their click landing on the page; a stalled pointer just pauses the capture.
+- Hidden annotations/layers are dropped (not merged) when a canvas-changing edit flattens the stack; the status line says so and undo restores them. Hidden layers cannot be merged down.

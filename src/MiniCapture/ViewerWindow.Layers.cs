@@ -173,6 +173,13 @@ public partial class ViewerWindow
             return;
         }
 
+        // A hidden layer would be dropped by the merge (hidden = not drawn): ask the user to show it first.
+        if (!layer.Visible || (index > 0 && !_layers[index - 1].Visible))
+        {
+            SetViewerStatus(Strings.Layers_Status_MergeHidden);
+            return;
+        }
+
         PushUndoSnapshot();
         if (index == 0)
         {
@@ -550,6 +557,18 @@ public partial class ViewerWindow
         UpdateSelectedLayer(change, status, null, allowLocked: true);
     }
 
+    private void RenameLayer(Guid id, string name)
+    {
+        if (_layers.FirstOrDefault(layer => layer.Id == id) is not { Locked: false } target)
+        {
+            RefreshLayers();
+            return;
+        }
+
+        PushUndoSnapshot();
+        SetLayers(_layers.Select(item => item.Id == target.Id ? item with { Name = name } : item).ToList(), Strings.Layers_Status_Renamed);
+    }
+
     private void BeginLayerRename(Guid id, TextBlock nameText)
     {
         _selectedLayerId = id;
@@ -576,12 +595,21 @@ public partial class ViewerWindow
         box.Focus();
         box.SelectAll();
 
+        // Commit once, on the layer that was opened (the selection may have moved to another row since).
+        var finished = false;
+
         void Commit()
         {
+            if (finished)
+            {
+                return;
+            }
+
+            finished = true;
             var text = box.Text.Trim();
             if (text.Length > 0 && text != layer.Name)
             {
-                UpdateSelectedLayer(item => item with { Name = text }, Strings.Layers_Status_Renamed);
+                RenameLayer(layer.Id, text);
             }
             else
             {
@@ -598,6 +626,7 @@ public partial class ViewerWindow
             }
             else if (e.Key == Key.Escape)
             {
+                finished = true;
                 RefreshLayers();
                 e.Handled = true;
             }

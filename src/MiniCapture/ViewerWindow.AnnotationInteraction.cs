@@ -432,7 +432,9 @@ public partial class ViewerWindow
             return;
         }
 
-        SetEditableImage(ComposeImageForExport(), status);
+        // Hidden annotations / layers are not part of the composed image and are cleared with it (undo brings them back).
+        var droppedHidden = (_annotationsHidden && _annotations.Count > 0) || _layers.Any(layer => !layer.Visible);
+        SetEditableImage(ComposeImageForExport(), droppedHidden ? $"{status} {Strings.Layers_Status_HiddenDropped}" : status);
         ClearAnnotations();
     }
 

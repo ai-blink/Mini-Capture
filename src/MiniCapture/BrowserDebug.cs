@@ -50,6 +50,8 @@ internal static class BrowserDebugProtocol
         return name.StartsWith("Edg", StringComparison.OrdinalIgnoreCase) ? "Edge" : "Chrome";
     }
 
+    public static string BringToFrontCommand(int id) => $"{{\"id\":{id},\"method\":\"Page.bringToFront\"}}";
+
     public static string LayoutMetricsCommand(int id) => $"{{\"id\":{id},\"method\":\"Page.getLayoutMetrics\"}}";
 
     public static string ScreenshotCommand(int id, double width, double height) =>
@@ -122,12 +124,21 @@ internal static class BrowserDebugClient
         using var socket = new ClientWebSocket();
         await socket.ConnectAsync(new Uri(tab.WebSocketUrl), cancellation);
 
-        var metrics = await CallAsync(socket, 1, BrowserDebugProtocol.LayoutMetricsCommand(1), cancellation);
+        // A background tab may not paint, which would leave the screenshot waiting; failure here is harmless.
+        try
+        {
+            await CallAsync(socket, 1, BrowserDebugProtocol.BringToFrontCommand(1), cancellation);
+        }
+        catch (InvalidOperationException)
+        {
+        }
+
+        var metrics = await CallAsync(socket, 2, BrowserDebugProtocol.LayoutMetricsCommand(2), cancellation);
         var size = BrowserDebugProtocol.ParseContentSize(metrics) ?? throw new InvalidOperationException("The page size is unknown.");
         var trimmed = size.Height > maxHeight;
         var height = Math.Min(size.Height, maxHeight);
 
-        var shot = await CallAsync(socket, 2, BrowserDebugProtocol.ScreenshotCommand(2, Math.Ceiling(size.Width), Math.Ceiling(height)), cancellation);
+        var shot = await CallAsync(socket, 3, BrowserDebugProtocol.ScreenshotCommand(3, Math.Ceiling(size.Width), Math.Ceiling(height)), cancellation);
         var png = BrowserDebugProtocol.ParseScreenshot(shot) ?? throw new InvalidOperationException("The browser returned no image.");
         return (png, trimmed);
     }
@@ -193,7 +204,18 @@ internal static class BrowserLauncher
         var port = edge ? BrowserDebugProtocol.EdgePort : BrowserDebugProtocol.ChromePort;
         var profile = Path.Combine(ProfileRoot, edge ? "edge" : "chrome");
         Directory.CreateDirectory(profile);
-        Process.Start(new ProcessStartInfo(exe, $"--remote-debugging-port={port} --user-data-dir=\"{profile}\" --no-first-run about:blank") { UseShellExecute = false });
+        var arguments = $"--remote-debugging-port={port} --user-data-dir=\"{profile}\" --no-first-run about:blank";
+        // The debug port has no authentication, so the browser must not run with the app's administrator rights:
+        // "runas /trustlevel:0x20000" starts it as a basic (non-elevated) user. Fall back to a plain start if that fails.
+        try
+        {
+            Process.Start(new ProcessStartInfo("runas.exe", $"/trustlevel:0x20000 \"\\\"{exe}\\\" {arguments.Replace("\"", "\\\"")}\"") { UseShellExecute = false, CreateNoWindow = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Process.Start(new ProcessStartInfo(exe, arguments) { UseShellExecute = false });
+        }
+
         return true;
     }
 

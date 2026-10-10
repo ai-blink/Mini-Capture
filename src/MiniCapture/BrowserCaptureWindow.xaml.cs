@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using MiniCapture.Resources;
@@ -45,7 +46,18 @@ public partial class BrowserCaptureWindow : Window
 
     private async void LaunchBrowser(bool edge)
     {
-        if (!BrowserLauncher.Launch(edge))
+        bool launched;
+        try
+        {
+            launched = BrowserLauncher.Launch(edge);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            System.Windows.MessageBox.Show(this, ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!launched)
         {
             System.Windows.MessageBox.Show(this, string.Format(Strings.Browser_LaunchFailed, edge ? "Edge" : "Chrome"), Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;

@@ -11,13 +11,13 @@ internal static class ScrollMatch
     /// <summary>Right-edge columns are not hashed: a scrollbar thumb changes on every step and would break every row.</summary>
     public const int IgnoreRightPixels = 24;
 
-    public static int[] HashRows(Bitmap bitmap)
+    public static int[] HashRows(Bitmap bitmap, int ignoreRight = IgnoreRightPixels)
     {
         var data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
         try
         {
             var hashes = new int[bitmap.Height];
-            var used = Math.Max(1, bitmap.Width - IgnoreRightPixels);
+            var used = Math.Max(1, bitmap.Width - ignoreRight);
             var row = new int[bitmap.Width];
             for (var y = 0; y < bitmap.Height; y++)
             {
@@ -139,7 +139,11 @@ internal interface IScrollSource
     /// <summary>Wait after a scroll before the frame is trusted (smooth-scroll animations).</summary>
     int SettleDelayMilliseconds { get; }
 
-    Task ScrollDownAsync(int notches);
+    /// <summary>Right-edge columns left out of the row hashes (the target's scrollbar strip).</summary>
+    int IgnoreRightPixels => ScrollMatch.IgnoreRightPixels;
+
+    /// <summary>Scrolls down; false = nothing was sent (e.g. the pointer is away from the target), so the caller must not treat the frame as an end-of-page.</summary>
+    Task<bool> ScrollDownAsync(int notches);
 
     Bitmap CaptureFrame();
 }
@@ -179,7 +183,8 @@ internal static class ScrollCaptureRunner
         {
             var first = await SettledFrameAsync(source);
             previous = first;
-            var previousHash = await Task.Run(() => ScrollMatch.HashRows(first));
+            var ignore = source.IgnoreRightPixels;
+            var previousHash = await Task.Run(() => ScrollMatch.HashRows(first, ignore));
             var frameHeight = first.Height;
             report?.Invoke(new ScrollProgress(1, frameHeight, first));
 
@@ -190,6 +195,7 @@ internal static class ScrollCaptureRunner
             double pixelsPerNotch = DefaultPixelsPerNotch;
             var notches = 1;
             var end = ScrollEnd.Finished;
+            var zeroRetries = 0; // a stalled or slow scroll looks like "no movement": scroll once more before calling it the end
 
             while (true)
             {
@@ -204,15 +210,24 @@ internal static class ScrollCaptureRunner
                     break;
                 }
 
-                await source.ScrollDownAsync(notches);
+                if (!await source.ScrollDownAsync(notches))
+                {
+                    continue; // the pointer is away from the target; check Abort/Finish again and wait
+                }
+
                 var next = await SettledFrameAsync(source);
-                var nextHash = await Task.Run(() => ScrollMatch.HashRows(next));
+                var nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore));
 
                 if (!calibrated)
                 {
                     if (ScrollMatch.SameRows(previousHash, nextHash, 0, frameHeight))
                     {
                         next.Dispose();
+                        if (zeroRetries++ < 1)
+                        {
+                            continue;
+                        }
+
                         end = ScrollEnd.NotScrollable;
                         break;
                     }
@@ -229,6 +244,11 @@ internal static class ScrollCaptureRunner
                 if (shift == 0)
                 {
                     next.Dispose();
+                    if (zeroRetries++ < 1)
+                    {
+                        continue;
+                    }
+
                     end = ScrollEnd.ReachedEnd;
                     break;
                 }
@@ -240,6 +260,7 @@ internal static class ScrollCaptureRunner
                     break;
                 }
 
+                zeroRetries = 0;
                 chunks.Add(Crop(next, frameHeight - bottom - shift, shift));
                 total += shift;
                 pixelsPerNotch = (double)shift / notches;
@@ -289,12 +310,13 @@ internal static class ScrollCaptureRunner
         }
 
         var frame = source.CaptureFrame();
-        var hash = await Task.Run(() => ScrollMatch.HashRows(frame));
+        var ignore = source.IgnoreRightPixels;
+        var hash = await Task.Run(() => ScrollMatch.HashRows(frame, ignore));
         for (var i = 0; i < MaxSettleTries && source.SettleDelayMilliseconds > 0; i++)
         {
             await Task.Delay(Math.Max(40, source.SettleDelayMilliseconds / 2));
             var again = source.CaptureFrame();
-            var againHash = await Task.Run(() => ScrollMatch.HashRows(again));
+            var againHash = await Task.Run(() => ScrollMatch.HashRows(again, ignore));
             var same = ScrollMatch.SameRows(hash, againHash, 0, hash.Length);
             frame.Dispose();
             frame = again;

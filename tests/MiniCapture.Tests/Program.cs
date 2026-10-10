@@ -1988,21 +1988,25 @@ static void BrowserDebug_CapturesFullPageThroughFakeBrowser()
                 var socketContext = await context.AcceptWebSocketAsync(null);
                 var socket = socketContext.WebSocket;
                 var buffer = new byte[16384];
-                for (var i = 0; i < 2; i++)
+                for (var i = 0; i < 3; i++)
                 {
                     var received = await socket.ReceiveAsync(buffer, CancellationToken.None);
                     var text = System.Text.Encoding.UTF8.GetString(buffer, 0, received.Count);
                     string reply;
-                    if (text.Contains("getLayoutMetrics"))
+                    if (text.Contains("bringToFront"))
                     {
-                        reply = "{\"id\":1,\"result\":{\"cssContentSize\":{\"width\":40,\"height\":250}}}";
+                        reply = "{\"id\":1,\"result\":{}}";
+                    }
+                    else if (text.Contains("getLayoutMetrics"))
+                    {
+                        reply = "{\"id\":2,\"result\":{\"cssContentSize\":{\"width\":40,\"height\":250}}}";
                         var noise = System.Text.Encoding.UTF8.GetBytes("{\"method\":\"Page.noise\"}");
                         await socket.SendAsync(noise, System.Net.WebSockets.WebSocketMessageType.Text, true, CancellationToken.None);
                     }
                     else
                     {
                         screenshotCommand = text;
-                        reply = "{\"id\":2,\"result\":{\"data\":\"" + Convert.ToBase64String(png) + "\"}}";
+                        reply = "{\"id\":3,\"result\":{\"data\":\"" + Convert.ToBase64String(png) + "\"}}";
                     }
 
                     await socket.SendAsync(System.Text.Encoding.UTF8.GetBytes(reply), System.Net.WebSockets.WebSocketMessageType.Text, true, CancellationToken.None);
@@ -2075,6 +2079,11 @@ static void ImageLayerOps_BuildsFlattensAndReorders()
 
     var small = new ImageLayer(Guid.NewGuid(), "a", MakeFlipSource(2, 2, (_, _) => red), 2, 2, 1, true, false);
     var other = new ImageLayer(Guid.NewGuid(), "b", MakeFlipSource(2, 2, (_, _) => blue), 3, 3, 1, true, false);
+    var fadedLower = small with { Opacity = 0.5 };
+    var bakedMerge = ImageLayerOps.MergeDown(fadedLower, other);
+    AssertTrue(Math.Abs(bakedMerge.Opacity - 1) < 0.001, "merge bakes the lower opacity into the pixels and resets it to 1");
+    var bakedPixel = ReadFlipPixel(bakedMerge.Image, 0, 0);
+    AssertTrue(((bakedPixel >> 24) & 0xFF) is > 110 and < 145, $"the lower layer's own pixels keep ~50% alpha, got {bakedPixel:X8}");
     var merged = ImageLayerOps.MergeDown(small, other);
     AssertTrue(merged.X == 2 && merged.Y == 2 && merged.Image.PixelWidth == 3 && merged.Image.PixelHeight == 3 && merged.Name == "a", "merge covers the union and keeps the lower name");
     AssertTrue(ReadFlipPixel(merged.Image, 0, 0) == red && ReadFlipPixel(merged.Image, 2, 2) == blue && ReadFlipPixel(merged.Image, 1, 1) == blue, "merge draws the upper layer over the lower one");
@@ -2222,10 +2231,10 @@ sealed class FakeScrollSource : MiniCapture.IScrollSource
 
     public int SettleDelayMilliseconds => 0;
 
-    public Task ScrollDownAsync(int notches)
+    public Task<bool> ScrollDownAsync(int notches)
     {
         _offset = Math.Min(_page.Height - _viewRows, _offset + (notches * _pixelsPerNotch));
-        return Task.CompletedTask;
+        return Task.FromResult(true);
     }
 
     public System.Drawing.Bitmap CaptureFrame()

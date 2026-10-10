@@ -701,7 +701,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Scroll_Height" xml:space="preserve"><value>ここまでの高さ</value></data>
   <data name="Scroll_Abort" xml:space="preserve"><value>中止</value></data>
   <data name="Scroll_SaveNow" xml:space="preserve"><value>ここまで保存</value></data>
-  <data name="Scroll_Hint" xml:space="preserve"><value>ウィンドウに触れないでください。最後まで届くと自動で止まって保存します。</value></data>
+  <data name="Scroll_Hint" xml:space="preserve"><value>ウィンドウに触れないでください。ポインターをウィンドウの外(このカードなど)へ動かすとスクロールが一時停止します。最後まで届くと自動で止まって保存します。</value></data>
   <data name="Mode_Name_Scroll" xml:space="preserve"><value>スクロール</value></data>
   <data name="Mode_Placeholder_Scroll" xml:space="preserve"><value>スクロールモード。ウィンドウを選ぶと最後までスクロールしてキャプチャします。</value></data>
   <data name="Main_Mode_Scroll" xml:space="preserve"><value>スクロール</value></data>
@@ -761,4 +761,6 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Layers_Status_Visibility" xml:space="preserve"><value>レイヤーの表示を変更しました。</value></data>
   <data name="Layers_Status_LockChanged" xml:space="preserve"><value>レイヤーのロックを変更しました。</value></data>
   <data name="Layers_Status_Renamed" xml:space="preserve"><value>レイヤー名を変更しました。</value></data>
+  <data name="Layers_Status_MergeHidden" xml:space="preserve"><value>非表示のレイヤーは結合できません。先に表示してください。</value></data>
+  <data name="Layers_Status_HiddenDropped" xml:space="preserve"><value>(非表示の注釈・レイヤーは結合されず破棄されました。元に戻すで復元できます)</value></data>
 </root>

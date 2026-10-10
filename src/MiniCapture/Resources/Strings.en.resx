@@ -701,7 +701,7 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Scroll_Height" xml:space="preserve"><value>Height so far</value></data>
   <data name="Scroll_Abort" xml:space="preserve"><value>Stop</value></data>
   <data name="Scroll_SaveNow" xml:space="preserve"><value>Save so far</value></data>
-  <data name="Scroll_Hint" xml:space="preserve"><value>Do not touch the window. It stops and saves by itself at the end.</value></data>
+  <data name="Scroll_Hint" xml:space="preserve"><value>Do not touch the window. Moving the pointer off the window (e.g. onto this card) pauses scrolling. It stops and saves by itself at the end.</value></data>
   <data name="Mode_Name_Scroll" xml:space="preserve"><value>Scroll</value></data>
   <data name="Mode_Placeholder_Scroll" xml:space="preserve"><value>Scroll mode selected. Pick a window and it is scrolled and captured to the end.</value></data>
   <data name="Main_Mode_Scroll" xml:space="preserve"><value>Scroll</value></data>
@@ -761,4 +761,6 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Layers_Status_Visibility" xml:space="preserve"><value>Layer visibility changed.</value></data>
   <data name="Layers_Status_LockChanged" xml:space="preserve"><value>Layer lock changed.</value></data>
   <data name="Layers_Status_Renamed" xml:space="preserve"><value>Layer renamed.</value></data>
+  <data name="Layers_Status_MergeHidden" xml:space="preserve"><value>Hidden layers cannot be merged. Show the layer first.</value></data>
+  <data name="Layers_Status_HiddenDropped" xml:space="preserve"><value>(Hidden annotations/layers were dropped, not merged. Undo restores them)</value></data>
 </root>

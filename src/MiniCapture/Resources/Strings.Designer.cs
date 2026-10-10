@@ -243,6 +243,8 @@ public static class Strings
     public static string Overlay_Selected => Get(nameof(Overlay_Selected));
     public static string Overlay_WholeRegion => Get(nameof(Overlay_WholeRegion));
     public static string Main_SecondsFormat => Get(nameof(Main_SecondsFormat));
+    public static string Layers_Status_MergeHidden => Get(nameof(Layers_Status_MergeHidden));
+    public static string Layers_Status_HiddenDropped => Get(nameof(Layers_Status_HiddenDropped));
     public static string Viewer_Layers => Get(nameof(Viewer_Layers));
     public static string Viewer_LayersTip => Get(nameof(Viewer_LayersTip));
     public static string Layers_Annotations => Get(nameof(Layers_Annotations));
