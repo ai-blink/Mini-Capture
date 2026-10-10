@@ -853,6 +853,14 @@
                                     Content="&#xE91B;"
                                     ToolTip="{x:Static res:Strings.Viewer_AddImageTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
+                            <Button x:Name="LayerToolButton"
+                                    AutomationProperties.AutomationId="ViewerLayerToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Layers}"
+                                    Click="OnLayerToolClick"
+                                    Content="&#xE81E;"
+                                    ToolTip="{x:Static res:Strings.Viewer_LayersTip}"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                             <Button x:Name="CropToolButton"
                                     AutomationProperties.AutomationId="ViewerCropToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Crop}"
@@ -2228,6 +2236,12 @@
                                        AutomationProperties.Name="Viewer preview image"
                                        RenderOptions.BitmapScalingMode="HighQuality"
                                        Stretch="Fill" />
+                                <!-- Picture layers (S4): pixel coordinates inside a Viewbox, so they follow the zoom like the image. -->
+                                <Viewbox x:Name="LayerView"
+                                         IsHitTestVisible="False"
+                                         Stretch="Fill">
+                                    <Canvas x:Name="LayerCanvas" />
+                                </Viewbox>
                                 <Canvas x:Name="AnnotationOverlay"
                                         AutomationProperties.AutomationId="ViewerAnnotationOverlay"
                                         AutomationProperties.Name="Viewer annotation surface"
@@ -2247,6 +2261,15 @@
                         </Border>
                     </Grid>
                 </ScrollViewer>
+                <Border x:Name="LayerPanel"
+                        Margin="12,12,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource ViewerPanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource ViewerBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Visibility="Collapsed" />
                 <Border x:Name="PiecePanel"
                         Margin="0,12,24,0"
                         HorizontalAlignment="Right"

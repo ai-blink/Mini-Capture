@@ -730,4 +730,35 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Settings_QuickLayout_Bar" xml:space="preserve"><value>Horizontal bar (large buttons)</value></data>
   <data name="Main_Mode_BrowserShort" xml:space="preserve"><value>Web</value></data>
   <data name="Main_Mode_ScrollBrowserTooltip" xml:space="preserve"><value>Whole browser page (debug-mode tab)</value></data>
+  <data name="Viewer_Layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="Viewer_LayersTip" xml:space="preserve"><value>Show/hide the layer panel (advanced editing)</value></data>
+  <data name="Layers_Annotations" xml:space="preserve"><value>Annotations</value></data>
+  <data name="Layers_Background" xml:space="preserve"><value>Background</value></data>
+  <data name="Layers_Up" xml:space="preserve"><value>Up (Alt+Up)</value></data>
+  <data name="Layers_Down" xml:space="preserve"><value>Down (Alt+Down)</value></data>
+  <data name="Layers_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Layers_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Layers_MergeDown" xml:space="preserve"><value>Merge down</value></data>
+  <data name="Layers_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Layers_Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Layers_Hint" xml:space="preserve"><value>Rename: double-click or F2 · Order: Alt+Up/Down · Delete: Delete. Edits that resize or crop merge the layers into the background first.</value></data>
+  <data name="Layers_Visible" xml:space="preserve"><value>Show/hide</value></data>
+  <data name="Layers_Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Layers_RenameTip" xml:space="preserve"><value>Rename (double-click / F2)</value></data>
+  <data name="Layers_CopySuffix" xml:space="preserve"><value> copy</value></data>
+  <data name="Layers_DefaultName" xml:space="preserve"><value>Layer {0}</value></data>
+  <data name="Layers_Status_Max" xml:space="preserve"><value>At most 20 layers.</value></data>
+  <data name="Layers_Status_Empty" xml:space="preserve"><value>The picture is outside the canvas or transparent, so no layer was made.</value></data>
+  <data name="Layers_Status_Added" xml:space="preserve"><value>Layer added.</value></data>
+  <data name="Layers_Status_Locked" xml:space="preserve"><value>The layer is locked.</value></data>
+  <data name="Layers_Status_Reordered" xml:space="preserve"><value>Layer order changed.</value></data>
+  <data name="Layers_Status_Duplicated" xml:space="preserve"><value>Layer duplicated.</value></data>
+  <data name="Layers_Status_Deleted" xml:space="preserve"><value>Layer deleted.</value></data>
+  <data name="Layers_Status_MergedBackground" xml:space="preserve"><value>Layer merged into the background.</value></data>
+  <data name="Layers_Status_Merged" xml:space="preserve"><value>Layers merged.</value></data>
+  <data name="Layers_Status_Moved" xml:space="preserve"><value>Layer moved.</value></data>
+  <data name="Layers_Status_Opacity" xml:space="preserve"><value>Layer opacity changed.</value></data>
+  <data name="Layers_Status_Visibility" xml:space="preserve"><value>Layer visibility changed.</value></data>
+  <data name="Layers_Status_LockChanged" xml:space="preserve"><value>Layer lock changed.</value></data>
+  <data name="Layers_Status_Renamed" xml:space="preserve"><value>Layer renamed.</value></data>
 </root>

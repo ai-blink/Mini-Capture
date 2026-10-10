@@ -61,7 +61,7 @@ public partial class ViewerWindow
     private EditSnapshot? CaptureEditSnapshot() =>
         _editableImage is null
             ? null
-            : new EditSnapshot(_editableImage, _annotations.Select(annotation => annotation.Clone()).ToArray());
+            : new EditSnapshot(_editableImage, _annotations.Select(annotation => annotation.Clone()).ToArray(), _layers);
 
     private void UndoEdit()
     {
@@ -128,11 +128,18 @@ public partial class ViewerWindow
         // 스냅샷은 히스토리에 남아 다시 쓰이므로 복원본은 새로 복제한다.
         _annotations.AddRange(snapshot.Annotations.Select(annotation => annotation.Clone()));
         _selectedAnnotation = null;
+        _layers = snapshot.Layers;
         if (!ReferenceEquals(snapshot.Image, _editableImage))
         {
             SetEditableImage(snapshot.Image, status);
         }
 
+        if (_selectedLayerId is { } selectedLayer && _layers.All(layer => layer.Id != selectedLayer))
+        {
+            _selectedLayerId = null;
+        }
+
+        RefreshLayers();
         RenderAnnotations();
         SelectAnnotation(null);
         MarkAnnotationChanged(status);

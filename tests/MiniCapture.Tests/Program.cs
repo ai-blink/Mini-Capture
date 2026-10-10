@@ -77,6 +77,7 @@ var tests = new (string Name, Action Run)[]
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
     ("RegionPanelPlacement_FixedBottomCentre", RegionPanelPlacement_FixedBottomCentre),
     ("ScrollMatch_FindsShiftAndStickyRows", ScrollMatch_FindsShiftAndStickyRows),
+    ("ImageLayerOps_BuildsFlattensAndReorders", ImageLayerOps_BuildsFlattensAndReorders),
     ("BrowserDebug_ParsesProtocolMessages", BrowserDebug_ParsesProtocolMessages),
     ("BrowserDebug_CapturesFullPageThroughFakeBrowser", BrowserDebug_CapturesFullPageThroughFakeBrowser),
     ("ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter", ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter),
@@ -2034,6 +2035,50 @@ static void BrowserDebug_CapturesFullPageThroughFakeBrowser()
         listener.Stop();
         server.Wait(2000);
     }
+}
+
+static void ImageLayerOps_BuildsFlattensAndReorders()
+{
+    const uint white = 0xFFFFFFFF, red = 0xFFFF0000, blue = 0xFF0000FF, clear = 0x00000000;
+    var redPiece = MakeFlipSource(4, 2, (_, _) => red);
+
+    // A 4x2 piece centred at (10,5) on a 20x12 canvas becomes a 4x2 layer at (8,4).
+    var layer = ImageLayerOps.FromPiece(20, 12, redPiece, 10, 5, 1, 0, 0.8, sharp: true, "L1");
+    AssertTrue(layer is not null && layer.X == 8 && layer.Y == 4 && layer.Image.PixelWidth == 4 && layer.Image.PixelHeight == 2, $"layer keeps only the painted rectangle, got {layer?.X},{layer?.Y} {layer?.Image.PixelWidth}x{layer?.Image.PixelHeight}");
+    AssertTrue(Math.Abs(layer!.Opacity - 0.8) < 0.001 && layer.Visible && !layer.Locked, "layer starts visible, unlocked, with the piece opacity");
+    AssertTrue(ImageLayerOps.FromPiece(20, 12, redPiece, -50, -50, 1, 0, 1, sharp: true, "off") is null, "a piece outside the canvas makes no layer");
+
+    var background = MakeFlipSource(20, 12, (_, _) => white);
+    var full = layer with { Opacity = 1 };
+    var flat = ImageLayerOps.Flatten(background, [full]);
+    AssertTrue(ReadFlipPixel(flat, 8, 4) == red && ReadFlipPixel(flat, 11, 5) == red && ReadFlipPixel(flat, 7, 4) == white && ReadFlipPixel(flat, 12, 4) == white, "flatten paints the layer at its offset only");
+    var hidden = ImageLayerOps.Flatten(background, [full with { Visible = false }]);
+    AssertTrue(ReadFlipPixel(hidden, 9, 4) == white, "a hidden layer is not drawn");
+    var half = ImageLayerOps.Flatten(background, [full with { Opacity = 0.5 }]);
+    var green = (int)((ReadFlipPixel(half, 9, 4) >> 8) & 0xFF);
+    AssertTrue(green is > 110 and < 145, $"50% red over white keeps ~half the green channel, got {green}");
+
+    // Stack order: the later (upper) layer wins.
+    var bluePiece = MakeFlipSource(4, 2, (_, _) => blue);
+    var upper = ImageLayerOps.FromPiece(20, 12, bluePiece, 10, 5, 1, 0, 1, sharp: true, "L2")!;
+    var stacked = ImageLayerOps.Flatten(background, [full, upper]);
+    AssertTrue(ReadFlipPixel(stacked, 9, 4) == blue, "the upper layer covers the lower one");
+
+    var order = ImageLayerOps.Move([full, upper], 0, 1);
+    AssertTrue(order[0].Id == upper.Id && order[1].Id == full.Id, "move up swaps with the layer above");
+    AssertTrue(ReferenceEquals(ImageLayerOps.Move([full, upper], 1, 1), ImageLayerOps.Move([full, upper], 1, 1)) || ImageLayerOps.Move([full, upper], 1, 1).Count == 2, "moving past the top changes nothing");
+    var same = new[] { full, upper };
+    AssertTrue(ReferenceEquals(ImageLayerOps.Move(same, 1, 1), same), "moving the top layer up returns the same list");
+
+    var copy = ImageLayerOps.Duplicate(full, "copy");
+    AssertTrue(copy.Id != full.Id && copy.X == full.X + 12 && copy.Y == full.Y + 12 && copy.Name == "copy", "duplicate gets a new id and an offset");
+
+    var small = new ImageLayer(Guid.NewGuid(), "a", MakeFlipSource(2, 2, (_, _) => red), 2, 2, 1, true, false);
+    var other = new ImageLayer(Guid.NewGuid(), "b", MakeFlipSource(2, 2, (_, _) => blue), 3, 3, 1, true, false);
+    var merged = ImageLayerOps.MergeDown(small, other);
+    AssertTrue(merged.X == 2 && merged.Y == 2 && merged.Image.PixelWidth == 3 && merged.Image.PixelHeight == 3 && merged.Name == "a", "merge covers the union and keeps the lower name");
+    AssertTrue(ReadFlipPixel(merged.Image, 0, 0) == red && ReadFlipPixel(merged.Image, 2, 2) == blue && ReadFlipPixel(merged.Image, 1, 1) == blue, "merge draws the upper layer over the lower one");
+    AssertTrue(ReadFlipPixel(merged.Image, 2, 0) == clear, "uncovered corners stay transparent");
 }
 
 static void RegionAdjustMath_MovesResizesAndClampsInsideBounds()

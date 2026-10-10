@@ -97,7 +97,7 @@ public partial class ViewerWindow
 
     // Save is only useful when there is something to save: unsaved changes, annotations still floating over the
     // image, or an overlay piece waiting to be applied.
-    private bool CanSave => _editableImage is not null && (_isDirty || _annotations.Count > 0 || _pieceActive);
+    private bool CanSave => _editableImage is not null && (_isDirty || _annotations.Count > 0 || _layers.Count > 0 || _pieceActive);
 
     private void UpdateSaveButtons()
     {

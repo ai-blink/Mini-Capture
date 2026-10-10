@@ -730,4 +730,35 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Settings_QuickLayout_Bar" xml:space="preserve"><value>横バー (大きいボタン)</value></data>
   <data name="Main_Mode_BrowserShort" xml:space="preserve"><value>Web</value></data>
   <data name="Main_Mode_ScrollBrowserTooltip" xml:space="preserve"><value>ブラウザのページ全体 (デバッグモードのタブ)</value></data>
+  <data name="Viewer_Layers" xml:space="preserve"><value>レイヤー</value></data>
+  <data name="Viewer_LayersTip" xml:space="preserve"><value>レイヤーパネルの表示/非表示 (高度な編集)</value></data>
+  <data name="Layers_Annotations" xml:space="preserve"><value>注釈</value></data>
+  <data name="Layers_Background" xml:space="preserve"><value>背景</value></data>
+  <data name="Layers_Up" xml:space="preserve"><value>上へ (Alt+↑)</value></data>
+  <data name="Layers_Down" xml:space="preserve"><value>下へ (Alt+↓)</value></data>
+  <data name="Layers_Duplicate" xml:space="preserve"><value>複製</value></data>
+  <data name="Layers_Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="Layers_MergeDown" xml:space="preserve"><value>下と結合</value></data>
+  <data name="Layers_Opacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="Layers_Position" xml:space="preserve"><value>位置</value></data>
+  <data name="Layers_Hint" xml:space="preserve"><value>名前: ダブルクリックまたは F2 · 順序: Alt+↑/↓ · 削除: Delete。サイズ変更や切り抜きの前にレイヤーを背景へ結合します。</value></data>
+  <data name="Layers_Visible" xml:space="preserve"><value>表示/非表示</value></data>
+  <data name="Layers_Lock" xml:space="preserve"><value>ロック</value></data>
+  <data name="Layers_RenameTip" xml:space="preserve"><value>名前の変更 (ダブルクリック / F2)</value></data>
+  <data name="Layers_CopySuffix" xml:space="preserve"><value> のコピー</value></data>
+  <data name="Layers_DefaultName" xml:space="preserve"><value>レイヤー {0}</value></data>
+  <data name="Layers_Status_Max" xml:space="preserve"><value>レイヤーは最大 20 個です。</value></data>
+  <data name="Layers_Status_Empty" xml:space="preserve"><value>画像がキャンバス外または透明のためレイヤーを作れませんでした。</value></data>
+  <data name="Layers_Status_Added" xml:space="preserve"><value>レイヤーを追加しました。</value></data>
+  <data name="Layers_Status_Locked" xml:space="preserve"><value>レイヤーはロックされています。</value></data>
+  <data name="Layers_Status_Reordered" xml:space="preserve"><value>レイヤーの順序を変更しました。</value></data>
+  <data name="Layers_Status_Duplicated" xml:space="preserve"><value>レイヤーを複製しました。</value></data>
+  <data name="Layers_Status_Deleted" xml:space="preserve"><value>レイヤーを削除しました。</value></data>
+  <data name="Layers_Status_MergedBackground" xml:space="preserve"><value>レイヤーを背景に結合しました。</value></data>
+  <data name="Layers_Status_Merged" xml:space="preserve"><value>レイヤーを結合しました。</value></data>
+  <data name="Layers_Status_Moved" xml:space="preserve"><value>レイヤーを移動しました。</value></data>
+  <data name="Layers_Status_Opacity" xml:space="preserve"><value>レイヤーの不透明度を変更しました。</value></data>
+  <data name="Layers_Status_Visibility" xml:space="preserve"><value>レイヤーの表示を変更しました。</value></data>
+  <data name="Layers_Status_LockChanged" xml:space="preserve"><value>レイヤーのロックを変更しました。</value></data>
+  <data name="Layers_Status_Renamed" xml:space="preserve"><value>レイヤー名を変更しました。</value></data>
 </root>

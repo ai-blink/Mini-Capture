@@ -730,4 +730,35 @@
   <data name="Settings_QuickLayout_Bar" xml:space="preserve"><value>横条 (大按钮)</value></data>
   <data name="Main_Mode_BrowserShort" xml:space="preserve"><value>网页</value></data>
   <data name="Main_Mode_ScrollBrowserTooltip" xml:space="preserve"><value>浏览器整页截图 (调试模式标签页)</value></data>
+  <data name="Viewer_Layers" xml:space="preserve"><value>图层</value></data>
+  <data name="Viewer_LayersTip" xml:space="preserve"><value>显示/隐藏图层面板 (高级编辑)</value></data>
+  <data name="Layers_Annotations" xml:space="preserve"><value>标注</value></data>
+  <data name="Layers_Background" xml:space="preserve"><value>背景</value></data>
+  <data name="Layers_Up" xml:space="preserve"><value>上移 (Alt+↑)</value></data>
+  <data name="Layers_Down" xml:space="preserve"><value>下移 (Alt+↓)</value></data>
+  <data name="Layers_Duplicate" xml:space="preserve"><value>复制</value></data>
+  <data name="Layers_Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Layers_MergeDown" xml:space="preserve"><value>向下合并</value></data>
+  <data name="Layers_Opacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="Layers_Position" xml:space="preserve"><value>位置</value></data>
+  <data name="Layers_Hint" xml:space="preserve"><value>重命名: 双击或 F2 · 顺序: Alt+↑/↓ · 删除: Delete。调整大小或裁剪前会先把图层合并到背景。</value></data>
+  <data name="Layers_Visible" xml:space="preserve"><value>显示/隐藏</value></data>
+  <data name="Layers_Lock" xml:space="preserve"><value>锁定</value></data>
+  <data name="Layers_RenameTip" xml:space="preserve"><value>重命名 (双击 / F2)</value></data>
+  <data name="Layers_CopySuffix" xml:space="preserve"><value> 副本</value></data>
+  <data name="Layers_DefaultName" xml:space="preserve"><value>图层 {0}</value></data>
+  <data name="Layers_Status_Max" xml:space="preserve"><value>最多 20 个图层。</value></data>
+  <data name="Layers_Status_Empty" xml:space="preserve"><value>图片在画布之外或完全透明，未创建图层。</value></data>
+  <data name="Layers_Status_Added" xml:space="preserve"><value>已添加图层。</value></data>
+  <data name="Layers_Status_Locked" xml:space="preserve"><value>图层已锁定。</value></data>
+  <data name="Layers_Status_Reordered" xml:space="preserve"><value>已调整图层顺序。</value></data>
+  <data name="Layers_Status_Duplicated" xml:space="preserve"><value>已复制图层。</value></data>
+  <data name="Layers_Status_Deleted" xml:space="preserve"><value>已删除图层。</value></data>
+  <data name="Layers_Status_MergedBackground" xml:space="preserve"><value>已将图层合并到背景。</value></data>
+  <data name="Layers_Status_Merged" xml:space="preserve"><value>已合并图层。</value></data>
+  <data name="Layers_Status_Moved" xml:space="preserve"><value>已移动图层。</value></data>
+  <data name="Layers_Status_Opacity" xml:space="preserve"><value>已更改图层不透明度。</value></data>
+  <data name="Layers_Status_Visibility" xml:space="preserve"><value>已更改图层可见性。</value></data>
+  <data name="Layers_Status_LockChanged" xml:space="preserve"><value>已更改图层锁定。</value></data>
+  <data name="Layers_Status_Renamed" xml:space="preserve"><value>已重命名图层。</value></data>
 </root>

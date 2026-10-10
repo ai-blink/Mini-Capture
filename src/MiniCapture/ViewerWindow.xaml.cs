@@ -96,7 +96,7 @@ public partial class ViewerWindow : Window
         string TargetFolder);
 
     // 편집 동작 직전 상태. 이미지는 frozen이라 참조를 공유하고, 주석은 화면 요소 없이 복제해 둔다.
-    private sealed record EditSnapshot(BitmapSource Image, IReadOnlyList<EditableAnnotation> Annotations);
+    private sealed record EditSnapshot(BitmapSource Image, IReadOnlyList<EditableAnnotation> Annotations, IReadOnlyList<ImageLayer> Layers);
 
     internal sealed class EditableAnnotation
     {

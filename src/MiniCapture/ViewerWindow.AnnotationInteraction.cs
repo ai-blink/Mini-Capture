@@ -408,6 +408,12 @@ public partial class ViewerWindow
         _annotations.Clear();
         SelectAnnotation(null);
         AnnotationOverlay.Children.Clear();
+
+        // Layers live and die with the annotations: a new image, a closed image or a merge into the background resets them.
+        _layers = [];
+        _selectedLayerId = null;
+        _annotationsHidden = false;
+        RefreshLayers();
     }
 
     private void MarkAnnotationChanged(string status)
@@ -421,7 +427,7 @@ public partial class ViewerWindow
     // 호출 측이 먼저 PushUndoSnapshot()으로 주석이 살아 있는 직전 상태를 남긴다(합성과 뒤 작업이 한 동작).
     private void CommitAnnotationsToBitmap(string status)
     {
-        if (_editableImage is null || _annotations.Count == 0)
+        if (_editableImage is null || (_annotations.Count == 0 && _layers.Count == 0))
         {
             return;
         }

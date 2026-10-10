@@ -59,3 +59,7 @@
 
 ## D-029 (2026-10-10) S1b quick layouts
 - `QuickLayout` is a capture-settings combo (Fan / FanSeparateViewer / Bar), applied live. The default fan is untouched; the separate viewer button sits at the bottom-right of the 96 px quick window; the bar holds 8 buttons (timer, region, window, full, scroll, browser, region-set, viewer) and is also the only quick layout that exposes scroll capture (the launcher tile always does).
+
+## D-030 (2026-10-10) S4 layers - v1 scope
+- Layers hold pictures only (from the image overlay); pen/arrow/text/mosaic stay in the fixed annotation layer and raster tools (fill, pixel pen, mask) paint the background. Annotation-layer "hidden" also drops the annotations from saved/copied images.
+- Layers are not kept through canvas-changing edits (crop, rotate, flip, resize, cut, paste): those flatten the layers into the background first, as the annotations already were. Per-layer transform and a layer-preserving file format stay out of scope (design 2026-10-07).

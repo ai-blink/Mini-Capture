@@ -167,6 +167,16 @@ public partial class ViewerWindow
         _pieceApplying = true;
         try
         {
+            // Advanced editor: the piece becomes a layer (movable, fadable, reorderable). Simple editor, or a full layer stack: burn it in as before.
+            if (_advancedMode && _layers.Count < ImageLayer.MaxLayers)
+            {
+                var source = _pieceSource;
+                var (cx, cy, scale, angle, opacity, sharp) = (_pieceCx, _pieceCy, _pieceScale, _pieceAngle, _pieceOpacity, _pieceSharp);
+                HidePiece();
+                AddLayerFromPiece(source, cx, cy, scale, angle, opacity, sharp);
+                return;
+            }
+
             PushUndoSnapshot();
             CommitAnnotationsToBitmap(Strings.Viewer_Status_CommittedBeforeEdit);
             var merged = ImageTransformService.Overlay(ConvertToPbgra32(_editableImage), _pieceSource, _pieceCx, _pieceCy, _pieceScale, _pieceAngle, _pieceOpacity, _pieceSharp);

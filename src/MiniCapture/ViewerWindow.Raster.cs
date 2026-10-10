@@ -38,7 +38,9 @@ public partial class ViewerWindow
         }
 
         var source = ConvertToPbgra32(_editableImage);
-        if (_annotations.Count == 0)
+        var drawAnnotations = !_annotationsHidden && _annotations.Count > 0;
+        var drawLayers = _layers.Any(layer => layer.Visible);
+        if (!drawAnnotations && !drawLayers)
         {
             return source;
         }
@@ -47,9 +49,13 @@ public partial class ViewerWindow
         using (var drawing = visual.RenderOpen())
         {
             drawing.DrawImage(source, new WpfRect(0, 0, source.PixelWidth, source.PixelHeight));
-            foreach (var annotation in _annotations)
+            ImageLayerOps.DrawLayers(drawing, _layers, 0, 0);
+            if (drawAnnotations)
             {
-                DrawAnnotation(drawing, annotation);
+                foreach (var annotation in _annotations)
+                {
+                    DrawAnnotation(drawing, annotation);
+                }
             }
         }
 
