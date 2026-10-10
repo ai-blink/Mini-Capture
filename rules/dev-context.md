@@ -9,7 +9,7 @@
 
 ## Immediate Next Step
 
-- Done and committed: S1a-S1c, S2a, S2b, S2c, S3, S3b, crop handles, region-set entry, save-button responsiveness, default extensions + SVG. Next: **Region-set UI redesign** (roadmap row `next`): the adjust panel overlaps the selection when the region grows, buttons must auto-repeat while held, and the look should follow `C:i\projects\magnifier` - write a Finish Line, make an HTML mock first, get consent, then implement. After that: S1b alternative fan layouts, S4 layers, psd/ai decoders (Magick.NET, pending decision), named saved regions (pending).
+- Done and committed: S1a-S1c, S2a, S2b, S2c, S3, S3b, crop handles, region-set entry, save-button responsiveness, default extensions + SVG. Next: **Region-set UI redesign** (roadmap row `next`): the adjust panel overlaps the selection when the region grows, buttons must auto-repeat while held, and the look should follow `C:\ai\projects\magnifier` - write a Finish Line, make an HTML mock first, get consent, then implement. After that: S1b alternative fan layouts, S4 layers, psd/ai decoders (Magick.NET, pending decision), named saved regions (pending).
 - User checks still pending (`NEEDS_USER_UI_CHECK`): window-capture rendering (`2e31682`). User-confirmed 2026-10-07: exclusion for region/full-screen with Everything, elevated launch, image double-click.
 
 ## Operating notes
