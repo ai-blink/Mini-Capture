@@ -16,6 +16,8 @@ public sealed class MiniCaptureSettings
 
     public bool QuickButtonVisible { get; set; } = true;
 
+    public QuickLayout QuickLayout { get; set; } = QuickLayout.Fan;
+
     /// <summary>Show the launcher window (capture modes + viewer). Independent of the floating quick button; both off = tray only.</summary>
     public bool LauncherWindowVisible { get; set; }
 
@@ -102,6 +104,7 @@ public sealed class MiniCaptureSettings
             ShortcutTimerDelaySeconds = ShortcutTimerDelaySeconds,
             ScrollCaptureMaxHeight = ScrollCaptureMaxHeight,
             QuickButtonVisible = QuickButtonVisible,
+            QuickLayout = QuickLayout,
             LauncherWindowVisible = LauncherWindowVisible,
             RegionAdjustAfterSelect = RegionAdjustAfterSelect,
             LastRegionX = LastRegionX,
@@ -322,6 +325,19 @@ public sealed class MiniCaptureSettings
 
         return slots;
     }
+}
+
+/// <summary>How the quick-button icons are arranged (UX rework S1b).</summary>
+public enum QuickLayout
+{
+    /// <summary>Fan of icons above the button (default).</summary>
+    Fan,
+
+    /// <summary>Fan without the viewer; the viewer is a small always-visible button next to the quick button.</summary>
+    FanSeparateViewer,
+
+    /// <summary>One horizontal bar of larger buttons (also scroll capture); arrow keys move along it.</summary>
+    Bar
 }
 
 public enum WindowCaptureExclusionMatchMode

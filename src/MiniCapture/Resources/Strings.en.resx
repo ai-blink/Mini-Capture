@@ -724,4 +724,10 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Mode_Placeholder_ScrollBrowser" xml:space="preserve"><value>Browser page mode selected. Pick a debug-mode tab and capture the whole page at once.</value></data>
   <data name="Main_Status_BrowserCapturing" xml:space="preserve"><value>Capturing the browser page...</value></data>
   <data name="Main_Result_BrowserNote" xml:space="preserve"><value>Whole browser page</value></data>
+  <data name="Settings_Capture_QuickLayout" xml:space="preserve"><value>Quick icon layout</value></data>
+  <data name="Settings_QuickLayout_Fan" xml:space="preserve"><value>Fan (default)</value></data>
+  <data name="Settings_QuickLayout_FanSeparateViewer" xml:space="preserve"><value>Fan + separate viewer</value></data>
+  <data name="Settings_QuickLayout_Bar" xml:space="preserve"><value>Horizontal bar (large buttons)</value></data>
+  <data name="Main_Mode_BrowserShort" xml:space="preserve"><value>Web</value></data>
+  <data name="Main_Mode_ScrollBrowserTooltip" xml:space="preserve"><value>Whole browser page (debug-mode tab)</value></data>
 </root>

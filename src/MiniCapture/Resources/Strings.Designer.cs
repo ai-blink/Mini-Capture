@@ -243,6 +243,12 @@ public static class Strings
     public static string Overlay_Selected => Get(nameof(Overlay_Selected));
     public static string Overlay_WholeRegion => Get(nameof(Overlay_WholeRegion));
     public static string Main_SecondsFormat => Get(nameof(Main_SecondsFormat));
+    public static string Settings_Capture_QuickLayout => Get(nameof(Settings_Capture_QuickLayout));
+    public static string Settings_QuickLayout_Fan => Get(nameof(Settings_QuickLayout_Fan));
+    public static string Settings_QuickLayout_FanSeparateViewer => Get(nameof(Settings_QuickLayout_FanSeparateViewer));
+    public static string Settings_QuickLayout_Bar => Get(nameof(Settings_QuickLayout_Bar));
+    public static string Main_Mode_BrowserShort => Get(nameof(Main_Mode_BrowserShort));
+    public static string Main_Mode_ScrollBrowserTooltip => Get(nameof(Main_Mode_ScrollBrowserTooltip));
     public static string Browser_Title => Get(nameof(Browser_Title));
     public static string Browser_Refresh => Get(nameof(Browser_Refresh));
     public static string Browser_NoTabs => Get(nameof(Browser_NoTabs));

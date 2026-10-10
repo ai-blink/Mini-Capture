@@ -442,6 +442,7 @@ public partial class MainWindow : Window
 
     private void ApplyQuickButtonVisibility()
     {
+        ApplyQuickLayout();
         if (_settings.QuickButtonVisible)
         {
             Opacity = 1;
@@ -542,36 +543,93 @@ public partial class MainWindow : Window
         }
     }
 
-    // Fan canvas height 176 and popup offset 70 are defined in MainWindow.xaml; the fan occupies [btnTop-106, btnTop+70].
+    // Fan canvas height 208 and popup offset 102 are defined in MainWindow.xaml; the fan occupies [btnTop-106, btnTop+102].
     private const double FanCanvasHeight = 208;
+    private const double FanCanvasWidth = 160;
     private const double FanButtonSize = 44;
     private const double FanTopClearance = 106;
     private const double FanPopupOffset = 102;
+    private const double FanHorizontalOffset = -48;
+    private const double BarButtonSize = 48;
+    private const double BarGap = 8;
+    private const double BarPadding = 4;
+    private const double QuickButtonHalfWidth = 29;
 
-    private Dictionary<System.Windows.Controls.Button, double>? _fanDefaultTops;
+    private Dictionary<System.Windows.Controls.Button, (double Left, double Top)>? _fanDefaults;
 
     /// <summary>
-    /// When the fan would be cut off at the top of the work area, place it below the button and mirror
-    /// the five slots vertically about the button centre instead of letting WPF flip the popup (which shifts it ~34px).
+    /// Applies the chosen quick layout (UX rework S1b): which icons exist (separate viewer button, scroll buttons) and,
+    /// for the bar, their positions. Fan positions are restored from the XAML values.
+    /// </summary>
+    private void ApplyQuickLayout()
+    {
+        var layout = _settings.QuickLayout;
+        QuickViewerButton.Visibility = layout == QuickLayout.FanSeparateViewer ? Visibility.Visible : Visibility.Collapsed;
+        ModeViewerButton.Visibility = layout == QuickLayout.FanSeparateViewer ? Visibility.Collapsed : Visibility.Visible;
+        var barOnly = layout == QuickLayout.Bar ? Visibility.Visible : Visibility.Collapsed;
+        ModeScrollButton.Visibility = barOnly;
+        ModeBrowserButton.Visibility = barOnly;
+        if (ModePopup.IsOpen)
+        {
+            ModePopup.IsOpen = false;
+        }
+    }
+
+    /// <summary>
+    /// Fan: when it would be cut off at the top of the work area, place it below the button and mirror the slots vertically
+    /// about the button centre instead of letting WPF flip the popup (which shifts it ~34px). Bar: one row above (or below) the button.
     /// </summary>
     private void UpdateFanOrientation()
     {
         var buttonTop = Top + ((Height - CaptureButton.Height) / 2);
-        var flip = buttonTop - FanTopClearance < SystemParameters.WorkArea.Top;
+        _fanDefaults ??= new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeViewerButton, ModeRegionSetButton }
+            .ToDictionary(b => b, b => (Canvas.GetLeft(b), Canvas.GetTop(b)));
 
-        _fanDefaultTops ??= FanButtons.ToDictionary(b => b, b => Canvas.GetTop(b));
-        foreach (var (button, top) in _fanDefaultTops)
+        if (_settings.QuickLayout == QuickLayout.Bar)
         {
-            Canvas.SetTop(button, flip ? FanCanvasHeight - FanButtonSize - top : top);
+            var buttons = FanButtons;
+            var width = (buttons.Length * BarButtonSize) + ((buttons.Length - 1) * BarGap) + (2 * BarPadding);
+            var height = BarButtonSize + (2 * BarPadding);
+            FanCanvas.Width = width;
+            FanCanvas.Height = height;
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                buttons[i].Width = BarButtonSize;
+                buttons[i].Height = BarButtonSize;
+                Canvas.SetLeft(buttons[i], BarPadding + (i * (BarButtonSize + BarGap)));
+                Canvas.SetTop(buttons[i], BarPadding);
+            }
+
+            var flipBar = buttonTop - (height + 12) < SystemParameters.WorkArea.Top;
+            ModePopup.HorizontalOffset = QuickButtonHalfWidth - (width / 2);
+            ModePopup.Placement = flipBar ? PlacementMode.Bottom : PlacementMode.Top;
+            ModePopup.VerticalOffset = flipBar ? 12 : -12;
+            return;
+        }
+
+        FanCanvas.Width = FanCanvasWidth;
+        FanCanvas.Height = FanCanvasHeight;
+        ModePopup.HorizontalOffset = FanHorizontalOffset;
+        var flip = buttonTop - FanTopClearance < SystemParameters.WorkArea.Top;
+        foreach (var (button, position) in _fanDefaults)
+        {
+            button.ClearValue(WidthProperty);
+            button.ClearValue(HeightProperty);
+            Canvas.SetLeft(button, position.Left);
+            Canvas.SetTop(button, flip ? FanCanvasHeight - FanButtonSize - position.Top : position.Top);
         }
 
         ModePopup.Placement = flip ? PlacementMode.Bottom : PlacementMode.Top;
         ModePopup.VerticalOffset = flip ? -FanPopupOffset : FanPopupOffset;
     }
 
-    // Arc order (left to right) is the keyboard order, not XAML order.
-    private System.Windows.Controls.Button[] FanButtons =>
-        new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeViewerButton, ModeRegionSetButton };
+    // Arc order (left to right) is the keyboard order, not XAML order. The bar adds scroll capture; the separate-viewer layout drops the viewer.
+    private System.Windows.Controls.Button[] FanButtons => _settings.QuickLayout switch
+    {
+        QuickLayout.Bar => new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeScrollButton, ModeBrowserButton, ModeRegionSetButton, ModeViewerButton },
+        QuickLayout.FanSeparateViewer => new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeRegionSetButton },
+        _ => new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeViewerButton, ModeRegionSetButton }
+    };
 
     private void OnFanPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {

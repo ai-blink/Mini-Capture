@@ -482,6 +482,17 @@
                                         <TextBlock Text="{x:Static res:Strings.Settings_Capture_RegionAdjust}"
                                                    TextWrapping="Wrap" />
                                     </CheckBox>
+                                    <TextBlock Margin="0,10,0,4"
+                                               Foreground="{StaticResource SettingsTextBrush}"
+                                               Text="{x:Static res:Strings.Settings_Capture_QuickLayout}" />
+                                    <ComboBox x:Name="QuickLayoutCombo"
+                                              AutomationProperties.AutomationId="QuickLayoutCombo"
+                                              Style="{StaticResource SettingsComboBoxStyle}"
+                                              SelectedIndex="0">
+                                        <ComboBoxItem Tag="Fan" Content="{x:Static res:Strings.Settings_QuickLayout_Fan}" />
+                                        <ComboBoxItem Tag="FanSeparateViewer" Content="{x:Static res:Strings.Settings_QuickLayout_FanSeparateViewer}" />
+                                        <ComboBoxItem Tag="Bar" Content="{x:Static res:Strings.Settings_QuickLayout_Bar}" />
+                                    </ComboBox>
                                 </StackPanel>
 
                                 <CheckBox x:Name="CaptureUiExcludedCheck"

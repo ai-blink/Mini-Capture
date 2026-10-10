@@ -724,4 +724,10 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Mode_Placeholder_ScrollBrowser" xml:space="preserve"><value>ブラウザページモード。デバッグモードのタブを選ぶとページ全体を一度にキャプチャします。</value></data>
   <data name="Main_Status_BrowserCapturing" xml:space="preserve"><value>ブラウザのページをキャプチャ中…</value></data>
   <data name="Main_Result_BrowserNote" xml:space="preserve"><value>ブラウザのページ全体</value></data>
+  <data name="Settings_Capture_QuickLayout" xml:space="preserve"><value>クイックアイコンの配置</value></data>
+  <data name="Settings_QuickLayout_Fan" xml:space="preserve"><value>扇形 (既定)</value></data>
+  <data name="Settings_QuickLayout_FanSeparateViewer" xml:space="preserve"><value>扇形 + ビューア分離</value></data>
+  <data name="Settings_QuickLayout_Bar" xml:space="preserve"><value>横バー (大きいボタン)</value></data>
+  <data name="Main_Mode_BrowserShort" xml:space="preserve"><value>Web</value></data>
+  <data name="Main_Mode_ScrollBrowserTooltip" xml:space="preserve"><value>ブラウザのページ全体 (デバッグモードのタブ)</value></data>
 </root>

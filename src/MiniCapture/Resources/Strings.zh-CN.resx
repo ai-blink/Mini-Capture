@@ -724,4 +724,10 @@
   <data name="Mode_Placeholder_ScrollBrowser" xml:space="preserve"><value>已选择浏览器整页模式。选择调试模式标签页即可一次截取整页。</value></data>
   <data name="Main_Status_BrowserCapturing" xml:space="preserve"><value>正在截取浏览器页面…</value></data>
   <data name="Main_Result_BrowserNote" xml:space="preserve"><value>浏览器整页</value></data>
+  <data name="Settings_Capture_QuickLayout" xml:space="preserve"><value>快捷图标布局</value></data>
+  <data name="Settings_QuickLayout_Fan" xml:space="preserve"><value>扇形 (默认)</value></data>
+  <data name="Settings_QuickLayout_FanSeparateViewer" xml:space="preserve"><value>扇形 + 独立查看器</value></data>
+  <data name="Settings_QuickLayout_Bar" xml:space="preserve"><value>横条 (大按钮)</value></data>
+  <data name="Main_Mode_BrowserShort" xml:space="preserve"><value>网页</value></data>
+  <data name="Main_Mode_ScrollBrowserTooltip" xml:space="preserve"><value>浏览器整页截图 (调试模式标签页)</value></data>
 </root>

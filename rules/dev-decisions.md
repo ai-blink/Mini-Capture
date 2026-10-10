@@ -56,3 +56,6 @@
 ## D-028 (2026-10-10) Scrolling capture B details
 - Browser capture needs a debug port; recent Chrome/Edge refuse the default profile, so the helper opens a separate profile (no logins) - Chrome on 9222, Edge on 9223. The app runs elevated (D-023), so a browser started from it is elevated too (accepted).
 - Failures (no image, protocol error, timeout 60 s) surface through the normal capture-failed status; the result card note says "browser full page" or the max-height trim.
+
+## D-029 (2026-10-10) S1b quick layouts
+- `QuickLayout` is a capture-settings combo (Fan / FanSeparateViewer / Bar), applied live. The default fan is untouched; the separate viewer button sits at the bottom-right of the 96 px quick window; the bar holds 8 buttons (timer, region, window, full, scroll, browser, region-set, viewer) and is also the only quick layout that exposes scroll capture (the launcher tile always does).

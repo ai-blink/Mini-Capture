@@ -242,6 +242,7 @@ public partial class SettingsWindow : Window
             settings.TimerDelaySeconds,
             settings.ShortcutTimerDelaySeconds,
             settings.QuickButtonVisible,
+            settings.QuickLayout,
             settings.LauncherWindowVisible,
             settings.RegionAdjustAfterSelect,
             settings.CaptureUiExcludedFromCapture
@@ -297,6 +298,8 @@ public partial class SettingsWindow : Window
         TimerDelayBox.Text = _captureSettings.TimerDelaySeconds.ToString();
         ShortcutTimerDelayBox.Text = _captureSettings.ShortcutTimerDelaySeconds.ToString();
         QuickButtonVisibleCheck.IsChecked = _captureSettings.QuickButtonVisible;
+        QuickLayoutCombo.SelectedItem = QuickLayoutCombo.Items.OfType<System.Windows.Controls.ComboBoxItem>()
+            .FirstOrDefault(item => item.Tag as string == _captureSettings.QuickLayout.ToString()) ?? QuickLayoutCombo.Items[0];
         LauncherVisibleCheck.IsChecked = _captureSettings.LauncherWindowVisible;
         RegionAdjustCheck.IsChecked = _captureSettings.RegionAdjustAfterSelect;
         CaptureUiExcludedCheck.IsChecked = _captureSettings.CaptureUiExcludedFromCapture;
@@ -644,6 +647,9 @@ public partial class SettingsWindow : Window
         settings.TimerDelaySeconds = seconds;
         settings.ShortcutTimerDelaySeconds = shortcutTimerSeconds;
         settings.QuickButtonVisible = QuickButtonVisibleCheck.IsChecked == true;
+        settings.QuickLayout = QuickLayoutCombo.SelectedItem is System.Windows.Controls.ComboBoxItem { Tag: string layoutTag } && Enum.TryParse<QuickLayout>(layoutTag, out var layout)
+            ? layout
+            : QuickLayout.Fan;
         settings.LauncherWindowVisible = LauncherVisibleCheck.IsChecked == true;
         settings.RegionAdjustAfterSelect = RegionAdjustCheck.IsChecked == true;
         settings.CaptureUiExcludedFromCapture = CaptureUiExcludedCheck.IsChecked == true;

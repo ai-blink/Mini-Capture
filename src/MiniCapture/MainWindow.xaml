@@ -234,6 +234,24 @@
             </Grid>
         </Button>
 
+        <!-- Layout "fan + separate viewer": the viewer is a small always-visible button beside the quick button. -->
+        <Button x:Name="QuickViewerButton"
+                Width="30"
+                Height="30"
+                MinWidth="30"
+                MinHeight="30"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,5,5"
+                Visibility="Collapsed"
+                AutomationProperties.AutomationId="QuickViewerButton"
+                AutomationProperties.Name="Viewer"
+                Click="OnOpenViewerEntryClick"
+                Content="{x:Static res:Strings.Main_Mode_Viewer}"
+                FontSize="9"
+                Style="{StaticResource ViewerModeButtonStyle}"
+                ToolTip="{x:Static res:Strings.Main_Mode_ViewerTooltip}" />
+
         <Popup x:Name="ModePopup"
                AllowsTransparency="True"
                Opened="OnOverlayPopupOpened"
@@ -331,6 +349,25 @@
                                  Content="{x:Static res:Strings.Main_Mode_RegionSetTooltip}" />
                     </Button.ToolTip>
                 </Button>
+                <!-- Only shown in the horizontal-bar layout (positions are set in code). -->
+                <Button x:Name="ModeScrollButton"
+                        Visibility="Collapsed"
+                        AutomationProperties.AutomationId="ModeScrollButton"
+                        AutomationProperties.Name="Scroll capture"
+                        Click="OnModeButtonClick"
+                        Content="{x:Static res:Strings.Main_Mode_Scroll}"
+                        Style="{StaticResource ModeButtonStyle}"
+                        Tag="Scroll"
+                        ToolTip="{x:Static res:Strings.Main_Mode_ScrollTooltip}" />
+                <Button x:Name="ModeBrowserButton"
+                        Visibility="Collapsed"
+                        AutomationProperties.AutomationId="ModeBrowserButton"
+                        AutomationProperties.Name="Browser full page"
+                        Click="OnModeButtonClick"
+                        Content="{x:Static res:Strings.Main_Mode_BrowserShort}"
+                        Style="{StaticResource ModeButtonStyle}"
+                        Tag="ScrollBrowser"
+                        ToolTip="{x:Static res:Strings.Main_Mode_ScrollBrowserTooltip}" />
             </Canvas>
         </Popup>
 

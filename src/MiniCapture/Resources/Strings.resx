@@ -770,4 +770,10 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Mode_Placeholder_ScrollBrowser" xml:space="preserve"><value>브라우저 전체 페이지 모드 선택됨. 디버그 모드 탭을 골라 스크롤 없이 한 번에 캡처합니다.</value></data>
   <data name="Main_Status_BrowserCapturing" xml:space="preserve"><value>브라우저 페이지를 캡처하는 중…</value></data>
   <data name="Main_Result_BrowserNote" xml:space="preserve"><value>브라우저 전체 페이지</value></data>
+  <data name="Settings_Capture_QuickLayout" xml:space="preserve"><value>퀵 아이콘 배치</value></data>
+  <data name="Settings_QuickLayout_Fan" xml:space="preserve"><value>부채꼴 (기본)</value></data>
+  <data name="Settings_QuickLayout_FanSeparateViewer" xml:space="preserve"><value>부채꼴 + 뷰어 분리</value></data>
+  <data name="Settings_QuickLayout_Bar" xml:space="preserve"><value>가로 막대 (큰 버튼)</value></data>
+  <data name="Main_Mode_BrowserShort" xml:space="preserve"><value>웹</value></data>
+  <data name="Main_Mode_ScrollBrowserTooltip" xml:space="preserve"><value>브라우저 전체 페이지 캡처 (디버그 모드 탭)</value></data>
 </root>
