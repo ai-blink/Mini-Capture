@@ -463,6 +463,7 @@ public partial class ViewerWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        UpdateSaveButtons();
         await RefreshIndexAsync();
     }
 

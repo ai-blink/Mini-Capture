@@ -172,6 +172,11 @@ public sealed class CaptureImageFile : INotifyPropertyChanged
     {
         try
         {
+            if (SvgImageDecoder.IsSvgPath(Path))
+            {
+                return SvgImageDecoder.Decode(Path, pixelSize);
+            }
+
             using var stream = File.Open(Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var image = new BitmapImage();
             image.BeginInit();

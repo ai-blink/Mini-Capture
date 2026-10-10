@@ -435,6 +435,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_FileCountFiles" xml:space="preserve"><value>{0:0} 個のファイル</value></data>
   <data name="Viewer_Status_DetailsOnly" xml:space="preserve"><value>{0}は詳細表示でのみ表示します。応答性のためアイコン表示は制限されます。</value></data>
   <data name="Viewer_Status_NothingToSave" xml:space="preserve"><value>保存する画像がありません。</value></data>
+  <data name="Viewer_Status_NoChangesToSave" xml:space="preserve"><value>保存する変更はありません。</value></data>
   <data name="Viewer_Status_NoSaveTarget" xml:space="preserve"><value>保存先のファイルを選択できません。</value></data>
   <data name="Viewer_Status_Saved" xml:space="preserve"><value>保存しました: {0}</value></data>
   <data name="Viewer_Status_SaveFailed" xml:space="preserve"><value>保存失敗: {0}</value></data>

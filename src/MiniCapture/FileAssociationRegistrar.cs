@@ -6,7 +6,7 @@ namespace MiniCapture;
 
 public static class FileAssociationRegistrar
 {
-    public static readonly IReadOnlyList<string> DefaultExtensions = [".png", ".jpg", ".jpeg"];
+    public static readonly IReadOnlyList<string> DefaultExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".svg"];
 
     private const string RegisteredApplicationName = "Mini Capture Viewer";
     private const string ApplicationKeyPath = @"Software\Classes\Applications\MiniCapture.exe";

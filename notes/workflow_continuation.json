@@ -1,0 +1,8 @@
+{
+  "next_phase": "plan",
+  "context": "brainstorming 설계 완료 — 퀵 아이콘 재배치·간단/고급 에디터·이미지 올리기·정밀 조작·레이어 (슬라이스 S1→S2→S2b→S3→S3b→S1b→S4)",
+  "design_file": "notes/brainstorm/20261007_ux_rework_design.md",
+  "validation_plan": "design_file#section9",
+  "auto_transition": true,
+  "consumed": true
+}

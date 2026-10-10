@@ -416,6 +416,7 @@ public static class Strings
     public static string Viewer_FileCountFiles => Get(nameof(Viewer_FileCountFiles));
     public static string Viewer_Status_DetailsOnly => Get(nameof(Viewer_Status_DetailsOnly));
     public static string Viewer_Status_NothingToSave => Get(nameof(Viewer_Status_NothingToSave));
+    public static string Viewer_Status_NoChangesToSave => Get(nameof(Viewer_Status_NoChangesToSave));
     public static string Viewer_Status_NoSaveTarget => Get(nameof(Viewer_Status_NoSaveTarget));
     public static string Viewer_Status_Saved => Get(nameof(Viewer_Status_Saved));
     public static string Viewer_Status_SaveFailed => Get(nameof(Viewer_Status_SaveFailed));

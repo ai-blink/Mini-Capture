@@ -496,7 +496,8 @@
                         </Border>
 
                         <WrapPanel Margin="0,14,0,0">
-                            <Button AutomationProperties.AutomationId="SaveCaptureSettingsButton"
+                            <Button x:Name="SaveCaptureSettingsButton"
+                                    AutomationProperties.AutomationId="SaveCaptureSettingsButton"
                                     Click="OnSaveCaptureSettingsClick"
                                     Content="{x:Static res:Strings.Common_Save}"
                                     Margin="0,0,10,10"

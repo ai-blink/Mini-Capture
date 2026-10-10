@@ -132,6 +132,11 @@ public partial class ViewerWindow
 
     internal static BitmapSource DecodeImageFile(string path)
     {
+        if (SvgImageDecoder.IsSvgPath(path))
+        {
+            return SvgImageDecoder.Decode(path);
+        }
+
         using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         var image = new BitmapImage();
         image.BeginInit();

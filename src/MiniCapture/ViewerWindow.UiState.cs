@@ -92,6 +92,25 @@ public partial class ViewerWindow
         SaveStateText.Foreground = _isDirty
             ? new SolidColorBrush(WpfColor.FromRgb(250, 204, 21))
             : new SolidColorBrush(WpfColor.FromRgb(94, 234, 212));
+        UpdateSaveButtons();
+    }
+
+    // Save is only useful when there is something to save: unsaved changes, annotations still floating over the
+    // image, or an overlay piece waiting to be applied.
+    private bool CanSave => _editableImage is not null && (_isDirty || _annotations.Count > 0 || _pieceActive);
+
+    private void UpdateSaveButtons()
+    {
+        var enabled = CanSave;
+        if (HeaderSaveButton is not null)
+        {
+            HeaderSaveButton.IsEnabled = enabled;
+        }
+
+        if (RibbonSaveButton is not null)
+        {
+            RibbonSaveButton.IsEnabled = enabled;
+        }
     }
 
     private void UpdateEditButtons()
@@ -110,6 +129,8 @@ public partial class ViewerWindow
         {
             DeleteAnnotationButton.IsEnabled = _selectedAnnotation is not null;
         }
+
+        UpdateSaveButtons();
     }
 
     private void UpdateViewButtons()

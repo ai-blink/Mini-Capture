@@ -124,6 +124,12 @@ public partial class ViewerWindow
             return;
         }
 
+        if (!CanSave)
+        {
+            SetViewerStatus(Strings.Viewer_Status_NoChangesToSave);
+            return;
+        }
+
         var targetPath = GetSaveTargetPath();
         if (targetPath is null)
         {

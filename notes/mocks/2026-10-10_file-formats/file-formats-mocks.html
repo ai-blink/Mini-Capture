@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MOCK — 열 수 있는 파일 형식 (svg · psd · ai)</title>
+<style>
+:root{
+  --bg:#f4f6f6; --bg-elev:#ffffff; --bg-soft:#f9fafa; --bg-sunk:#eceff0; --bg-hover:#e8eded;
+  --line:#d9dfdf; --line-strong:#bcc6c6;
+  --ink:#1f2b2d; --ink-2:#425052; --ink-3:#66767a; --ink-4:#93a0a3;
+  --accent:#197f78; --accent-soft:#d9f0ed; --accent-ink:#0f5c56;
+  --warn:#b7791f; --ok:#2e8b57; --err:#c0392b; --pink:#e6338f;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --font-ui:"Segoe UI","Malgun Gothic",system-ui,sans-serif; --font-mono:Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#161c1d; --bg-elev:#1d2526; --bg-soft:#1a2223; --bg-sunk:#131819; --bg-hover:#243031;
+  --line:#2c3a3b; --line-strong:#3b4d4f;
+  --ink:#eef3f3; --ink-2:#c3cfd0; --ink-3:#93a3a5; --ink-4:#6d7e80;
+  --accent:#4fc3b9; --accent-soft:#1f3b39; --accent-ink:#8fe0d8;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--font-ui);font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+h2,h3{margin:0;font-weight:600;}
+code{font-family:var(--font-mono);font-size:12px;background:var(--bg-sunk);padding:1px 5px;border-radius:4px;}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;min-height:52px;padding:6px 20px;background:var(--bg-elev);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.brand{font-weight:700;} .brand small{color:var(--ink-3);font-weight:500;margin-left:8px;font-size:12px;}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.tab{padding:7px 14px;border-radius:var(--r-sm);color:var(--ink-2);font-size:13px;font-weight:500;border:1px solid transparent;}
+.tab:hover{background:var(--bg-hover);} .tab.active{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--line);}
+.sp{flex:1;} .themebtn{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink-2);font-size:12px;}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 80px;}
+.panel{display:none;} .panel.active{display:block;}
+.h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;} .h h2{font-size:19px;}
+.size{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg-sunk);color:var(--ink-3);}
+.sub{color:var(--ink-3);font-size:13px;margin:0 0 18px;}
+.callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--bg-soft);border-radius:var(--r-md);padding:12px 14px;margin-bottom:20px;font-size:13px;}
+.callout.warn{border-left-color:var(--warn);} .callout b{color:var(--accent-ink);}
+.callout ul{margin:8px 0 0;padding-left:18px;list-style:disc;color:var(--ink-2);}
+.dev{border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--bg-soft);margin-top:20px;font-size:13px;}
+.dev>summary{cursor:pointer;padding:10px 14px;color:var(--ink-3);font-weight:600;font-size:12px;list-style:none;}
+.dev>summary::before{content:"🔧 ";} .dev[open]>summary{border-bottom:1px dashed var(--line);}
+.dev .body{padding:12px 14px;color:var(--ink-2);} .dev ul{margin:6px 0 0;padding-left:18px;list-style:disc;}
+.card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:16px;}
+.card .t{font-size:13px;color:var(--ink-3);margin-bottom:12px;font-weight:600;}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--bg-sunk);color:var(--ink-3);white-space:nowrap;}
+.badge.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);}
+.badge.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+.badge.err{background:color-mix(in srgb,var(--err) 16%,transparent);color:var(--err);}
+.badge.ro{background:#fde7f3;color:var(--pink);}
+.btn{height:32px;padding:0 14px;border-radius:var(--r-md);background:var(--accent);color:#fff;font-weight:600;font-size:13px;}
+.btn.ghost{background:var(--bg-elev);color:var(--ink-2);border:1px solid var(--line-strong);}
+.btn[disabled]{opacity:.45;cursor:not-allowed;}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.muted{color:var(--ink-3);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+th{color:var(--ink-3);font-weight:600;font-size:12px;}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-md);overflow:hidden;flex-wrap:wrap;}
+.seg button{padding:8px 14px;font-size:13px;color:var(--ink-2);border-right:1px solid var(--line);}
+.seg button:last-child{border-right:0;} .seg button.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
+.chk input{width:16px;height:16px;accent-color:var(--accent);}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;} @media(max-width:900px){.grid2{grid-template-columns:1fr;}}
+
+/* 가짜 뷰어 */
+.viewer{border:1px solid var(--line-strong);border-radius:var(--r-md);overflow:hidden;background:var(--bg-elev);}
+.vhead{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg-sunk);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.vhead .name{font-weight:600;font-size:13px;margin-right:auto;}
+.vstage{height:230px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#e3e8e8 0 25%,#f3f6f6 0 50%) 0 0/20px 20px;position:relative;}
+.vstatus{padding:6px 12px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);background:var(--bg-soft);min-height:30px;}
+.art{width:170px;height:130px;border-radius:8px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.2);}
+.art.svg{background:linear-gradient(135deg,#ffd166,#ef476f);clip-path:polygon(50% 0,100% 100%,0 100%);}
+.art.psd{background:linear-gradient(135deg,#06d6a0,#118ab2);} .art.ai{background:radial-gradient(circle at 35% 40%,#ffbe0b,#fb5607 60%,#8338ec);border-radius:50%;}
+.art.gif{background:linear-gradient(90deg,#8ecae6,#023047);} .art.tif{background:linear-gradient(135deg,#bde0fe,#a2d2ff 50%,#cdb4db);}
+.layers{position:absolute;right:8px;bottom:8px;font-size:11px;background:rgba(0,0,0,.65);color:#fff;padding:3px 8px;border-radius:4px;}
+.notice{margin:10px 12px;padding:8px 10px;border-radius:6px;font-size:12px;background:#fff4e0;color:#7a5200;border:1px solid #f1d9a5;}
+[data-theme="dark"] .notice{background:#3a3020;color:#f0d9a0;border-color:#5a4a2a;}
+.pager{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px;font-size:12px;border-top:1px solid var(--line);}
+.pager button{padding:2px 10px;border:1px solid var(--line-strong);border-radius:4px;}
+.assoc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.arow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r-md);padding:8px 12px;background:var(--bg-elev);}
+.arow b{font-family:var(--font-mono);} .arow .sp{flex:1;}
+.bar{height:10px;background:var(--bg-sunk);border-radius:6px;overflow:hidden;} .bar>i{display:block;height:100%;background:var(--accent);transition:width .2s;}
+.pink{color:var(--pink);font-weight:600;}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">열 수 있는 파일 형식 <small>2026-10-10 · 검토용 · 쉬운말 표기</small></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="t1">① 어떤 형식을 연결할까</button>
+    <button class="tab" data-tab="t2">② svg·psd·ai를 열면</button>
+    <button class="tab" data-tab="t3">③ 열어 주는 도구 고르기</button>
+    <button class="tab" data-tab="t4">④ gif·tif 여러 장</button>
+  </nav>
+  <div class="sp"></div>
+  <button class="themebtn" id="theme">🌙 다크</button>
+</header>
+<main>
+
+<!-- ① -->
+<section class="panel active" data-panel="t1">
+  <div class="h"><h2>① 어떤 형식을 윈도우 "연결 프로그램"에 올릴까</h2><span class="size">작음 · 일부 이미 반영</span></div>
+  <p class="sub">다른 뷰어(IrfanView, XnView, ImageGlass)처럼 <b>실제로 열 수 있는 형식만</b> 기본 후보로 올리고, 아직 못 여는 형식은 체크로 직접 고르게 하는 안입니다. 앱은 기본 앱을 가로채지 않고 "연결 프로그램 후보"로만 등록합니다.</p>
+  <div class="callout">
+    <b>지금 앱 상태</b>: 기본 후보 <code>png jpg jpeg gif bmp webp tif tiff</code> 8개는 이미 반영됨(윈도우 기본 코덱으로 열림). 아래에서 <span class="pink">svg · psd · ai</span>를 어떻게 다룰지 고르세요.
+  </div>
+  <div class="card">
+    <div class="t">연결 후보 확장자 (체크하면 후보에 올림)</div>
+    <div class="assoc" id="assoc"></div>
+    <div class="muted" style="margin-top:10px;font-size:12px;">"열기 가능"이 아닌 형식은 체크할 때 <b>"이 형식을 열려면 추가 구성요소가 필요합니다"</b> 안내가 뜨고, 구성요소가 없으면 체크 못 하게 막습니다.</div>
+  </div>
+  <details class="dev"><summary>개발 연결 메모</summary><div class="body"><ul>
+    <li><code>FileAssociationRegistrar.DefaultExtensions</code> = 이미 열리는 8개. 설정의 "사용자 추가 확장자"로 나머지를 직접 추가할 수 있음(지금 가능).</li>
+    <li>새로 필요하면: 확장자별 "열기 가능" 판정 함수 + 설정 화면의 체크리스트(현재는 직접 입력 방식).</li>
+  </ul></div></details>
+</section>
+
+<!-- ② -->
+<section class="panel" data-panel="t2">
+  <div class="h"><h2>② svg · psd · ai 파일을 열었을 때 화면</h2><span class="size">중간 · 디코더 선택에 따라</span></div>
+  <p class="sub">이 형식들은 그림을 <b>보여 주기만</b> 하고 원본은 고치지 않습니다. 형식을 눌러 보세요.</p>
+  <div class="seg" id="fmt" style="margin-bottom:14px;">
+    <button data-f="svg" class="active">svg</button><button data-f="psd">psd</button><button data-f="ai">ai</button>
+  </div>
+  <div class="grid2">
+    <div class="viewer">
+      <div class="vhead"><span class="name" id="vname">logo.svg</span><span class="badge ro">읽기 전용</span>
+        <button class="btn" disabled title="읽기 전용 형식은 원본에 저장할 수 없습니다">저장</button>
+        <button class="btn ghost" id="export">PNG로 내보내기</button></div>
+      <div id="vnotice" class="notice"></div>
+      <div class="vstage"><div class="art svg" id="art"></div><div class="layers" id="layers" style="display:none">병합 이미지</div></div>
+      <div class="vstatus" id="vstatus"></div>
+    </div>
+    <div>
+      <div class="card"><div class="t">이렇게 동작합니다</div>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-2);">
+          <li><b>저장</b>은 꺼지고, <b>PNG로 내보내기</b>(편집한 내용 포함)만 켜집니다.</li>
+          <li>펜·도형·글자·자르기 같은 <b>편집은 그대로</b> 가능합니다 — 결과는 항상 새 PNG로 저장.</li>
+          <li>배지로 "읽기 전용"을 보여 줘서 왜 저장이 안 되는지 바로 알 수 있습니다.</li>
+        </ul></div>
+      <div class="card"><div class="t">내보내기 눌러 보기</div>
+        <div class="row"><button class="btn ghost" id="export2">PNG로 내보내기</button><span class="muted" id="exportmsg" style="font-size:12px;">—</span></div></div>
+    </div>
+  </div>
+  <details class="dev"><summary>개발 연결 메모</summary><div class="body"><ul>
+    <li><code>ViewerWindow.CanSave</code>(방금 만든 저장 버튼 활성 조건)에 "읽기 전용 형식이면 저장 불가" 추가. 내보내기는 기존 "다른 이름으로 저장" 경로 재사용.</li>
+    <li>SVG 해상도: 벡터라 열 때 기본 크기(또는 화면에 맞춰) 한 번 래스터로 그림. 확대 시 선명도는 ③의 도구에 따라 다름.</li>
+  </ul></div></details>
+</section>
+
+<!-- ③ -->
+<section class="panel" data-panel="t3">
+  <div class="h"><h2>③ svg · psd · ai를 열어 주는 도구 고르기</h2><span class="size">큼 · 결정 필요</span></div>
+  <p class="sub">윈도우에는 이 세 형식을 여는 기능이 없어서 외부 구성요소가 필요합니다. 옵션을 눌러 <b>무엇이 열리는지, 배포 크기가 얼마나 늘어나는지</b> 비교하세요(크기는 대략적인 추정치).</p>
+  <div class="seg" id="opt" style="margin-bottom:14px;">
+    <button data-o="none" class="active">A. 지금 그대로(열기 안 함)</button>
+    <button data-o="svgonly">B. svg만 (가벼움)</button>
+    <button data-o="magick">C. 셋 다 (Magick.NET)</button>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="t">열리는 형식</div>
+      <table><thead><tr><th>형식</th><th>열림</th><th>비고</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div>
+      <div class="card"><div class="t">배포 크기 (대략)</div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;"><b id="sizeval">0 MB 증가</b><span class="muted" id="sizenote"></span></div>
+        <div class="bar"><i id="sizebar" style="width:0%"></i></div></div>
+      <div class="card"><div class="t">라이선스·주의</div><ul id="lic" style="margin:0;padding-left:18px;color:var(--ink-2);"></ul></div>
+    </div>
+  </div>
+  <div class="callout warn"><b>참고</b>: ai 파일은 대부분 안에 PDF 스트림이 들어 있어 열리지만, 아주 오래된 ai(PostScript만)는 열리지 않습니다. 이때는 "이 파일은 지원하지 않는 ai 형식입니다" 안내를 보여 줍니다. Ghostscript는 AGPL이라 앱에 포함하지 않습니다.</div>
+  <details class="dev"><summary>개발 연결 메모</summary><div class="body"><ul>
+    <li>B: <code>Svg.Skia</code>(SkiaSharp 기반, BSD). C: <code>Magick.NET-Q8-AnyCPU</code>(Apache 2.0 계열, 네이티브 포함 수십 MB). 둘 다 NuGet 추가 → 단일 파일 배포 크기 영향.</li>
+    <li>psd 레이어 편집은 어느 옵션에도 포함되지 않음(병합 이미지만).</li>
+  </ul></div></details>
+</section>
+
+<!-- ④ -->
+<section class="panel" data-panel="t4">
+  <div class="h"><h2>④ gif · tif처럼 여러 장인 파일</h2><span class="size">작음 · gif는 이미 재생됨</span></div>
+  <p class="sub">gif는 지금도 움직입니다. <b>여러 쪽짜리 tif</b>는 쪽 이동이 필요합니다. 아래 화면을 눌러 보세요.</p>
+  <div class="seg" id="multi" style="margin-bottom:14px;"><button data-m="gif" class="active">gif (움직임)</button><button data-m="tif">tif (3쪽)</button></div>
+  <div class="viewer" style="max-width:560px;">
+    <div class="vhead"><span class="name" id="mname">anim.gif</span><span class="badge" id="mbadge">재생 중</span></div>
+    <div class="vstage"><div class="art gif" id="martt"></div></div>
+    <div class="pager" id="pager"></div>
+    <div class="vstatus" id="mstatus"></div>
+  </div>
+  <details class="dev"><summary>개발 연결 메모</summary><div class="body"><ul>
+    <li>gif: 이미 <code>AnimationBehavior</code>로 재생(<code>IsGifFile</code>). 일시정지/프레임 이동은 2차.</li>
+    <li>tif 다중 페이지: <code>BitmapDecoder.Frames</code>로 쪽 목록 → 쪽 이동 버튼과 "N / M" 표시. 편집·저장은 보고 있는 쪽만 PNG로.</li>
+  </ul></div></details>
+</section>
+</main>
+
+<script>
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===b.dataset.tab));
+}));
+const th=document.getElementById('theme');
+th.addEventListener('click',()=>{const d=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=d?'dark':'light';th.textContent=d?'☀️ 라이트':'🌙 다크';});
+
+/* ① 연결 후보 */
+const EXT=[['.png','ok'],['.jpg','ok'],['.jpeg','ok'],['.gif','ok'],['.bmp','ok'],['.webp','ok*'],['.tif','ok'],['.tiff','ok'],['.svg','need'],['.psd','need'],['.ai','need']];
+const assoc=document.getElementById('assoc');
+assoc.innerHTML=EXT.map(([e,s],i)=>{
+  const open=s.startsWith('ok'); const on=open;
+  const badge=open?(s==='ok*'?'<span class="badge warn">열기 가능 · 윈도우 코덱</span>':'<span class="badge ok">열기 가능</span>'):'<span class="badge err">추가 구성요소 필요</span>';
+  return `<label class="arow"><input type="checkbox" ${on?'checked':''} data-i="${i}"><b>${e}</b><span class="sp"></span>${badge}</label>`;}).join('');
+assoc.addEventListener('change',e=>{
+  const i=+e.target.dataset.i;const [ext,s]=EXT[i];
+  if(e.target.checked && s==='need'){e.target.checked=false;alert(ext+' 형식을 열려면 추가 구성요소가 필요합니다 (③ 탭에서 선택). 지금은 연결 후보에 올릴 수 없습니다.');}
+});
+
+/* ② 읽기 전용 */
+const FM={svg:{n:'logo.svg',cls:'svg',note:'벡터 그림입니다. 화면 크기에 맞춰 한 번 그려서 보여 줍니다.',st:'1024 × 1024 · 벡터 → 이미지로 변환해 표시',layers:false},
+ psd:{n:'poster.psd',cls:'psd',note:'병합된 이미지만 표시됩니다 — 레이어는 보이지 않으며 원본은 수정되지 않습니다.',st:'2480 × 3508 · 병합 이미지(레이어 12개 중 합친 결과)',layers:true},
+ ai:{n:'mark.ai',cls:'ai',note:'PDF 호환 형식으로 읽었습니다. 일부 효과는 다르게 보일 수 있습니다.',st:'612 × 792 · 첫 번째 아트보드',layers:false}};
+let curF='svg';
+function showF(f){curF=f;const d=FM[f];document.getElementById('vname').textContent=d.n;
+ document.getElementById('art').className='art '+d.cls;document.getElementById('vnotice').textContent=d.note;
+ document.getElementById('vstatus').textContent=d.st;document.getElementById('layers').style.display=d.layers?'block':'none';
+ document.querySelectorAll('#fmt button').forEach(b=>b.classList.toggle('active',b.dataset.f===f));document.getElementById('exportmsg').textContent='—';}
+document.getElementById('fmt').addEventListener('click',e=>{if(e.target.dataset.f)showF(e.target.dataset.f);});
+const exp=()=>{document.getElementById('exportmsg').textContent='✔ '+FM[curF].n.replace(/\.\w+$/,'')+'.png 로 저장했습니다 (원본은 그대로).';};
+document.getElementById('export').addEventListener('click',exp);document.getElementById('export2').addEventListener('click',exp);
+showF('svg');
+
+/* ③ 도구 비교 */
+const OPT={
+ none:{rows:[['svg','no','열 수 없음 — 연결 후보에도 안 올림'],['psd','no','열 수 없음'],['ai','no','열 수 없음']],size:0,note:'변화 없음',lic:['추가 구성요소 없음.']},
+ svgonly:{rows:[['svg','yes','Svg.Skia로 그려서 표시'],['psd','no','열 수 없음'],['ai','no','열 수 없음']],size:6,note:'가벼움',lic:['Svg.Skia / SkiaSharp: BSD-3 — 문제 없음.']},
+ magick:{rows:[['svg','yes','Magick.NET'],['psd','yes','병합 이미지만(레이어 X)'],['ai','part','PDF 스트림이 있는 파일만']],size:45,note:'네이티브 포함 — 큼',lic:['Magick.NET: Apache 2.0 계열 — 상용 가능.','Ghostscript는 AGPL → 포함하지 않음(오래된 ai는 안 열림).','패키지가 커서 단일 파일 배포 크기가 눈에 띄게 늘어남.']}};
+function showO(o){const d=OPT[o];
+ const map={yes:'<span class="badge ok">열림</span>',part:'<span class="badge warn">일부만</span>',no:'<span class="badge err">안 열림</span>'};
+ document.getElementById('rows').innerHTML=d.rows.map(r=>`<tr><td><b>.${r[0]}</b></td><td>${map[r[1]]}</td><td class="muted">${r[2]}</td></tr>`).join('');
+ document.getElementById('sizeval').textContent='약 +'+d.size+' MB';document.getElementById('sizenote').textContent=d.note;
+ document.getElementById('sizebar').style.width=Math.min(100,d.size/50*100)+'%';
+ document.getElementById('lic').innerHTML=d.lic.map(x=>`<li>${x}</li>`).join('');
+ document.querySelectorAll('#opt button').forEach(b=>b.classList.toggle('active',b.dataset.o===o));}
+document.getElementById('opt').addEventListener('click',e=>{if(e.target.dataset.o)showO(e.target.dataset.o);});
+showO('none');
+
+/* ④ 여러 장 */
+let page=1;
+function showM(m){document.querySelectorAll('#multi button').forEach(b=>b.classList.toggle('active',b.dataset.m===m));
+ const pager=document.getElementById('pager'),st=document.getElementById('mstatus'),badge=document.getElementById('mbadge'),art=document.getElementById('martt');
+ if(m==='gif'){document.getElementById('mname').textContent='anim.gif';badge.textContent='재생 중';art.className='art gif';pager.innerHTML='<span class="muted">움직이는 gif는 자동 재생됩니다 (일시정지·프레임 이동은 다음 단계)</span>';st.textContent='24프레임 · 반복 재생';return;}
+ document.getElementById('mname').textContent='scan.tif';badge.textContent='3쪽 중 '+page+'쪽';art.className='art tif';art.style.filter='hue-rotate('+(page*60)+'deg)';
+ pager.innerHTML=`<button id="prev">◀ 이전 쪽</button><b>${page} / 3</b><button id="next">다음 쪽 ▶</button>`;
+ st.textContent='보고 있는 '+page+'쪽만 편집·저장됩니다 (저장하면 PNG 한 장).';
+ document.getElementById('prev').onclick=()=>{page=Math.max(1,page-1);showM('tif');};document.getElementById('next').onclick=()=>{page=Math.min(3,page+1);showM('tif');};}
+document.getElementById('multi').addEventListener('click',e=>{if(e.target.dataset.m){page=1;showM(e.target.dataset.m);}});
+showM('gif');
+</script>
+</body>
+</html>

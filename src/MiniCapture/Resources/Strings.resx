@@ -481,6 +481,7 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_FileCountFiles" xml:space="preserve"><value>{0:0}개 파일</value></data>
   <data name="Viewer_Status_DetailsOnly" xml:space="preserve"><value>{0}은(는) 세부 정보 보기에서만 표시합니다. 아이콘 보기는 응답성을 위해 제한됩니다.</value></data>
   <data name="Viewer_Status_NothingToSave" xml:space="preserve"><value>저장할 이미지가 없습니다.</value></data>
+  <data name="Viewer_Status_NoChangesToSave" xml:space="preserve"><value>저장할 변경 사항이 없습니다.</value></data>
   <data name="Viewer_Status_NoSaveTarget" xml:space="preserve"><value>저장할 파일을 선택할 수 없습니다.</value></data>
   <data name="Viewer_Status_Saved" xml:space="preserve"><value>저장됨: {0}</value></data>
   <data name="Viewer_Status_SaveFailed" xml:space="preserve"><value>저장 실패: {0}</value></data>

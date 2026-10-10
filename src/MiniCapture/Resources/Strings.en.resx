@@ -435,6 +435,7 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_FileCountFiles" xml:space="preserve"><value>{0:0} files</value></data>
   <data name="Viewer_Status_DetailsOnly" xml:space="preserve"><value>{0} can only be shown in Details view. Icon views are limited for responsiveness.</value></data>
   <data name="Viewer_Status_NothingToSave" xml:space="preserve"><value>No image to save.</value></data>
+  <data name="Viewer_Status_NoChangesToSave" xml:space="preserve"><value>There are no changes to save.</value></data>
   <data name="Viewer_Status_NoSaveTarget" xml:space="preserve"><value>Cannot choose a file to save to.</value></data>
   <data name="Viewer_Status_Saved" xml:space="preserve"><value>Saved: {0}</value></data>
   <data name="Viewer_Status_SaveFailed" xml:space="preserve"><value>Save failed: {0}</value></data>

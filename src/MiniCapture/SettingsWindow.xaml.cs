@@ -59,6 +59,10 @@ public partial class SettingsWindow : Window
         LoadExtensionItems();
         DataContext = this;
 
+        AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => UpdateCaptureSaveButton()));
+        AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, _) => UpdateCaptureSaveButton()));
+        AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, _) => UpdateCaptureSaveButton()));
+
         _associationRefreshTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(10)
@@ -228,6 +232,33 @@ public partial class SettingsWindow : Window
             : Visibility.Collapsed;
     }
 
+    // The capture-settings Save button is only enabled while the page differs from what is saved (or the input is
+    // invalid, so clicking it can explain why). Any edit bubbles up to the window, so one set of handlers is enough.
+    private static string CaptureSignature(MiniCaptureSettings settings) => string.Join(
+        "|",
+        new object[]
+        {
+            string.Join(";", Enum.GetValues<CaptureHotkeyKind>().Select(kind => $"{kind}:{string.Join(",", settings.GetHotkeySlots(kind))}")),
+            settings.TimerDelaySeconds,
+            settings.ShortcutTimerDelaySeconds,
+            settings.QuickButtonVisible,
+            settings.LauncherWindowVisible,
+            settings.RegionAdjustAfterSelect,
+            settings.CaptureUiExcludedFromCapture
+        });
+
+    private void UpdateCaptureSaveButton()
+    {
+        if (SaveCaptureSettingsButton is null)
+        {
+            return;
+        }
+
+        SaveCaptureSettingsButton.IsEnabled =
+            !TryBuildCaptureSettings(out var candidate, out _) ||
+            CaptureSignature(candidate) != CaptureSignature(_captureSettings);
+    }
+
     private void OnSaveCaptureSettingsClick(object sender, RoutedEventArgs e)
     {
         if (!TryBuildCaptureSettings(out var settings, out var error))
@@ -269,6 +300,7 @@ public partial class SettingsWindow : Window
         LauncherVisibleCheck.IsChecked = _captureSettings.LauncherWindowVisible;
         RegionAdjustCheck.IsChecked = _captureSettings.RegionAdjustAfterSelect;
         CaptureUiExcludedCheck.IsChecked = _captureSettings.CaptureUiExcludedFromCapture;
+        UpdateCaptureSaveButton();
     }
 
     private void LoadWindowExclusionFields()

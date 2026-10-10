@@ -150,6 +150,7 @@ public partial class ViewerWindow
         _pieceActive = true;
         PieceCanvas.Visibility = Visibility.Visible;
         PiecePanel.Visibility = Visibility.Visible;
+        UpdateSaveButtons();
         LayoutPiece();
         SetViewerStatus(Strings.Piece_Status_Added);
     }
@@ -198,6 +199,7 @@ public partial class ViewerWindow
 
         PieceCanvas.Visibility = Visibility.Collapsed;
         PiecePanel.Visibility = Visibility.Collapsed;
+        UpdateSaveButtons();
     }
 
     // Called from ClearAnnotations (image switched/closed): a pending piece belongs to the old image.

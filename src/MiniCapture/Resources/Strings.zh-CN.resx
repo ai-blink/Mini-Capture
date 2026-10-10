@@ -435,6 +435,7 @@
   <data name="Viewer_FileCountFiles" xml:space="preserve"><value>{0:0} 个文件</value></data>
   <data name="Viewer_Status_DetailsOnly" xml:space="preserve"><value>{0}仅在详细信息视图中显示。为保证响应速度，图标视图受限。</value></data>
   <data name="Viewer_Status_NothingToSave" xml:space="preserve"><value>没有可保存的图片。</value></data>
+  <data name="Viewer_Status_NoChangesToSave" xml:space="preserve"><value>没有需要保存的更改。</value></data>
   <data name="Viewer_Status_NoSaveTarget" xml:space="preserve"><value>无法选择要保存的文件。</value></data>
   <data name="Viewer_Status_Saved" xml:space="preserve"><value>已保存：{0}</value></data>
   <data name="Viewer_Status_SaveFailed" xml:space="preserve"><value>保存失败：{0}</value></data>

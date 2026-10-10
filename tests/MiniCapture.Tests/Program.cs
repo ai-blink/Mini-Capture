@@ -77,6 +77,7 @@ var tests = new (string Name, Action Run)[]
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
+    ("SvgImageDecoder_RendersShapesAtRequestedSize", SvgImageDecoder_RendersShapesAtRequestedSize),
     ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
     ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
 };
@@ -269,20 +270,20 @@ static void ImageExtensions_NormalizeAndPreserveCustomRegistration()
         "unsafe extension characters should be rejected");
 
     var additional = FileAssociationRegistrar.NormalizeAdditionalExtensions(
-        [".bmp", "BMP", ".png", ".tiff", ".bad-extension"]);
+        [".ico", "ICO", ".png", ".gif", ".heic", ".bad-extension"]);
     AssertTrue(
-        additional.SequenceEqual([".bmp", ".tiff"], StringComparer.OrdinalIgnoreCase),
+        additional.SequenceEqual([".heic", ".ico"], StringComparer.OrdinalIgnoreCase),
         "custom extensions should be deduplicated and exclude built-in or invalid values");
 
     var registrations = FileAssociationRegistrar.GetRegistrationExtensions(additional);
     AssertTrue(
-        registrations.SequenceEqual([".png", ".jpg", ".jpeg", ".bmp", ".tiff"], StringComparer.OrdinalIgnoreCase),
+        registrations.SequenceEqual([".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".svg", ".heic", ".ico"], StringComparer.OrdinalIgnoreCase),
         "default and custom extensions should be registered together");
 
-    var settings = new MiniCaptureSettings { AdditionalImageExtensions = ["GIF", ".png", ".invalid-extension"] };
+    var settings = new MiniCaptureSettings { AdditionalImageExtensions = ["HEIC", ".png", ".gif", ".invalid-extension"] };
     var clone = settings.Clone();
     AssertTrue(
-        clone.AdditionalImageExtensions.SequenceEqual([".gif"], StringComparer.OrdinalIgnoreCase),
+        clone.AdditionalImageExtensions.SequenceEqual([".heic"], StringComparer.OrdinalIgnoreCase),
         "settings copies should retain only valid custom extensions");
 }
 
@@ -1819,6 +1820,33 @@ static void RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge()
     AssertTrue(RegionAdjustMath.SetEdges(rect, 1, 1, 500, 500, bounds) == new System.Drawing.Rectangle(10, 10, 90, 70), "bottom-right stops at the bounds");
     AssertTrue(RegionAdjustMath.MoveEdges(rect, 1, 0, 1, 7, bounds) == new System.Drawing.Rectangle(10, 10, 21, 20), "nudging the right-middle handle ignores the vertical delta");
     AssertTrue(RegionAdjustMath.MoveEdges(rect, -1, 1, -2, 3, bounds) == new System.Drawing.Rectangle(8, 10, 22, 23), "bottom-left handle moves left edge and bottom edge");
+}
+
+static void SvgImageDecoder_RendersShapesAtRequestedSize()
+{
+    var folder = CreateTemporaryFolder();
+    try
+    {
+        var path = Path.Combine(folder, "red.svg");
+        File.WriteAllText(path, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"50\" viewBox=\"0 0 100 50\"><rect x=\"0\" y=\"0\" width=\"50\" height=\"50\" fill=\"#ff0000\"/></svg>");
+        var natural = SvgImageDecoder.Decode(path);
+        AssertIntEqual(SvgImageDecoder.MinLongSide, natural.PixelWidth, "small SVG is rendered up to the minimum long side");
+        AssertIntEqual(SvgImageDecoder.MinLongSide / 2, natural.PixelHeight, "aspect ratio is kept");
+        AssertTrue(ReadFlipPixel(natural, 10, 10) == 0xFFFF0000, "the red square covers the left half");
+        AssertTrue((ReadFlipPixel(natural, natural.PixelWidth - 10, 10) >> 24) == 0, "the right half stays transparent");
+        var thumbnail = SvgImageDecoder.Decode(path, 200);
+        AssertIntEqual(200, thumbnail.PixelWidth, "thumbnail long side");
+        AssertTrue(CaptureFileIndex.GetImageExtensions().Contains(".svg"), "svg is a default image extension");
+        var broken = Path.Combine(folder, "broken.svg");
+        File.WriteAllText(broken, "not svg at all");
+        var failed = false;
+        try { SvgImageDecoder.Decode(broken); } catch (NotSupportedException) { failed = true; }
+        AssertTrue(failed, "a broken SVG should raise NotSupportedException so the viewer shows an open error");
+    }
+    finally
+    {
+        Directory.Delete(folder, recursive: true);
+    }
 }
 
 static void AssertTrue(bool condition, string message)

@@ -481,7 +481,8 @@
                             Click="OnEditorModeClick"
                             ToolTip="{x:Static res:Strings.Viewer_ModeTip}"
                             Style="{StaticResource HeaderActionButtonStyle}" />
-                    <Button AutomationProperties.AutomationId="ViewerHeaderSaveButton"
+                    <Button x:Name="HeaderSaveButton"
+                            AutomationProperties.AutomationId="ViewerHeaderSaveButton"
                             AutomationProperties.Name="{x:Static res:Strings.Viewer_Save}"
                             Click="OnSaveClick"
                             Content="{x:Static res:Strings.Viewer_Save}"
@@ -513,7 +514,8 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
                                        Text="{x:Static res:Strings.Viewer_Group_File}" />
-                            <Button AutomationProperties.AutomationId="ViewerSaveButton"
+                            <Button x:Name="RibbonSaveButton"
+                                    AutomationProperties.AutomationId="ViewerSaveButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Save}"
                                     Click="OnSaveClick"
                                     Content="{x:Static res:Strings.Viewer_Save}"
