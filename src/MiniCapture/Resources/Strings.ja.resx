@@ -695,4 +695,19 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Main_Result_OpenInViewer" xml:space="preserve"><value>ビューアで開く</value></data>
   <data name="Launcher_Subtitle" xml:space="preserve"><value>キャプチャ方法を選んでください</value></data>
   <data name="Main_Result_AutoClose" xml:space="preserve"><value>{0}秒後に自動で閉じます</value></data>
+  <data name="Scroll_Title" xml:space="preserve"><value>スクロールキャプチャ中…</value></data>
+  <data name="Scroll_EscHint" xml:space="preserve"><value>Esc で中止</value></data>
+  <data name="Scroll_Pieces" xml:space="preserve"><value>断片</value></data>
+  <data name="Scroll_Height" xml:space="preserve"><value>ここまでの高さ</value></data>
+  <data name="Scroll_Abort" xml:space="preserve"><value>中止</value></data>
+  <data name="Scroll_SaveNow" xml:space="preserve"><value>ここまで保存</value></data>
+  <data name="Scroll_Hint" xml:space="preserve"><value>ウィンドウに触れないでください。最後まで届くと自動で止まって保存します。</value></data>
+  <data name="Mode_Name_Scroll" xml:space="preserve"><value>スクロール</value></data>
+  <data name="Mode_Placeholder_Scroll" xml:space="preserve"><value>スクロールモード。ウィンドウを選ぶと最後までスクロールしてキャプチャします。</value></data>
+  <data name="Main_Mode_Scroll" xml:space="preserve"><value>スクロール</value></data>
+  <data name="Main_Mode_ScrollTooltip" xml:space="preserve"><value>ウィンドウを選び、最後までスクロールしてキャプチャ</value></data>
+  <data name="Main_Result_ScrollPieces" xml:space="preserve"><value>断片 {0} 個</value></data>
+  <data name="Main_Result_ScrollMaxed" xml:space="preserve"><value>最大の高さ {0}px で停止</value></data>
+  <data name="Main_Result_ScrollLost" xml:space="preserve"><value>重なりを見失ったためここまで保存</value></data>
+  <data name="Main_Result_ScrollSingle" xml:space="preserve"><value>スクロールしないウィンドウ — 1 枚のみ保存</value></data>
 </root>

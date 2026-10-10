@@ -11,6 +11,9 @@ public sealed class MiniCaptureSettings
 
     public int ShortcutTimerDelaySeconds { get; set; } = 5;
 
+    /// <summary>Scrolling capture stops at this stitched height (pixels).</summary>
+    public int ScrollCaptureMaxHeight { get; set; } = 30000;
+
     public bool QuickButtonVisible { get; set; } = true;
 
     /// <summary>Show the launcher window (capture modes + viewer). Independent of the floating quick button; both off = tray only.</summary>
@@ -97,6 +100,7 @@ public sealed class MiniCaptureSettings
         {
             TimerDelaySeconds = TimerDelaySeconds,
             ShortcutTimerDelaySeconds = ShortcutTimerDelaySeconds,
+            ScrollCaptureMaxHeight = ScrollCaptureMaxHeight,
             QuickButtonVisible = QuickButtonVisible,
             LauncherWindowVisible = LauncherWindowVisible,
             RegionAdjustAfterSelect = RegionAdjustAfterSelect,
@@ -438,6 +442,8 @@ public static class MiniCaptureSettingsStore
         {
             settings.ShortcutTimerDelaySeconds = 60;
         }
+
+        settings.ScrollCaptureMaxHeight = settings.ScrollCaptureMaxHeight <= 0 ? 30000 : Math.Clamp(settings.ScrollCaptureMaxHeight, 2000, 100000);
 
         settings.SetHotkeySlots(CaptureHotkeyKind.Window, settings.GetHotkeySlots(CaptureHotkeyKind.Window));
         settings.SetHotkeySlots(CaptureHotkeyKind.Region, settings.GetHotkeySlots(CaptureHotkeyKind.Region));

@@ -680,6 +680,7 @@ public partial class MainWindow : Window
             {
                 CaptureMode.Window => await CaptureWindowAsync(),
                 CaptureMode.Timer => await CaptureTimerFullScreenAsync(),
+                CaptureMode.Scroll => await CaptureScrollAsync(),
                 CaptureMode.FullScreen => await CaptureFullScreenAsync(),
                 _ => await CaptureDragRegionAsync()
             };
@@ -861,6 +862,68 @@ public partial class MainWindow : Window
         }
     }
 
+    private string? _resultNote; // extra line for the next result card (scrolling capture: pieces / why it stopped)
+
+    /// <summary>Scrolling capture of one window: pick it, then the app scrolls it with the wheel and stitches the frames.</summary>
+    private async Task<string?> CaptureScrollAsync()
+    {
+        ShowStatus(Strings.Main_Status_PickWindow);
+        ModePopup.IsOpen = false;
+        TimerPopup.IsOpen = false;
+        Hide();
+        await Task.Delay(180);
+
+        var picker = new WindowPickerOverlay();
+        if (picker.ShowDialog() != true || picker.SelectedTarget is not { } target)
+        {
+            return null;
+        }
+
+        await Task.Delay(200);
+        var maxHeight = _settings.ScrollCaptureMaxHeight;
+        var control = new ScrollCaptureControl();
+        var panel = new ScrollCaptureWindow(control, maxHeight, target.Bounds);
+        panel.Show();
+        using var source = new ScreenScrollSource(target.Bounds, target.Hwnd);
+        await source.PrepareAsync();
+
+        var escWatcher = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        escWatcher.Tick += (_, _) =>
+        {
+            if (ScreenScrollSource.IsEscapeDown())
+            {
+                control.Abort = true;
+            }
+        };
+        escWatcher.Start();
+
+        ScrollCaptureResult result;
+        try
+        {
+            result = await ScrollCaptureRunner.RunAsync(source, maxHeight, control, panel.Update);
+        }
+        finally
+        {
+            escWatcher.Stop();
+            panel.Close();
+        }
+
+        using var image = result.Image;
+        if (image is null)
+        {
+            return null;
+        }
+
+        _resultNote = result.End switch
+        {
+            ScrollEnd.HitMaxHeight => string.Format(Strings.Main_Result_ScrollMaxed, maxHeight),
+            ScrollEnd.MatchLost => Strings.Main_Result_ScrollLost,
+            ScrollEnd.NotScrollable => Strings.Main_Result_ScrollSingle,
+            _ => string.Format(Strings.Main_Result_ScrollPieces, result.Pieces)
+        };
+        return ScreenCaptureService.SaveBitmap(image);
+    }
+
     private async Task<string?> CaptureWindowAsync()
     {
         ShowStatus(Strings.Main_Status_PickWindow);
@@ -1029,6 +1092,12 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or System.Runtime.InteropServices.ExternalException)
         {
             // The card still works without a preview.
+        }
+
+        if (_resultNote is not null)
+        {
+            ResultMetaText.Text = string.IsNullOrEmpty(ResultMetaText.Text) ? _resultNote : $"{ResultMetaText.Text} · {_resultNote}";
+            _resultNote = null;
         }
     }
 

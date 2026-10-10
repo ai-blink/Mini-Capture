@@ -695,4 +695,19 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Main_Result_OpenInViewer" xml:space="preserve"><value>Open in viewer</value></data>
   <data name="Launcher_Subtitle" xml:space="preserve"><value>Choose how to capture</value></data>
   <data name="Main_Result_AutoClose" xml:space="preserve"><value>Closes automatically in {0}s</value></data>
+  <data name="Scroll_Title" xml:space="preserve"><value>Scrolling capture…</value></data>
+  <data name="Scroll_EscHint" xml:space="preserve"><value>Esc to stop</value></data>
+  <data name="Scroll_Pieces" xml:space="preserve"><value>Pieces</value></data>
+  <data name="Scroll_Height" xml:space="preserve"><value>Height so far</value></data>
+  <data name="Scroll_Abort" xml:space="preserve"><value>Stop</value></data>
+  <data name="Scroll_SaveNow" xml:space="preserve"><value>Save so far</value></data>
+  <data name="Scroll_Hint" xml:space="preserve"><value>Do not touch the window. It stops and saves by itself at the end.</value></data>
+  <data name="Mode_Name_Scroll" xml:space="preserve"><value>Scroll</value></data>
+  <data name="Mode_Placeholder_Scroll" xml:space="preserve"><value>Scroll mode selected. Pick a window and it is scrolled and captured to the end.</value></data>
+  <data name="Main_Mode_Scroll" xml:space="preserve"><value>Scroll</value></data>
+  <data name="Main_Mode_ScrollTooltip" xml:space="preserve"><value>Pick a window and capture it while scrolling to the end</value></data>
+  <data name="Main_Result_ScrollPieces" xml:space="preserve"><value>{0} pieces</value></data>
+  <data name="Main_Result_ScrollMaxed" xml:space="preserve"><value>Stopped at the {0}px maximum height</value></data>
+  <data name="Main_Result_ScrollLost" xml:space="preserve"><value>Lost the overlap, saved up to here</value></data>
+  <data name="Main_Result_ScrollSingle" xml:space="preserve"><value>Window does not scroll - saved one frame</value></data>
 </root>

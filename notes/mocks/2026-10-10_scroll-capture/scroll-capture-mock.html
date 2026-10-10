@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스크롤 캡처 mock</title>
+<style>
+:root{--bg:#EEF1F1;--panel:#FAFBFB;--raised:#F6F8F8;--border:#CCD4D4;--text:#293638;--muted:#59686A;--accent:#197F78;--soft:#D8EEEB;--hover:#E8EEEE;--on:#fff;--warn:#B45309;--shadow:0 12px 30px #0003}
+:root.dark{--bg:#1c2323;--panel:#232c2c;--raised:#2a3434;--border:#3a4747;--text:#e4eceb;--muted:#9fb0af;--accent:#3cb7ad;--soft:#24413f;--hover:#2f3b3b;--on:#0e1b1a;--warn:#f0a35a;--shadow:0 12px 30px #0008}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text)}
+header{padding:16px 20px 4px}h1{font-size:18px;margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;padding:10px 20px;flex-wrap:wrap;align-items:center}
+nav button{font:inherit;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:9px;cursor:pointer}
+nav button.on{background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:700}
+.sp{flex:1}
+section{display:none;padding:0 20px 24px}section.on{display:block}
+.desk{position:relative;height:460px;border-radius:14px;border:1px solid var(--border);overflow:hidden;background:linear-gradient(135deg,#6d8fb5,#9ab8cf 55%,#c3d2de)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.btn{height:34px;border-radius:9px;border:1px solid var(--border);background:var(--raised);color:var(--text);font:inherit;font-size:12px;cursor:pointer;font-weight:600;padding:0 14px}
+.btn:hover{background:var(--soft);border-color:var(--accent)}
+.btn.acc{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.btn.danger{color:var(--warn)}
+/* fake page being scrolled */
+.page{position:absolute;left:40px;top:30px;width:520px;height:400px;background:#fff;border-radius:8px;box-shadow:0 4px 18px #0004;overflow:hidden;color:#445}
+.page .bar{height:26px;background:#e7ecf3;display:flex;align-items:center;padding:0 10px;font-size:11px;gap:6px}
+.page .body{position:absolute;top:26px;left:0;right:14px;transition:transform .25s}
+.page .row{height:62px;border-bottom:1px solid #e5e9ee;padding:8px 14px;font-size:12px}
+.page .sb{position:absolute;right:0;top:26px;bottom:0;width:14px;background:#eef1f5}.page .sb i{position:absolute;left:2px;right:2px;top:4px;height:70px;background:#b9c3cf;border-radius:5px;transition:top .25s}
+.frame{position:absolute;left:40px;top:30px;width:520px;height:400px;border:3px solid var(--accent);border-radius:10px;pointer-events:none;box-shadow:0 0 0 9999px #0000}
+/* control panel */
+.ctl{position:absolute;right:20px;top:30px;width:290px;padding:12px}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ch b{flex:1;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:p 1s infinite}@keyframes p{50%{opacity:.25}}
+.strip{height:170px;border:1px solid var(--border);border-radius:10px;background:var(--hover);overflow:hidden;position:relative}
+.strip .piece{position:absolute;left:8px;right:8px;height:26px;border-radius:5px;background:linear-gradient(90deg,#bcd2e6,#e4eef6);border:1px solid #fff8;display:flex;align-items:center;padding:0 8px;font-size:10px;color:#456}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;font-size:12px}
+.meta div{background:var(--raised);border:1px solid var(--border);border-radius:9px;padding:5px 9px}.meta small{display:block;color:var(--muted);font-size:10px;line-height:1.2}
+.prog{height:6px;border-radius:3px;background:var(--hover);overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.act{display:flex;gap:8px}.act .btn{flex:1;height:36px}
+.hint{font-size:11px;color:var(--muted);margin-top:8px}
+/* launcher tile */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{border:1px solid var(--border);background:var(--raised);border-radius:12px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text);font:inherit;font-size:12px;font-weight:600}
+.tile i{font-style:normal;font-size:21px;line-height:1}.tile.new{border-color:var(--accent);background:var(--soft)}
+.launch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px;width:440px}
+.menu{position:absolute;left:60px;top:150px;padding:8px;width:230px}
+.menu .it{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;font-size:13px}.menu .it:hover{background:var(--soft)}.menu .it small{display:block;color:var(--muted);font-size:11px;line-height:1.2}
+.menu .it.sel{background:var(--soft);color:var(--accent);font-weight:700}
+/* result */
+.res{position:absolute;left:60px;top:40px;width:352px;padding:12px}
+.thumbs{height:120px;border-radius:10px;border:1px solid var(--border);background:var(--hover);display:flex;align-items:stretch;justify-content:center;overflow:hidden;padding:6px}
+.thumbs .long{width:44px;border-radius:5px;background:repeating-linear-gradient(180deg,#bcd2e6 0 14px,#e4eef6 14px 28px);border:1px solid #fff}
+.warn{margin-top:8px;padding:8px 10px;border-radius:9px;background:#f0a35a22;border:1px solid var(--warn);color:var(--warn);font-size:12px}
+/* browser b */
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:470px;padding:16px}
+.tab{display:flex;gap:10px;align-items:center;border:1px solid var(--border);background:var(--raised);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px}
+.tab.sel{border-color:var(--accent);background:var(--soft)}.tab small{display:block;color:var(--muted);font-size:10px}
+.tab .fav{width:22px;height:22px;border-radius:6px;background:var(--accent);flex:none}
+.step{display:flex;gap:8px;font-size:12px;color:var(--muted);margin:4px 0}.step b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.notes div{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted)}.notes b{color:var(--text)}
+</style>
+</head>
+<body>
+<header><h1>스크롤 캡처 mock (A 자동 스크롤 + B 브라우저 전체)</h1><p>검토용 시안입니다. 앱 테마 색, 런처/팝업과 같은 카드 모양을 씁니다.</p></header>
+<nav>
+  <button class="on" data-t="a">① 진입</button><button data-t="b">② A 진행 중</button><button data-t="c">③ 결과·너무 긴 경우</button><button data-t="d">④ B 브라우저</button>
+  <span class="sp"></span><button id="theme">다크/라이트</button>
+</nav>
+
+<section id="a" class="on">
+  <div class="desk">
+    <div class="card launch"><div class="grid">
+      <div class="tile"><i>⛶</i>영역</div><div class="tile"><i>▭</i>창</div><div class="tile"><i>🖥</i>전체</div><div class="tile"><i>⏱</i>타이머</div>
+      <div class="tile"><i>⌖</i>영역 지정</div><div class="tile new"><i>⇳</i>스크롤</div><div class="tile"><i>🖼</i>뷰어</div><div class="tile"><i>⚙</i>설정</div>
+    </div></div>
+    <div class="card menu" style="left:auto;right:24px;top:30px">
+      <div class="it sel"><span>⇳</span><div>스크롤 캡처<small>창 하나를 골라 끝까지</small></div></div>
+      <div class="it"><span>🌐</span><div>브라우저 전체 페이지<small>열려 있는 탭 목록에서 선택</small></div></div>
+    </div>
+  </div>
+  <div class="notes"><div><b>진입</b>: 런처에 "스크롤" 타일 추가(7번째 → 8칸 격자가 꽉 참). 부채꼴 퀵 아이콘은 7번째 슬롯. 누르면 위 두 방식 중 고르는 작은 메뉴가 뜸. 단축키는 설정에서 따로 지정(기본 없음).</div><div><b>왜 둘로 나누나</b>: A는 어떤 창이든 되지만 화면이 실제로 내려감. B는 브라우저 안 문서를 통째로 그려서 스크롤 없이 한 번에 됨(Firefox 방식과 같은 결과).</div></div>
+</section>
+
+<section id="b">
+  <div class="desk">
+    <div class="page"><div class="bar">● ● ●&nbsp; 캡처할 창 (예: 탐색기·문서·채팅)</div><div class="body" id="body"></div><div class="sb"><i id="sb"></i></div></div>
+    <div class="frame"></div>
+    <div class="card ctl">
+      <div class="ch"><span class="dot"></span><b>스크롤 캡처 중…</b><span style="color:var(--muted);font-size:11px">Esc 중단</span></div>
+      <div class="strip" id="strip"></div>
+      <div class="meta"><div><small>조각</small><b id="n">0</b></div><div><small>지금까지 높이</small><b id="h">0 px</b></div></div>
+      <div class="prog"><i id="pg"></i></div>
+      <div class="act"><button class="btn danger" id="stop">중단</button><button class="btn acc" id="done">지금까지 저장</button></div>
+      <div class="hint">창을 직접 건드리지 마세요. 끝에 닿으면 자동으로 멈추고 저장합니다.</div>
+    </div>
+  </div>
+  <div style="margin-top:8px"><button class="btn" id="play">진행 재생</button></div>
+  <div class="notes"><div><b>동작</b>: 창을 고르면 앞으로 가져와 휠을 한 칸씩 내리며 같은 영역을 찍고, 겹치는 줄을 찾아 이어 붙임. 더 이상 안 움직이면(마지막 두 조각이 같음) 자동 종료. 제어 패널은 캡처에 안 찍히게 제외.</div><div><b>사용자가 볼 것</b>: 파란 테두리(캡처 대상), 조각 쌓이는 미리보기, 조각 수·높이, 중단 / 지금까지 저장. 고정 헤더·푸터는 자동 감지해서 한 번만 포함.</div></div>
+</section>
+
+<section id="c">
+  <div class="desk">
+    <div class="card res">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:13px">저장됨 · 스크롤 캡처</b><span style="color:var(--muted);font-size:11px">12초 후 자동으로 닫힙니다</span></div>
+      <div class="thumbs"><div class="long"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin:6px 0">1280 × 9 840 · 6.2 MB · 조각 14개</div>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px"><button class="btn acc">뷰어에서 열기</button><button class="btn">폴더</button><button class="btn">이미지 복사</button></div>
+    </div>
+    <div class="card res" style="left:auto;right:30px;top:40px">
+      <div class="warn">⚠ 최대 높이 30 000 px에서 멈췄습니다. 여기까지 저장했어요. 더 필요하면 아래부터 다시 캡처하세요.</div>
+      <div style="font-size:11px;color:var(--muted);margin:8px 0">제한 이유: 너무 큰 PNG는 메모리·뷰어가 버티지 못합니다. 설정에서 한도 조절 가능(기본 30 000 px).</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn acc">뷰어에서 열기</button><button class="btn">이어서 캡처</button></div>
+    </div>
+  </div>
+  <div class="notes"><div><b>저장</b>: 일반 캡처와 같은 폴더·이름 규칙의 PNG, 같은 결과 카드. 썸네일은 긴 이미지를 비율 유지로 축소(좁게 보임).</div><div><b>한도</b>: 높이 30 000 px(설정 가능). 넘기면 거기서 멈추고 안내. 중단/Esc는 지금까지 이어 붙인 것을 저장.</div></div>
+</section>
+
+<section id="d">
+  <div class="desk">
+    <div class="card dlg">
+      <div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">브라우저 전체 페이지 캡처</b><button class="btn" style="height:28px">새로고침</button></div>
+      <div class="tab sel"><span class="fav"></span><div style="flex:1"><b>Mini Capture — 문서</b><small>https://example.com/docs/capture · Chrome</small></div><span style="color:var(--accent)">●</span></div>
+      <div class="tab"><span class="fav" style="background:#c5632b"></span><div style="flex:1"><b>뉴스 기사 제목이 길 때는 말줄임으로…</b><small>https://news.example.com/a/12345 · Edge</small></div></div>
+      <div class="tab"><span class="fav" style="background:#7a5bd1"></span><div style="flex:1"><b>대시보드</b><small>http://localhost:3001 · Chrome</small></div></div>
+      <div class="warn" style="margin-top:10px">탭이 보이지 않으면: 브라우저를 <b>디버그 모드</b>로 열어야 합니다. 아래 버튼은 별도 프로필(로그인 정보 없음)로 Chrome/Edge를 띄웁니다.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button class="btn">디버그 모드 Chrome 열기</button><button class="btn">디버그 모드 Edge 열기</button></div>
+      <div class="act" style="margin-top:12px"><button class="btn">취소</button><button class="btn acc">이 탭 전체 캡처</button></div>
+    </div>
+  </div>
+  <div class="notes"><div><b>B 제약(중요)</b>: 평소 쓰는 브라우저 창에는 바로 못 붙습니다. 최신 Chrome/Edge는 기본 프로필에 디버그 접속을 막아서, 로그인이 필요한 페이지는 디버그 창에서 직접 로그인해야 합니다.</div><div><b>장점</b>: 스크롤 없이 한 번에, 고정 헤더 중복·어긋남 없음, 매우 긴 페이지도 정확. 결과는 PNG 한 장(한도 적용).</div></div>
+</section>
+
+<script>
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-t],section').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
+document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('dark');
+const body=document.getElementById('body');for(let i=0;i<40;i++){const r=document.createElement('div');r.className='row';r.innerHTML='<b>항목 '+(i+1)+'</b><br>스크롤되는 내용 예시 줄';body.appendChild(r)}
+let t;document.getElementById('play').onclick=()=>{clearInterval(t);const strip=document.getElementById('strip');strip.innerHTML='';let k=0;
+ t=setInterval(()=>{k++;body.style.transform='translateY('+(-k*300)+'px)';document.getElementById('sb').style.top=(4+k*22)+'px';
+  const p=document.createElement('div');p.className='piece';p.style.top=(k*28-24)+'px';p.textContent='조각 '+k;strip.appendChild(p);
+  document.getElementById('n').textContent=k;document.getElementById('h').textContent=(k*300+100).toLocaleString()+' px';document.getElementById('pg').style.width=Math.min(100,k*8)+'%';
+  if(k>=6){clearInterval(t);document.querySelector('.dot').style.animation='none'}},700)};
+document.getElementById('stop').onclick=document.getElementById('done').onclick=()=>clearInterval(t);
+</script>
+</body>
+</html>

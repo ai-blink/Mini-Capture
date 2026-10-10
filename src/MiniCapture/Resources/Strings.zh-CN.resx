@@ -695,4 +695,19 @@
   <data name="Main_Result_OpenInViewer" xml:space="preserve"><value>在查看器中打开</value></data>
   <data name="Launcher_Subtitle" xml:space="preserve"><value>请选择截图方式</value></data>
   <data name="Main_Result_AutoClose" xml:space="preserve"><value>{0} 秒后自动关闭</value></data>
+  <data name="Scroll_Title" xml:space="preserve"><value>滚动截图中…</value></data>
+  <data name="Scroll_EscHint" xml:space="preserve"><value>按 Esc 停止</value></data>
+  <data name="Scroll_Pieces" xml:space="preserve"><value>片段</value></data>
+  <data name="Scroll_Height" xml:space="preserve"><value>当前高度</value></data>
+  <data name="Scroll_Abort" xml:space="preserve"><value>停止</value></data>
+  <data name="Scroll_SaveNow" xml:space="preserve"><value>保存当前结果</value></data>
+  <data name="Scroll_Hint" xml:space="preserve"><value>请不要操作该窗口。到达末尾会自动停止并保存。</value></data>
+  <data name="Mode_Name_Scroll" xml:space="preserve"><value>滚动</value></data>
+  <data name="Mode_Placeholder_Scroll" xml:space="preserve"><value>已选择滚动模式。选择窗口后会滚动到底并截图。</value></data>
+  <data name="Main_Mode_Scroll" xml:space="preserve"><value>滚动</value></data>
+  <data name="Main_Mode_ScrollTooltip" xml:space="preserve"><value>选择窗口，滚动到底并截图</value></data>
+  <data name="Main_Result_ScrollPieces" xml:space="preserve"><value>{0} 个片段</value></data>
+  <data name="Main_Result_ScrollMaxed" xml:space="preserve"><value>在最大高度 {0}px 处停止</value></data>
+  <data name="Main_Result_ScrollLost" xml:space="preserve"><value>丢失重叠位置，已保存到此处</value></data>
+  <data name="Main_Result_ScrollSingle" xml:space="preserve"><value>窗口不可滚动 — 仅保存一张</value></data>
 </root>

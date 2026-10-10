@@ -95,6 +95,11 @@
                         ToolTip="{x:Static res:Strings.Main_Mode_RegionSetTooltip}">
                     <StackPanel><TextBlock Text="&#x2316;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_RegionSetLong}" HorizontalAlignment="Center" /></StackPanel>
                 </Button>
+                <Button AutomationProperties.AutomationId="LauncherScrollButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Scroll}"
+                        Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="Scroll"
+                        ToolTip="{x:Static res:Strings.Main_Mode_ScrollTooltip}">
+                    <StackPanel><TextBlock Text="&#x21F3;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_Scroll}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
                 <Button AutomationProperties.AutomationId="LauncherViewerButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Viewer}"
                         Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="Viewer"
                         ToolTip="{x:Static res:Strings.Main_Mode_ViewerTooltip}">

@@ -76,6 +76,8 @@ var tests = new (string Name, Action Run)[]
     ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
     ("RegionPanelPlacement_FixedBottomCentre", RegionPanelPlacement_FixedBottomCentre),
+    ("ScrollMatch_FindsShiftAndStickyRows", ScrollMatch_FindsShiftAndStickyRows),
+    ("ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter", ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter),
     ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
@@ -1816,6 +1818,88 @@ static void HoldRepeatTiming_AcceleratesOnlyForFineSteps()
     AssertTrue(HoldRepeatTiming.NextIntervalMs(1500, accelerate: false) == HoldRepeatTiming.RepeatMs, "coarse steps never accelerate");
 }
 
+static int[] ScrollTestRows(int count, int seed)
+{
+    var rng = new Random(seed);
+    return Enumerable.Range(0, count).Select(_ => rng.Next()).ToArray();
+}
+
+static void ScrollMatch_FindsShiftAndStickyRows()
+{
+    var page = ScrollTestRows(400, 1);
+    // Frame = 10 fixed header rows + 80 page rows + 5 fixed footer rows.
+    var header = ScrollTestRows(10, 2);
+    var footer = ScrollTestRows(5, 3);
+    int[] Frame(int offset) => header.Concat(page.Skip(offset).Take(80)).Concat(footer).ToArray();
+    var first = Frame(0);
+    var second = Frame(30);
+    var (top, bottom) = ScrollMatch.StickyRows(first, second, first.Length / 3);
+    AssertTrue(top == 10 && bottom == 5, $"sticky rows should be 10/5, got {top}/{bottom}");
+    AssertTrue(ScrollMatch.FindShift(first, second, top, bottom, 0) == 30, "shift of 30 rows is found");
+    AssertTrue(ScrollMatch.FindShift(second, second, top, bottom, 0) == 0, "identical frames mean the end");
+    var unrelated = ScrollTestRows(95, 99);
+    AssertTrue(ScrollMatch.FindShift(first, unrelated, top, bottom, 0) == -1, "unrelated frames give no match");
+}
+
+static System.Drawing.Bitmap ScrollTestBitmap(int width, int height, int seed)
+{
+    var rng = new Random(seed);
+    var bitmap = new System.Drawing.Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+    for (var y = 0; y < height; y++)
+    {
+        for (var x = 0; x < width; x++)
+        {
+            bitmap.SetPixel(x, y, System.Drawing.Color.FromArgb(255, rng.Next(256), rng.Next(256), rng.Next(256)));
+        }
+    }
+
+    return bitmap;
+}
+
+static void ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter()
+{
+    const int width = 60;
+    using var page = ScrollTestBitmap(width, 1500, 11);
+    using var header = ScrollTestBitmap(width, 20, 12);
+    using var footer = ScrollTestBitmap(width, 12, 13);
+    var source = new FakeScrollSource(page, header, footer, viewRows: 200, pixelsPerNotch: 40);
+    var result = MiniCapture.ScrollCaptureRunner.RunAsync(source, 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    using var image = result.Image;
+    AssertTrue(image is not null && result.End == MiniCapture.ScrollEnd.ReachedEnd, $"should reach the end, got {result.End}");
+    AssertTrue(image!.Height == 20 + 1500 + 12, $"stitched height should be 1532, got {image.Height}");
+
+    bool SameRow(System.Drawing.Bitmap a, int ay, System.Drawing.Bitmap b, int by)
+    {
+        for (var x = 0; x < width; x += 7)
+        {
+            if (a.GetPixel(x, ay) != b.GetPixel(x, by))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    var wrong = 0;
+    for (var y = 0; y < image.Height; y++)
+    {
+        var ok = y < 20 ? SameRow(image, y, header, y) : y < 20 + 1500 ? SameRow(image, y, page, y - 20) : SameRow(image, y, footer, y - 1520);
+        wrong += ok ? 0 : 1;
+    }
+
+    AssertTrue(wrong == 0, $"{wrong} stitched rows differ from the original page");
+
+    var aborted = MiniCapture.ScrollCaptureRunner.RunAsync(
+        new FakeScrollSource(page, header, footer, 200, 40), 30000, new MiniCapture.ScrollCaptureControl { Abort = true }, null).GetAwaiter().GetResult();
+    AssertTrue(aborted.Image is null && aborted.End == MiniCapture.ScrollEnd.Aborted, "abort returns no image");
+
+    var capped = MiniCapture.ScrollCaptureRunner.RunAsync(
+        new FakeScrollSource(page, header, footer, 200, 40), 600, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    using var cappedImage = capped.Image;
+    AssertTrue(capped.End == MiniCapture.ScrollEnd.HitMaxHeight && cappedImage is not null && cappedImage.Height < 1000, $"max height stops early, got {capped.End}/{cappedImage?.Height}");
+}
+
 static void RegionAdjustMath_MovesResizesAndClampsInsideBounds()
 {
     var bounds = new System.Drawing.Rectangle(0, 0, 100, 80);
@@ -1934,5 +2018,42 @@ static void AssertEqual(WindowCaptureTarget expected, WindowCaptureTarget? actua
     if (actual.Value.Hwnd != expected.Hwnd || actual.Value.Bounds != expected.Bounds || actual.Value.Title != expected.Title)
     {
         throw new InvalidOperationException($"Expected {expected.Title}, got {actual.Value.Title}.");
+    }
+}
+
+sealed class FakeScrollSource : MiniCapture.IScrollSource
+{
+    private readonly System.Drawing.Bitmap _page;
+    private readonly System.Drawing.Bitmap _header;
+    private readonly System.Drawing.Bitmap _footer;
+    private readonly int _viewRows;
+    private readonly int _pixelsPerNotch;
+    private int _offset;
+
+    public FakeScrollSource(System.Drawing.Bitmap page, System.Drawing.Bitmap header, System.Drawing.Bitmap footer, int viewRows, int pixelsPerNotch)
+    {
+        _page = page;
+        _header = header;
+        _footer = footer;
+        _viewRows = viewRows;
+        _pixelsPerNotch = pixelsPerNotch;
+    }
+
+    public int SettleDelayMilliseconds => 0;
+
+    public Task ScrollDownAsync(int notches)
+    {
+        _offset = Math.Min(_page.Height - _viewRows, _offset + (notches * _pixelsPerNotch));
+        return Task.CompletedTask;
+    }
+
+    public System.Drawing.Bitmap CaptureFrame()
+    {
+        var frame = new System.Drawing.Bitmap(_page.Width, _header.Height + _viewRows + _footer.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using var g = System.Drawing.Graphics.FromImage(frame);
+        g.DrawImageUnscaled(_header, 0, 0);
+        g.DrawImage(_page, new System.Drawing.Rectangle(0, _header.Height, _page.Width, _viewRows), new System.Drawing.Rectangle(0, _offset, _page.Width, _viewRows), System.Drawing.GraphicsUnit.Pixel);
+        g.DrawImageUnscaled(_footer, 0, _header.Height + _viewRows);
+        return frame;
     }
 }
