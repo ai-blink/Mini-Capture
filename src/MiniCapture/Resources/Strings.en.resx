@@ -710,4 +710,18 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Main_Result_ScrollMaxed" xml:space="preserve"><value>Stopped at the {0}px maximum height</value></data>
   <data name="Main_Result_ScrollLost" xml:space="preserve"><value>Lost the overlap, saved up to here</value></data>
   <data name="Main_Result_ScrollSingle" xml:space="preserve"><value>Window does not scroll - saved one frame</value></data>
+  <data name="Browser_Title" xml:space="preserve"><value>Browser full-page capture</value></data>
+  <data name="Browser_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Browser_NoTabs" xml:space="preserve"><value>No debug-mode browser tabs are open. Use a button below to open a debug-mode browser, open the page to capture, then refresh.</value></data>
+  <data name="Browser_Hint" xml:space="preserve"><value>Your everyday browser cannot be attached directly. Recent Chrome/Edge block debugging of the default profile, so the buttons below open the browser with a separate profile (no saved logins). Sign in inside that window if the page needs it.</value></data>
+  <data name="Browser_OpenChrome" xml:space="preserve"><value>Open debug-mode Chrome</value></data>
+  <data name="Browser_OpenEdge" xml:space="preserve"><value>Open debug-mode Edge</value></data>
+  <data name="Browser_Capture" xml:space="preserve"><value>Capture this tab (full page)</value></data>
+  <data name="Browser_LaunchFailed" xml:space="preserve"><value>Could not find {0}.</value></data>
+  <data name="Main_Mode_ScrollWindow" xml:space="preserve"><value>Scroll a window</value></data>
+  <data name="Main_Mode_ScrollBrowser" xml:space="preserve"><value>Whole browser page</value></data>
+  <data name="Mode_Name_ScrollBrowser" xml:space="preserve"><value>Browser</value></data>
+  <data name="Mode_Placeholder_ScrollBrowser" xml:space="preserve"><value>Browser page mode selected. Pick a debug-mode tab and capture the whole page at once.</value></data>
+  <data name="Main_Status_BrowserCapturing" xml:space="preserve"><value>Capturing the browser page...</value></data>
+  <data name="Main_Result_BrowserNote" xml:space="preserve"><value>Whole browser page</value></data>
 </root>

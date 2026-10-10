@@ -681,6 +681,7 @@ public partial class MainWindow : Window
                 CaptureMode.Window => await CaptureWindowAsync(),
                 CaptureMode.Timer => await CaptureTimerFullScreenAsync(),
                 CaptureMode.Scroll => await CaptureScrollAsync(),
+                CaptureMode.ScrollBrowser => await CaptureBrowserAsync(),
                 CaptureMode.FullScreen => await CaptureFullScreenAsync(),
                 _ => await CaptureDragRegionAsync()
             };
@@ -922,6 +923,26 @@ public partial class MainWindow : Window
             _ => string.Format(Strings.Main_Result_ScrollPieces, result.Pieces)
         };
         return ScreenCaptureService.SaveBitmap(image);
+    }
+
+    /// <summary>Whole-page capture of a debug-mode Chrome/Edge tab through the DevTools protocol (no scrolling).</summary>
+    private async Task<string?> CaptureBrowserAsync()
+    {
+        ModePopup.IsOpen = false;
+        TimerPopup.IsOpen = false;
+        var dialog = new BrowserCaptureWindow();
+        if (dialog.ShowDialog() != true || dialog.SelectedTab is not { } tab)
+        {
+            return null;
+        }
+
+        ShowStatus(Strings.Main_Status_BrowserCapturing);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var (png, trimmed) = await BrowserDebugClient.CaptureFullPageAsync(tab, _settings.ScrollCaptureMaxHeight, timeout.Token);
+        using var stream = new MemoryStream(png);
+        using var bitmap = new System.Drawing.Bitmap(stream);
+        _resultNote = trimmed ? string.Format(Strings.Main_Result_ScrollMaxed, _settings.ScrollCaptureMaxHeight) : Strings.Main_Result_BrowserNote;
+        return ScreenCaptureService.SaveBitmap(bitmap);
     }
 
     private async Task<string?> CaptureWindowAsync()

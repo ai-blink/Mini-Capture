@@ -52,3 +52,7 @@
 - Esc and the card "중단" discard the capture; only "지금까지 저장" saves a partial result (the mock note said otherwise, two identical buttons made no sense). The preview is the latest frame, not a piece strip.
 - The wheel is sent with `mouse_event` at the target centre; the pointer position is restored afterwards. Frames are screen copies, so the target must stay uncovered (the control card is capture-excluded).
 - Workflow rule from the user: after every step update docs, commit and give a handoff prompt; continue without waiting for review.
+
+## D-028 (2026-10-10) Scrolling capture B details
+- Browser capture needs a debug port; recent Chrome/Edge refuse the default profile, so the helper opens a separate profile (no logins) - Chrome on 9222, Edge on 9223. The app runs elevated (D-023), so a browser started from it is elevated too (accepted).
+- Failures (no image, protocol error, timeout 60 s) surface through the normal capture-failed status; the result card note says "browser full page" or the max-height trim.

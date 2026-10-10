@@ -710,4 +710,18 @@
   <data name="Main_Result_ScrollMaxed" xml:space="preserve"><value>在最大高度 {0}px 处停止</value></data>
   <data name="Main_Result_ScrollLost" xml:space="preserve"><value>丢失重叠位置，已保存到此处</value></data>
   <data name="Main_Result_ScrollSingle" xml:space="preserve"><value>窗口不可滚动 — 仅保存一张</value></data>
+  <data name="Browser_Title" xml:space="preserve"><value>浏览器整页截图</value></data>
+  <data name="Browser_Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="Browser_NoTabs" xml:space="preserve"><value>没有处于调试模式的浏览器标签页。请用下方按钮以调试模式打开浏览器，打开要截图的页面后刷新。</value></data>
+  <data name="Browser_Hint" xml:space="preserve"><value>无法直接连接日常使用的浏览器。新版 Chrome/Edge 会阻止对默认配置文件的调试连接，因此下方按钮会用独立配置文件(无登录信息)打开浏览器。需要登录的页面请在该窗口中登录。</value></data>
+  <data name="Browser_OpenChrome" xml:space="preserve"><value>以调试模式打开 Chrome</value></data>
+  <data name="Browser_OpenEdge" xml:space="preserve"><value>以调试模式打开 Edge</value></data>
+  <data name="Browser_Capture" xml:space="preserve"><value>截取此标签页整页</value></data>
+  <data name="Browser_LaunchFailed" xml:space="preserve"><value>找不到 {0}。</value></data>
+  <data name="Main_Mode_ScrollWindow" xml:space="preserve"><value>滚动窗口截图</value></data>
+  <data name="Main_Mode_ScrollBrowser" xml:space="preserve"><value>浏览器整页</value></data>
+  <data name="Mode_Name_ScrollBrowser" xml:space="preserve"><value>浏览器</value></data>
+  <data name="Mode_Placeholder_ScrollBrowser" xml:space="preserve"><value>已选择浏览器整页模式。选择调试模式标签页即可一次截取整页。</value></data>
+  <data name="Main_Status_BrowserCapturing" xml:space="preserve"><value>正在截取浏览器页面…</value></data>
+  <data name="Main_Result_BrowserNote" xml:space="preserve"><value>浏览器整页</value></data>
 </root>

@@ -77,6 +77,8 @@ var tests = new (string Name, Action Run)[]
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
     ("RegionPanelPlacement_FixedBottomCentre", RegionPanelPlacement_FixedBottomCentre),
     ("ScrollMatch_FindsShiftAndStickyRows", ScrollMatch_FindsShiftAndStickyRows),
+    ("BrowserDebug_ParsesProtocolMessages", BrowserDebug_ParsesProtocolMessages),
+    ("BrowserDebug_CapturesFullPageThroughFakeBrowser", BrowserDebug_CapturesFullPageThroughFakeBrowser),
     ("ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter", ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter),
     ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
@@ -1898,6 +1900,140 @@ static void ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter()
         new FakeScrollSource(page, header, footer, 200, 40), 600, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
     using var cappedImage = capped.Image;
     AssertTrue(capped.End == MiniCapture.ScrollEnd.HitMaxHeight && cappedImage is not null && cappedImage.Height < 1000, $"max height stops early, got {capped.End}/{cappedImage?.Height}");
+}
+
+static void BrowserDebug_ParsesProtocolMessages()
+{
+    const string list = "[{\"type\":\"page\",\"title\":\"Docs\",\"url\":\"https://example.com/\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:9222/devtools/page/A\"},"
+        + "{\"type\":\"service_worker\",\"title\":\"sw\",\"url\":\"https://example.com/sw.js\",\"webSocketDebuggerUrl\":\"ws://x\"},"
+        + "{\"type\":\"page\",\"title\":\"\",\"url\":\"https://b.example/\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:9222/devtools/page/B\"},"
+        + "{\"type\":\"page\",\"title\":\"tools\",\"url\":\"devtools://devtools/x\",\"webSocketDebuggerUrl\":\"ws://y\"}]";
+    var tabs = MiniCapture.BrowserDebugProtocol.ParseTabs(list, "Chrome");
+    AssertTrue(tabs.Count == 2, $"only real pages are listed, got {tabs.Count}");
+    AssertTrue(tabs[0].Title == "Docs" && tabs[1].Title == "https://b.example/", "an empty title falls back to the url");
+    AssertTrue(MiniCapture.BrowserDebugProtocol.ParseBrowserName("{\"Browser\":\"Edg/118.0\"}") == "Edge", "Edg/ is Edge");
+    AssertTrue(MiniCapture.BrowserDebugProtocol.ParseBrowserName("{\"Browser\":\"Chrome/118.0\"}") == "Chrome", "Chrome/ is Chrome");
+
+    using var reply = System.Text.Json.JsonDocument.Parse("{\"id\":1,\"result\":{\"cssContentSize\":{\"x\":0,\"y\":0,\"width\":1200.5,\"height\":8000}}}");
+    var result = MiniCapture.BrowserDebugProtocol.ReplyFor(reply, 1);
+    AssertTrue(result is not null && MiniCapture.BrowserDebugProtocol.ParseContentSize(result.Value) == (1200.5, 8000), "content size is read");
+    AssertTrue(MiniCapture.BrowserDebugProtocol.ReplyFor(reply, 2) is null, "another id is ignored");
+    using var eventMessage = System.Text.Json.JsonDocument.Parse("{\"method\":\"Page.frameNavigated\"}");
+    AssertTrue(MiniCapture.BrowserDebugProtocol.ReplyFor(eventMessage, 1) is null, "events are ignored");
+    using var error = System.Text.Json.JsonDocument.Parse("{\"id\":3,\"error\":{\"code\":-32000,\"message\":\"Cannot take screenshot\"}}");
+    var failed = false;
+    try
+    {
+        MiniCapture.BrowserDebugProtocol.ReplyFor(error, 3);
+    }
+    catch (InvalidOperationException ex)
+    {
+        failed = ex.Message.Contains("Cannot take screenshot");
+    }
+
+    AssertTrue(failed, "a protocol error is raised with its message");
+    var command = MiniCapture.BrowserDebugProtocol.ScreenshotCommand(2, 1201, 8000);
+    AssertTrue(command.Contains("\"captureBeyondViewport\":true") && command.Contains("\"height\":8000"), "screenshot command asks for the whole page");
+}
+
+static void BrowserDebug_CapturesFullPageThroughFakeBrowser()
+{
+    var port = 0;
+    using (var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0))
+    {
+        probe.Start();
+        port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
+        probe.Stop();
+    }
+
+    using var listener = new System.Net.HttpListener();
+    listener.Prefixes.Add($"http://127.0.0.1:{port}/");
+    try
+    {
+        listener.Start();
+    }
+    catch (System.Net.HttpListenerException)
+    {
+        Console.WriteLine("SKIP fake-browser e2e: local HTTP listener not allowed");
+        return; // the parsing test above still covers the protocol
+    }
+
+    byte[] png;
+    using (var bitmap = new System.Drawing.Bitmap(40, 25))
+    using (var memory = new MemoryStream())
+    {
+        bitmap.Save(memory, System.Drawing.Imaging.ImageFormat.Png);
+        png = memory.ToArray();
+    }
+
+    string? screenshotCommand = null;
+    var server = Task.Run(async () =>
+    {
+        while (listener.IsListening)
+        {
+            System.Net.HttpListenerContext context;
+            try
+            {
+                context = await listener.GetContextAsync();
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            var path = context.Request.Url!.AbsolutePath;
+            if (context.Request.IsWebSocketRequest)
+            {
+                var socketContext = await context.AcceptWebSocketAsync(null);
+                var socket = socketContext.WebSocket;
+                var buffer = new byte[16384];
+                for (var i = 0; i < 2; i++)
+                {
+                    var received = await socket.ReceiveAsync(buffer, CancellationToken.None);
+                    var text = System.Text.Encoding.UTF8.GetString(buffer, 0, received.Count);
+                    string reply;
+                    if (text.Contains("getLayoutMetrics"))
+                    {
+                        reply = "{\"id\":1,\"result\":{\"cssContentSize\":{\"width\":40,\"height\":250}}}";
+                        var noise = System.Text.Encoding.UTF8.GetBytes("{\"method\":\"Page.noise\"}");
+                        await socket.SendAsync(noise, System.Net.WebSockets.WebSocketMessageType.Text, true, CancellationToken.None);
+                    }
+                    else
+                    {
+                        screenshotCommand = text;
+                        reply = "{\"id\":2,\"result\":{\"data\":\"" + Convert.ToBase64String(png) + "\"}}";
+                    }
+
+                    await socket.SendAsync(System.Text.Encoding.UTF8.GetBytes(reply), System.Net.WebSockets.WebSocketMessageType.Text, true, CancellationToken.None);
+                }
+
+                await socket.CloseOutputAsync(System.Net.WebSockets.WebSocketCloseStatus.NormalClosure, "done", CancellationToken.None);
+                continue;
+            }
+
+            var body = path == "/json/version"
+                ? "{\"Browser\":\"Edg/118.0\"}"
+                : "[{\"type\":\"page\",\"title\":\"Fake\",\"url\":\"https://fake/\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:" + port + "/devtools/page/1\"}]";
+            var bytes = System.Text.Encoding.UTF8.GetBytes(body);
+            context.Response.ContentType = "application/json";
+            await context.Response.OutputStream.WriteAsync(bytes);
+            context.Response.Close();
+        }
+    });
+
+    try
+    {
+        var tabs = MiniCapture.BrowserDebugClient.ListTabsAsync([port]).GetAwaiter().GetResult();
+        AssertTrue(tabs.Count == 1 && tabs[0].Browser == "Edge" && tabs[0].Title == "Fake", "the fake browser tab is listed as Edge");
+        var (image, trimmed) = MiniCapture.BrowserDebugClient.CaptureFullPageAsync(tabs[0], 200, CancellationToken.None).GetAwaiter().GetResult();
+        AssertTrue(image.Length == png.Length && trimmed, "the png comes back and the 250 px page is trimmed to the 200 px limit");
+        AssertTrue(screenshotCommand is not null && screenshotCommand.Contains("\"height\":200"), $"the clip height is the limit, got {screenshotCommand}");
+    }
+    finally
+    {
+        listener.Stop();
+        server.Wait(2000);
+    }
 }
 
 static void RegionAdjustMath_MovesResizesAndClampsInsideBounds()

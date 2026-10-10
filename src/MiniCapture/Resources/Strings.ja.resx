@@ -710,4 +710,18 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Main_Result_ScrollMaxed" xml:space="preserve"><value>最大の高さ {0}px で停止</value></data>
   <data name="Main_Result_ScrollLost" xml:space="preserve"><value>重なりを見失ったためここまで保存</value></data>
   <data name="Main_Result_ScrollSingle" xml:space="preserve"><value>スクロールしないウィンドウ — 1 枚のみ保存</value></data>
+  <data name="Browser_Title" xml:space="preserve"><value>ブラウザのページ全体をキャプチャ</value></data>
+  <data name="Browser_Refresh" xml:space="preserve"><value>更新</value></data>
+  <data name="Browser_NoTabs" xml:space="preserve"><value>デバッグモードのブラウザのタブがありません。下のボタンでデバッグモードのブラウザを開き、キャプチャするページを開いてから更新してください。</value></data>
+  <data name="Browser_Hint" xml:space="preserve"><value>普段使いのブラウザには直接接続できません。最近の Chrome/Edge は既定プロファイルのデバッグ接続を拒否するため、下のボタンは別プロファイル(ログイン情報なし)で開きます。ログインが必要なページはそのウィンドウでログインしてください。</value></data>
+  <data name="Browser_OpenChrome" xml:space="preserve"><value>デバッグモードで Chrome を開く</value></data>
+  <data name="Browser_OpenEdge" xml:space="preserve"><value>デバッグモードで Edge を開く</value></data>
+  <data name="Browser_Capture" xml:space="preserve"><value>このタブ全体をキャプチャ</value></data>
+  <data name="Browser_LaunchFailed" xml:space="preserve"><value>{0} が見つかりません。</value></data>
+  <data name="Main_Mode_ScrollWindow" xml:space="preserve"><value>ウィンドウをスクロール</value></data>
+  <data name="Main_Mode_ScrollBrowser" xml:space="preserve"><value>ブラウザのページ全体</value></data>
+  <data name="Mode_Name_ScrollBrowser" xml:space="preserve"><value>ブラウザ</value></data>
+  <data name="Mode_Placeholder_ScrollBrowser" xml:space="preserve"><value>ブラウザページモード。デバッグモードのタブを選ぶとページ全体を一度にキャプチャします。</value></data>
+  <data name="Main_Status_BrowserCapturing" xml:space="preserve"><value>ブラウザのページをキャプチャ中…</value></data>
+  <data name="Main_Result_BrowserNote" xml:space="preserve"><value>ブラウザのページ全体</value></data>
 </root>

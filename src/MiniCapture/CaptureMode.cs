@@ -8,7 +8,8 @@ public enum CaptureMode
     Window,
     FullScreen,
     Timer,
-    Scroll
+    Scroll,
+    ScrollBrowser
 }
 
 public static class CaptureModeInfo
@@ -21,6 +22,7 @@ public static class CaptureModeInfo
             "FullScreen" => CaptureMode.FullScreen,
             "Timer" => CaptureMode.Timer,
             "Scroll" => CaptureMode.Scroll,
+            "ScrollBrowser" => CaptureMode.ScrollBrowser,
             _ => CaptureMode.Drag
         };
     }
@@ -33,6 +35,7 @@ public static class CaptureModeInfo
             CaptureMode.FullScreen => Strings.Mode_Name_FullScreen,
             CaptureMode.Timer => Strings.Mode_Name_Timer,
             CaptureMode.Scroll => Strings.Mode_Name_Scroll,
+            CaptureMode.ScrollBrowser => Strings.Mode_Name_ScrollBrowser,
             _ => Strings.Mode_Name_Drag
         };
     }
@@ -45,6 +48,7 @@ public static class CaptureModeInfo
             CaptureMode.FullScreen => "ALL",
             CaptureMode.Timer => "TMR",
             CaptureMode.Scroll => "SCR",
+            CaptureMode.ScrollBrowser => "WEB",
             _ => "DRG"
         };
     }
@@ -57,6 +61,7 @@ public static class CaptureModeInfo
             CaptureMode.FullScreen => Strings.Mode_Placeholder_FullScreen,
             CaptureMode.Timer => Strings.Mode_Placeholder_Timer,
             CaptureMode.Scroll => Strings.Mode_Placeholder_Scroll,
+            CaptureMode.ScrollBrowser => Strings.Mode_Placeholder_ScrollBrowser,
             _ => Strings.Mode_Placeholder_Drag
         };
     }
