@@ -67,3 +67,7 @@
 ## D-031 (2026-10-11) Review fixes
 - The debug-port browser is started non-elevated (`runas /trustlevel:0x20000`, plain start as fallback) because the DevTools port has no authentication. Scroll capture only sends wheel events while the pointer is over the target window, so users can reach the control card without their click landing on the page; a stalled pointer just pauses the capture.
 - Hidden annotations/layers are dropped (not merged) when a canvas-changing edit flattens the stack; the status line says so and undo restores them. Hidden layers cannot be merged down.
+
+## D-032 (2026-10-11) Scroll capture A: window render + edge columns
+- Frames come from `NativeWindowApi.TryRenderWindow` (PrintWindow of the target only) when it works, fixed on the first frame, with the old screen copy as fallback: windows stacked over the target and dimming overlays (DimScreen) made every row differ and ended the capture at the first step (`MatchLost`, result = first frame).
+- Row hashes also skip the left edge (8 px at 96 dpi, scaled): a dark Chrome frame shaded one level per row broke exact matching on the left, like the scrollbar column on the right. Reproduced and verified with a real Chrome window (temp profile, 300-line page: 70 pieces, ReachedEnd, seams checked). Browser capture picker is `Topmost` (it hid behind other windows and left the modal blocking the quick button).

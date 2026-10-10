@@ -17,6 +17,14 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
     private readonly IntPtr _window;
     private readonly NativePoint _originalCursor;
     private readonly bool _hasCursor;
+    private RenderMode _renderMode = RenderMode.Undecided;
+
+    private enum RenderMode
+    {
+        Undecided,
+        WindowRender,
+        ScreenCopy
+    }
 
     public ScreenScrollSource(Rectangle area, IntPtr window)
     {
@@ -40,6 +48,23 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
             catch (EntryPointNotFoundException)
             {
                 return ScrollMatch.IgnoreRightPixels;
+            }
+        }
+    }
+
+    /// <summary>The window frame at the left edge (a few device pixels, shaded per row on some themes) must not be compared.</summary>
+    public int IgnoreLeftPixels
+    {
+        get
+        {
+            try
+            {
+                var dpi = GetDpiForWindow(_window);
+                return Math.Max(8, (int)Math.Round(8 * (dpi == 0 ? 96 : dpi) / 96.0));
+            }
+            catch (EntryPointNotFoundException)
+            {
+                return 8;
             }
         }
     }
@@ -77,8 +102,29 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
         return true;
     }
 
+    /// <summary>
+    /// Prefers rendering only the target window (PrintWindow): windows stacked over it, dimming overlays and our own
+    /// popups cannot leak into the frame and break the row matching. The mode is fixed on the first frame so frames never
+    /// mix two sources; apps that cannot render themselves fall back to a screen copy.
+    /// </summary>
     public Bitmap CaptureFrame()
     {
+        if (_renderMode != RenderMode.ScreenCopy)
+        {
+            var rendered = NativeWindowApi.TryRenderWindow(_window, _area);
+            if (rendered is not null && rendered.Width == _area.Width && rendered.Height == _area.Height)
+            {
+                _renderMode = RenderMode.WindowRender;
+                return rendered;
+            }
+
+            rendered?.Dispose();
+            if (_renderMode == RenderMode.Undecided)
+            {
+                _renderMode = RenderMode.ScreenCopy;
+            }
+        }
+
         var bitmap = new Bitmap(_area.Width, _area.Height, PixelFormat.Format32bppArgb);
         using var graphics = Graphics.FromImage(bitmap);
         graphics.CopyFromScreen(_area.Left, _area.Top, 0, 0, _area.Size, CopyPixelOperation.SourceCopy);

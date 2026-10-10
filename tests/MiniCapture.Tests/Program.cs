@@ -77,6 +77,7 @@ var tests = new (string Name, Action Run)[]
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
     ("RegionPanelPlacement_FixedBottomCentre", RegionPanelPlacement_FixedBottomCentre),
     ("ScrollMatch_FindsShiftAndStickyRows", ScrollMatch_FindsShiftAndStickyRows),
+    ("ScrollMatch_IgnoresShadedLeftWindowFrame", ScrollMatch_IgnoresShadedLeftWindowFrame),
     ("ImageLayerOps_BuildsFlattensAndReorders", ImageLayerOps_BuildsFlattensAndReorders),
     ("BrowserDebug_ParsesProtocolMessages", BrowserDebug_ParsesProtocolMessages),
     ("BrowserDebug_CapturesFullPageThroughFakeBrowser", BrowserDebug_CapturesFullPageThroughFakeBrowser),
@@ -1842,6 +1843,23 @@ static void ScrollMatch_FindsShiftAndStickyRows()
     AssertTrue(ScrollMatch.FindShift(second, second, top, bottom, 0) == 0, "identical frames mean the end");
     var unrelated = ScrollTestRows(95, 99);
     AssertTrue(ScrollMatch.FindShift(first, unrelated, top, bottom, 0) == -1, "unrelated frames give no match");
+}
+
+static void ScrollMatch_IgnoresShadedLeftWindowFrame()
+{
+    // A dark window frame whose shade changes by one level per row (seen in Chrome) must not break row matching.
+    using var a = ScrollTestBitmap(60, 40, 5);
+    using var b = new System.Drawing.Bitmap(a);
+    for (var y = 0; y < b.Height; y++)
+    {
+        for (var x = 0; x < 3; x++)
+        {
+            b.SetPixel(x, y, System.Drawing.Color.FromArgb(255, 26, 34 + (y % 2), 39));
+        }
+    }
+
+    AssertTrue(!ScrollMatch.SameRows(ScrollMatch.HashRows(a, 4), ScrollMatch.HashRows(b, 4), 0, 40), "edge noise changes the hashes when the left edge is compared");
+    AssertTrue(ScrollMatch.SameRows(ScrollMatch.HashRows(a, 4, 8), ScrollMatch.HashRows(b, 4, 8), 0, 40), "ignoring the left edge makes the rows equal again");
 }
 
 static System.Drawing.Bitmap ScrollTestBitmap(int width, int height, int seed)

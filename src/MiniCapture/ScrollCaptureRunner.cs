@@ -11,19 +11,20 @@ internal static class ScrollMatch
     /// <summary>Right-edge columns are not hashed: a scrollbar thumb changes on every step and would break every row.</summary>
     public const int IgnoreRightPixels = 24;
 
-    public static int[] HashRows(Bitmap bitmap, int ignoreRight = IgnoreRightPixels)
+    public static int[] HashRows(Bitmap bitmap, int ignoreRight = IgnoreRightPixels, int ignoreLeft = 0)
     {
         var data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
         try
         {
             var hashes = new int[bitmap.Height];
-            var used = Math.Max(1, bitmap.Width - ignoreRight);
+            var first = Math.Clamp(ignoreLeft, 0, Math.Max(0, bitmap.Width - 2));
+            var used = Math.Max(first + 1, bitmap.Width - ignoreRight);
             var row = new int[bitmap.Width];
             for (var y = 0; y < bitmap.Height; y++)
             {
                 Marshal.Copy(data.Scan0 + (y * data.Stride), row, 0, bitmap.Width);
                 var hash = 2166136261u;
-                for (var x = 0; x < used; x++)
+                for (var x = first; x < used; x++)
                 {
                     hash = (hash ^ (uint)(row[x] & 0x00FFFFFF)) * 16777619u;
                 }
@@ -142,6 +143,9 @@ internal interface IScrollSource
     /// <summary>Right-edge columns left out of the row hashes (the target's scrollbar strip).</summary>
     int IgnoreRightPixels => ScrollMatch.IgnoreRightPixels;
 
+    /// <summary>Left-edge columns are not hashed either: a window frame / border shade can vary per row and never scrolls with the content.</summary>
+    int IgnoreLeftPixels => 0;
+
     /// <summary>Scrolls down; false = nothing was sent (e.g. the pointer is away from the target), so the caller must not treat the frame as an end-of-page.</summary>
     Task<bool> ScrollDownAsync(int notches);
 
@@ -184,7 +188,8 @@ internal static class ScrollCaptureRunner
             var first = await SettledFrameAsync(source);
             previous = first;
             var ignore = source.IgnoreRightPixels;
-            var previousHash = await Task.Run(() => ScrollMatch.HashRows(first, ignore));
+            var ignoreLeft = source.IgnoreLeftPixels;
+            var previousHash = await Task.Run(() => ScrollMatch.HashRows(first, ignore, ignoreLeft));
             var frameHeight = first.Height;
             report?.Invoke(new ScrollProgress(1, frameHeight, first));
 
@@ -216,7 +221,7 @@ internal static class ScrollCaptureRunner
                 }
 
                 var next = await SettledFrameAsync(source);
-                var nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore));
+                var nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore, ignoreLeft));
 
                 if (!calibrated)
                 {
@@ -311,12 +316,13 @@ internal static class ScrollCaptureRunner
 
         var frame = source.CaptureFrame();
         var ignore = source.IgnoreRightPixels;
-        var hash = await Task.Run(() => ScrollMatch.HashRows(frame, ignore));
+            var ignoreLeft = source.IgnoreLeftPixels;
+        var hash = await Task.Run(() => ScrollMatch.HashRows(frame, ignore, ignoreLeft));
         for (var i = 0; i < MaxSettleTries && source.SettleDelayMilliseconds > 0; i++)
         {
             await Task.Delay(Math.Max(40, source.SettleDelayMilliseconds / 2));
             var again = source.CaptureFrame();
-            var againHash = await Task.Run(() => ScrollMatch.HashRows(again, ignore));
+            var againHash = await Task.Run(() => ScrollMatch.HashRows(again, ignore, ignoreLeft));
             var same = ScrollMatch.SameRows(hash, againHash, 0, hash.Length);
             frame.Dispose();
             frame = again;
