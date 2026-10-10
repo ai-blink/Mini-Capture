@@ -10,6 +10,7 @@
         Background="{DynamicResource ViewerWindowBackgroundBrush}"
         FontFamily="Segoe UI"
         ShowInTaskbar="False"
+        Topmost="True"
         UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen"
         Loaded="OnLoaded"
