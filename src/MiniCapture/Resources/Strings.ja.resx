@@ -181,6 +181,14 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Main_Mode_TimerTooltip" xml:space="preserve"><value>キャプチャ前の待ち時間を選択</value></data>
   <data name="Main_Mode_Viewer" xml:space="preserve"><value>ビューア</value></data>
   <data name="Main_Mode_ViewerTooltip" xml:space="preserve"><value>最新のキャプチャをビューアで開く</value></data>
+  <data name="Main_Mode_RegionSet" xml:space="preserve"><value>指定</value></data>
+  <data name="Main_Mode_RegionSetLong" xml:space="preserve"><value>領域指定</value></data>
+  <data name="Main_Mode_RegionSetTooltip" xml:space="preserve"><value>領域指定 — ドラッグ不要で数値とボタンで領域を合わせます (前回の領域から開始)</value></data>
+  <data name="Overlay_Center" xml:space="preserve"><value>中央</value></data>
+  <data name="Overlay_FullScreen" xml:space="preserve"><value>全画面</value></data>
+  <data name="Overlay_LastRegion" xml:space="preserve"><value>前回</value></data>
+  <data name="Overlay_Selected" xml:space="preserve"><value>選択</value></data>
+  <data name="Overlay_WholeRegion" xml:space="preserve"><value>全体 (移動)</value></data>
   <data name="Main_SecondsFormat" xml:space="preserve"><value>{0}秒</value></data>
   <data name="Main_Result_Saved" xml:space="preserve"><value>保存済み</value></data>
   <data name="Main_Result_Open" xml:space="preserve"><value>開く</value></data>
@@ -223,7 +231,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Overlay_Cancel" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Overlay_AdjustMove" xml:space="preserve"><value>移動</value></data>
   <data name="Overlay_AdjustSize" xml:space="preserve"><value>サイズ</value></data>
-  <data name="Overlay_AdjustHint" xml:space="preserve"><value>矢印キーまたは下のボタンで移動・サイズ調整 (Shift/Alt不要)・数値入力後Enter・Enterで確定・Escで取消・ドラッグで選び直し</value></data>
+  <data name="Overlay_AdjustHint" xml:space="preserve"><value>ハンドルや領域をドラッグして調整・ハンドルを選ぶと矢印キー/ボタンでそのハンドルだけ1px (Shift 10px) 移動・領域内を選ぶと全体移動・数値入力後Enter・Enterで確定・Escで取消</value></data>
   <data name="Overlay_WindowHint" xml:space="preserve"><value>キャプチャするウィンドウにマウスを合わせてクリック / Escでキャンセル</value></data>
   <data name="Overlay_WindowHintFrozen" xml:space="preserve"><value>静止画面でキャプチャするウィンドウをクリック / Escでキャンセル</value></data>
   <data name="Overlay_SelectedWindow" xml:space="preserve"><value>選択したウィンドウ</value></data>

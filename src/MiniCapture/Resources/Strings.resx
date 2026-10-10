@@ -227,6 +227,14 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Main_Mode_TimerTooltip" xml:space="preserve"><value>캡처 전 지연 시간 선택</value></data>
   <data name="Main_Mode_Viewer" xml:space="preserve"><value>뷰어</value></data>
   <data name="Main_Mode_ViewerTooltip" xml:space="preserve"><value>최근 캡처를 뷰어에서 열기</value></data>
+  <data name="Main_Mode_RegionSet" xml:space="preserve"><value>지정</value></data>
+  <data name="Main_Mode_RegionSetLong" xml:space="preserve"><value>영역 지정</value></data>
+  <data name="Main_Mode_RegionSetTooltip" xml:space="preserve"><value>영역 지정 — 드래그 없이 숫자·버튼으로 영역을 맞춥니다 (지난번 영역에서 시작)</value></data>
+  <data name="Overlay_Center" xml:space="preserve"><value>가운데</value></data>
+  <data name="Overlay_FullScreen" xml:space="preserve"><value>화면 전체</value></data>
+  <data name="Overlay_LastRegion" xml:space="preserve"><value>지난번</value></data>
+  <data name="Overlay_Selected" xml:space="preserve"><value>선택</value></data>
+  <data name="Overlay_WholeRegion" xml:space="preserve"><value>전체(이동)</value></data>
   <data name="Main_SecondsFormat" xml:space="preserve"><value>{0}초</value></data>
   <data name="Main_Result_Saved" xml:space="preserve"><value>저장됨</value></data>
   <data name="Main_Result_Open" xml:space="preserve"><value>열기</value></data>
@@ -269,7 +277,7 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Overlay_Cancel" xml:space="preserve"><value>취소</value></data>
   <data name="Overlay_AdjustMove" xml:space="preserve"><value>이동</value></data>
   <data name="Overlay_AdjustSize" xml:space="preserve"><value>크기</value></data>
-  <data name="Overlay_AdjustHint" xml:space="preserve"><value>방향키 또는 아래 버튼으로 이동·크기 조정 (Shift/Alt 없이 가능) · 숫자 입력 후 Enter · Enter 확정 · Esc 취소 · 드래그하면 새로 선택</value></data>
+  <data name="Overlay_AdjustHint" xml:space="preserve"><value>핸들·영역을 끌어서 조정 · 핸들을 선택하면 방향키/버튼이 그 핸들만 1px(Shift 10px) 이동 · 영역 안을 선택하면 전체 이동 · 숫자 입력 후 Enter · Enter 확정 · Esc 취소</value></data>
   <data name="Overlay_WindowHint" xml:space="preserve"><value>캡처할 창 위에 마우스를 올리고 클릭 / Esc 취소</value></data>
   <data name="Overlay_WindowHintFrozen" xml:space="preserve"><value>정지 화면에서 캡처할 창을 클릭 / Esc 취소</value></data>
   <data name="Overlay_SelectedWindow" xml:space="preserve"><value>선택된 창</value></data>

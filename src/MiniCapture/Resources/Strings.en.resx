@@ -181,6 +181,14 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Main_Mode_TimerTooltip" xml:space="preserve"><value>Choose a delay before capture</value></data>
   <data name="Main_Mode_Viewer" xml:space="preserve"><value>Viewer</value></data>
   <data name="Main_Mode_ViewerTooltip" xml:space="preserve"><value>Open the latest capture in the viewer</value></data>
+  <data name="Main_Mode_RegionSet" xml:space="preserve"><value>Set</value></data>
+  <data name="Main_Mode_RegionSetLong" xml:space="preserve"><value>Set region</value></data>
+  <data name="Main_Mode_RegionSetTooltip" xml:space="preserve"><value>Set region - fine-tune the area with numbers and buttons, no dragging (starts from the last region)</value></data>
+  <data name="Overlay_Center" xml:space="preserve"><value>Center</value></data>
+  <data name="Overlay_FullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="Overlay_LastRegion" xml:space="preserve"><value>Last</value></data>
+  <data name="Overlay_Selected" xml:space="preserve"><value>Selected</value></data>
+  <data name="Overlay_WholeRegion" xml:space="preserve"><value>whole region (move)</value></data>
   <data name="Main_SecondsFormat" xml:space="preserve"><value>{0}s</value></data>
   <data name="Main_Result_Saved" xml:space="preserve"><value>Saved</value></data>
   <data name="Main_Result_Open" xml:space="preserve"><value>Open</value></data>
@@ -223,7 +231,7 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Overlay_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Overlay_AdjustMove" xml:space="preserve"><value>Move</value></data>
   <data name="Overlay_AdjustSize" xml:space="preserve"><value>Size</value></data>
-  <data name="Overlay_AdjustHint" xml:space="preserve"><value>Move/resize with arrow keys or the buttons below (no Shift/Alt needed) - type numbers then Enter - Enter confirms - Esc cancels - drag to reselect</value></data>
+  <data name="Overlay_AdjustHint" xml:space="preserve"><value>Drag handles or the region - a selected handle is nudged alone by arrow keys/buttons 1px (Shift 10px), the region itself moves when it is selected - type numbers then Enter - Enter confirms - Esc cancels</value></data>
   <data name="Overlay_WindowHint" xml:space="preserve"><value>Hover over a window and click to capture / Esc to cancel</value></data>
   <data name="Overlay_WindowHintFrozen" xml:space="preserve"><value>Click the window to capture on the frozen screen / Esc to cancel</value></data>
   <data name="Overlay_SelectedWindow" xml:space="preserve"><value>Selected window</value></data>

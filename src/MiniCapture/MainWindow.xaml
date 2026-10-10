@@ -193,12 +193,13 @@
                PopupAnimation="Fade"
                StaysOpen="True"
                HorizontalOffset="-48"
-               VerticalOffset="70">
+               VerticalOffset="102">
             <!-- Fan arc: centre (77,135), radius ~58, 45° steps; the 5th (viewer) slot continues the arc at +15° and hangs 17px below the old canvas bottom.
-                 Hence Height 155->176 and ModePopup VerticalOffset 49->70 (Placement=Top pins the bottom edge), which leaves every older Top unchanged. -->
+                 Hence Height 155->176 and ModePopup VerticalOffset 49->70 (Placement=Top pins the bottom edge), which leaves every older Top unchanged.
+                 The 6th (region-set) slot sits at -60 deg: Height 176->208 and VerticalOffset 70->102 for the same reason. -->
             <Canvas x:Name="FanCanvas"
                     Width="160"
-                    Height="176"
+                    Height="208"
                     PreviewKeyDown="OnFanPreviewKeyDown">
                 <Button x:Name="ModeDragButton"
                         Canvas.Left="27"
@@ -266,6 +267,19 @@
                     <Button.ToolTip>
                         <ToolTip Opened="OnOverlayToolTipOpened"
                                  Content="{x:Static res:Strings.Main_Mode_ViewerTooltip}" />
+                    </Button.ToolTip>
+                </Button>
+                <Button x:Name="ModeRegionSetButton"
+                        Canvas.Left="84"
+                        Canvas.Top="163"
+                        AutomationProperties.AutomationId="ModeRegionSetButton"
+                        AutomationProperties.Name="Set region"
+                        Click="OnRegionSetClick"
+                        Content="{x:Static res:Strings.Main_Mode_RegionSet}"
+                        Style="{StaticResource ModeButtonStyle}">
+                    <Button.ToolTip>
+                        <ToolTip Opened="OnOverlayToolTipOpened"
+                                 Content="{x:Static res:Strings.Main_Mode_RegionSetTooltip}" />
                     </Button.ToolTip>
                 </Button>
             </Canvas>

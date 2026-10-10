@@ -19,6 +19,15 @@ public sealed class MiniCaptureSettings
     /// <summary>After dragging a capture region keep it editable (keys, X/Y/W/H, lens) instead of capturing on release. Shift on release does the same once.</summary>
     public bool RegionAdjustAfterSelect { get; set; }
 
+    /// <summary>Last confirmed region capture in absolute device pixels; the "영역 지정" entry starts from it.</summary>
+    public int? LastRegionX { get; set; }
+
+    public int? LastRegionY { get; set; }
+
+    public int? LastRegionWidth { get; set; }
+
+    public int? LastRegionHeight { get; set; }
+
     public bool CaptureUiExcludedFromCapture { get; set; } = true;
 
     public AppLanguage Language { get; set; } = AppLanguage.Korean;
@@ -91,6 +100,10 @@ public sealed class MiniCaptureSettings
             QuickButtonVisible = QuickButtonVisible,
             LauncherWindowVisible = LauncherWindowVisible,
             RegionAdjustAfterSelect = RegionAdjustAfterSelect,
+            LastRegionX = LastRegionX,
+            LastRegionY = LastRegionY,
+            LastRegionWidth = LastRegionWidth,
+            LastRegionHeight = LastRegionHeight,
             CaptureUiExcludedFromCapture = CaptureUiExcludedFromCapture,
             Language = Language,
             Theme = Theme,

@@ -213,6 +213,14 @@ public static class Strings
     public static string Main_Mode_TimerTooltip => Get(nameof(Main_Mode_TimerTooltip));
     public static string Main_Mode_Viewer => Get(nameof(Main_Mode_Viewer));
     public static string Main_Mode_ViewerTooltip => Get(nameof(Main_Mode_ViewerTooltip));
+    public static string Main_Mode_RegionSet => Get(nameof(Main_Mode_RegionSet));
+    public static string Main_Mode_RegionSetLong => Get(nameof(Main_Mode_RegionSetLong));
+    public static string Main_Mode_RegionSetTooltip => Get(nameof(Main_Mode_RegionSetTooltip));
+    public static string Overlay_Center => Get(nameof(Overlay_Center));
+    public static string Overlay_FullScreen => Get(nameof(Overlay_FullScreen));
+    public static string Overlay_LastRegion => Get(nameof(Overlay_LastRegion));
+    public static string Overlay_Selected => Get(nameof(Overlay_Selected));
+    public static string Overlay_WholeRegion => Get(nameof(Overlay_WholeRegion));
     public static string Main_SecondsFormat => Get(nameof(Main_SecondsFormat));
     public static string Main_Result_Saved => Get(nameof(Main_Result_Saved));
     public static string Main_Result_Open => Get(nameof(Main_Result_Open));

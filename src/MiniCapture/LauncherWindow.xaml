@@ -48,6 +48,12 @@
                 Style="{StaticResource LauncherButtonStyle}"
                 Tag="Timer"
                 ToolTip="{x:Static res:Strings.Main_Mode_TimerTooltip}" />
+        <Button AutomationProperties.AutomationId="LauncherRegionSetButton"
+                Click="OnActionClick"
+                Content="{x:Static res:Strings.Main_Mode_RegionSetLong}"
+                Style="{StaticResource LauncherButtonStyle}"
+                Tag="RegionSet"
+                ToolTip="{x:Static res:Strings.Main_Mode_RegionSetTooltip}" />
         <Button AutomationProperties.AutomationId="LauncherViewerButton"
                 Click="OnActionClick"
                 Content="{x:Static res:Strings.Main_Mode_Viewer}"

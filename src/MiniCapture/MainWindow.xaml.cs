@@ -41,6 +41,14 @@ public partial class MainWindow : Window
         _shortcutTimerDelaySeconds = _settings.ShortcutTimerDelaySeconds;
         MiniCaptureSettingsStore.SettingsChanged += OnSettingsChanged;
 
+        // The window must be shown once so its HWND (hotkeys) and Loaded (launcher) exist. With the quick button turned
+        // off, show it fully transparent and out of the taskbar so nothing flashes before ApplyQuickButtonVisibility hides it.
+        if (!_settings.QuickButtonVisible)
+        {
+            Opacity = 0;
+            ShowInTaskbar = false;
+        }
+
         _statusTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(1.8)
@@ -127,6 +135,50 @@ public partial class MainWindow : Window
         await ExecuteModeAsync(mode);
     }
 
+    // "영역 지정": region capture that starts in the adjust stage (no drag needed) from the last region.
+    private bool _regionStartsInAdjust;
+
+    private async void OnRegionSetClick(object sender, RoutedEventArgs e)
+    {
+        ModePopup.IsOpen = false;
+        await StartRegionSetAsync();
+    }
+
+    private async Task StartRegionSetAsync()
+    {
+        _regionStartsInAdjust = true;
+        try
+        {
+            SelectMode(CaptureMode.Drag, showStatus: false);
+            await ExecuteModeAsync(CaptureMode.Drag);
+        }
+        finally
+        {
+            _regionStartsInAdjust = false;
+        }
+    }
+
+    private System.Drawing.Rectangle? GetLastRegion() =>
+        _settings is { LastRegionX: { } x, LastRegionY: { } y, LastRegionWidth: > 0 and var w, LastRegionHeight: > 0 and var h }
+            ? new System.Drawing.Rectangle(x, y, w, h)
+            : null;
+
+    private void SaveLastRegion(System.Drawing.Rectangle region)
+    {
+        // Read the latest file and change only these four fields: the viewer saves its own settings (mode, zoom state)
+        // with notify:false, so this window's copy can be stale and must not overwrite them.
+        var latest = MiniCaptureSettingsStore.Load();
+        latest.LastRegionX = region.X;
+        latest.LastRegionY = region.Y;
+        latest.LastRegionWidth = region.Width;
+        latest.LastRegionHeight = region.Height;
+        MiniCaptureSettingsStore.Save(latest, notify: false);
+        _settings.LastRegionX = region.X;
+        _settings.LastRegionY = region.Y;
+        _settings.LastRegionWidth = region.Width;
+        _settings.LastRegionHeight = region.Height;
+    }
+
     private void OnTimerButtonClick(object sender, RoutedEventArgs e)
     {
         ModePopup.IsOpen = false;
@@ -194,6 +246,24 @@ public partial class MainWindow : Window
 
     public void ShowFromTray()
     {
+        // With the quick button turned off a relaunch/tray double-click must not bring it back: surface the launcher
+        // window if it is enabled, otherwise the settings window so the app stays reachable.
+        if (!_settings.QuickButtonVisible)
+        {
+            if (_launcherWindow is not null)
+            {
+                _launcherWindow.Show();
+                _launcherWindow.WindowState = WindowState.Normal;
+                _launcherWindow.Activate();
+            }
+            else
+            {
+                OpenSettings();
+            }
+
+            return;
+        }
+
         Show();
         WindowState = WindowState.Normal;
         Activate();
@@ -324,6 +394,8 @@ public partial class MainWindow : Window
     {
         if (_settings.QuickButtonVisible)
         {
+            Opacity = 1;
+            ShowInTaskbar = true;
             if (!IsVisible)
             {
                 Show();
@@ -339,6 +411,8 @@ public partial class MainWindow : Window
         }
 
         Hide();
+        Opacity = 1;
+        ShowInTaskbar = true;
     }
 
     private LauncherWindow? _launcherWindow;
@@ -388,6 +462,9 @@ public partial class MainWindow : Window
             case "Settings":
                 OpenSettings();
                 break;
+            case "RegionSet":
+                await StartRegionSetAsync();
+                break;
             default:
                 var mode = CaptureModeInfo.FromKey(action);
                 SelectMode(mode, showStatus: false);
@@ -416,10 +493,10 @@ public partial class MainWindow : Window
     }
 
     // Fan canvas height 176 and popup offset 70 are defined in MainWindow.xaml; the fan occupies [btnTop-106, btnTop+70].
-    private const double FanCanvasHeight = 176;
+    private const double FanCanvasHeight = 208;
     private const double FanButtonSize = 44;
     private const double FanTopClearance = 106;
-    private const double FanPopupOffset = 70;
+    private const double FanPopupOffset = 102;
 
     private Dictionary<System.Windows.Controls.Button, double>? _fanDefaultTops;
 
@@ -444,7 +521,7 @@ public partial class MainWindow : Window
 
     // Arc order (left to right) is the keyboard order, not XAML order.
     private System.Windows.Controls.Button[] FanButtons =>
-        new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeViewerButton };
+        new[] { ModeTimerButton, ModeDragButton, ModeWindowButton, ModeFullScreenButton, ModeViewerButton, ModeRegionSetButton };
 
     private void OnFanPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
@@ -681,6 +758,8 @@ public partial class MainWindow : Window
 
     private async Task<string?> CaptureDragRegionAsync()
     {
+        var startInAdjust = _regionStartsInAdjust;
+        _regionStartsInAdjust = false;
         ShowStatus(Strings.Main_Status_DragRegion);
         ModePopup.IsOpen = false;
         TimerPopup.IsOpen = false;
@@ -710,12 +789,16 @@ public partial class MainWindow : Window
                 ? new RegionCaptureOverlay()
                 : new RegionCaptureOverlay(frozenSnapshot.CreatePreviewSource());
             overlay.Owner = null;
+            overlay.StartInAdjust = startInAdjust;
+            overlay.LastRegion = GetLastRegion();
 
             var accepted = overlay.ShowDialog() == true;
             if (!accepted || overlay.SelectedRegion is not { } region)
             {
                 return null;
             }
+
+            SaveLastRegion(region);
 
             return frozenSnapshot is null
                 ? await CaptureWithExcludedWindowsHiddenAsync(() => ScreenCaptureService.CaptureRegion(region))

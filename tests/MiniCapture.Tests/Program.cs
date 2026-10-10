@@ -75,6 +75,7 @@ var tests = new (string Name, Action Run)[]
     ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
     ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
+    ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
     ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
     ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
@@ -1806,6 +1807,18 @@ static void RegionAdjustMath_MovesResizesAndClampsInsideBounds()
     var typed = RegionAdjustMath.Clamp(95, 75, 40, 40, bounds);
     AssertTrue(typed == new System.Drawing.Rectangle(60, 40, 40, 40), $"typed values are pulled inside the bounds, got {typed}");
     AssertTrue(RegionAdjustMath.Clamp(5, 5, 0, -3, bounds).Width == 1, "typed zero size becomes 1");
+}
+
+static void RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge()
+{
+    var bounds = new System.Drawing.Rectangle(0, 0, 100, 80);
+    var rect = new System.Drawing.Rectangle(10, 10, 20, 20); // right = 30, bottom = 30
+    AssertTrue(RegionAdjustMath.SetEdges(rect, 1, 0, 50, 999, bounds) == new System.Drawing.Rectangle(10, 10, 40, 20), "right-middle handle only moves the right edge");
+    AssertTrue(RegionAdjustMath.SetEdges(rect, -1, -1, 4, 6, bounds) == new System.Drawing.Rectangle(4, 6, 26, 24), "top-left corner moves left and top, keeps right/bottom");
+    AssertTrue(RegionAdjustMath.SetEdges(rect, -1, 0, 500, 0, bounds) == new System.Drawing.Rectangle(29, 10, 1, 20), "left edge cannot cross the right edge (min width 1)");
+    AssertTrue(RegionAdjustMath.SetEdges(rect, 1, 1, 500, 500, bounds) == new System.Drawing.Rectangle(10, 10, 90, 70), "bottom-right stops at the bounds");
+    AssertTrue(RegionAdjustMath.MoveEdges(rect, 1, 0, 1, 7, bounds) == new System.Drawing.Rectangle(10, 10, 21, 20), "nudging the right-middle handle ignores the vertical delta");
+    AssertTrue(RegionAdjustMath.MoveEdges(rect, -1, 1, -2, 3, bounds) == new System.Drawing.Rectangle(8, 10, 22, 23), "bottom-left handle moves left edge and bottom edge");
 }
 
 static void AssertTrue(bool condition, string message)

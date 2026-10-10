@@ -25,4 +25,45 @@ internal static class RegionAdjustMath
         var height = Math.Clamp(rect.Height + dh, 1, Math.Max(1, bounds.Bottom - rect.Y));
         return new Rectangle(rect.X, rect.Y, width, height);
     }
+
+    /// <summary>
+    /// Moves the edges named by <paramref name="horizontal"/> / <paramref name="vertical"/> (-1 = left/top, 1 = right/bottom, 0 = fixed)
+    /// to the pointer position; the opposite edge stays and at least 1 pixel is kept.
+    /// </summary>
+    public static Rectangle SetEdges(Rectangle rect, int horizontal, int vertical, int pointerX, int pointerY, Rectangle bounds)
+    {
+        var left = rect.Left;
+        var right = rect.Right;
+        var top = rect.Top;
+        var bottom = rect.Bottom;
+        if (horizontal < 0)
+        {
+            left = Math.Clamp(pointerX, bounds.Left, right - 1);
+        }
+        else if (horizontal > 0)
+        {
+            right = Math.Clamp(pointerX, left + 1, bounds.Right);
+        }
+
+        if (vertical < 0)
+        {
+            top = Math.Clamp(pointerY, bounds.Top, bottom - 1);
+        }
+        else if (vertical > 0)
+        {
+            bottom = Math.Clamp(pointerY, top + 1, bounds.Bottom);
+        }
+
+        return new Rectangle(left, top, right - left, bottom - top);
+    }
+
+    /// <summary>Nudges the selected handle: only the edges it owns move by (dx, dy); an edge-middle handle ignores the other axis.</summary>
+    public static Rectangle MoveEdges(Rectangle rect, int horizontal, int vertical, int dx, int dy, Rectangle bounds) =>
+        SetEdges(
+            rect,
+            horizontal,
+            vertical,
+            (horizontal < 0 ? rect.Left : rect.Right) + dx,
+            (vertical < 0 ? rect.Top : rect.Bottom) + dy,
+            bounds);
 }

@@ -30,10 +30,33 @@ public partial class RegionCaptureOverlay : Window
     private ImageSource? _lensSource;
     private ImageBrush? _lensBrush;
     private WpfPoint? _reselectStart;
+
+    // Handle selection (UX rework: drag handles + fine control of the selected handle).
+    private enum AdjustDragKind
+    {
+        None,
+        Body,
+        Edges
+    }
+
+    private const double HandleHitRadius = 10;
+    private const double HandleDrawSize = 9;
+    private ResizeEdges? _selectedEdges; // null = the whole region is selected (arrows/buttons move it)
+    private AdjustDragKind _adjustDragKind;
+    private ResizeEdges _adjustDragEdges;
+    private WpfPoint _adjustDragStartDevice;
+    private DrawingRectangle _adjustDragStartRect;
+    private readonly Dictionary<ResizeEdges, System.Windows.Shapes.Rectangle> _adjustHandles = new();
     private int _adjustStep = 1;
     private readonly System.Windows.Threading.DispatcherTimer _lensHideTimer;
 
     public DrawingRectangle? SelectedRegion { get; private set; }
+
+    /// <summary>Open directly in the adjust stage ("영역 지정") instead of waiting for a drag.</summary>
+    public bool StartInAdjust { get; set; }
+
+    /// <summary>Last confirmed region (absolute device pixels), offered as the starting rectangle and by the "지난번" button.</summary>
+    public DrawingRectangle? LastRegion { get; set; }
 
     public RegionCaptureOverlay()
     {
@@ -77,6 +100,40 @@ public partial class RegionCaptureOverlay : Window
         Activate();
         Focus();
         StartKeyboardCutout();
+        if (StartInAdjust)
+        {
+            // After layout, so the panel can be positioned against the real canvas size.
+            Dispatcher.BeginInvoke(new Action(() => BeginAdjusting(StartRectangle())), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+    }
+
+    private DrawingRectangle StartRectangle()
+    {
+        var bounds = new DrawingRectangle(0, 0, _virtualBounds.Width, _virtualBounds.Height);
+        var relative = LastRegion is { } last
+            ? RegionAdjustMath.Clamp(last.X - _virtualBounds.Left, last.Y - _virtualBounds.Top, last.Width, last.Height, bounds)
+            : RegionAdjustMath.Clamp((bounds.Width - 480) / 2, (bounds.Height - 320) / 2, 480, 320, bounds);
+        return new DrawingRectangle(relative.X + _virtualBounds.Left, relative.Y + _virtualBounds.Top, relative.Width, relative.Height);
+    }
+
+    // On-screen preset buttons of the adjust stage (Tag = center | full | last); no modifier keys needed.
+    private void OnAdjustPresetClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: string tag })
+        {
+            return;
+        }
+
+        var bounds = new DrawingRectangle(0, 0, _virtualBounds.Width, _virtualBounds.Height);
+        ApplyAdjustFields();
+        _adjustRect = tag switch
+        {
+            "center" => RegionAdjustMath.Clamp((bounds.Width - _adjustRect.Width) / 2, (bounds.Height - _adjustRect.Height) / 2, _adjustRect.Width, _adjustRect.Height, bounds),
+            "full" => bounds,
+            _ when LastRegion is { } last => RegionAdjustMath.Clamp(last.X - _virtualBounds.Left, last.Y - _virtualBounds.Top, last.Width, last.Height, bounds),
+            _ => _adjustRect
+        };
+        RefreshAdjust(forceFields: true);
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e)
@@ -96,7 +153,15 @@ public partial class RegionCaptureOverlay : Window
             {
                 // Clicks elsewhere (e.g. on an on-screen keyboard that sits over this overlay) must not touch the
                 // selection; only a real drag restarts it (see OnMouseMove).
-                _reselectStart = e.GetPosition(OverlayCanvas);
+                var position = e.GetPosition(OverlayCanvas);
+                if (TryBeginAdjustDrag(position))
+                {
+                    Mouse.Capture(this);
+                    e.Handled = true;
+                    return;
+                }
+
+                _reselectStart = position;
                 Mouse.Capture(this);
                 e.Handled = true;
             }
@@ -118,6 +183,26 @@ public partial class RegionCaptureOverlay : Window
         {
             // The lens belongs to key/number nudging only; moving the mouse dismisses it instead of popping it up.
             Lens.Visibility = Visibility.Collapsed;
+            if (_adjustDragKind != AdjustDragKind.None)
+            {
+                if (e.LeftButton == MouseButtonState.Pressed)
+                {
+                    UpdateAdjustDrag(e.GetPosition(OverlayCanvas));
+                }
+                else
+                {
+                    EndAdjustDrag();
+                }
+
+                e.Handled = true;
+                return;
+            }
+
+            if (_reselectStart is null)
+            {
+                UpdateAdjustHoverCursor(e.GetPosition(OverlayCanvas));
+            }
+
             if (_reselectStart is { } pending && e.LeftButton == MouseButtonState.Pressed &&
                 (e.GetPosition(OverlayCanvas) - pending).Length >= MinimumSelectionSize)
             {
@@ -147,6 +232,13 @@ public partial class RegionCaptureOverlay : Window
 
     private void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (_adjustDragKind != AdjustDragKind.None)
+        {
+            EndAdjustDrag();
+            e.Handled = true;
+            return;
+        }
+
         if (_reselectStart is not null)
         {
             _reselectStart = null;
@@ -241,11 +333,28 @@ public partial class RegionCaptureOverlay : Window
     {
         var bounds = new DrawingRectangle(0, 0, _virtualBounds.Width, _virtualBounds.Height);
         ApplyAdjustFields(); // keep a value that was typed but not committed yet
-        _adjustRect = resize
-            ? RegionAdjustMath.Resize(_adjustRect, dx, dy, bounds)
-            : RegionAdjustMath.Move(_adjustRect, dx, dy, bounds);
+        if (resize)
+        {
+            _adjustRect = RegionAdjustMath.Resize(_adjustRect, dx, dy, bounds);
+        }
+        else if (_selectedEdges is { } edges)
+        {
+            _adjustRect = RegionAdjustMath.MoveEdges(_adjustRect, edges.Horizontal, edges.Vertical, dx, dy, bounds);
+        }
+        else
+        {
+            _adjustRect = RegionAdjustMath.Move(_adjustRect, dx, dy, bounds);
+        }
+
         RefreshAdjust(forceFields: true);
-        var focus = resize ? new WpfPoint(_adjustRect.Right - 1, _adjustRect.Bottom - 1) : new WpfPoint(_adjustRect.Left, _adjustRect.Top);
+        // The lens follows the edge being adjusted: bottom-right when resizing, the selected handle's point, else the top-left.
+        var focus = resize
+            ? new WpfPoint(_adjustRect.Right - 1, _adjustRect.Bottom - 1)
+            : _selectedEdges is { } selected
+                ? new WpfPoint(
+                    selected.Horizontal switch { < 0 => _adjustRect.Left, > 0 => _adjustRect.Right - 1, _ => _adjustRect.Left + (_adjustRect.Width / 2) },
+                    selected.Vertical switch { < 0 => _adjustRect.Top, > 0 => _adjustRect.Bottom - 1, _ => _adjustRect.Top + (_adjustRect.Height / 2) })
+                : new WpfPoint(_adjustRect.Left, _adjustRect.Top);
         ShowLens((int)focus.X, (int)focus.Y, _fromDevice.Transform(focus));
         _lensHideTimer.Stop();
         _lensHideTimer.Start();
@@ -298,7 +407,11 @@ public partial class RegionCaptureOverlay : Window
         _adjusting = true;
         _adjustRect = new DrawingRectangle(selectedScreen.X - _virtualBounds.Left, selectedScreen.Y - _virtualBounds.Top, selectedScreen.Width, selectedScreen.Height);
         HintText.Visibility = Visibility.Collapsed;
+        SelectionBorder.Visibility = Visibility.Visible;
         AdjustPanel.Visibility = Visibility.Visible;
+        AdjustLastButton.IsEnabled = LastRegion is not null;
+        _selectedEdges = null;
+        EnsureHandles();
         Cursor = System.Windows.Input.Cursors.Arrow;
         RefreshAdjust();
         Focus();
@@ -312,6 +425,12 @@ public partial class RegionCaptureOverlay : Window
         }
 
         _adjusting = false;
+        _adjustDragKind = AdjustDragKind.None;
+        foreach (var handle in _adjustHandles.Values)
+        {
+            handle.Visibility = Visibility.Collapsed;
+        }
+
         AdjustPanel.Visibility = Visibility.Collapsed;
         Lens.Visibility = Visibility.Collapsed;
         Cursor = System.Windows.Input.Cursors.Cross;
@@ -338,6 +457,8 @@ public partial class RegionCaptureOverlay : Window
         Put(AdjustYBox, _adjustRect.Y);
         Put(AdjustWBox, _adjustRect.Width);
         Put(AdjustHBox, _adjustRect.Height);
+
+        RefreshHandles(topLeft, bottomRight);
 
         // Panel goes below the selection, or above it when there is no room.
         AdjustPanel.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -493,6 +614,172 @@ public partial class RegionCaptureOverlay : Window
         Mouse.Capture(null);
         DialogResult = false;
         Close();
+    }
+
+    // ---- drag handles -------------------------------------------------------------------------
+
+    private static readonly ResizeEdges[] AllHandles =
+    [
+        new(-1, -1), new(0, -1), new(1, -1),
+        new(-1, 0), new(1, 0),
+        new(-1, 1), new(0, 1), new(1, 1)
+    ];
+
+    private void EnsureHandles()
+    {
+        if (_adjustHandles.Count > 0)
+        {
+            return;
+        }
+
+        foreach (var edges in AllHandles)
+        {
+            var handle = new System.Windows.Shapes.Rectangle
+            {
+                Width = HandleDrawSize,
+                Height = HandleDrawSize,
+                Stroke = new SolidColorBrush(System.Windows.Media.Color.FromRgb(25, 127, 120)),
+                StrokeThickness = 1.5,
+                Fill = System.Windows.Media.Brushes.White,
+                IsHitTestVisible = false,
+                Visibility = Visibility.Collapsed
+            };
+            _adjustHandles[edges] = handle;
+            OverlayCanvas.Children.Add(handle);
+        }
+    }
+
+    private WpfPoint HandlePosition(ResizeEdges edges, WpfPoint topLeft, WpfPoint bottomRight) => new(
+        edges.Horizontal switch { < 0 => topLeft.X, > 0 => bottomRight.X, _ => (topLeft.X + bottomRight.X) / 2 },
+        edges.Vertical switch { < 0 => topLeft.Y, > 0 => bottomRight.Y, _ => (topLeft.Y + bottomRight.Y) / 2 });
+
+    private void RefreshHandles(WpfPoint topLeft, WpfPoint bottomRight)
+    {
+        foreach (var (edges, handle) in _adjustHandles)
+        {
+            var center = HandlePosition(edges, topLeft, bottomRight);
+            System.Windows.Controls.Canvas.SetLeft(handle, center.X - (HandleDrawSize / 2));
+            System.Windows.Controls.Canvas.SetTop(handle, center.Y - (HandleDrawSize / 2));
+            var selected = _selectedEdges is { } chosen && chosen == edges;
+            handle.Fill = selected ? new SolidColorBrush(System.Windows.Media.Color.FromRgb(230, 51, 143)) : System.Windows.Media.Brushes.White;
+            handle.Visibility = _adjusting ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        AdjustSelectionText.Text = _selectedEdges is { } sel
+            ? $"{Strings.Overlay_Selected}: {HandleGlyph(sel)}"
+            : $"{Strings.Overlay_Selected}: {Strings.Overlay_WholeRegion}";
+    }
+
+    private static string HandleGlyph(ResizeEdges e) => (e.Horizontal, e.Vertical) switch
+    {
+        (-1, -1) => "\u2196",
+        (0, -1) => "\u25B2",
+        (1, -1) => "\u2197",
+        (-1, 0) => "\u25C0",
+        (1, 0) => "\u25B6",
+        (-1, 1) => "\u2199",
+        (0, 1) => "\u25BC",
+        _ => "\u2198"
+    };
+
+    private ResizeEdges? HitTestHandle(WpfPoint position)
+    {
+        var topLeft = _fromDevice.Transform(new WpfPoint(_adjustRect.Left, _adjustRect.Top));
+        var bottomRight = _fromDevice.Transform(new WpfPoint(_adjustRect.Right, _adjustRect.Bottom));
+        ResizeEdges? best = null;
+        var bestDistance = HandleHitRadius;
+        foreach (var edges in AllHandles)
+        {
+            var distance = (HandlePosition(edges, topLeft, bottomRight) - position).Length;
+            if (distance <= bestDistance)
+            {
+                best = edges;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
+    }
+
+    private bool IsInsideRegion(WpfPoint position)
+    {
+        var topLeft = _fromDevice.Transform(new WpfPoint(_adjustRect.Left, _adjustRect.Top));
+        var bottomRight = _fromDevice.Transform(new WpfPoint(_adjustRect.Right, _adjustRect.Bottom));
+        return new WpfRect(topLeft, bottomRight).Contains(position);
+    }
+
+    private bool TryBeginAdjustDrag(WpfPoint position)
+    {
+        ApplyAdjustFields(); // keep typed-but-uncommitted values before the drag snapshot is taken
+        var hit = HitTestHandle(position);
+        if (hit is { } edges)
+        {
+            _selectedEdges = edges;
+            _adjustDragKind = AdjustDragKind.Edges;
+            _adjustDragEdges = edges;
+        }
+        else if (IsInsideRegion(position))
+        {
+            _selectedEdges = null;
+            _adjustDragKind = AdjustDragKind.Body;
+        }
+        else
+        {
+            return false;
+        }
+
+        // Leave any number box so arrow keys act on the selected handle instead of moving a text caret.
+        Keyboard.ClearFocus();
+        Focus();
+        _adjustDragStartDevice = _toDevice.Transform(position);
+        _adjustDragStartRect = _adjustRect;
+        RefreshAdjust(forceFields: true);
+        return true;
+    }
+
+    private void UpdateAdjustDrag(WpfPoint position)
+    {
+        var bounds = new DrawingRectangle(0, 0, _virtualBounds.Width, _virtualBounds.Height);
+        var device = _toDevice.Transform(position);
+        if (_adjustDragKind == AdjustDragKind.Body)
+        {
+            _adjustRect = RegionAdjustMath.Move(
+                _adjustDragStartRect,
+                (int)Math.Round(device.X - _adjustDragStartDevice.X),
+                (int)Math.Round(device.Y - _adjustDragStartDevice.Y),
+                bounds);
+        }
+        else
+        {
+            _adjustRect = RegionAdjustMath.SetEdges(
+                _adjustDragStartRect,
+                _adjustDragEdges.Horizontal,
+                _adjustDragEdges.Vertical,
+                (int)Math.Round(device.X),
+                (int)Math.Round(device.Y),
+                bounds);
+        }
+
+        RefreshAdjust(forceFields: true);
+    }
+
+    private void EndAdjustDrag()
+    {
+        _adjustDragKind = AdjustDragKind.None;
+        Mouse.Capture(null);
+    }
+
+    private void UpdateAdjustHoverCursor(WpfPoint position)
+    {
+        Cursor = HitTestHandle(position) is { } edges
+            ? (edges.Horizontal, edges.Vertical) switch
+            {
+                (0, _) => System.Windows.Input.Cursors.SizeNS,
+                (_, 0) => System.Windows.Input.Cursors.SizeWE,
+                var (h, v) when h == v => System.Windows.Input.Cursors.SizeNWSE,
+                _ => System.Windows.Input.Cursors.SizeNESW
+            }
+            : IsInsideRegion(position) ? System.Windows.Input.Cursors.SizeAll : System.Windows.Input.Cursors.Cross;
     }
 
     // ---- on-screen keyboard cut-out ------------------------------------------------------------

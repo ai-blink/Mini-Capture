@@ -68,6 +68,12 @@
                     <Button Content="H+" Tag="size:0,1" Click="OnAdjustNudgeClick" Focusable="False" Width="32" Margin="0,0,12,0" AutomationProperties.AutomationId="RegionHeightPlus" />
                     <Button x:Name="AdjustStepButton" Content="1px" Click="OnAdjustStepClick" Focusable="False" Width="44" AutomationProperties.AutomationId="RegionStep" />
                 </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Content="{x:Static res:Strings.Overlay_Center}" Tag="center" Click="OnAdjustPresetClick" Focusable="False" Padding="10,2" Margin="0,0,4,0" AutomationProperties.AutomationId="RegionCenter" />
+                    <Button Content="{x:Static res:Strings.Overlay_FullScreen}" Tag="full" Click="OnAdjustPresetClick" Focusable="False" Padding="10,2" Margin="0,0,4,0" AutomationProperties.AutomationId="RegionFull" />
+                    <Button x:Name="AdjustLastButton" Content="{x:Static res:Strings.Overlay_LastRegion}" Tag="last" Click="OnAdjustPresetClick" Focusable="False" Padding="10,2" AutomationProperties.AutomationId="RegionLast" />
+                </StackPanel>
+                <TextBlock x:Name="AdjustSelectionText" Foreground="#ff9cc8" FontSize="12" FontWeight="SemiBold" Margin="0,6,0,0" AutomationProperties.AutomationId="RegionSelection" />
                 <TextBlock Text="{x:Static res:Strings.Overlay_AdjustHint}" Foreground="#ccffffff" FontSize="11" Margin="0,6,0,0" />
             </StackPanel>
         </Border>
