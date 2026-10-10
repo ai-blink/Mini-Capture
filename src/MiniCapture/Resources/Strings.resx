@@ -328,6 +328,27 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>파일 목록 새로고침 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>마크업</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>간단 모드</value></data>
+  <data name="Viewer_Tool_PixelPen" xml:space="preserve"><value>픽셀</value></data>
+  <data name="Viewer_Tool_PixelPenTip" xml:space="preserve"><value>픽셀 펜 (D) — 칸 단위로 색을 찍습니다. 클릭·끌기, 또는 숫자·버튼·방향키(Space = 찍기)로 마우스 없이도 가능</value></data>
+  <data name="Viewer_ToolHint_PixelPen" xml:space="preserve"><value>픽셀 펜 — 클릭/끌기로 찍기 · 방향키 이동(Shift 10칸) · Space 찍기 · [ ] 색 바꾸기</value></data>
+  <data name="Pixel_Palette" xml:space="preserve"><value>팔레트</value></data>
+  <data name="Pixel_PrevColor" xml:space="preserve"><value>이전 색</value></data>
+  <data name="Pixel_NextColor" xml:space="preserve"><value>다음 색</value></data>
+  <data name="Pixel_Lighter" xml:space="preserve"><value>밝게</value></data>
+  <data name="Pixel_Darker" xml:space="preserve"><value>어둡게</value></data>
+  <data name="Pixel_AddColor" xml:space="preserve"><value>현재 색을 팔레트에 추가</value></data>
+  <data name="Pixel_X" xml:space="preserve"><value>X</value></data>
+  <data name="Pixel_Y" xml:space="preserve"><value>Y</value></data>
+  <data name="Pixel_Size" xml:space="preserve"><value>붓</value></data>
+  <data name="Pixel_Move" xml:space="preserve"><value>커서 이동 (Shift = 10칸)</value></data>
+  <data name="Pixel_Stamp" xml:space="preserve"><value>찍기</value></data>
+  <data name="Pixel_StampTip" xml:space="preserve"><value>현재 위치에 현재 색으로 찍기 (Space)</value></data>
+  <data name="Pixel_Erase" xml:space="preserve"><value>지우개</value></data>
+  <data name="Pixel_EraseTip" xml:space="preserve"><value>찍는 대신 투명으로 지우기</value></data>
+  <data name="Pixel_Auto" xml:space="preserve"><value>이동하며 찍기</value></data>
+  <data name="Pixel_ClearAll" xml:space="preserve"><value>전체 지우기</value></data>
+  <data name="Pixel_Status_Stamped" xml:space="preserve"><value>{0}×{0} 칸을 ({1}, {2})에 찍었습니다.</value></data>
+  <data name="Pixel_Status_Cleared" xml:space="preserve"><value>이미지 전체를 투명하게 지웠습니다.</value></data>
   <data name="Viewer_AddImage" xml:space="preserve"><value>이미지</value></data>
   <data name="Viewer_AddImageTip" xml:space="preserve"><value>이미지 올리기 — 다른 그림을 이 이미지 위에 올립니다</value></data>
   <data name="Piece_FromFile" xml:space="preserve"><value>파일에서…</value></data>

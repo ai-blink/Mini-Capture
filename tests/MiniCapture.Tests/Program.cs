@@ -78,6 +78,7 @@ var tests = new (string Name, Action Run)[]
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
     ("SvgImageDecoder_RendersShapesAtRequestedSize", SvgImageDecoder_RendersShapesAtRequestedSize),
+    ("PixelPen_StampPaletteAndShadeBehaveAsDocumented", PixelPen_StampPaletteAndShadeBehaveAsDocumented),
     ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
     ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
 };
@@ -1847,6 +1848,31 @@ static void SvgImageDecoder_RendersShapesAtRequestedSize()
     {
         Directory.Delete(folder, recursive: true);
     }
+}
+
+static void PixelPen_StampPaletteAndShadeBehaveAsDocumented()
+{
+    var pixels = new byte[4 * 4 * 4];
+    var red = System.Windows.Media.Color.FromRgb(255, 0, 0);
+    AssertIntEqual(4, PixelPen.Stamp(pixels, 4, 4, 1, 1, 2, red, erase: false), "a 2x2 block inside the image writes 4 pixels");
+    AssertTrue(pixels[((1 * 4) + 1) * 4 + 2] == 255 && pixels[((1 * 4) + 1) * 4 + 3] == 255, "stamped pixel is opaque red (BGRA)");
+    AssertTrue(pixels[0] == 0 && pixels[3] == 0, "pixels outside the block are untouched");
+    AssertIntEqual(1, PixelPen.Stamp(pixels, 4, 4, 3, 3, 2, red, erase: false), "a block hanging over the corner is clipped to the image");
+    PixelPen.Stamp(pixels, 4, 4, 1, 1, 1, red, erase: true);
+    AssertTrue(pixels[((1 * 4) + 1) * 4 + 3] == 0, "erase makes the pixel transparent");
+    AssertIntEqual(0, PixelPen.Stamp(pixels, 4, 4, -5, -5, 2, red, erase: false), "a block fully outside writes nothing");
+
+    AssertIntEqual(1, PixelPen.Cycle(0, 16, 1), "next colour");
+    AssertIntEqual(15, PixelPen.Cycle(0, 16, -1), "previous colour wraps");
+    AssertIntEqual(0, PixelPen.Cycle(-1, 16, 1), "unknown colour starts at the first entry");
+    AssertIntEqual(15, PixelPen.Cycle(-1, 16, -1), "unknown colour steps back to the last entry");
+    AssertIntEqual(16, PixelPen.DefaultPalette.Count, "palette has 16 colours");
+
+    var lighter = PixelPen.Shade(red, 0.1);
+    var darker = PixelPen.Shade(red, -0.1);
+    AssertTrue(lighter.G > red.G && darker.R < red.R, "lighter adds white, darker lowers the red channel");
+    AssertTrue(PixelPen.Shade(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.5) == System.Windows.Media.Color.FromRgb(255, 255, 255), "white cannot get lighter");
+    AssertTrue(PixelPen.Shade(System.Windows.Media.Color.FromRgb(128, 128, 128), 0.1).R > 128, "grey keeps no hue and gets lighter");
 }
 
 static void AssertTrue(bool condition, string message)

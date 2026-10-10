@@ -47,6 +47,7 @@ public partial class ViewerWindow
     {
         RedrawGuides();
         LayoutPiece();
+        LayoutPixelCursor();
     }
 
     private void OnStageMouseMove(object sender, System.Windows.Input.MouseEventArgs e)

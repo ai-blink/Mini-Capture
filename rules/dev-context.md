@@ -4,12 +4,12 @@
 
 - Branch `main`, last commits: S1c-2 commit, `abd0f62` (S1c-1), `d227b0f` (single-instance ACL for an elevated primary), `3ffc522` (exclusion list for region/full-screen), `64f809e` (hotkey popup only on change), `91eb589` (S1a viewer button), `2e31682` (window capture rendering), `8fbbebb` (UX rework design + mocks). Working tree clean except untracked tool folders. `C:\app` runs the latest build, started elevated through the shortcut. v0.2.0 is the last release; v0.2.1 is an unreleased candidate (layout fixes + everything since).
 - Design to follow: `notes/brainstorm/20261007_ux_rework_design.md` (approved 2026-10-07; decisions D-021..D-023). HTML mocks: `notes/mocks/2026-10-07_ux-rework/ux-rework-mocks.html` (tabs: launcher, simple/advanced editor, palette/precision, region precision, image overlay, layers, order) and `quick-layouts.html` (five fan layouts).
-- Slice order and Finish Lines: `rules/dev-roadmap.md`. Done: S1a, S1c, S2a, S2b, S2c, S3b (+ crop handles). Queue: S3 pixel palette/precision -> S1b alternative layouts -> S4 layers.
+- Slice order and Finish Lines: `rules/dev-roadmap.md`. Done: S1a, S1c, S2a, S2b, S2c, S3, S3b (+ crop handles). Queue: region-set UI redesign -> S1b alternative layouts -> S4 layers.
 - GitHub: if `gh`/`git push` return 401, an invalid `GITHUB_TOKEN` env var is overriding the keyring login — run with it removed (`Remove-Item Env:GITHUB_TOKEN`).
 
 ## Immediate Next Step
 
-- S1c and S2a are done (S2a = simple/advanced mode, `ViewerWindow.Mode.cs`). S2c (flips, resize, magnifier, guides) is built and deployed, user check pending. S2a/S2b/S2c, crop handles and S3b are done and user-confirmed (2026-10-08). Open: the "pre-defined region" scope for on-screen-keyboard users (see roadmap follow_up). Next **S3** pixel palette + precision panel (design `notes/brainstorm/20261007_ux_rework_design.md`), then S1b, S4 (new tools; write Finish Line in `rules/dev-roadmap.md`, show target/change/impact, get consent, then implement).
+- Done and committed: S1a-S1c, S2a, S2b, S2c, S3, S3b, crop handles, region-set entry, save-button responsiveness, default extensions + SVG. Next: **Region-set UI redesign** (roadmap row `next`): the adjust panel overlaps the selection when the region grows, buttons must auto-repeat while held, and the look should follow `C:i\projects\magnifier` - write a Finish Line, make an HTML mock first, get consent, then implement. After that: S1b alternative fan layouts, S4 layers, psd/ai decoders (Magick.NET, pending decision), named saved regions (pending).
 - User checks still pending (`NEEDS_USER_UI_CHECK`): window-capture rendering (`2e31682`). User-confirmed 2026-10-07: exclusion for region/full-screen with Everything, elevated launch, image double-click.
 
 ## Operating notes

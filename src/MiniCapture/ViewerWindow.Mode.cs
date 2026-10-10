@@ -9,7 +9,7 @@ public partial class ViewerWindow
     private bool _advancedMode;
 
     private static bool IsAdvancedOnlyTool(ViewerEditTool tool) =>
-        tool is ViewerEditTool.SeedFill or ViewerEditTool.Mask;
+        tool is ViewerEditTool.SeedFill or ViewerEditTool.Mask or ViewerEditTool.PixelPen;
 
     private void RestoreEditorMode(MiniCaptureSettings settings)
     {
@@ -33,6 +33,7 @@ public partial class ViewerWindow
         var advanced = _advancedMode ? Visibility.Visible : Visibility.Collapsed;
         SeedFillToolButton.Visibility = advanced;
         MaskToolButton.Visibility = advanced;
+        PixelPenToolButton.Visibility = advanced;
         EditorModeButton.Content = _advancedMode ? Strings.Viewer_Mode_Advanced : Strings.Viewer_Mode_Simple;
 
         if (!_advancedMode && IsAdvancedOnlyTool(_editTool))

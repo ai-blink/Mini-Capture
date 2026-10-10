@@ -750,6 +750,14 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_MaskTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="Mask" />
+                            <Button x:Name="PixelPenToolButton"
+                                    AutomationProperties.AutomationId="ViewerPixelPenToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_PixelPen}"
+                                    Click="OnToolButtonClick"
+                                    Content="&#x25AA;"
+                                    ToolTip="{x:Static res:Strings.Viewer_Tool_PixelPenTip}"
+                                    Style="{StaticResource ToolGlyphButtonStyle}"
+                                    Tag="PixelPen" />
                             <Button x:Name="DeleteAnnotationButton"
                                     AutomationProperties.AutomationId="ViewerDeleteAnnotationButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Delete}"
@@ -1239,6 +1247,10 @@
                                        Foreground="{StaticResource ViewerMutedTextBrush}"
                                        Text="100%" />
                             </StackPanel>
+                            <StackPanel x:Name="PixelContextGroup"
+                                        AutomationProperties.AutomationId="ViewerPixelContextGroup"
+                                        Orientation="Horizontal"
+                                        Visibility="Collapsed" />
                             <StackPanel x:Name="MaskContextGroup"
                                         AutomationProperties.AutomationId="ViewerMaskContextGroup"
                                         Orientation="Horizontal"
@@ -2226,6 +2238,9 @@
                                 <Canvas x:Name="GuideCanvas"
                                         IsHitTestVisible="False" />
                                 <Canvas x:Name="PieceCanvas"
+                                        Visibility="Collapsed" />
+                                <Canvas x:Name="PixelCursorCanvas"
+                                        IsHitTestVisible="False"
                                         Visibility="Collapsed" />
                             </Grid>
                         </Border>

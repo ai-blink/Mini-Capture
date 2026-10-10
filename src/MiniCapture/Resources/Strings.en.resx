@@ -282,6 +282,27 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>Refresh file list (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>Markup</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>Simple mode</value></data>
+  <data name="Viewer_Tool_PixelPen" xml:space="preserve"><value>Pixel</value></data>
+  <data name="Viewer_Tool_PixelPenTip" xml:space="preserve"><value>Pixel pen (D) - stamp colours cell by cell. Click/drag, or numbers, buttons and arrow keys (Space = stamp) without a mouse</value></data>
+  <data name="Viewer_ToolHint_PixelPen" xml:space="preserve"><value>Pixel pen - click/drag to stamp - arrow keys move (Shift 10 cells) - Space stamps - [ ] change colour</value></data>
+  <data name="Pixel_Palette" xml:space="preserve"><value>Palette</value></data>
+  <data name="Pixel_PrevColor" xml:space="preserve"><value>Previous colour</value></data>
+  <data name="Pixel_NextColor" xml:space="preserve"><value>Next colour</value></data>
+  <data name="Pixel_Lighter" xml:space="preserve"><value>Lighter</value></data>
+  <data name="Pixel_Darker" xml:space="preserve"><value>Darker</value></data>
+  <data name="Pixel_AddColor" xml:space="preserve"><value>Add current colour to the palette</value></data>
+  <data name="Pixel_X" xml:space="preserve"><value>X</value></data>
+  <data name="Pixel_Y" xml:space="preserve"><value>Y</value></data>
+  <data name="Pixel_Size" xml:space="preserve"><value>Brush</value></data>
+  <data name="Pixel_Move" xml:space="preserve"><value>Move cursor (Shift = 10 cells)</value></data>
+  <data name="Pixel_Stamp" xml:space="preserve"><value>Stamp</value></data>
+  <data name="Pixel_StampTip" xml:space="preserve"><value>Stamp the current colour at the cursor (Space)</value></data>
+  <data name="Pixel_Erase" xml:space="preserve"><value>Eraser</value></data>
+  <data name="Pixel_EraseTip" xml:space="preserve"><value>Erase to transparent instead of stamping</value></data>
+  <data name="Pixel_Auto" xml:space="preserve"><value>Stamp while moving</value></data>
+  <data name="Pixel_ClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Pixel_Status_Stamped" xml:space="preserve"><value>Stamped {0}x{0} cells at ({1}, {2}).</value></data>
+  <data name="Pixel_Status_Cleared" xml:space="preserve"><value>The whole image was cleared to transparent.</value></data>
   <data name="Viewer_AddImage" xml:space="preserve"><value>Image</value></data>
   <data name="Viewer_AddImageTip" xml:space="preserve"><value>Add image - place another picture over this image</value></data>
   <data name="Piece_FromFile" xml:space="preserve"><value>From file...</value></data>

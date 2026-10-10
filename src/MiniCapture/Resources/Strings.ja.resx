@@ -282,6 +282,27 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>ファイル一覧を更新 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>マークアップ</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>かんたんモード</value></data>
+  <data name="Viewer_Tool_PixelPen" xml:space="preserve"><value>ピクセル</value></data>
+  <data name="Viewer_Tool_PixelPenTip" xml:space="preserve"><value>ピクセルペン (D) — マス単位で色を置きます。クリック/ドラッグ、または数値・ボタン・矢印キー (Space = 置く) でマウスなしでも操作できます</value></data>
+  <data name="Viewer_ToolHint_PixelPen" xml:space="preserve"><value>ピクセルペン — クリック/ドラッグで置く・矢印キーで移動 (Shiftで10マス)・Spaceで置く・[ ] で色を切替</value></data>
+  <data name="Pixel_Palette" xml:space="preserve"><value>パレット</value></data>
+  <data name="Pixel_PrevColor" xml:space="preserve"><value>前の色</value></data>
+  <data name="Pixel_NextColor" xml:space="preserve"><value>次の色</value></data>
+  <data name="Pixel_Lighter" xml:space="preserve"><value>明るく</value></data>
+  <data name="Pixel_Darker" xml:space="preserve"><value>暗く</value></data>
+  <data name="Pixel_AddColor" xml:space="preserve"><value>現在の色をパレットに追加</value></data>
+  <data name="Pixel_X" xml:space="preserve"><value>X</value></data>
+  <data name="Pixel_Y" xml:space="preserve"><value>Y</value></data>
+  <data name="Pixel_Size" xml:space="preserve"><value>ブラシ</value></data>
+  <data name="Pixel_Move" xml:space="preserve"><value>カーソル移動 (Shift = 10マス)</value></data>
+  <data name="Pixel_Stamp" xml:space="preserve"><value>置く</value></data>
+  <data name="Pixel_StampTip" xml:space="preserve"><value>現在の位置に現在の色を置く (Space)</value></data>
+  <data name="Pixel_Erase" xml:space="preserve"><value>消しゴム</value></data>
+  <data name="Pixel_EraseTip" xml:space="preserve"><value>置く代わりに透明にする</value></data>
+  <data name="Pixel_Auto" xml:space="preserve"><value>移動しながら置く</value></data>
+  <data name="Pixel_ClearAll" xml:space="preserve"><value>全消去</value></data>
+  <data name="Pixel_Status_Stamped" xml:space="preserve"><value>{0}×{0} マスを ({1}, {2}) に置きました。</value></data>
+  <data name="Pixel_Status_Cleared" xml:space="preserve"><value>画像全体を透明にしました。</value></data>
   <data name="Viewer_AddImage" xml:space="preserve"><value>画像</value></data>
   <data name="Viewer_AddImageTip" xml:space="preserve"><value>画像を追加 — この画像の上に別の画像を重ねます</value></data>
   <data name="Piece_FromFile" xml:space="preserve"><value>ファイルから…</value></data>

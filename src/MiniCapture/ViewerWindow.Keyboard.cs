@@ -50,6 +50,12 @@ public partial class ViewerWindow
             return;
         }
 
+        if (!control && !IsTextInputFocused() && HandlePixelPenKey(key, shift))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (IsTextInputFocused())
         {
             if (key == Key.Escape && IsEditingAnnotationText())
@@ -234,6 +240,7 @@ public partial class ViewerWindow
             Key.G => ViewerEditTool.SeedFill,
             Key.Q => ViewerEditTool.Mask,
             Key.Z => ViewerEditTool.ZoomIn,
+            Key.D => ViewerEditTool.PixelPen,
             Key.X => ViewerEditTool.ZoomOut,
             _ => (ViewerEditTool)(-1)
         };

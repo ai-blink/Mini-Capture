@@ -282,6 +282,27 @@
   <data name="Viewer_RefreshTip" xml:space="preserve"><value>刷新文件列表 (F5)</value></data>
   <data name="Viewer_Group_Markup" xml:space="preserve"><value>标注</value></data>
   <data name="Viewer_Mode_Simple" xml:space="preserve"><value>简单模式</value></data>
+  <data name="Viewer_Tool_PixelPen" xml:space="preserve"><value>像素</value></data>
+  <data name="Viewer_Tool_PixelPenTip" xml:space="preserve"><value>像素笔 (D) — 逐格涂色。可单击/拖动，也可用数字、按钮和方向键（空格 = 落笔）无需鼠标</value></data>
+  <data name="Viewer_ToolHint_PixelPen" xml:space="preserve"><value>像素笔 — 单击/拖动落笔 · 方向键移动（Shift 10格）· 空格落笔 · [ ] 切换颜色</value></data>
+  <data name="Pixel_Palette" xml:space="preserve"><value>调色板</value></data>
+  <data name="Pixel_PrevColor" xml:space="preserve"><value>上一个颜色</value></data>
+  <data name="Pixel_NextColor" xml:space="preserve"><value>下一个颜色</value></data>
+  <data name="Pixel_Lighter" xml:space="preserve"><value>变亮</value></data>
+  <data name="Pixel_Darker" xml:space="preserve"><value>变暗</value></data>
+  <data name="Pixel_AddColor" xml:space="preserve"><value>将当前颜色加入调色板</value></data>
+  <data name="Pixel_X" xml:space="preserve"><value>X</value></data>
+  <data name="Pixel_Y" xml:space="preserve"><value>Y</value></data>
+  <data name="Pixel_Size" xml:space="preserve"><value>笔刷</value></data>
+  <data name="Pixel_Move" xml:space="preserve"><value>移动光标（Shift = 10格）</value></data>
+  <data name="Pixel_Stamp" xml:space="preserve"><value>落笔</value></data>
+  <data name="Pixel_StampTip" xml:space="preserve"><value>在当前位置用当前颜色落笔（空格）</value></data>
+  <data name="Pixel_Erase" xml:space="preserve"><value>橡皮</value></data>
+  <data name="Pixel_EraseTip" xml:space="preserve"><value>改为擦成透明</value></data>
+  <data name="Pixel_Auto" xml:space="preserve"><value>移动时落笔</value></data>
+  <data name="Pixel_ClearAll" xml:space="preserve"><value>全部清除</value></data>
+  <data name="Pixel_Status_Stamped" xml:space="preserve"><value>已在 ({1}, {2}) 落下 {0}×{0} 格。</value></data>
+  <data name="Pixel_Status_Cleared" xml:space="preserve"><value>已将整张图像清除为透明。</value></data>
   <data name="Viewer_AddImage" xml:space="preserve"><value>图像</value></data>
   <data name="Viewer_AddImageTip" xml:space="preserve"><value>添加图像 — 在此图像上叠加另一张图片</value></data>
   <data name="Piece_FromFile" xml:space="preserve"><value>从文件…</value></data>
