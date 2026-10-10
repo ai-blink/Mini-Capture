@@ -9,7 +9,7 @@
 
 ## Immediate Next Step
 
-- Done and committed: S1a-S1c, S2a, S2b, S2c, S3, S3b, crop handles, region-set entry, save-button responsiveness, default extensions + SVG. Next: **Region-set UI redesign** (roadmap row `next`): the adjust panel overlaps the selection when the region grows, buttons must auto-repeat while held, and the look should follow `C:\ai\projects\magnifier` - write a Finish Line, make an HTML mock first, get consent, then implement. After that: S1b alternative fan layouts, S4 layers, psd/ai decoders (Magick.NET, pending decision), named saved regions (pending).
+- Done and committed: S1a-S1c, S2a, S2b, S2c, S3, S3b, crop handles, region-set entry, save-button responsiveness, default extensions + SVG. Region-set UI redesign is done and committed (bottom-corner panel, `HoldRepeatButton`, `RegionPanelPlacement`; user check pending: panel corner, hold-repeat, lens in panel). Next: S1b alternative fan layouts, S4 layers, psd/ai decoders (Magick.NET, pending decision), named saved regions (pending).
 - User checks still pending (`NEEDS_USER_UI_CHECK`): window-capture rendering (`2e31682`). User-confirmed 2026-10-07: exclusion for region/full-screen with Everything, elevated launch, image double-click.
 
 ## Operating notes
@@ -19,7 +19,7 @@
 - **Settings save side effects**: any `MiniCaptureSettingsStore.Save(..., notify: true)` re-registers hotkeys (message only on a real hotkey change or failure).
 - **Probe recipes** (scratchpad only, not in the repo): UIA invokes `CaptureButton` -> mode buttons (`ModeFullScreenButton`, `ModeDragButton`, `ModeViewerButton`); popups and tooltips are excluded from UIA top-level search, so use Win32 `EnumWindows` + `PrintWindow`; region drags need `SetProcessDPIAware` + `SetCursorPos` + `mouse_event`. Count a marker color in the saved PNG to prove what was or was not captured.
 - Headless real-window harness for the viewer (repo copy `notes/dev-tools/layout-repro/`): a console project with `<AssemblyName>MiniCapture.Tests</AssemblyName>`, `new Application()` + `ThemeService.Apply`, `new ViewerWindow(null)`, inject an image via private `SetEditableImage`, drive private methods by reflection. `CaptureMouse()` sends a synthetic MouseMove at the real cursor, so brush strokes cannot be asserted exactly.
-- Tests: `dotnet run --project tests/MiniCapture.Tests/MiniCapture.Tests.csproj -c Release` (`dotnet test` runs nothing); 69/69 pass. Build: `dotnet build src/MiniCapture/MiniCapture.csproj -c Release`.
+- Tests: `dotnet run --project tests/MiniCapture.Tests/MiniCapture.Tests.csproj -c Release` (`dotnet test` runs nothing); 79/79 pass. Build: `dotnet build src/MiniCapture/MiniCapture.csproj -c Release`.
 - New UI text goes through `Strings.*` (4 `.resx` + `Strings.Designer.cs`); the language switch is restart-required.
 
 ## Constraints

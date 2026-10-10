@@ -23,7 +23,7 @@ public partial class RegionCaptureOverlay : Window
 
     // Adjust stage (UX rework S3b): after a drag the selection stays editable (keys, X/Y/W/H fields, 16x lens).
     private const int LensCells = 10;
-    private const double LensCellDip = 16;
+    private const double LensCellDip = 10;
     private bool _adjustEnabled;
     private bool _adjusting;
     private DrawingRectangle _adjustRect; // device pixels relative to the virtual-screen origin
@@ -48,7 +48,8 @@ public partial class RegionCaptureOverlay : Window
     private DrawingRectangle _adjustDragStartRect;
     private readonly Dictionary<ResizeEdges, System.Windows.Shapes.Rectangle> _adjustHandles = new();
     private int _adjustStep = 1;
-    private readonly System.Windows.Threading.DispatcherTimer _lensHideTimer;
+    private bool _panelOnLeft; // fixed bottom corner: right by default, left only while the selection would be covered
+    private WpfPoint? _panelUserPosition; // set when the user drags the panel by its grip; stops automatic placement
 
     public DrawingRectangle? SelectedRegion { get; private set; }
 
@@ -61,12 +62,6 @@ public partial class RegionCaptureOverlay : Window
     public RegionCaptureOverlay()
     {
         InitializeComponent();
-        _lensHideTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
-        _lensHideTimer.Tick += (_, _) =>
-        {
-            _lensHideTimer.Stop();
-            Lens.Visibility = Visibility.Collapsed;
-        };
     }
 
     public RegionCaptureOverlay(ImageSource frozenPreview)
@@ -181,8 +176,6 @@ public partial class RegionCaptureOverlay : Window
     {
         if (_adjusting)
         {
-            // The lens belongs to key/number nudging only; moving the mouse dismisses it instead of popping it up.
-            Lens.Visibility = Visibility.Collapsed;
             if (_adjustDragKind != AdjustDragKind.None)
             {
                 if (e.LeftButton == MouseButtonState.Pressed)
@@ -329,7 +322,7 @@ public partial class RegionCaptureOverlay : Window
         e.Handled = true;
     }
 
-    private void NudgeAdjust(int dx, int dy, bool resize)
+    private void NudgeAdjust(int dx, int dy, bool resize, bool wholeRegion = false)
     {
         var bounds = new DrawingRectangle(0, 0, _virtualBounds.Width, _virtualBounds.Height);
         ApplyAdjustFields(); // keep a value that was typed but not committed yet
@@ -337,7 +330,7 @@ public partial class RegionCaptureOverlay : Window
         {
             _adjustRect = RegionAdjustMath.Resize(_adjustRect, dx, dy, bounds);
         }
-        else if (_selectedEdges is { } edges)
+        else if (!wholeRegion && _selectedEdges is { } edges)
         {
             _adjustRect = RegionAdjustMath.MoveEdges(_adjustRect, edges.Horizontal, edges.Vertical, dx, dy, bounds);
         }
@@ -347,20 +340,9 @@ public partial class RegionCaptureOverlay : Window
         }
 
         RefreshAdjust(forceFields: true);
-        // The lens follows the edge being adjusted: bottom-right when resizing, the selected handle's point, else the top-left.
-        var focus = resize
-            ? new WpfPoint(_adjustRect.Right - 1, _adjustRect.Bottom - 1)
-            : _selectedEdges is { } selected
-                ? new WpfPoint(
-                    selected.Horizontal switch { < 0 => _adjustRect.Left, > 0 => _adjustRect.Right - 1, _ => _adjustRect.Left + (_adjustRect.Width / 2) },
-                    selected.Vertical switch { < 0 => _adjustRect.Top, > 0 => _adjustRect.Bottom - 1, _ => _adjustRect.Top + (_adjustRect.Height / 2) })
-                : new WpfPoint(_adjustRect.Left, _adjustRect.Top);
-        ShowLens((int)focus.X, (int)focus.Y, _fromDevice.Transform(focus));
-        _lensHideTimer.Stop();
-        _lensHideTimer.Start();
     }
 
-    // On-screen buttons (no Shift/Alt needed): Tag = "move:dx,dy" or "size:dw,dh", scaled by the 1px/10px step.
+    // On-screen buttons (no Shift/Alt needed): Tag = "move:dx,dy" (selected edge or whole region), "pos:dx,dy" (whole region) or "size:dw,dh", scaled by the 1px/10px step. Hold-repeat buttons raise this repeatedly.
     private void OnAdjustNudgeClick(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button { Tag: string tag })
@@ -374,13 +356,48 @@ public partial class RegionCaptureOverlay : Window
             return;
         }
 
-        NudgeAdjust(x * _adjustStep, y * _adjustStep, resize: parts[0] == "size");
+        NudgeAdjust(x * _adjustStep, y * _adjustStep, resize: parts[0] == "size", wholeRegion: parts[0] == "pos");
     }
 
     private void OnAdjustStepClick(object sender, RoutedEventArgs e)
     {
         _adjustStep = _adjustStep == 1 ? 10 : 1;
         AdjustStepButton.Content = $"{_adjustStep}px";
+        foreach (var button in FindHoldRepeatButtons(AdjustPanel))
+        {
+            button.Accelerate = _adjustStep == 1; // only fine steps speed up while held
+        }
+    }
+
+    private static IEnumerable<HoldRepeatButton> FindHoldRepeatButtons(DependencyObject root)
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+        {
+            if (child is HoldRepeatButton button)
+            {
+                yield return button;
+            }
+
+            foreach (var nested in FindHoldRepeatButtons(child))
+            {
+                yield return nested;
+            }
+        }
+    }
+
+    private void OnPanelGripDrag(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    {
+        var current = _panelUserPosition ?? new WpfPoint(System.Windows.Controls.Canvas.GetLeft(AdjustPanel), System.Windows.Controls.Canvas.GetTop(AdjustPanel));
+        _panelUserPosition = new WpfPoint(
+            Math.Clamp(current.X + e.HorizontalChange, 0, Math.Max(0, OverlayCanvas.ActualWidth - AdjustPanel.ActualWidth)),
+            Math.Clamp(current.Y + e.VerticalChange, 0, Math.Max(0, OverlayCanvas.ActualHeight - AdjustPanel.ActualHeight)));
+        RefreshAdjust();
+    }
+
+    private void OnPanelResetClick(object sender, RoutedEventArgs e)
+    {
+        _panelUserPosition = null;
+        RefreshAdjust();
     }
 
     // ---- adjust stage -------------------------------------------------------------------------
@@ -432,7 +449,6 @@ public partial class RegionCaptureOverlay : Window
         }
 
         AdjustPanel.Visibility = Visibility.Collapsed;
-        Lens.Visibility = Visibility.Collapsed;
         Cursor = System.Windows.Input.Cursors.Cross;
     }
 
@@ -460,14 +476,23 @@ public partial class RegionCaptureOverlay : Window
 
         RefreshHandles(topLeft, bottomRight);
 
-        // Panel goes below the selection, or above it when there is no room.
+        // The panel is fixed to a bottom corner (hops sideways only to stay off the selection); a dragged panel keeps the user's position.
         AdjustPanel.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-        var panel = AdjustPanel.DesiredSize;
-        var left = Math.Clamp(topLeft.X, 0, Math.Max(0, OverlayCanvas.ActualWidth - panel.Width));
-        var below = bottomRight.Y + 8;
-        var top = below + panel.Height > OverlayCanvas.ActualHeight ? Math.Max(0, topLeft.Y - panel.Height - 8) : below;
-        System.Windows.Controls.Canvas.SetLeft(AdjustPanel, left);
-        System.Windows.Controls.Canvas.SetTop(AdjustPanel, top);
+        var panelSize = AdjustPanel.DesiredSize;
+        var canvasSize = new System.Windows.Size(OverlayCanvas.ActualWidth, OverlayCanvas.ActualHeight);
+        var (cornerAt, onLeft) = RegionPanelPlacement.Choose(new WpfRect(topLeft, bottomRight), panelSize, canvasSize, _panelOnLeft);
+        _panelOnLeft = onLeft;
+        var panelAt = _panelUserPosition ?? cornerAt;
+        System.Windows.Controls.Canvas.SetLeft(AdjustPanel, panelAt.X);
+        System.Windows.Controls.Canvas.SetTop(AdjustPanel, panelAt.Y);
+
+        // The lens follows the edge being adjusted: the selected handle's point, else the top-left corner.
+        var focus = _selectedEdges is { } selected
+            ? new WpfPoint(
+                selected.Horizontal switch { < 0 => _adjustRect.Left, > 0 => _adjustRect.Right - 1, _ => _adjustRect.Left + (_adjustRect.Width / 2) },
+                selected.Vertical switch { < 0 => _adjustRect.Top, > 0 => _adjustRect.Bottom - 1, _ => _adjustRect.Top + (_adjustRect.Height / 2) })
+            : new WpfPoint(_adjustRect.Left, _adjustRect.Top);
+        UpdateLens((int)focus.X, (int)focus.Y);
     }
 
     private void ApplyAdjustFields()
@@ -510,8 +535,8 @@ public partial class RegionCaptureOverlay : Window
 
     private void OnAdjustCancelClick(object sender, RoutedEventArgs e) => Cancel();
 
-    // 16x lens centred on a device pixel (relative to the virtual-screen origin); the grid marks single pixels.
-    private void ShowLens(int deviceX, int deviceY, WpfPoint canvasPoint)
+    // Lens centred on a device pixel (relative to the virtual-screen origin); the grid marks single pixels.
+    private void UpdateLens(int deviceX, int deviceY)
     {
         if (_lensSource is null)
         {
@@ -541,13 +566,6 @@ public partial class RegionCaptureOverlay : Window
         var width = (double)LensCells / _virtualBounds.Width;
         var height = (double)LensCells / _virtualBounds.Height;
         _lensBrush.Viewbox = new WpfRect(((deviceX + 0.5) / _virtualBounds.Width) - (width / 2), ((deviceY + 0.5) / _virtualBounds.Height) - (height / 2), width, height);
-
-        const double offset = 24;
-        var left = canvasPoint.X + offset + Lens.Width > OverlayCanvas.ActualWidth ? canvasPoint.X - offset - Lens.Width : canvasPoint.X + offset;
-        var top = canvasPoint.Y + offset + Lens.Height > OverlayCanvas.ActualHeight ? canvasPoint.Y - offset - Lens.Height : canvasPoint.Y + offset;
-        System.Windows.Controls.Canvas.SetLeft(Lens, Math.Max(0, left));
-        System.Windows.Controls.Canvas.SetTop(Lens, Math.Max(0, top));
-        Lens.Visibility = Visibility.Visible;
     }
 
     private void BuildLensGrid()

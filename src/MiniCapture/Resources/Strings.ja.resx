@@ -680,4 +680,8 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Status_MaskCut" xml:space="preserve"><value>マスク領域を切り取りました。</value></data>
   <data name="Viewer_Status_MaskPngSaved" xml:space="preserve"><value>マスクPNGを保存しました: {0}</value></data>
   <data name="Viewer_Status_MaskPngFailed" xml:space="preserve"><value>マスクPNGを保存できませんでした: {0}</value></data>
+  <data name="Overlay_AdjustTitle" xml:space="preserve"><value>領域の調整</value></data>
+  <data name="Overlay_PanelReset" xml:space="preserve"><value>自動配置に戻す</value></data>
+  <data name="Overlay_PanelDrag" xml:space="preserve"><value>ドラッグしてパネルを移動</value></data>
+  <data name="Overlay_HoldHint" xml:space="preserve"><value>長押しで連続</value></data>
 </root>

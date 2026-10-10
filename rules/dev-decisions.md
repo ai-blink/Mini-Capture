@@ -39,3 +39,6 @@
 
 - D-009: Manual Windows validation is required for overlay/capture behavior; unit tests should cover deterministic path/index/tree behavior.
 - D-012: P0-P2 completion evidence is `dotnet build` plus UI Automation smoke checks for full, timer, window capture, result actions, and Esc cancel.
+
+## D-025 (2026-10-10) Region adjust panel: fixed bottom corner + hold-repeat buttons
+- The adjust panel no longer follows the selection (random-looking positions were rejected by the user): bottom-right by default, bottom-left only while the selection would cover it, user-draggable via the grip, ↺ resets. The lens lives inside the panel (always visible). All fine-adjust buttons use `HoldRepeatButton` (press = 1 step, 400 ms delay, 60 ms repeat, 30 ms after 1 s when the step is 1px).

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영역 조정 화면 재설계 mock</title>
+<style>
+:root{--surface:#F5F6F8;--panel:#fff;--canvas:#F7F9FD;--border:#DFE3E9;--text:#17232F;--muted:#65717D;--accent:#286BE8;--accent-soft:#E8F0FD;--sel:#12a594}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif;background:var(--surface);color:var(--text)}
+header{padding:16px 20px 8px}
+h1{font-size:18px;margin:0 0 4px}
+header p{margin:0;color:var(--muted);font-size:13px}
+.wrap{padding:8px 20px 24px;max-width:1100px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bar button{font:inherit;padding:5px 12px;border:1px solid var(--border);background:var(--panel);border-radius:8px;cursor:pointer}
+.bar button:hover{background:var(--accent-soft)}
+.pill{padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600}
+#stage{position:relative;width:100%;max-width:1040px;height:540px;border-radius:12px;overflow:hidden;border:1px solid var(--border);
+ background:linear-gradient(135deg,#6d8fb5 0%,#8fb0c9 40%,#b7c9d8 100%);user-select:none;touch-action:none}
+.win{position:absolute;background:#fff;border-radius:6px;box-shadow:0 2px 8px #0003;font-size:11px;color:#556}
+.win i{display:block;height:18px;background:#e7ecf3;border-radius:6px 6px 0 0}
+#dim{position:absolute;inset:0;background:rgba(0,0,0,.28);pointer-events:none}
+#sel{position:absolute;border:2px solid var(--sel);background:rgba(18,165,148,.08);cursor:move;box-shadow:0 0 0 9999px rgba(0,0,0,.0)}
+.h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--sel);border-radius:3px;margin:-6px 0 0 -6px}
+.h.on{background:var(--sel)}
+#size{position:absolute;left:0;top:-24px;background:#18212f;color:#fff;font-size:11px;padding:2px 7px;border-radius:5px;white-space:nowrap}
+#panel{position:absolute;width:318px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;
+ box-shadow:0 10px 28px #0004;transition:left .12s,top .12s;cursor:default}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ph .grip{color:var(--muted);cursor:grab;font-size:16px;line-height:1}
+.ph b{font-size:13px;flex:1}
+.ph .x{width:26px;height:26px;border:0;background:transparent;border-radius:7px;font-size:16px;color:var(--muted);cursor:pointer}
+.ph .x:hover{background:var(--surface)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fld{display:flex;align-items:center;border:1px solid var(--border);background:var(--canvas);border-radius:9px;height:34px;overflow:hidden}
+.fld label{width:20px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
+.fld input{flex:1;min-width:0;width:100%;border:0;background:transparent;font:inherit;text-align:right;padding:0 4px;color:var(--text);outline:0}
+.fld:focus-within{border-color:var(--accent)}
+.rep{width:28px;height:100%;border:0;border-left:1px solid var(--border);background:var(--panel);cursor:pointer;font-size:14px;color:var(--text);padding:0}
+.rep:hover{background:var(--accent-soft)}
+.rep:active,.rep.hold{background:var(--accent);color:#fff}
+.mid{display:flex;gap:12px;margin:10px 0;align-items:center}
+.pad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:3px}
+.pad .rep{border:1px solid var(--border);border-radius:8px}
+.pad .c{display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.lens{width:104px;height:104px;border:2px solid var(--text);border-radius:10px;overflow:hidden;position:relative;background:#cfd8e3;flex:none}
+.lens canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.col{display:flex;flex-direction:column;gap:6px;flex:1}
+.seg{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;height:30px}
+.seg button{flex:1;border:0;background:var(--panel);font:inherit;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.pre{display:flex;gap:6px;margin-bottom:10px}
+.pre button{flex:1;height:30px;border:1px solid var(--border);background:var(--canvas);border-radius:9px;font:inherit;font-size:12px;cursor:pointer}
+.pre button:hover{background:var(--accent-soft)}
+.act{display:flex;gap:8px}
+.act button{height:38px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.ok{flex:1.4;border:0;background:var(--accent);color:#fff}
+.no{flex:1;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+.hint{margin-top:8px;font-size:11px;color:var(--muted)}
+.note{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:14px}
+.card ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>영역 조정 화면 재설계 mock</h1>
+  <p>실제 앱이 아니라 검토용 시안입니다. 영역을 끌어 보고, 패널 버튼을 <b>누른 채로</b> 있어 보세요(반복). 영역을 키우면 패널이 알아서 비켜납니다.</p>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <span class="pill" id="place">패널 위치: -</span>
+    <button id="bigger">영역 크게(≈전체 화면)</button>
+    <button id="small">영역 작게</button>
+    <button id="lensToggle">확대경: 패널 안(고정)</button>
+    <span style="color:var(--muted);font-size:12px">패널 왼쪽 ⠿ 를 끌면 직접 옮길 수 있고, 그 뒤에는 자동 배치를 멈춥니다(↺로 복귀).</span>
+  </div>
+  <div id="stage">
+    <div class="win" style="left:40px;top:50px;width:380px;height:240px"><i></i><div style="padding:8px">문서 창</div></div>
+    <div class="win" style="left:470px;top:90px;width:420px;height:300px"><i></i><div style="padding:8px">브라우저</div></div>
+    <div class="win" style="left:160px;top:330px;width:360px;height:170px"><i></i><div style="padding:8px">편집기</div></div>
+    <div id="dim"></div>
+    <div id="sel"><span id="size"></span></div>
+    <div id="panel">
+      <div class="ph"><span class="grip" id="grip" title="끌어서 옮기기">⠿</span><b>영역 조정</b><button class="x" id="reset" title="자동 배치로 복귀">↺</button><button class="x" title="취소(Esc)">×</button></div>
+      <div class="fields">
+        <div class="fld"><label>X</label><input id="fx"><button class="rep" data-f="x" data-d="-1">−</button><button class="rep" data-f="x" data-d="1">+</button></div>
+        <div class="fld"><label>Y</label><input id="fy"><button class="rep" data-f="y" data-d="-1">−</button><button class="rep" data-f="y" data-d="1">+</button></div>
+        <div class="fld"><label>W</label><input id="fw"><button class="rep" data-f="w" data-d="-1">−</button><button class="rep" data-f="w" data-d="1">+</button></div>
+        <div class="fld"><label>H</label><input id="fh"><button class="rep" data-f="h" data-d="-1">−</button><button class="rep" data-f="h" data-d="1">+</button></div>
+      </div>
+      <div class="mid">
+        <div class="pad">
+          <span></span><button class="rep" data-mv="0,-1">▲</button><span></span>
+          <button class="rep" data-mv="-1,0">◀</button><span class="c">이동</span><button class="rep" data-mv="1,0">▶</button>
+          <span></span><button class="rep" data-mv="0,1">▼</button><span></span>
+        </div>
+        <div class="col">
+          <div class="lens" id="lensBox"><canvas id="lens" width="13" height="13"></canvas></div>
+        </div>
+        <div class="col" style="max-width:76px">
+          <div class="seg" id="step"><button class="on" data-s="1">1px</button><button data-s="10">10px</button></div>
+          <div class="hint" style="margin:0">길게 누르면<br>반복됩니다</div>
+        </div>
+      </div>
+      <div class="pre"><button data-p="center">가운데</button><button data-p="full">전체 화면</button><button data-p="last">마지막 영역</button></div>
+      <div class="act"><button class="no">취소</button><button class="ok">확정 (Enter)</button></div>
+      <div class="hint">핸들을 누르면 그 변만, 방향키(Shift ×10)·화면 버튼 모두 같은 동작</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <div class="card"><h3>바뀌는 점</h3><ul>
+      <li>패널이 영역을 가리지 않음: 아래 → 위 → 오른쪽 → 왼쪽 → 화면 모서리 순으로 빈자리를 고름. 영역이 화면을 거의 덮으면 모서리로 가고(여전히 일부 겹칠 수 있음) ⠿ 로 옮길 수 있음.</li>
+      <li>확대경은 패널 안에 고정(영역·핸들과 안 겹침). 키/버튼으로 만지는 점을 따라감, 1.5초 숨김 규칙 대신 항상 표시.</li>
+      <li>X/Y/W/H 각 칸에 −/+ 스테퍼. 이동은 십자 패드. 모든 버튼은 누르고 있으면 반복.</li>
+    </ul></div>
+    <div class="card"><h3>길게 누르기 규칙</h3><ul>
+      <li>누르는 즉시 1회 → 400ms 후 반복 시작 → 60ms 간격, 1초 넘으면 30ms(스텝 1px일 때만 가속, 10px는 그대로).</li>
+      <li>마우스 캡처로 구현: 버튼 밖으로 나가도 누르고 있는 동안 계속, 떼면 정지.</li>
+      <li>버튼은 Focusable=False 유지(키보드 포커스 보존), 화상키보드와 동일하게 동작.</li>
+    </ul></div>
+    <div class="card"><h3>디자인(magnifier 기준)</h3><ul>
+      <li>흰 패널 #fff · 테두리 #DFE3E9 · 모서리 14 · 강조 #286BE8 · 입력칸 #F7F9FD · 보조글 #65717D.</li>
+      <li>영역 테두리는 기존 청록 유지(어두운 화면 위 대비). 핸들은 흰 사각 + 청록 테두리.</li>
+      <li>확정만 강조색 채움, 취소는 외곽선.</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), stage=$('#stage'), sel=$('#sel'), panel=$('#panel');
+const SW=()=>stage.clientWidth, SH=()=>stage.clientHeight;
+let r={x:300,y:150,w:420,h:240}, step=1, userPos=null, selEdge=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fit(){r.w=clamp(r.w,8,SW());r.h=clamp(r.h,8,SH());r.x=clamp(r.x,0,SW()-r.w);r.y=clamp(r.y,0,SH()-r.h)}
+const hs=[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]];
+const hel={};hs.forEach(([k,fx,fy])=>{const d=document.createElement('div');d.className='h';d.dataset.k=k;d.style.cursor=k+'-resize';stage.appendChild(d);hel[k]=[d,fx,fy]});
+function overlap(a,b){const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);return w>0&&h>0?w*h:0}
+function place(){
+  const pw=panel.offsetWidth,ph=panel.offsetHeight,g=12,W=SW(),H=SH();
+  const R={x:r.x-4,y:r.y-4,w:r.w+8,h:r.h+8}; // handles stick out a little
+  let cands=[
+    ['아래',clamp(r.x,g,W-pw-g),r.y+r.h+g+4],['위',clamp(r.x,g,W-pw-g),r.y-ph-g-4],
+    ['오른쪽',r.x+r.w+g+4,clamp(r.y,g,H-ph-g)],['왼쪽',r.x-pw-g-4,clamp(r.y,g,H-ph-g)],
+    ['모서리(우하)',W-pw-g,H-ph-g],['모서리(좌하)',g,H-ph-g],['모서리(우상)',W-pw-g,g],['모서리(좌상)',g,g]];
+  let best=null;
+  for(const c of cands){const [n,x,y]=c; if(x<0||y<0||x+pw>W||y+ph>H)continue; const o=overlap({x,y,w:pw,h:ph},R); if(o===0){best=c;break} if(!best||o<best.o){best=[...c];best.o=o}}
+  let [n,x,y]=best; if(best.o)n+=' · 겹침 최소';
+  if(userPos){x=clamp(userPos.x,0,W-pw);y=clamp(userPos.y,0,H-ph);n='직접 배치'}
+  panel.style.left=x+'px';panel.style.top=y+'px';$('#place').textContent='패널 위치: '+n;
+}
+function lens(){
+  const c=$('#lens'),g=c.getContext('2d');const fx=selEdge?.[0]??0,fy=selEdge?.[1]??0;
+  const cx=Math.round(r.x+r.w*fx),cy=Math.round(r.y+r.h*fy);
+  for(let i=0;i<13;i++)for(let j=0;j<13;j++){const X=cx+i-6,Y=cy+j-6;const inside=X>=r.x&&X<r.x+r.w&&Y>=r.y&&Y<r.y+r.h;
+    g.fillStyle=((X>>2)+(Y>>2))%2?'#9fb6cc':'#b8cadb';if(inside){g.fillStyle=((X>>2)+(Y>>2))%2?'#7fc9bf':'#98d6cd'}g.fillRect(i,j,1,1)}
+  g.strokeStyle='#ff3dcb';g.lineWidth=.12;g.strokeRect(6,6,1,1);
+}
+function render(){
+  fit();
+  Object.assign(sel.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+  $('#size').textContent=`${r.w} × ${r.h}  @ ${r.x}, ${r.y}`;
+  $('#size').style.top=r.y<28?'auto':'-24px'; if(r.y<28)$('#size').style.bottom='-24px'; else $('#size').style.bottom='auto';
+  for(const k in hel){const [d,fx,fy]=hel[k];d.style.left=(r.x+r.w*fx)+'px';d.style.top=(r.y+r.h*fy)+'px';d.classList.toggle('on',selEdge&&selEdge.k===k)}
+  for(const [id,v] of [['fx',r.x],['fy',r.y],['fw',r.w],['fh',r.h]]){const e=$('#'+id);if(document.activeElement!==e)e.value=v}
+  place();lens();
+}
+function nudge(dx,dy,size){
+  if(size){r.w+=dx;r.h+=dy}else if(selEdge&&selEdge.k){const k=selEdge.k;
+    if(k.includes('w')){r.x+=dx;r.w-=dx}if(k.includes('e'))r.w+=dx;if(k.includes('n')){r.y+=dy;r.h-=dy}if(k.includes('s'))r.h+=dy}
+  else{r.x+=dx;r.y+=dy}
+  render();
+}
+/* press-and-hold repeat: 1 step now, 400ms delay, 60ms repeat, 30ms after 1s (step 1px only). Pointer capture keeps it going outside the button. */
+document.querySelectorAll('.rep').forEach(b=>{
+  let t1,t2,t3;
+  const fire=()=>{
+    if(b.dataset.mv){const [x,y]=b.dataset.mv.split(',').map(Number);nudge(x*step,y*step,false)}
+    else{const d=+b.dataset.d,f=b.dataset.f;if(f==='x')r.x+=d*step;if(f==='y')r.y+=d*step;if(f==='w')r.w+=d*step;if(f==='h')r.h+=d*step;render()}
+  };
+  const stop=()=>{clearTimeout(t1);clearInterval(t2);clearTimeout(t3);b.classList.remove('hold')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('hold');fire();
+    t1=setTimeout(()=>{let iv=60;const loop=()=>{fire();t2=setTimeout(loop,iv)};loop();t3=setTimeout(()=>{if(step===1)iv=30},1000)},400)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));
+});
+document.querySelectorAll('#step button').forEach(b=>b.onclick=()=>{step=+b.dataset.s;document.querySelectorAll('#step button').forEach(x=>x.classList.toggle('on',x===b))});
+['fx','fy','fw','fh'].forEach(id=>$('#'+id).addEventListener('input',e=>{const v=parseInt(e.target.value);if(isNaN(v))return;({fx:()=>r.x=v,fy:()=>r.y=v,fw:()=>r.w=v,fh:()=>r.h=v})[id]();render()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(p==='full')r={x:0,y:0,w:SW(),h:SH()};else if(p==='center')r.x=(SW()-r.w)/2|0,r.y=(SH()-r.h)/2|0;else r={x:120,y:80,w:500,h:300};render()});
+$('#bigger').onclick=()=>{r={x:20,y:20,w:SW()-40,h:SH()-40};render()};
+$('#small').onclick=()=>{r={x:300,y:150,w:240,h:140};render()};
+$('#lensToggle').onclick=e=>{const on=$('#lensBox').style.display==='none';$('#lensBox').style.display=on?'':'none';e.target.textContent='확대경: '+(on?'패널 안(고정)':'숨김');place()};
+$('#reset').onclick=()=>{userPos=null;render()};
+/* drag selection / handles / panel */
+let drag=null;
+sel.addEventListener('pointerdown',e=>{sel.setPointerCapture(e.pointerId);drag={m:'move',sx:e.clientX,sy:e.clientY,r:{...r}};selEdge=null});
+stage.addEventListener('pointerdown',e=>{const d=e.target.closest('.h');if(!d)return;d.setPointerCapture(e.pointerId);const k=d.dataset.k;const [,fx,fy]=hel[k];selEdge={k,0:fx,1:fy};drag={m:'h',k,sx:e.clientX,sy:e.clientY,r:{...r}};render()});
+$('#grip').addEventListener('pointerdown',e=>{$('#grip').setPointerCapture(e.pointerId);drag={m:'panel',sx:e.clientX,sy:e.clientY,p:{x:panel.offsetLeft,y:panel.offsetTop}}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(drag.m==='move'){r.x=drag.r.x+dx;r.y=drag.r.y+dy}
+  else if(drag.m==='h'){const k=drag.k,o=drag.r;r={...o};if(k.includes('w')){r.x=o.x+dx;r.w=o.w-dx}if(k.includes('e'))r.w=o.w+dx;if(k.includes('n')){r.y=o.y+dy;r.h=o.h-dy}if(k.includes('s'))r.h=o.h+dy}
+  else{userPos={x:drag.p.x+dx,y:drag.p.y+dy}}
+  render()});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const s=e.shiftKey?10:step;const m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){nudge(m[0],m[1],e.altKey);e.preventDefault()}});
+addEventListener('resize',render);render();
+</script>
+</body>
+</html>

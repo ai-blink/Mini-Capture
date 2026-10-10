@@ -75,6 +75,8 @@ var tests = new (string Name, Action Run)[]
     ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
     ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
+    ("RegionPanelPlacement_StaysOffTheSelection", RegionPanelPlacement_StaysOffTheSelection),
+    ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
     ("SvgImageDecoder_RendersShapesAtRequestedSize", SvgImageDecoder_RendersShapesAtRequestedSize),
@@ -1794,6 +1796,29 @@ static void ImageOverlay_PlacesRotatesAndBlendsPiece()
     var blended = ReadFlipPixel(half, 3, 3);
     var channel = (int)(blended & 0xFF);
     AssertTrue(channel is > 110 and < 145, $"50% black over white should be mid grey, got {blended:X8}");
+}
+
+static void RegionPanelPlacement_StaysOffTheSelection()
+{
+    var canvas = new System.Windows.Size(1000, 600);
+    var panel = new System.Windows.Size(330, 300);
+    var small = new System.Windows.Rect(100, 100, 200, 100);
+    var (at, left) = RegionPanelPlacement.Choose(small, panel, canvas, onLeft: false);
+    AssertTrue(!left && at.X > 600 && at.Y > 250, $"stays in the bottom-right corner by default, got {at}");
+
+    var coversRight = new System.Windows.Rect(600, 250, 380, 300);
+    var (hopAt, hopLeft) = RegionPanelPlacement.Choose(coversRight, panel, canvas, onLeft: false);
+    AssertTrue(hopLeft && hopAt.X < 100, $"hops to bottom-left when the right corner is covered, got {hopAt}");
+
+    var (stayAt, stayLeft) = RegionPanelPlacement.Choose(small, panel, canvas, onLeft: true);
+    AssertTrue(stayLeft && stayAt.X < 100, $"stays left while the left corner is free, got {stayAt}");
+}
+
+static void HoldRepeatTiming_AcceleratesOnlyForFineSteps()
+{
+    AssertTrue(HoldRepeatTiming.NextIntervalMs(0, accelerate: true) == HoldRepeatTiming.RepeatMs, "starts at the normal repeat");
+    AssertTrue(HoldRepeatTiming.NextIntervalMs(1500, accelerate: true) == HoldRepeatTiming.FastRepeatMs, "speeds up after a second");
+    AssertTrue(HoldRepeatTiming.NextIntervalMs(1500, accelerate: false) == HoldRepeatTiming.RepeatMs, "coarse steps never accelerate");
 }
 
 static void RegionAdjustMath_MovesResizesAndClampsInsideBounds()
