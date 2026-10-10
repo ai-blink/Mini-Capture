@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>런처·결과 팝업·카운트다운 mock</title>
+<style>
+:root{--bg:#EEF1F1;--panel:#FAFBFB;--raised:#F6F8F8;--border:#CCD4D4;--text:#293638;--muted:#59686A;--accent:#197F78;--soft:#D8EEEB;--hover:#E8EEEE;--on:#fff;--shadow:0 12px 30px #0003}
+:root.dark{--bg:#1c2323;--panel:#232c2c;--raised:#2a3434;--border:#3a4747;--text:#e4eceb;--muted:#9fb0af;--accent:#3cb7ad;--soft:#24413f;--hover:#2f3b3b;--on:#0e1b1a;--shadow:0 12px 30px #0008}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text)}
+header{padding:16px 20px 4px}h1{font-size:18px;margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;padding:10px 20px;flex-wrap:wrap;align-items:center}
+nav button{font:inherit;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:9px;cursor:pointer}
+nav button.on{background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:700}
+.sp{flex:1}
+section{display:none;padding:0 20px 24px}section.on{display:block}
+.desk{position:relative;height:420px;border-radius:14px;border:1px solid var(--border);overflow:hidden;background:linear-gradient(135deg,#6d8fb5,#9ab8cf 55%,#c3d2de)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+/* launcher */
+.launch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px;width:420px}
+.lh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--on);display:grid;place-items:center;font-weight:800}
+.lh b{font-size:15px}.lh small{display:block;color:var(--muted);font-size:11px;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{border:1px solid var(--border);background:var(--raised);border-radius:12px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--text);font:inherit;font-size:12px;font-weight:600}
+.tile i{font-style:normal;font-size:21px;line-height:1}
+.tile:hover{background:var(--soft);border-color:var(--accent)}
+.tile.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.tile.main:hover{opacity:.9}
+.lf{display:flex;gap:8px;margin-top:10px}
+.lf .tile{height:36px;flex-direction:row;flex:1}
+/* result popup */
+.fab{position:absolute;left:120px;top:190px;width:44px;height:44px;border-radius:50%;background:var(--accent);box-shadow:0 4px 14px #0005;border:3px solid #fff}
+.result{position:absolute;left:180px;top:120px;width:352px;padding:12px}
+.rt{display:flex;gap:10px;align-items:center}
+.thumb{width:84px;height:56px;border-radius:8px;border:1px solid var(--border);background:linear-gradient(135deg,#9ab8cf,#e7eef4);flex:none;position:relative;overflow:hidden}
+.thumb:after{content:"";position:absolute;left:10px;top:12px;width:46px;height:8px;background:#fff9;border-radius:3px;box-shadow:0 14px 0 #fff7,0 26px 0 #fff5}
+.ti{min-width:0;flex:1}.ti b{display:flex;align-items:center;gap:6px;font-size:13px}
+.ti b:before{content:"✓";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on);font-size:11px}
+.ti span{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{border:0;background:transparent;color:var(--muted);width:26px;height:26px;border-radius:7px;font-size:15px;cursor:pointer;align-self:flex-start}
+.x:hover{background:var(--hover)}
+.ra{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-top:10px}
+.btn{height:34px;border-radius:9px;border:1px solid var(--border);background:var(--raised);color:var(--text);font:inherit;font-size:12px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--soft);border-color:var(--accent)}
+.btn.acc{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.bar{height:3px;border-radius:2px;background:var(--hover);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;width:70%;background:var(--accent)}
+/* countdown */
+.cd{position:absolute;left:180px;top:150px;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:999px}
+.ring{position:relative;width:64px;height:64px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--accent)}
+.cd small{display:block;color:var(--muted);font-size:11px}.cd b{font-size:14px}
+.cd .btn{height:30px;padding:0 12px;margin-left:6px}
+.tp{position:absolute;left:180px;top:190px;padding:12px;display:flex;gap:6px}
+.chip{border:1px solid var(--border);background:var(--raised);color:var(--text);height:34px;min-width:50px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.notes div{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted)}
+.notes b{color:var(--text)}
+</style>
+</head>
+<body>
+<header><h1>런처 · 저장 결과 팝업 · 카운트다운 mock</h1><p>검토용 시안입니다. 앱 테마 색(청록)을 쓰고, 카드·버튼 모양과 간격은 magnifier를 따릅니다. 라이트/다크 둘 다 앱 테마 키로 구현됩니다.</p></header>
+<nav>
+  <button class="on" data-t="a">① 런처</button><button data-t="b">② 저장 결과 팝업</button><button data-t="c">③ 카운트다운·타이머</button>
+  <span class="sp"></span><button id="theme">다크/라이트</button>
+</nav>
+
+<section id="a" class="on">
+  <div class="desk"><div class="card launch">
+    <div class="lh"><div class="logo">M</div><div><b>Mini Capture</b><small>캡처 방식을 고르세요</small></div></div>
+    <div class="grid">
+      <button class="tile main"><i>⛶</i>영역</button><button class="tile"><i>▭</i>창</button><button class="tile"><i>🖥</i>전체</button><button class="tile"><i>⏱</i>타이머</button>
+      <button class="tile"><i>⌖</i>영역 지정</button><button class="tile"><i>🖼</i>뷰어</button><button class="tile" style="grid-column:span 2;flex-direction:row;height:76px"><i>⚙</i>설정</button>
+    </div>
+    <div class="lf" style="color:var(--muted);font-size:11px;margin-top:10px;justify-content:space-between"><span>Ctrl+Shift+4 영역 · Ctrl+Shift+3 전체</span><span>v0.2.x</span></div>
+  </div></div>
+  <div class="notes"><div><b>지금</b>: 64px 정사각 버튼 7개가 배경색 그대로 줄바꿈으로 나열(텍스트만).</div><div><b>바뀜</b>: 헤더(로고·안내), 아이콘+라벨 타일 4열 격자, 대표 동작(영역)만 강조색, 단축키 안내 한 줄. 창 모서리·테두리는 카드 느낌.</div></div>
+</section>
+
+<section id="b">
+  <div class="desk"><div class="fab"></div>
+    <div class="card result">
+      <div class="rt"><div class="thumb"></div><div class="ti"><b>저장됨</b><span>C:\Users\user\Pictures\MiniCapture\2026-10-10_20-31-07.png</span><span>1280 × 720 · 214 KB</span></div><button class="x">✕</button></div>
+      <div class="ra"><button class="btn acc">뷰어에서 열기</button><button class="btn">폴더</button><button class="btn">이미지 복사</button></div>
+      <div class="ra" style="grid-template-columns:1fr 1fr"><button class="btn">경로 복사</button><button class="btn">파일 열기</button></div>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
+  <div class="notes"><div><b>지금</b>: 텍스트 경로 + 버튼 6개가 줄바꿈으로 흩어짐, 확인할 이미지 없음.</div><div><b>바뀜</b>: 썸네일+체크+크기/용량, 주 동작(뷰어에서 열기)만 강조색, 나머지는 동일 폭 격자. 하단 가는 막대는 자동 닫힘 남은 시간(마우스를 올리면 멈춤). 창은 캡처 버튼 오른쪽에 그대로 붙음.</div></div>
+</section>
+
+<section id="c">
+  <div class="desk"><div class="fab"></div>
+    <div class="card cd"><div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--hover)" stroke-width="6"/><circle id="arc" cx="32" cy="32" r="27" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="0"/></svg><div class="n" id="num">3</div></div>
+      <div><b>곧 캡처합니다</b><small>Esc 또는 취소로 중단</small></div><button class="btn">취소</button></div>
+    <div class="card tp"><button class="chip">끔</button><button class="chip on">3초</button><button class="chip">5초</button><button class="chip">7초</button><button class="chip">10초</button></div>
+  </div>
+  <div class="nt" style="margin-top:8px"><button class="btn" id="run" style="padding:0 16px">카운트다운 재생</button></div>
+  <div class="notes"><div><b>지금</b>: 어두운 작은 상자에 빨간 숫자만, 중단 방법 없음.</div><div><b>바뀜</b>: 줄어드는 원형 링 + 큰 숫자 + 취소 버튼/Esc(소리는 그대로). 타이머 선택은 칩 5개(현재 선택 강조, 끔 추가). 취소는 신규 동작이라 승인 필요.</div></div>
+</section>
+
+<script>
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-t],section').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
+document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('dark');
+let t;document.getElementById('run').onclick=()=>{clearInterval(t);let n=3,arc=document.getElementById('arc'),num=document.getElementById('num'),s=Date.now();
+ t=setInterval(()=>{const e=(Date.now()-s)/3000;if(e>=1){clearInterval(t);num.textContent='📷';arc.style.strokeDashoffset=170;return}
+ num.textContent=Math.ceil(3-e*3);arc.style.strokeDashoffset=170*e},40)};
+</script>
+</body>
+</html>

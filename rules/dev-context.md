@@ -9,7 +9,7 @@
 
 ## Immediate Next Step
 
-- Done and committed: S1a-S1c, S2a, S2b, S2c, S3, S3b, crop handles, region-set entry, save-button responsiveness, default extensions + SVG. Region-set UI redesign is done and committed (bottom-corner panel, `HoldRepeatButton`, `RegionPanelPlacement`; user check pending: panel corner, hold-repeat, lens in panel). Next: S1b alternative fan layouts, S4 layers, psd/ai decoders (Magick.NET, pending decision), named saved regions (pending).
+- Done and committed: S1a-S1c, S2a, S2b, S2c, S3, S3b, crop handles, region-set entry, save-button responsiveness, default extensions + SVG. Region-set UI redesign, launcher/timer/countdown/result-popup restyle and window drag are done and committed (user checks pending: bottom-centre panel + theme colours, launcher tiles, custom timer, countdown cancel, result card, empty-area window drag). Next: scrolling capture (A auto-scroll stitching + B browser DevTools full page; Finish Line + mock first), then S1b alternative fan layouts, S4 layers, psd/ai decoders (Magick.NET, pending decision), named saved regions (pending).
 - User checks still pending (`NEEDS_USER_UI_CHECK`): window-capture rendering (`2e31682`). User-confirmed 2026-10-07: exclusion for region/full-screen with Everything, elevated launch, image double-click.
 
 ## Operating notes

@@ -684,4 +684,15 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Overlay_PanelReset" xml:space="preserve"><value>自動配置に戻す</value></data>
   <data name="Overlay_PanelDrag" xml:space="preserve"><value>ドラッグしてパネルを移動</value></data>
   <data name="Overlay_HoldHint" xml:space="preserve"><value>長押しで連続</value></data>
+  <data name="Main_Timer_Off" xml:space="preserve"><value>オフ</value></data>
+  <data name="Main_Timer_Custom" xml:space="preserve"><value>指定</value></data>
+  <data name="Main_Timer_Seconds" xml:space="preserve"><value>秒</value></data>
+  <data name="Main_Timer_Apply" xml:space="preserve"><value>適用</value></data>
+  <data name="Main_Countdown_Title" xml:space="preserve"><value>まもなくキャプチャ</value></data>
+  <data name="Main_Countdown_Hint" xml:space="preserve"><value>Esc またはキャンセルで中止</value></data>
+  <data name="Main_Status_CountdownCancelled" xml:space="preserve"><value>キャプチャをキャンセルしました。</value></data>
+  <data name="Main_Status_TimerOff" xml:space="preserve"><value>タイマーをオフにしました。</value></data>
+  <data name="Main_Result_OpenInViewer" xml:space="preserve"><value>ビューアで開く</value></data>
+  <data name="Launcher_Subtitle" xml:space="preserve"><value>キャプチャ方法を選んでください</value></data>
+  <data name="Main_Result_AutoClose" xml:space="preserve"><value>{0}秒後に自動で閉じます</value></data>
 </root>

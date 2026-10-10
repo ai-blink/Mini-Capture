@@ -29,9 +29,10 @@ For non-trivial work:
 
 - Preferred stack for first build: C# WPF plus Win32 P/Invoke and Windows.Graphics.Capture.
 - Keep Electron/WebView approaches out of the MVP unless the user explicitly changes the goal.
-- Do not add OCR, upload/cloud sharing, scrolling capture, or video/GIF recording.
+- Do not add OCR, upload/cloud sharing, or video/GIF recording (scrolling capture was approved on 2026-10-10, see below).
 - Scope expansion approved by the user on 2026-10-05 (design `notes/brainstorm/20261005_editor_viewer_expansion_design.md`): seed/shape fill and mask editing (including mask PNG export) in the viewer, and a date view limited to the MiniCapture folder. Still out of scope: filters, a full brush/paint editor, and general file management (move/delete/copy/rename).
 - Scope expansion approved by the user on 2026-10-07 (design `notes/brainstorm/20261007_ux_rework_design.md`, mocks `notes/mocks/2026-10-07_ux-rework/`): layers (last slice S4), simple/advanced editor modes with labeled icons, image overlay (drag-drop/paste, move/rotate/scale with numeric and keyboard fine control), pixel palette and precision panel, a selectable launcher-window mode, a viewer button added to the fan quick icons, and precision region selection during capture (arrow keys, X/Y/W/H fields, magnifier). Scrolling capture, OCR, upload/cloud sharing, and recording remain out of scope.
+- Scope expansion approved by the user on 2026-10-10 (decision D-026): scrolling capture - (A) auto-scroll stitching of a window/region and (B) browser full-page capture through the DevTools protocol - plus custom timer delays, a restyled launcher/popups, and drag-to-move for empty window areas. OCR, upload/cloud sharing and video/GIF recording remain out of scope.
 - Preserve the approved Windows Explorer-style file browser direction: left tree, address/search, right file pane, details/small/medium/large image icon views.
 - Floating button and overlays must avoid being captured where Windows support allows it.
 

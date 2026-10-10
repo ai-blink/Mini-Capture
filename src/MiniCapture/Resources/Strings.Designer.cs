@@ -243,6 +243,17 @@ public static class Strings
     public static string Overlay_Selected => Get(nameof(Overlay_Selected));
     public static string Overlay_WholeRegion => Get(nameof(Overlay_WholeRegion));
     public static string Main_SecondsFormat => Get(nameof(Main_SecondsFormat));
+    public static string Main_Result_AutoClose => Get(nameof(Main_Result_AutoClose));
+    public static string Main_Timer_Off => Get(nameof(Main_Timer_Off));
+    public static string Main_Timer_Custom => Get(nameof(Main_Timer_Custom));
+    public static string Main_Timer_Seconds => Get(nameof(Main_Timer_Seconds));
+    public static string Main_Timer_Apply => Get(nameof(Main_Timer_Apply));
+    public static string Main_Countdown_Title => Get(nameof(Main_Countdown_Title));
+    public static string Main_Countdown_Hint => Get(nameof(Main_Countdown_Hint));
+    public static string Main_Status_CountdownCancelled => Get(nameof(Main_Status_CountdownCancelled));
+    public static string Main_Status_TimerOff => Get(nameof(Main_Status_TimerOff));
+    public static string Main_Result_OpenInViewer => Get(nameof(Main_Result_OpenInViewer));
+    public static string Launcher_Subtitle => Get(nameof(Launcher_Subtitle));
     public static string Main_Result_Saved => Get(nameof(Main_Result_Saved));
     public static string Main_Result_Open => Get(nameof(Main_Result_Open));
     public static string Main_Result_Folder => Get(nameof(Main_Result_Folder));

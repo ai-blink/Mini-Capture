@@ -41,4 +41,9 @@
 - D-012: P0-P2 completion evidence is `dotnet build` plus UI Automation smoke checks for full, timer, window capture, result actions, and Esc cancel.
 
 ## D-025 (2026-10-10) Region adjust panel: fixed bottom corner + hold-repeat buttons
-- The adjust panel no longer follows the selection (random-looking positions were rejected by the user): bottom-right by default, bottom-left only while the selection would cover it, user-draggable via the grip, ↺ resets. The lens lives inside the panel (always visible). All fine-adjust buttons use `HoldRepeatButton` (press = 1 step, 400 ms delay, 60 ms repeat, 30 ms after 1 s when the step is 1px).
+- The adjust panel never follows the selection (jumping positions, corner and "near the selection" placements were each rejected): it is fixed at the bottom centre, may overlap the selection, is draggable via the grip, ↺ resets. It uses the app theme colours. The lens lives inside the panel (always visible). All fine-adjust buttons use `HoldRepeatButton` (press = 1 step, 400 ms delay, 60 ms repeat, 30 ms after 1 s when the step is 1px).
+
+## D-026 (2026-10-10) Launcher/popup restyle, custom timer, window drag, scrolling capture scope
+- Launcher, timer, countdown and capture-result popups use the app theme keys with magnifier-style cards (radius 14, 34-40 px buttons, accent only on the primary action). Countdown is cancellable (Esc/Cancel); the timer accepts any 1-60 s; the result card auto-closes after 12 s without hover pause.
+- Empty areas of normal windows move the window (`WindowDrag`); the floating button window and full-screen overlays are excluded, the viewer image stage opts out; popups move via offsets.
+- Scope expansion approved by the user on 2026-10-10: scrolling capture, both A (auto-scroll stitching) and B (browser DevTools full page). OCR, upload/cloud and recording remain out of scope.

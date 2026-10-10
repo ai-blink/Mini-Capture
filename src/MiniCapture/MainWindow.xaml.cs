@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        WindowDrag.EnablePopupDrag(ResultPopup, ResultCard);
+        WindowDrag.EnablePopupDrag(TimerPopup, TimerCard);
         _settings = MiniCaptureSettingsStore.Load();
         _captureDelaySeconds = _settings.TimerDelaySeconds;
         _shortcutTimerDelaySeconds = _settings.ShortcutTimerDelaySeconds;
@@ -183,6 +185,8 @@ public partial class MainWindow : Window
     {
         ModePopup.IsOpen = false;
         UpdatePopupPlacement();
+        TimerPopup.VerticalOffset = 0; // a dragged popup starts from its default spot every time
+        UpdateTimerChips();
         TimerPopup.IsOpen = true;
     }
 
@@ -200,18 +204,57 @@ public partial class MainWindow : Window
 
     private void OnTimerDelayClick(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button { Tag: string secondsText } ||
-            !int.TryParse(secondsText, out var seconds))
+        if (sender is System.Windows.Controls.Button { Tag: string secondsText } && int.TryParse(secondsText, out var seconds))
         {
-            return;
+            ApplyTimerDelay(seconds);
         }
+    }
 
+    // Custom delay: 1-60 seconds typed or counted with the hold-repeat -/+ buttons.
+    private int ReadCustomDelay() =>
+        int.TryParse(TimerCustomBox.Text, out var value) ? Math.Clamp(value, 1, 60) : Math.Clamp(_captureDelaySeconds > 0 ? _captureDelaySeconds : 15, 1, 60);
+
+    private void OnTimerCustomStepClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { Tag: string step } && int.TryParse(step, out var delta))
+        {
+            TimerCustomBox.Text = Math.Clamp(ReadCustomDelay() + delta, 1, 60).ToString();
+        }
+    }
+
+    private void OnTimerCustomApplyClick(object sender, RoutedEventArgs e) => ApplyTimerDelay(ReadCustomDelay());
+
+    private void OnTimerCustomKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            ApplyTimerDelay(ReadCustomDelay());
+            e.Handled = true;
+        }
+    }
+
+    private void ApplyTimerDelay(int seconds)
+    {
+        seconds = Math.Clamp(seconds, 0, 60);
         _captureDelaySeconds = seconds;
         _settings.TimerDelaySeconds = seconds;
         MiniCaptureSettingsStore.Save(_settings);
         ApplyTimerButtonText();
         TimerPopup.IsOpen = false;
-        ShowStatus(string.Format(Strings.Main_Status_GlobalDelaySet, seconds));
+        ShowStatus(seconds == 0 ? Strings.Main_Status_TimerOff : string.Format(Strings.Main_Status_GlobalDelaySet, seconds));
+    }
+
+    // Highlights the chip that matches the current delay and seeds the custom box.
+    private void UpdateTimerChips()
+    {
+        foreach (var chip in TimerChips.Children.OfType<System.Windows.Controls.Button>())
+        {
+            var selected = chip.Tag is string tag && int.TryParse(tag, out var value) && value == _captureDelaySeconds;
+            chip.Background = (System.Windows.Media.Brush)FindResource(selected ? "SettingsAccentBrush" : "SettingsPanelAltBrush");
+            chip.Foreground = (System.Windows.Media.Brush)FindResource(selected ? "ViewerOnAccentTextBrush" : "SettingsTextBrush");
+        }
+
+        TimerCustomBox.Text = (_captureDelaySeconds > 0 ? _captureDelaySeconds : 15).ToString();
     }
 
     private void OnExitClick(object sender, RoutedEventArgs e)
@@ -274,6 +317,13 @@ public partial class MainWindow : Window
     {
         if (e.Key != Key.Escape)
         {
+            return;
+        }
+
+        if (_countdownCts is not null)
+        {
+            _countdownCts.Cancel();
+            e.Handled = true;
             return;
         }
 
@@ -694,6 +744,7 @@ public partial class MainWindow : Window
         ApplyCaptureExclusion(TimerPopup);
         ApplyCaptureExclusion(StatusPopup);
         ApplyCaptureExclusion(ResultPopup);
+        ApplyCaptureExclusion(CountdownPopup);
         ApplyTimerButtonText();
         ApplyStoredPosition();
         UpdatePopupPlacement();
@@ -878,6 +929,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private CancellationTokenSource? _countdownCts;
+    private const int ResultAutoCloseMilliseconds = 12000;
+    private readonly DispatcherTimer _resultCloseTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private int _resultElapsedMilliseconds;
+
+    /// <summary>Shrinking ring + big number before a delayed capture; returns false when the user cancels (Esc / Cancel button).</summary>
     private async Task<bool> RunCountdownIfNeededAsync(int? delaySeconds = null)
     {
         var seconds = delaySeconds ?? _captureDelaySeconds;
@@ -887,29 +944,122 @@ public partial class MainWindow : Window
         }
 
         _statusTimer.Stop();
-        StatusPopup.IsOpen = true;
-        StatusText.Foreground = WpfBrushes.Red;
-
-        for (var remaining = seconds; remaining > 0; remaining--)
+        StatusPopup.IsOpen = false;
+        using var cts = new CancellationTokenSource();
+        _countdownCts = cts;
+        CountdownPopup.IsOpen = true;
+        var started = DateTime.UtcNow;
+        var shown = 0;
+        try
         {
-            StatusText.Text = $"{remaining}";
-            AutomationProperties.SetName(StatusText, string.Format(Strings.Main_CountdownName, remaining));
-            System.Media.SystemSounds.Beep.Play();
-            await Task.Delay(TimeSpan.FromSeconds(1));
+            while (true)
+            {
+                var elapsed = (DateTime.UtcNow - started).TotalSeconds;
+                if (elapsed >= seconds)
+                {
+                    break;
+                }
+
+                var remaining = (int)Math.Ceiling(seconds - elapsed);
+                if (remaining != shown)
+                {
+                    shown = remaining;
+                    CountdownText.Text = remaining.ToString();
+                    AutomationProperties.SetName(CountdownText, string.Format(Strings.Main_CountdownName, remaining));
+                    System.Media.SystemSounds.Beep.Play();
+                }
+
+                // Stroke dashes are measured in stroke widths: circumference = pi * (56 - 6) / 6.
+                var length = Math.PI * 50 / 6 * Math.Clamp(1 - (elapsed / seconds), 0, 1);
+                CountdownArc.StrokeDashArray = new System.Windows.Media.DoubleCollection { length, 100 };
+                await Task.Delay(40, cts.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            ShowStatus(Strings.Main_Status_CountdownCancelled);
+            return false;
+        }
+        finally
+        {
+            CountdownPopup.IsOpen = false;
+            _countdownCts = null;
         }
 
-        StatusText.Foreground = WpfBrushes.White;
         return true;
     }
+
+    private void OnCountdownCancelClick(object sender, RoutedEventArgs e) => _countdownCts?.Cancel();
 
     private void ShowCaptureResult(string path)
     {
         _lastCapturePath = path;
-        ResultPathText.Text = path;
+        ResultPathText.Text = System.IO.Path.GetFileName(path);
+        ResultPathText.ToolTip = path;
         AutomationProperties.SetName(ResultPathText, path);
         AutomationProperties.SetName(CaptureButton, string.Format(Strings.Main_SavedName, path));
+        LoadResultThumbnail(path);
         StatusPopup.IsOpen = false;
+        UpdatePopupPlacement();
+        ResultPopup.VerticalOffset = 58; // back to the default spot; the card can be dragged from there
         ResultPopup.IsOpen = true;
+        StartResultAutoClose();
+    }
+
+    private void LoadResultThumbnail(string path)
+    {
+        ResultThumb.Source = null;
+        ResultMetaText.Text = string.Empty;
+        try
+        {
+            using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var size = Math.Max(1, stream.Length / 1024);
+            var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
+            ResultMetaText.Text = $"{frame.PixelWidth} × {frame.PixelHeight} · {size:N0} KB";
+            stream.Position = 0;
+            var thumb = new BitmapImage();
+            thumb.BeginInit();
+            thumb.CacheOption = BitmapCacheOption.OnLoad;
+            thumb.DecodePixelWidth = 660; // 2x of the 330 px preview area, sharp on high-DPI
+            thumb.StreamSource = stream;
+            thumb.EndInit();
+            thumb.Freeze();
+            ResultThumb.Source = thumb;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or System.Runtime.InteropServices.ExternalException)
+        {
+            // The card still works without a preview.
+        }
+    }
+
+    // The card closes itself after a while; the bar and the caption show the time left.
+    private void StartResultAutoClose()
+    {
+        _resultElapsedMilliseconds = 0;
+        ((System.Windows.Media.ScaleTransform)ResultTimeBar.RenderTransform).ScaleX = 1;
+        ResultCloseText.Text = string.Format(Strings.Main_Result_AutoClose, ResultAutoCloseMilliseconds / 1000);
+        _resultCloseTimer.Tick -= OnResultCloseTick;
+        _resultCloseTimer.Tick += OnResultCloseTick;
+        _resultCloseTimer.Start();
+    }
+
+    private void OnResultCloseTick(object? sender, EventArgs e)
+    {
+        if (!ResultPopup.IsOpen)
+        {
+            _resultCloseTimer.Stop();
+            return;
+        }
+
+        var bar = (System.Windows.Media.ScaleTransform)ResultTimeBar.RenderTransform;
+        _resultElapsedMilliseconds += (int)_resultCloseTimer.Interval.TotalMilliseconds;
+        bar.ScaleX = Math.Clamp(1 - ((double)_resultElapsedMilliseconds / ResultAutoCloseMilliseconds), 0, 1);
+        ResultCloseText.Text = string.Format(Strings.Main_Result_AutoClose, (int)Math.Ceiling((ResultAutoCloseMilliseconds - _resultElapsedMilliseconds) / 1000.0));
+        if (_resultElapsedMilliseconds >= ResultAutoCloseMilliseconds)
+        {
+            _resultCloseTimer.Stop();
+            ResultPopup.IsOpen = false;
+        }
     }
 
     private void ShowStatus(string message)

@@ -48,7 +48,6 @@ public partial class RegionCaptureOverlay : Window
     private DrawingRectangle _adjustDragStartRect;
     private readonly Dictionary<ResizeEdges, System.Windows.Shapes.Rectangle> _adjustHandles = new();
     private int _adjustStep = 1;
-    private bool _panelOnLeft; // fixed bottom corner: right by default, left only while the selection would be covered
     private WpfPoint? _panelUserPosition; // set when the user drags the panel by its grip; stops automatic placement
 
     public DrawingRectangle? SelectedRegion { get; private set; }
@@ -476,13 +475,11 @@ public partial class RegionCaptureOverlay : Window
 
         RefreshHandles(topLeft, bottomRight);
 
-        // The panel is fixed to a bottom corner (hops sideways only to stay off the selection); a dragged panel keeps the user's position.
+        // The panel is fixed at the bottom centre (it may overlap the selection); a dragged panel keeps the user's position.
         AdjustPanel.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
         var panelSize = AdjustPanel.DesiredSize;
         var canvasSize = new System.Windows.Size(OverlayCanvas.ActualWidth, OverlayCanvas.ActualHeight);
-        var (cornerAt, onLeft) = RegionPanelPlacement.Choose(new WpfRect(topLeft, bottomRight), panelSize, canvasSize, _panelOnLeft);
-        _panelOnLeft = onLeft;
-        var panelAt = _panelUserPosition ?? cornerAt;
+        var panelAt = _panelUserPosition ?? RegionPanelPlacement.Choose(panelSize, canvasSize);
         System.Windows.Controls.Canvas.SetLeft(AdjustPanel, panelAt.X);
         System.Windows.Controls.Canvas.SetTop(AdjustPanel, panelAt.Y);
 

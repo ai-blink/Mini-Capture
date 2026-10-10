@@ -19,26 +19,18 @@
         MouseLeftButtonUp="OnMouseLeftButtonUp"
         MouseMove="OnMouseMove">
     <Window.Resources>
-        <!-- Palette follows the magnifier app (white panels, #DFE3E9 borders, #286BE8 accent). -->
-        <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="CanvasBrush" Color="#F7F9FD" />
-        <SolidColorBrush x:Key="BorderBrush" Color="#DFE3E9" />
-        <SolidColorBrush x:Key="TextBrush" Color="#17232F" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#65717D" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#286BE8" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#E8F0FD" />
-
+        <!-- Colours come from the app theme (Light/Dark.xaml) so this panel matches the viewer, settings and popups. -->
         <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SettingsSelectedBrush}" />
                 </Trigger>
                 <Trigger Property="IsPressed" Value="True">
-                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}" />
-                    <Setter Property="Foreground" Value="White" />
+                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SettingsAccentBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ViewerOnAccentTextBrush}" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Opacity" Value="0.4" />
@@ -46,10 +38,10 @@
             </ControlTemplate.Triggers>
         </ControlTemplate>
         <Style x:Key="SoftButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsPanelAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Height" Value="30" />
             <Setter Property="Focusable" Value="False" />
@@ -61,17 +53,17 @@
             <Setter Property="Width" Value="26" />
             <Setter Property="Height" Value="26" />
             <Setter Property="FontSize" Value="15" />
-            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SettingsMutedTextBrush}" />
         </Style>
         <Style x:Key="OutlineButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
-            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsPanelBrush}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsAccentBrush}" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource ViewerOnAccentTextBrush}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Template">
@@ -101,12 +93,12 @@
             <Setter Property="Width" Value="28" />
             <Setter Property="Height" Value="Auto" />
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsPanelBrush}" />
         </Style>
         <Style x:Key="FieldBox" TargetType="Border">
             <Setter Property="Height" Value="34" />
-            <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsPanelAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="9" />
             <Setter Property="ClipToBounds" Value="True" />
@@ -117,12 +109,12 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SettingsMutedTextBrush}" />
         </Style>
         <Style x:Key="FieldText" TargetType="TextBox">
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
             <Setter Property="TextAlignment" Value="Right" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Padding" Value="0,0,4,0" />
@@ -150,8 +142,8 @@
                 Visibility="Collapsed"
                 Width="330"
                 Padding="12"
-                Background="{StaticResource PanelBrush}"
-                BorderBrush="{StaticResource BorderBrush}"
+                Background="{DynamicResource SettingsPanelBrush}"
+                BorderBrush="{DynamicResource SettingsBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="14">
             <Border.Effect>
@@ -165,12 +157,12 @@
                         <Thumb.Template>
                             <ControlTemplate TargetType="Thumb">
                                 <Border Background="Transparent">
-                                    <TextBlock Text="&#x283F;" FontSize="17" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <TextBlock Text="&#x283F;" FontSize="17" Foreground="{DynamicResource SettingsMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                             </ControlTemplate>
                         </Thumb.Template>
                     </Thumb>
-                    <TextBlock Text="{x:Static res:Strings.Overlay_AdjustTitle}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{x:Static res:Strings.Overlay_AdjustTitle}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource SettingsTextBrush}" VerticalAlignment="Center" />
                 </DockPanel>
 
                 <UniformGrid Columns="2">
@@ -222,7 +214,7 @@
                         </Grid.ColumnDefinitions>
                         <local:HoldRepeatButton Grid.Row="0" Grid.Column="1" Content="&#x25B2;" Tag="move:0,-1" Click="OnAdjustNudgeClick" Style="{StaticResource PadButton}" AutomationProperties.AutomationId="RegionMoveUp" />
                         <local:HoldRepeatButton Grid.Row="1" Grid.Column="0" Content="&#x25C0;" Tag="move:-1,0" Click="OnAdjustNudgeClick" Style="{StaticResource PadButton}" AutomationProperties.AutomationId="RegionMoveLeft" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.Overlay_AdjustMove}" FontSize="10" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.Overlay_AdjustMove}" FontSize="10" Foreground="{DynamicResource SettingsMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <local:HoldRepeatButton Grid.Row="1" Grid.Column="2" Content="&#x25B6;" Tag="move:1,0" Click="OnAdjustNudgeClick" Style="{StaticResource PadButton}" AutomationProperties.AutomationId="RegionMoveRight" />
                         <local:HoldRepeatButton Grid.Row="2" Grid.Column="1" Content="&#x25BC;" Tag="move:0,1" Click="OnAdjustNudgeClick" Style="{StaticResource PadButton}" AutomationProperties.AutomationId="RegionMoveDown" />
                     </Grid>
@@ -231,7 +223,7 @@
                             Width="108"
                             Height="108"
                             Margin="10,0,0,0"
-                            BorderBrush="{StaticResource TextBrush}"
+                            BorderBrush="{DynamicResource SettingsTextBrush}"
                             BorderThickness="2"
                             CornerRadius="8"
                             IsHitTestVisible="False"
@@ -240,11 +232,11 @@
                     </Border>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Top">
                         <Button x:Name="AdjustStepButton" Content="1px" Click="OnAdjustStepClick" Style="{StaticResource SoftButton}" Width="52" AutomationProperties.AutomationId="RegionStep" />
-                        <TextBlock Text="{x:Static res:Strings.Overlay_HoldHint}" FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" Width="52" />
+                        <TextBlock Text="{x:Static res:Strings.Overlay_HoldHint}" FontSize="10" Foreground="{DynamicResource SettingsMutedTextBrush}" TextWrapping="Wrap" Margin="0,6,0,0" Width="52" />
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock x:Name="AdjustSelectionText" Foreground="{StaticResource AccentBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,8,0,0" AutomationProperties.AutomationId="RegionSelection" />
+                <TextBlock x:Name="AdjustSelectionText" Foreground="{DynamicResource SettingsAccentBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,8,0,0" AutomationProperties.AutomationId="RegionSelection" />
 
                 <UniformGrid Columns="3" Margin="0,8,0,10">
                     <Button Content="{x:Static res:Strings.Overlay_Center}" Tag="center" Click="OnAdjustPresetClick" Style="{StaticResource SoftButton}" Margin="0,0,3,0" AutomationProperties.AutomationId="RegionCenter" />
@@ -259,7 +251,7 @@
                     <Button Content="{x:Static res:Strings.Overlay_Cancel}" Click="OnAdjustCancelClick" Style="{StaticResource OutlineButton}" Height="38" Margin="0,0,4,0" AutomationProperties.AutomationId="RegionAdjustCancel" />
                     <Button Grid.Column="1" Content="{x:Static res:Strings.Overlay_Confirm}" Click="OnAdjustConfirmClick" Style="{StaticResource AccentButton}" Height="38" Margin="4,0,0,0" AutomationProperties.AutomationId="RegionAdjustConfirm" />
                 </Grid>
-                <TextBlock Text="{x:Static res:Strings.Overlay_AdjustHint}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock Text="{x:Static res:Strings.Overlay_AdjustHint}" Foreground="{DynamicResource SettingsMutedTextBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
             </StackPanel>
         </Border>
     </Canvas>

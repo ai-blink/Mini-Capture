@@ -75,7 +75,7 @@ var tests = new (string Name, Action Run)[]
     ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
     ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),
     ("ImageOverlay_PlacesRotatesAndBlendsPiece", ImageOverlay_PlacesRotatesAndBlendsPiece),
-    ("RegionPanelPlacement_StaysOffTheSelection", RegionPanelPlacement_StaysOffTheSelection),
+    ("RegionPanelPlacement_FixedBottomCentre", RegionPanelPlacement_FixedBottomCentre),
     ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
@@ -1798,20 +1798,15 @@ static void ImageOverlay_PlacesRotatesAndBlendsPiece()
     AssertTrue(channel is > 110 and < 145, $"50% black over white should be mid grey, got {blended:X8}");
 }
 
-static void RegionPanelPlacement_StaysOffTheSelection()
+static void RegionPanelPlacement_FixedBottomCentre()
 {
     var canvas = new System.Windows.Size(1000, 600);
     var panel = new System.Windows.Size(330, 300);
-    var small = new System.Windows.Rect(100, 100, 200, 100);
-    var (at, left) = RegionPanelPlacement.Choose(small, panel, canvas, onLeft: false);
-    AssertTrue(!left && at.X > 600 && at.Y > 250, $"stays in the bottom-right corner by default, got {at}");
-
-    var coversRight = new System.Windows.Rect(600, 250, 380, 300);
-    var (hopAt, hopLeft) = RegionPanelPlacement.Choose(coversRight, panel, canvas, onLeft: false);
-    AssertTrue(hopLeft && hopAt.X < 100, $"hops to bottom-left when the right corner is covered, got {hopAt}");
-
-    var (stayAt, stayLeft) = RegionPanelPlacement.Choose(small, panel, canvas, onLeft: true);
-    AssertTrue(stayLeft && stayAt.X < 100, $"stays left while the left corner is free, got {stayAt}");
+    var at = RegionPanelPlacement.Choose(panel, canvas);
+    AssertTrue(Math.Abs(at.X - 335) < 1, $"panel is horizontally centred, got {at}");
+    AssertTrue(at.Y + panel.Height < canvas.Height && at.Y + panel.Height > canvas.Height - 100, $"panel hugs the bottom edge, got {at}");
+    var tiny = RegionPanelPlacement.Choose(panel, new System.Windows.Size(200, 200));
+    AssertTrue(tiny.X == 0 && tiny.Y == 0, $"a panel larger than the canvas stays at the origin, got {tiny}");
 }
 
 static void HoldRepeatTiming_AcceleratesOnlyForFineSteps()

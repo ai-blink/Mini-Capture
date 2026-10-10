@@ -12,58 +12,99 @@
         UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
-        <Style x:Key="LauncherButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="64" />
-            <Setter Property="Height" Value="64" />
+        <!-- Icon + label tiles; the primary action (region) is filled with the accent colour. -->
+        <Style x:Key="LauncherTileStyle" TargetType="Button">
+            <Setter Property="Height" Value="76" />
             <Setter Property="Margin" Value="4" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsPanelAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SettingsSelectedBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SettingsAccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SettingsAccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="LauncherPrimaryTileStyle" TargetType="Button" BasedOn="{StaticResource LauncherTileStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource ViewerOnAccentTextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBrush}" />
+        </Style>
+        <Style x:Key="TileIcon" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
     </Window.Resources>
-    <WrapPanel Margin="12"
-               MaxWidth="420"
-               KeyboardNavigation.TabNavigation="Cycle">
-        <Button AutomationProperties.AutomationId="LauncherRegionButton"
-                Click="OnActionClick"
-                Content="{x:Static res:Strings.Main_Mode_Region}"
-                Style="{StaticResource LauncherButtonStyle}"
-                Tag="Drag"
-                ToolTip="{x:Static res:Strings.Main_Mode_RegionTooltip}" />
-        <Button AutomationProperties.AutomationId="LauncherWindowButton"
-                Click="OnActionClick"
-                Content="{x:Static res:Strings.Main_Mode_Window}"
-                Style="{StaticResource LauncherButtonStyle}"
-                Tag="Window"
-                ToolTip="{x:Static res:Strings.Main_Mode_WindowTooltip}" />
-        <Button AutomationProperties.AutomationId="LauncherFullButton"
-                Click="OnActionClick"
-                Content="{x:Static res:Strings.Main_Mode_Full}"
-                Style="{StaticResource LauncherButtonStyle}"
-                Tag="FullScreen"
-                ToolTip="{x:Static res:Strings.Main_Mode_FullTooltip}" />
-        <Button AutomationProperties.AutomationId="LauncherTimerButton"
-                Click="OnActionClick"
-                Content="{x:Static res:Strings.Main_Mode_Timer}"
-                Style="{StaticResource LauncherButtonStyle}"
-                Tag="Timer"
-                ToolTip="{x:Static res:Strings.Main_Mode_TimerTooltip}" />
-        <Button AutomationProperties.AutomationId="LauncherRegionSetButton"
-                Click="OnActionClick"
-                Content="{x:Static res:Strings.Main_Mode_RegionSetLong}"
-                Style="{StaticResource LauncherButtonStyle}"
-                Tag="RegionSet"
-                ToolTip="{x:Static res:Strings.Main_Mode_RegionSetTooltip}" />
-        <Button AutomationProperties.AutomationId="LauncherViewerButton"
-                Click="OnActionClick"
-                Content="{x:Static res:Strings.Main_Mode_Viewer}"
-                Style="{StaticResource LauncherButtonStyle}"
-                Tag="Viewer"
-                ToolTip="{x:Static res:Strings.Main_Mode_ViewerTooltip}" />
-        <Button AutomationProperties.AutomationId="LauncherSettingsButton"
-                Click="OnActionClick"
-                Content="{x:Static res:Strings.Main_Menu_Settings}"
-                Style="{StaticResource LauncherButtonStyle}"
-                Tag="Settings" />
-    </WrapPanel>
+    <Border Margin="12"
+            Padding="16"
+            MinWidth="420"
+            Background="{DynamicResource SettingsPanelBrush}"
+            BorderBrush="{DynamicResource SettingsBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="14">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="4,0,0,10">
+                <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource SettingsAccentBrush}">
+                    <TextBlock Text="M" FontWeight="ExtraBold" FontSize="15" Foreground="{DynamicResource ViewerOnAccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Mini Capture" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SettingsTextBrush}" />
+                    <TextBlock Text="{x:Static res:Strings.Launcher_Subtitle}" FontSize="11" Foreground="{DynamicResource SettingsMutedTextBrush}" />
+                </StackPanel>
+            </StackPanel>
+            <UniformGrid Columns="4" KeyboardNavigation.TabNavigation="Cycle">
+                <Button AutomationProperties.AutomationId="LauncherRegionButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Region}"
+                        Click="OnActionClick" Style="{StaticResource LauncherPrimaryTileStyle}" Tag="Drag"
+                        ToolTip="{x:Static res:Strings.Main_Mode_RegionTooltip}">
+                    <StackPanel><TextBlock Text="&#x26F6;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_Region}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button AutomationProperties.AutomationId="LauncherWindowButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Window}"
+                        Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="Window"
+                        ToolTip="{x:Static res:Strings.Main_Mode_WindowTooltip}">
+                    <StackPanel><TextBlock Text="&#x25AD;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_Window}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button AutomationProperties.AutomationId="LauncherFullButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Full}"
+                        Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="FullScreen"
+                        ToolTip="{x:Static res:Strings.Main_Mode_FullTooltip}">
+                    <StackPanel><TextBlock Text="&#x1F5B5;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_Full}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button AutomationProperties.AutomationId="LauncherTimerButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Timer}"
+                        Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="Timer"
+                        ToolTip="{x:Static res:Strings.Main_Mode_TimerTooltip}">
+                    <StackPanel><TextBlock Text="&#x23F1;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_Timer}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button AutomationProperties.AutomationId="LauncherRegionSetButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_RegionSetLong}"
+                        Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="RegionSet"
+                        ToolTip="{x:Static res:Strings.Main_Mode_RegionSetTooltip}">
+                    <StackPanel><TextBlock Text="&#x2316;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_RegionSetLong}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button AutomationProperties.AutomationId="LauncherViewerButton" AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Viewer}"
+                        Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="Viewer"
+                        ToolTip="{x:Static res:Strings.Main_Mode_ViewerTooltip}">
+                    <StackPanel><TextBlock Text="&#x1F5BC;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Mode_Viewer}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button AutomationProperties.AutomationId="LauncherSettingsButton" AutomationProperties.Name="{x:Static res:Strings.Main_Menu_Settings}"
+                        Click="OnActionClick" Style="{StaticResource LauncherTileStyle}" Tag="Settings">
+                    <StackPanel><TextBlock Text="&#x2699;" Style="{StaticResource TileIcon}" /><TextBlock Text="{x:Static res:Strings.Main_Menu_Settings}" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+            </UniformGrid>
+        </StackPanel>
+    </Border>
 </Window>

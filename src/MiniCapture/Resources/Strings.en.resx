@@ -684,4 +684,15 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Overlay_PanelReset" xml:space="preserve"><value>Back to automatic placement</value></data>
   <data name="Overlay_PanelDrag" xml:space="preserve"><value>Drag to move the panel</value></data>
   <data name="Overlay_HoldHint" xml:space="preserve"><value>Hold to repeat</value></data>
+  <data name="Main_Timer_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Main_Timer_Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Main_Timer_Seconds" xml:space="preserve"><value>sec</value></data>
+  <data name="Main_Timer_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Main_Countdown_Title" xml:space="preserve"><value>Capturing soon</value></data>
+  <data name="Main_Countdown_Hint" xml:space="preserve"><value>Esc or Cancel to stop</value></data>
+  <data name="Main_Status_CountdownCancelled" xml:space="preserve"><value>Capture cancelled.</value></data>
+  <data name="Main_Status_TimerOff" xml:space="preserve"><value>Timer turned off.</value></data>
+  <data name="Main_Result_OpenInViewer" xml:space="preserve"><value>Open in viewer</value></data>
+  <data name="Launcher_Subtitle" xml:space="preserve"><value>Choose how to capture</value></data>
+  <data name="Main_Result_AutoClose" xml:space="preserve"><value>Closes automatically in {0}s</value></data>
 </root>
