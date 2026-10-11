@@ -1,0 +1,187 @@
+using System.Drawing;
+using System.ComponentModel;
+using MiniCapture;
+using static TestSupport;
+
+internal static class PlatformTests
+{
+    internal static void ThemeService_ResolvesSettingToLightOrDark()
+    {
+        AssertTrue(ThemeService.Resolve(AppTheme.Light, false) == AppTheme.Light, "explicit light ignores the system");
+        AssertTrue(ThemeService.Resolve(AppTheme.Dark, true) == AppTheme.Dark, "explicit dark ignores the system");
+        AssertTrue(ThemeService.Resolve(AppTheme.System, true) == AppTheme.Light, "system light mode");
+        AssertTrue(ThemeService.Resolve(AppTheme.System, false) == AppTheme.Dark, "system dark mode");
+        AssertTrue(ThemeService.Resolve(AppTheme.System, null) == AppTheme.Light, "unreadable system setting falls back to light");
+        AssertTrue(new MiniCaptureSettings { Theme = AppTheme.Dark }.Clone().Theme == AppTheme.Dark, "settings clone keeps the theme");
+    }
+
+    internal static void ThemeDictionaries_DefineTheSameKeys()
+    {
+        // 한 테마에만 있는 키는 그 테마에서 StaticResource 예외로 창이 뜨지 않는다.
+        var themes = Path.Combine(RepoRoot(), "src", "MiniCapture", "Themes");
+        HashSet<string> Keys(string file) =>
+            System.Xml.Linq.XDocument.Load(Path.Combine(themes, file)).Root!.Elements()
+                .Select(element => (string?)element.Attribute(System.Xml.Linq.XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")) ?? string.Empty)
+                .ToHashSet();
+        var light = Keys("Light.xaml");
+        var dark = Keys("Dark.xaml");
+        AssertTrue(light.Count > 20, $"light theme should define the palette, got {light.Count} keys");
+        AssertTrue(light.SetEquals(dark), $"theme keys differ: {string.Join(", ", light.Except(dark).Concat(dark.Except(light)))}");
+    }
+
+    internal static void ThemedWindows_ReferenceOnlyDefinedThemeKeys()
+    {
+        // 창에서 참조하는 Viewer*/Settings* 색 이름은 테마 파일이나 그 창 자체 리소스에 있어야 한다(없으면 창을 여는 순간 예외).
+        var app = Path.Combine(RepoRoot(), "src", "MiniCapture");
+        var themeKeys = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(app, "Themes", "Light.xaml")), "x:Key=\"(\\w+)\"")
+            .Select(match => match.Groups[1].Value)
+            .ToHashSet();
+        foreach (var file in new[] { "ViewerWindow.xaml", "SettingsWindow.xaml", "HotkeyDetectDialog.xaml" })
+        {
+            var xaml = File.ReadAllText(Path.Combine(app, file));
+            var localKeys = System.Text.RegularExpressions.Regex.Matches(xaml, "x:Key=\"(\\w+)\"").Select(match => match.Groups[1].Value).ToHashSet();
+            var missing = System.Text.RegularExpressions.Regex.Matches(xaml, "(?:StaticResource|ResourceKey=\")\\s*((?:Viewer|Settings)\\w*Brush)")
+                .Select(match => match.Groups[1].Value)
+                .Where(key => !themeKeys.Contains(key) && !localKeys.Contains(key))
+                .Distinct()
+                .ToList();
+            AssertTrue(missing.Count == 0, $"{file} references undefined theme keys: {string.Join(", ", missing)}");
+        }
+    }
+
+    internal static void DecodeImageFile_AllowsBackgroundDecode()
+    {
+        var folder = CreateTemporaryFolder();
+        try
+        {
+            var path = Path.Combine(folder, "image.png");
+            using (var bitmap = new System.Drawing.Bitmap(7, 5))
+            {
+                bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+            }
+
+            var image = Task.Run(() => ViewerWindow.DecodeImageFile(path)).GetAwaiter().GetResult();
+
+            AssertIntEqual(7, image.PixelWidth, "decoded image width");
+            AssertIntEqual(5, image.PixelHeight, "decoded image height");
+            AssertTrue(image.IsFrozen, "background-decoded image should be frozen before UI use");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    internal static void IsGifFile_RecognizesGifExtensionOnly()
+    {
+        AssertTrue(ViewerWindow.IsGifFile(@"C:\captures\animation.GIF"), "GIF extension should enable animated preview");
+        AssertTrue(!ViewerWindow.IsGifFile(@"C:\captures\still.png"), "non-GIF extension should keep the standard preview");
+    }
+
+    internal static void ClipboardService_RetriesClipboardCannotOpen()
+    {
+        const string expectedText = @"C:\captures\sample.png";
+        var attempts = 0;
+        var delays = new List<TimeSpan>();
+        string? copiedText = null;
+
+        ClipboardService.SetTextAsync(
+            expectedText,
+            text =>
+            {
+                attempts++;
+                if (attempts < 3)
+                {
+                    throw new System.Runtime.InteropServices.COMException(
+                        "The clipboard is temporarily unavailable.",
+                        unchecked((int)0x800401D0));
+                }
+
+                copiedText = text;
+            },
+            delay =>
+            {
+                delays.Add(delay);
+                return Task.CompletedTask;
+            },
+            maxAttempts: 5).GetAwaiter().GetResult();
+
+        AssertIntEqual(3, attempts, "clipboard write attempts");
+        AssertIntEqual(2, delays.Count, "clipboard retry delays");
+        AssertTrue(copiedText == expectedText, "clipboard retry should eventually copy the requested path");
+    }
+
+    internal static void ClipboardService_CreatesDetachedBitmap()
+    {
+        var pixels = new byte[]
+        {
+            0x10, 0x20, 0x30, 0xFF,
+            0x40, 0x50, 0x60, 0xFF
+        };
+        var source = System.Windows.Media.Imaging.BitmapSource.Create(
+            2,
+            1,
+            96,
+            96,
+            System.Windows.Media.PixelFormats.Bgra32,
+            palette: null,
+            pixels,
+            stride: 8);
+
+        using var bitmap = ClipboardService.CreateClipboardBitmap(source);
+
+        AssertIntEqual(2, bitmap.Width, "clipboard bitmap width");
+        AssertIntEqual(1, bitmap.Height, "clipboard bitmap height");
+        var firstPixel = bitmap.GetPixel(0, 0);
+        AssertIntEqual(0x30, firstPixel.R, "clipboard bitmap red channel");
+        AssertIntEqual(0x20, firstPixel.G, "clipboard bitmap green channel");
+        AssertIntEqual(0x10, firstPixel.B, "clipboard bitmap blue channel");
+    }
+
+    internal static void SingleInstance_ForwardsArgumentsToPrimary()
+    {
+        var id = Guid.NewGuid().ToString("N");
+        var mutexName = $"Local\\MiniCapture.Tests.{id}";
+        var pipeName = $"MiniCapture.Tests.{id}";
+        using var primary = CreatePrimary(mutexName, pipeName);
+        using var received = new ManualResetEventSlim();
+        string[]? deliveredArguments = null;
+        primary.StartListening(arguments =>
+        {
+            deliveredArguments = arguments;
+            received.Set();
+        });
+
+        var expectedArguments = new[] { @"C:\\images\\sample.png" };
+        AssertTrue(SingleInstanceCoordinator.NotifyPrimary(pipeName, expectedArguments), "secondary instance should reach the primary");
+        AssertTrue(received.Wait(TimeSpan.FromSeconds(2)), "primary should receive forwarded arguments");
+        AssertTrue(deliveredArguments is not null && deliveredArguments.SequenceEqual(expectedArguments), "forwarded arguments should be unchanged");
+    }
+
+    internal static void SvgImageDecoder_RendersShapesAtRequestedSize()
+    {
+        var folder = CreateTemporaryFolder();
+        try
+        {
+            var path = Path.Combine(folder, "red.svg");
+            File.WriteAllText(path, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"50\" viewBox=\"0 0 100 50\"><rect x=\"0\" y=\"0\" width=\"50\" height=\"50\" fill=\"#ff0000\"/></svg>");
+            var natural = SvgImageDecoder.Decode(path);
+            AssertIntEqual(SvgImageDecoder.MinLongSide, natural.PixelWidth, "small SVG is rendered up to the minimum long side");
+            AssertIntEqual(SvgImageDecoder.MinLongSide / 2, natural.PixelHeight, "aspect ratio is kept");
+            AssertTrue(ReadFlipPixel(natural, 10, 10) == 0xFFFF0000, "the red square covers the left half");
+            AssertTrue((ReadFlipPixel(natural, natural.PixelWidth - 10, 10) >> 24) == 0, "the right half stays transparent");
+            var thumbnail = SvgImageDecoder.Decode(path, 200);
+            AssertIntEqual(200, thumbnail.PixelWidth, "thumbnail long side");
+            AssertTrue(CaptureFileIndex.GetImageExtensions().Contains(".svg"), "svg is a default image extension");
+            var broken = Path.Combine(folder, "broken.svg");
+            File.WriteAllText(broken, "not svg at all");
+            var failed = false;
+            try { SvgImageDecoder.Decode(broken); } catch (NotSupportedException) { failed = true; }
+            AssertTrue(failed, "a broken SVG should raise NotSupportedException so the viewer shows an open error");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+}
