@@ -682,7 +682,6 @@
   <data name="Viewer_Status_MaskPngFailed" xml:space="preserve"><value>无法保存蒙版 PNG: {0}</value></data>
   <data name="Overlay_AdjustTitle" xml:space="preserve"><value>调整区域</value></data>
   <data name="Overlay_PanelReset" xml:space="preserve"><value>恢复自动布局</value></data>
-  <data name="Overlay_PanelDrag" xml:space="preserve"><value>拖动以移动面板</value></data>
   <data name="Overlay_HoldHint" xml:space="preserve"><value>按住可连续调整</value></data>
   <data name="Main_Timer_Off" xml:space="preserve"><value>关</value></data>
   <data name="Main_Timer_Custom" xml:space="preserve"><value>自定义</value></data>

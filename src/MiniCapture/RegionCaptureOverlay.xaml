@@ -156,15 +156,6 @@
                 <DockPanel Margin="0,0,0,10">
                     <Button DockPanel.Dock="Right" Content="&#x2715;" Style="{StaticResource GhostButton}" Click="OnAdjustCancelClick" ToolTip="{x:Static res:Strings.Overlay_Cancel}" AutomationProperties.AutomationId="RegionAdjustClose" />
                     <Button DockPanel.Dock="Right" Content="&#x21BA;" Style="{StaticResource GhostButton}" Click="OnPanelResetClick" ToolTip="{x:Static res:Strings.Overlay_PanelReset}" AutomationProperties.AutomationId="RegionPanelReset" />
-                    <Thumb x:Name="PanelGrip" DockPanel.Dock="Left" Cursor="SizeAll" Width="26" Height="26" DragDelta="OnPanelGripDrag" ToolTip="{x:Static res:Strings.Overlay_PanelDrag}">
-                        <Thumb.Template>
-                            <ControlTemplate TargetType="Thumb">
-                                <Border Background="Transparent">
-                                    <TextBlock Text="&#x283F;" FontSize="17" Foreground="{DynamicResource SettingsMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                            </ControlTemplate>
-                        </Thumb.Template>
-                    </Thumb>
                     <TextBlock Text="{x:Static res:Strings.Overlay_AdjustTitle}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource SettingsTextBrush}" VerticalAlignment="Center" />
                 </DockPanel>
 

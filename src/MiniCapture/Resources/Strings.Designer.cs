@@ -365,7 +365,6 @@ public static class Strings
     public static string Overlay_AdjustSize => Get(nameof(Overlay_AdjustSize));
     public static string Overlay_AdjustTitle => Get(nameof(Overlay_AdjustTitle));
     public static string Overlay_PanelReset => Get(nameof(Overlay_PanelReset));
-    public static string Overlay_PanelDrag => Get(nameof(Overlay_PanelDrag));
     public static string Overlay_HoldHint => Get(nameof(Overlay_HoldHint));
     public static string Overlay_AdjustHint => Get(nameof(Overlay_AdjustHint));
     public static string Overlay_WindowHint => Get(nameof(Overlay_WindowHint));

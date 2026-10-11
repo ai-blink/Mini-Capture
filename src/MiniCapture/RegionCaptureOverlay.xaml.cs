@@ -384,9 +384,6 @@ public partial class RegionCaptureOverlay : Window
         }
     }
 
-    private void OnPanelGripDrag(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e) =>
-        MovePanelBy(e.HorizontalChange, e.VerticalChange);
-
     private void MovePanelBy(double dx, double dy)
     {
         var current = _panelUserPosition ?? new WpfPoint(System.Windows.Controls.Canvas.GetLeft(AdjustPanel), System.Windows.Controls.Canvas.GetTop(AdjustPanel));

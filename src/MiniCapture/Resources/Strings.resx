@@ -728,7 +728,6 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Status_MaskPngFailed" xml:space="preserve"><value>마스크 PNG 저장 실패: {0}</value></data>
   <data name="Overlay_AdjustTitle" xml:space="preserve"><value>영역 조정</value></data>
   <data name="Overlay_PanelReset" xml:space="preserve"><value>자동 배치로 되돌리기</value></data>
-  <data name="Overlay_PanelDrag" xml:space="preserve"><value>끌어서 패널 옮기기</value></data>
   <data name="Overlay_HoldHint" xml:space="preserve"><value>길게 누르면 반복</value></data>
   <data name="Main_Timer_Off" xml:space="preserve"><value>끔</value></data>
   <data name="Main_Timer_Custom" xml:space="preserve"><value>직접</value></data>
