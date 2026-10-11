@@ -19,13 +19,13 @@ public partial class SettingsWindow
     private void LoadLanguageFields()
     {
         var settings = MiniCaptureSettingsStore.Load();
-        LanguageComboBox.SelectedItem = LanguageOptions.FirstOrDefault(option => option.Language == settings.Language);
-        ThemeComboBox.SelectedItem = ThemeOptions.FirstOrDefault(option => option.Theme == settings.Theme);
+        LanguagePanel.LanguageComboBox.SelectedItem = LanguageOptions.FirstOrDefault(option => option.Language == settings.Language);
+        LanguagePanel.ThemeComboBox.SelectedItem = ThemeOptions.FirstOrDefault(option => option.Theme == settings.Theme);
     }
 
     private void OnApplyLanguageClick(object sender, RoutedEventArgs e)
     {
-        if (LanguageComboBox.SelectedItem is not LanguageOption option || option.Language == _captureSettings.Language)
+        if (LanguagePanel.LanguageComboBox.SelectedItem is not LanguageOption option || option.Language == _captureSettings.Language)
         {
             return;
         }
@@ -39,7 +39,7 @@ public partial class SettingsWindow
 
     private void OnApplyThemeClick(object sender, RoutedEventArgs e)
     {
-        if (ThemeComboBox.SelectedItem is not ThemeOption option || option.Theme == _captureSettings.Theme)
+        if (LanguagePanel.ThemeComboBox.SelectedItem is not ThemeOption option || option.Theme == _captureSettings.Theme)
         {
             return;
         }

@@ -62,7 +62,7 @@ public partial class SettingsWindow
 
     private void OnAddImageExtensionClick(object sender, RoutedEventArgs e)
     {
-        if (!FileAssociationRegistrar.TryNormalizeExtension(AdditionalImageExtensionBox.Text, out var extension))
+        if (!FileAssociationRegistrar.TryNormalizeExtension(ExtensionDefaultsPanel.AdditionalImageExtensionBox.Text, out var extension))
         {
             SetStatus(Strings.Settings_Status_InvalidExtensionFormat);
             return;
@@ -91,7 +91,7 @@ public partial class SettingsWindow
             settings.AdditionalImageExtensions = additionalExtensions.ToList();
             _captureSettings = settings;
             MiniCaptureSettingsStore.Save(settings);
-            AdditionalImageExtensionBox.Clear();
+            ExtensionDefaultsPanel.AdditionalImageExtensionBox.Clear();
             LoadExtensionItems();
             RefreshAssociationStates(string.Format(Strings.Settings_Status_ExtensionRegisteredReason, extension));
             SetStatus(string.Format(Strings.Settings_Status_ExtensionRegistered, extension));
@@ -119,7 +119,7 @@ public partial class SettingsWindow
             }
         }
 
-        AssociationSummaryText.Text = string.Format(Strings.Settings_Status_AssociationSummary, associatedCount, totalCount);
+        ExtensionDefaultsPanel.AssociationSummaryText.Text = string.Format(Strings.Settings_Status_AssociationSummary, associatedCount, totalCount);
         SetStatus(string.Format(Strings.Settings_Status_AssociationsRefreshed, reason, $"{DateTime.Now:HH:mm:ss}"));
     }
 

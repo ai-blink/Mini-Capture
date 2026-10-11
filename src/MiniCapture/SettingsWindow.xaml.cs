@@ -77,7 +77,7 @@ public partial class SettingsWindow : Window
         LoadWindowExclusionFields();
         LoadLanguageFields();
         RefreshRunningProcesses();
-        ExecutablePathText.Text = GetExecutablePath();
+        ExtensionDefaultsPanel.ExecutablePathText.Text = GetExecutablePath();
         ShowSection(SettingsSection.ExtensionDefaults);
         RefreshAssociationStates(Strings.Settings_Status_WindowOpened);
         _associationRefreshTimer.Start();
@@ -295,6 +295,6 @@ public partial class SettingsWindow : Window
 
     private void SetStatus(string message)
     {
-        SettingsStatusText.Text = message;
+        ExtensionDefaultsPanel.SettingsStatusText.Text = message;
     }
 }

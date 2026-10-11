@@ -101,6 +101,8 @@ var tests = new (string Name, Action Run)[]
     ("PixelPen_StampPaletteAndShadeBehaveAsDocumented", PixelPen_StampPaletteAndShadeBehaveAsDocumented),
     ("ImageTransform_FlipMovesPixelsAndKeepsSize", ImageTransform_FlipMovesPixelsAndKeepsSize),
     ("ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges", ImageTransform_ResizeHitsExactSizeAndSharpKeepsHardEdges),
+    // Keep last: creates the process-wide WPF Application.
+    ("ThemedWindows_ConstructWithoutResourceErrors", ThemedWindows_ConstructWithoutResourceErrors),
 };
 
 // A test method added to one of the area classes but not listed above would silently never run: fail instead.

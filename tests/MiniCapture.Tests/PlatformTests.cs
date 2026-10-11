@@ -52,6 +52,32 @@ internal static class PlatformTests
         }
     }
 
+    // Constructing a window parses its BAML, so a StaticResource that a split-out pane cannot see throws here. The pure-logic
+    // tests never open a window, which is how a pane that lost the window's styles once passed build and 89 tests.
+    // Registered last: it creates the process-wide Application, which the other tests assume is absent.
+    internal static void ThemedWindows_ConstructWithoutResourceErrors()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var app = new System.Windows.Application();
+                ThemeService.Apply(app, AppTheme.Light);
+                _ = new SettingsWindow();
+                _ = new ViewerWindow(null);
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        AssertTrue(failure is null, $"constructing the windows failed: {failure?.GetBaseException().Message}");
+    }
+
     internal static void DecodeImageFile_AllowsBackgroundDecode()
     {
         var folder = CreateTemporaryFolder();
