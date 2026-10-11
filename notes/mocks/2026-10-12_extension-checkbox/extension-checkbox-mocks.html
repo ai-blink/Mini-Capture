@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>확장자 설정 체크박스 시안</title>
+<style>
+:root{
+  --bg:#EEF1F1;--header:#F1F4F4;--deep:#F6F8F8;--panel:#FAFBFB;--alt:#F1F4F4;--border:#CCD4D4;
+  --accent:#197F78;--sel:#D8EEEB;--text:#293638;--muted:#59686A;--hi:#197F78;--ok:#15803D;--info:#3B6A96;
+  --btn:#E8EEEE;--btnb:#B9C4C5;--input:#FFFFFF;--inputb:#B9C4C5;--inputt:#293638;--onacc:#fff;
+}
+:root[data-theme="dark"]{
+  --bg:#121414;--header:#16191A;--deep:#101213;--panel:#181B1C;--alt:#1F2427;--border:#31383E;
+  --accent:#2A9D93;--sel:#173C39;--text:#E6E8EA;--muted:#A8B0B8;--hi:#5EEAD4;--ok:#90EE90;--info:#B0C4DE;
+  --btn:#25303A;--btnb:#425160;--input:#F4F7FA;--inputb:#94A3B8;--inputt:#101820;--onacc:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.top h1{font-size:18px;margin:0 12px 0 0}
+.tab,.btn{border:1px solid var(--btnb);background:var(--btn);color:var(--text);padding:7px 14px;border-radius:7px;cursor:pointer;font:inherit}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.btn:hover,.tab:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.btn[disabled]{opacity:.45;cursor:default}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;background:var(--sel);color:var(--hi);margin-left:6px}
+.legend{font-size:12px;color:var(--muted);margin:2px 0 12px}
+.note{background:var(--alt);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:13px}
+.note b{color:var(--hi)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.win{background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.win .head{background:var(--header);border-bottom:1px solid var(--border);padding:10px 16px}
+.win .head b{font-size:16px}.win .head div{font-size:12px;color:var(--muted)}
+.body{padding:12px}
+.status{display:flex;justify-content:space-between;gap:10px;background:var(--alt);border:1px solid var(--border);border-radius:6px;padding:10px 14px;margin-bottom:10px;font-size:12px}
+.status .v{color:var(--hi);white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+.card h3{margin:0;font-size:15px}.card p{margin:2px 0 10px;font-size:12px;color:var(--muted)}
+.add{display:flex;gap:8px;margin-bottom:10px}
+.add input[type=text]{flex:1;min-height:32px;padding:5px 10px;border:1px solid var(--inputb);background:var(--input);color:var(--inputt);border-radius:5px;font:inherit}
+.tools{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:12px;color:var(--muted)}
+.tools .sp{flex:1}
+.row,.hdr{display:grid;grid-template-columns:30px 70px 1fr 170px 70px;align-items:center;gap:6px;padding:0 4px}
+.row.c2{grid-template-columns:70px 1fr 170px 72px}
+.hdr{font-size:11px;color:var(--muted);padding-bottom:4px}
+.row{min-height:36px;border-top:1px solid var(--border)}
+.row:hover{background:var(--sel)}
+.row .ext{font-weight:600}.row .nm{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font-size:12px}.ok{color:var(--ok)}.no{color:var(--info)}
+.row.off .ext,.row.off .nm,.row.off .st{opacity:.4;text-decoration:line-through}
+.row.off .st{text-decoration:none}
+.row .btn{padding:3px 0;font-size:12px;width:62px}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+.foot{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--border);margin-top:10px;padding-top:10px}
+.msg{margin-top:8px;font-size:12px;color:var(--muted);min-height:18px}
+.side{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:sticky;top:10px}
+.side h4{margin:0 0 4px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 12px}
+.chip{background:var(--sel);color:var(--hi);border-radius:5px;padding:1px 8px;font-size:12px}
+.side .small{font-size:12px;color:var(--muted)}
+details{margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px}
+details summary{cursor:pointer;color:var(--muted)}
+details li{margin:3px 0}
+.hide{display:none}
+.mk-tip{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>확장자 설정 시안</h1>
+    <button class="tab on" data-tab="a">A. 지금 화면</button>
+    <button class="tab" data-tab="b">B. 행마다 체크 <span class="badge">중간</span></button>
+    <button class="tab" data-tab="c">C. 체크 + 한꺼번에 처리 <span class="badge">중간</span></button>
+    <span style="flex:1"></span>
+    <button class="btn" id="theme">라이트 / 다크</button>
+  </div>
+  <div class="legend">용어: <b>뷰어 대상</b> = 이 앱 뷰어의 파일 목록에 보이고 열 수 있는 확장자 · <b>후보 등록</b> = Windows에 "이 앱으로 열 수 있음"을 알리는 것(기본 앱 전환은 Windows 설정에서 사용자가 직접)</div>
+
+  <!-- A -->
+  <section id="tab-a">
+    <div class="note"><b>지금 화면</b>: 표는 보기만 가능하고, 추가는 입력칸, 변경은 행마다 <b>편집</b> 버튼(Windows 기본 앱 화면)입니다.</div>
+    <div class="win" id="winA"></div>
+  </section>
+
+  <!-- B -->
+  <section id="tab-b" class="hide">
+    <div class="note"><b>B안</b>: 각 행 앞에 체크박스. 체크 = 뷰어 대상, 해제 = 뷰어 목록과 후보 등록에서 뺌. 오른쪽에서 <b>결과가 실시간으로</b> 바뀝니다.
+      <br>써 보세요: 체크를 끄거나 켜 보고, 아래에 <code>.heic</code> 같은 확장자를 추가해 보세요. 바꾸면 <b>적용</b>이 켜집니다.</div>
+    <div class="grid">
+      <div class="win" id="winB"></div>
+      <aside class="side" id="sideB"></aside>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section id="tab-c" class="hide">
+    <div class="note"><b>C안</b>: B안 + 위쪽 <b>전체 선택 / 이미지만 / 선택 해제</b> 빠른 버튼, 그리고 아래 <b>체크한 것만 Windows에 후보 등록</b> 버튼. 연결 상태가 "이 앱"인 행은 체크 옆에 ✓로 표시됩니다.</div>
+    <div class="grid">
+      <div class="win" id="winC"></div>
+      <aside class="side" id="sideC"></aside>
+    </div>
+  </section>
+
+  <details>
+    <summary>🔧 개발 연결 메모 (평소에는 접어 둠)</summary>
+    <ul>
+      <li>Windows 10/11은 앱이 기본 앱을 직접 바꾸지 못하게 막음 → 체크박스는 "후보 등록(<code>FileAssociationRegistrar.RegisterViewerCandidates</code>)"과 앱 내부 목록까지만 제어. 실제 전환은 기존 <b>편집</b>(Windows 기본 앱 화면)으로 유지.</li>
+      <li>저장: 설정에 <code>DisabledImageExtensions</code> 목록 추가(기본 확장자 중 해제한 것). 추가 확장자는 기존 <code>AdditionalImageExtensions</code> 유지(해제 = 삭제 대신 비활성).</li>
+      <li>영향 지점: <code>ExtensionsPane.xaml</code> 행 템플릿, <code>SettingsWindow.Associations.cs</code> 로드·적용, <code>CaptureFileIndex.GetImageExtensions()</code>(뷰어 필터), <code>GetRegistrationExtensions</code>.</li>
+      <li>해제한 확장자의 기존 Windows 연결은 앱이 지우지 않음(후보 목록에서만 제외). 이 점은 화면에 안내 문구로 표기.</li>
+      <li>접근성: 체크박스에 <code>AutomationProperties.Name</code>(확장자) 부여, 기존 AutomationId 유지.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+const DATA = [
+  ['.png','Portable Network Graphics',1],['.jpg','JPEG Image',1],['.jpeg','JPEG Image',0],['.gif','GIF Image',0],
+  ['.bmp','BMP Image',1],['.webp','WEBP Image',0],['.tif','TIF Image',0],['.tiff','TIFF Image',0],['.svg','SVG Image',0]
+];
+function mk(){ return DATA.map(([e,n,own])=>({e,n,own:!!own,on:true,saved:true,extra:false})); }
+const S = {b:mk(), c:mk()};
+const saved = {b:null, c:null};
+['b','c'].forEach(k=>saved[k]=JSON.stringify(S[k].map(r=>[r.e,r.on])));
+
+const $ = s=>document.querySelector(s);
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function status(r){return r.own?'<span class="ok">이 앱 (Mini Capture)</span>':'<span class="no">다른 앱 · Windows 사진</span>'}
+
+// ---- A (static, as today)
+(function(){
+  const rows = DATA.map(([e,n,own])=>`<div class="row c2"><span class="ext">${e}</span><span class="nm">${n}</span><span class="st">${status({own})}</span><button class="btn">편집</button></div>`).join('');
+  $('#winA').innerHTML = `
+  <div class="head"><b>확장자 기본값</b><div>이 앱을 이미지 확장자 후보로 등록합니다</div></div>
+  <div class="body">
+    <div class="status"><span>연결 상태<br><span style="color:var(--muted)">현재 기본 앱이 이 앱인지 읽어서 보여 줍니다</span></span><span class="v">3 / 9 연결됨</span></div>
+    <div class="card"><h3>이미지 확장자</h3><p>아래 목록이 뷰어와 후보 등록 대상입니다.</p>
+      <div class="add"><input type="text" placeholder=".heic"><button class="btn">등록</button></div>
+      <div class="row c2 hdr"><span>확장자</span><span>형식</span><span>현재 앱</span><span>편집</span></div>${rows}
+      <div class="foot"><button class="btn">Windows 기본 앱 열기</button><button class="btn">후보 다시 등록</button><button class="btn">새로고침</button></div>
+    </div></div>`;
+})();
+
+// ---- B / C
+function render(k){
+  const rows = S[k], win = $('#win'+k.toUpperCase()), side = $('#side'+k.toUpperCase());
+  const on = rows.filter(r=>r.on), dirty = JSON.stringify(rows.map(r=>[r.e,r.on]))!==saved[k];
+  const own = rows.filter(r=>r.own && r.on).length;
+  const list = rows.map((r,i)=>`<div class="row ${r.on?'':'off'}">
+      <input type="checkbox" data-k="${k}" data-i="${i}" ${r.on?'checked':''} aria-label="${esc(r.e)} 뷰어 대상">
+      <span class="ext">${r.e}</span><span class="nm">${esc(r.n)}${r.extra?' <span class="mk-tip">(추가)</span>':''}</span>
+      <span class="st">${status(r)}</span><button class="btn">편집</button></div>`).join('');
+  const quick = k==='c' ? `<div class="tools"><button class="btn" data-q="all" data-k="c">전체 선택</button><button class="btn" data-q="img" data-k="c">기본 이미지만</button><button class="btn" data-q="none" data-k="c">선택 해제</button><span class="sp"></span><span>${on.length} / ${rows.length} 선택</span></div>`
+                      : `<div class="tools"><span class="sp"></span><span>${on.length} / ${rows.length} 선택</span></div>`;
+  const footC = k==='c' ? `<button class="btn" data-reg="c">체크한 것만 Windows에 후보 등록</button>` : `<button class="btn">후보 다시 등록</button>`;
+  win.innerHTML = `
+  <div class="head"><b>확장자 기본값</b><div>체크한 확장자만 뷰어 대상으로 씁니다</div></div>
+  <div class="body">
+    <div class="status"><span>연결 상태<br><span style="color:var(--muted)">체크를 끄면 뷰어 목록에서 사라집니다. Windows의 기존 연결은 지우지 않습니다.</span></span><span class="v">${own} / ${on.length} 연결됨</span></div>
+    <div class="card"><h3>이미지 확장자</h3><p>앞의 체크박스로 이 앱이 다룰 확장자를 고르세요.</p>
+      <div class="add"><input type="text" id="in-${k}" placeholder=".heic"><button class="btn" data-add="${k}">추가</button></div>
+      ${quick}
+      <div class="row hdr"><span></span><span>확장자</span><span>형식</span><span>현재 앱</span><span>편집</span></div>${list}
+      <div class="foot"><button class="btn primary" data-apply="${k}" ${dirty?'':'disabled'}>적용</button><button class="btn" data-undo="${k}" ${dirty?'':'disabled'}>되돌리기</button>${footC}<button class="btn">Windows 기본 앱 열기</button></div>
+      <div class="msg" id="msg-${k}">${dirty?'변경 사항이 있습니다. 적용을 눌러야 저장됩니다.':'저장된 상태입니다.'}</div>
+    </div></div>`;
+  side.innerHTML = `<h4>뷰어 파일 목록에 보이는 확장자</h4>
+    <div class="chips">${on.map(r=>`<span class="chip">${r.e}</span>`).join('')||'<span class="small">없음 — 뷰어가 아무 이미지도 보여 주지 않습니다</span>'}</div>
+    <h4>Windows 후보로 등록될 확장자</h4>
+    <div class="chips">${on.map(r=>`<span class="chip">${r.e}</span>`).join('')||'<span class="small">없음</span>'}</div>
+    <div class="small">${on.length===0?'⚠ 모두 해제하면 뷰어가 비어 보입니다. 실제 구현에서는 최소 1개는 남기거나 경고를 띄웁니다.':'제외한 '+(rows.length-on.length)+'개는 목록과 후보 등록에서 빠집니다.'}</div>`;
+}
+function reRender(){ render('b'); render('c'); }
+document.addEventListener('change',e=>{
+  const t=e.target; if(t.matches('input[type=checkbox][data-k]')){ S[t.dataset.k][+t.dataset.i].on=t.checked; render(t.dataset.k); }
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.tab){ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));
+    ['a','b','c'].forEach(x=>$('#tab-'+x).classList.toggle('hide',x!==t.dataset.tab)); return; }
+  if(t.id==='theme'){ const d=document.documentElement; d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'; return; }
+  const k=t.dataset.k||t.dataset.add||t.dataset.apply||t.dataset.undo||t.dataset.reg;
+  if(t.dataset.q){ S[k].forEach(r=>{ r.on = t.dataset.q==='all' ? true : t.dataset.q==='none' ? false : !r.extra; }); render(k); }
+  if(t.dataset.add){ const el=$('#in-'+k); let v=el.value.trim().toLowerCase(); if(v&&!v.startsWith('.')) v='.'+v;
+    const msgFix=(m)=>{ render(k); $('#msg-'+k).textContent=m; };
+    if(!/^\.[a-z0-9]{1,10}$/.test(v)) return msgFix('확장자 형식이 올바르지 않습니다. 예: .heic');
+    if(S[k].some(r=>r.e===v)) return msgFix(v+' 은(는) 이미 목록에 있습니다.');
+    S[k].push({e:v,n:v.slice(1).toUpperCase()+' Image',own:false,on:true,extra:true}); render(k); $('#msg-'+k).textContent=v+' 을(를) 추가했습니다. 적용을 눌러 저장하세요.'; }
+  if(t.dataset.apply){ saved[k]=JSON.stringify(S[k].map(r=>[r.e,r.on])); render(k); $('#msg-'+k).textContent='저장했고, 체크한 확장자를 Windows 후보로 등록했습니다.'; }
+  if(t.dataset.undo){ const m=new Map(JSON.parse(saved[k])); S[k]=S[k].filter(r=>m.has(r.e)); S[k].forEach(r=>r.on=m.get(r.e)); render(k); }
+  if(t.dataset.reg){ const n=S[k].filter(r=>r.on).length; $('#msg-'+k).textContent=n+'개 확장자를 Windows 후보로 등록했습니다. 기본 앱 전환은 Windows 설정에서 해 주세요.'; }
+});
+reRender();
+</script>
+</body>
+</html>
