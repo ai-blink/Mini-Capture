@@ -1,0 +1,411 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:MiniCapture">
+    <!-- 테마 색(Viewer*Brush)은 App 리소스의 Themes/Light.xaml·Dark.xaml에서 온다. -->
+    <SolidColorBrush x:Key="ViewerToolbarGroupBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ViewerToolbarGroupAltBrush" Color="Transparent" />
+
+
+    <DrawingBrush x:Key="ViewerCanvasDotBrush"
+                  TileMode="Tile"
+                  Viewport="0,0,24,24"
+                  ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1E1E1E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,24,24" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#34383B">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12,12"
+                                         RadiusX="1"
+                                         RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <DataTemplate x:Key="ToolbarIconWithLabelTemplate">
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <ContentPresenter HorizontalAlignment="Center"
+                              Content="{Binding}" />
+            <TextBlock Margin="0,1,0,0"
+                       HorizontalAlignment="Center"
+                       FontFamily="Segoe UI"
+                       FontSize="9"
+                       Foreground="{StaticResource ViewerMutedTextBrush}"
+                       Text="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=(AutomationProperties.Name)}"
+                       TextAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ColorSwatchWithLabelTemplate">
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <ContentPresenter HorizontalAlignment="Center"
+                              Content="{Binding}" />
+            <TextBlock Margin="0,2,0,0"
+                       HorizontalAlignment="Center"
+                       FontSize="9"
+                       Foreground="{StaticResource ViewerMutedTextBrush}"
+                       Text="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=(AutomationProperties.Name)}"
+                       TextAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </DataTemplate>
+
+    <Style x:Key="ToolbarButtonStyle" TargetType="Button">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MinWidth" Value="34" />
+        <Setter Property="Margin" Value="0,0,2,0" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+        <!-- 기본(Aero) 템플릿은 비활성일 때 밝은 회색 배경을 직접 칠해 다크 테마에서 튄다. 테마 색만 쓰는 템플릿으로 둔다. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource ViewerPanelBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ViewerBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="RibbonTextButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonStyle}">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinWidth" Value="42" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="PrimaryRibbonButtonStyle" TargetType="Button" BasedOn="{StaticResource RibbonTextButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource ViewerAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ViewerAccentBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerOnAccentTextBrush}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource ViewerAccentBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ViewerAccentBrush}" />
+                <Setter Property="Opacity" Value="0.9" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="HeaderActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonStyle}">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="MinWidth" Value="46" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <Setter Property="Padding" Value="8,1" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="HeaderPrimaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource HeaderActionButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource ViewerAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ViewerAccentBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerOnAccentTextBrush}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource ViewerAccentBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ViewerAccentBrush}" />
+                <Setter Property="Opacity" Value="0.9" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 아이콘 버튼 아래 작은 글자 라벨. 라벨 문구는 버튼의 AutomationProperties.Name 하나로 관리한다. -->
+    <Style x:Key="ToolButtonLabelStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,1,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
+    <Style x:Key="ToolbarIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonStyle}">
+        <Setter Property="Width" Value="Auto" />
+        <Setter Property="MinWidth" Value="38" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="Margin" Value="0,0,2,0" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <!-- 문자·이미지 콘텐츠 모두에 적용된다(명시한 ContentTemplate은 UIElement 콘텐츠에도 쓰인다). 라벨을 콘텐츠에 따로 넣지 말 것. -->
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <StackPanel HorizontalAlignment="Center">
+                        <ContentPresenter HorizontalAlignment="Center" Content="{Binding}" />
+                        <TextBlock Style="{StaticResource ToolButtonLabelStyle}"
+                                   Text="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ZoomIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarIconButtonStyle}">
+        <Setter Property="MinWidth" Value="34" />
+        <Setter Property="Margin" Value="0,0,3,0" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style x:Key="ToolGlyphButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarIconButtonStyle}">
+        <Setter Property="FontFamily" Value="Segoe UI Symbol" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="RibbonGroupStyle" TargetType="Border">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="Padding" Value="0,0,8,0" />
+        <Setter Property="Background" Value="{StaticResource ViewerToolbarGroupBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ViewerBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+    </Style>
+
+    <Style x:Key="RibbonGroupLabelStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerDimTextBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="ColorSwatchButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource ViewerMutedBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+    </Style>
+
+    <Style x:Key="ColorSwatchFillStyle" TargetType="Border">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="BorderBrush" Value="#0C0F0F" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <Style x:Key="ToolbarPropertyLabelStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerDimTextBrush}" />
+    </Style>
+
+    <Style x:Key="ViewButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonStyle}">
+        <Setter Property="MinWidth" Value="52" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3">
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="StatusBadgeStyle" TargetType="Border">
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="Background" Value="#20272D" />
+        <Setter Property="BorderBrush" Value="{StaticResource ViewerMutedBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+
+    <Style x:Key="ExplorerListItemStyle" TargetType="ListViewItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="4,2" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ViewerAccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource ViewerHoverBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="IconListItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource ExplorerListItemStyle}">
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style TargetType="{x:Type GridViewColumnHeader}">
+        <Setter Property="Background" Value="{StaticResource ViewerToolbarBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerMutedTextBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ViewerBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <ItemsPanelTemplate x:Key="IconItemsPanel">
+        <WrapPanel IsItemsHost="True"
+                   MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListView}}"
+                   Orientation="Horizontal" />
+    </ItemsPanelTemplate>
+
+    <ItemsPanelTemplate x:Key="DetailsItemsPanel">
+        <VirtualizingStackPanel IsItemsHost="True" />
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="SmallIconTemplate">
+        <Border Width="104"
+                Padding="6"
+                Background="Transparent">
+            <StackPanel>
+                <Border Height="58"
+                        Background="{StaticResource ViewerHoverBrush}"
+                        BorderBrush="{StaticResource ViewerMutedBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="3">
+                    <Image Source="{Binding SmallThumbnail}"
+                           Stretch="Uniform" />
+                </Border>
+                <TextBlock Margin="0,5,0,0"
+                           FontSize="11"
+                           Foreground="{StaticResource ViewerTextBrush}"
+                           Text="{Binding FileName}"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MediumIconTemplate">
+        <Border Width="138"
+                Padding="7"
+                Background="Transparent">
+            <StackPanel>
+                <Border Height="92"
+                        Background="{StaticResource ViewerHoverBrush}"
+                        BorderBrush="{StaticResource ViewerMutedBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="3">
+                    <Image Source="{Binding MediumThumbnail}"
+                           Stretch="Uniform" />
+                </Border>
+                <TextBlock Margin="0,6,0,0"
+                           FontSize="12"
+                           Foreground="{StaticResource ViewerTextBrush}"
+                           Text="{Binding FileName}"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="LargeIconTemplate">
+        <Border Width="184"
+                Padding="8"
+                Background="Transparent">
+            <StackPanel>
+                <Border Height="132"
+                        Background="{StaticResource ViewerHoverBrush}"
+                        BorderBrush="{StaticResource ViewerMutedBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="3">
+                    <Image Source="{Binding LargeThumbnail}"
+                           Stretch="Uniform" />
+                </Border>
+                <TextBlock Margin="0,7,0,0"
+                           FontSize="12"
+                           Foreground="{StaticResource ViewerTextBrush}"
+                           Text="{Binding FileName}"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <HierarchicalDataTemplate DataType="{x:Type local:FolderTreeNode}"
+                              ItemsSource="{Binding Children}">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Width="18"
+                       VerticalAlignment="Center"
+                       FontFamily="Segoe MDL2 Assets"
+                       FontSize="13"
+                       Foreground="{StaticResource ViewerMutedTextBrush}"
+                       Text="{Binding IconGlyph}" />
+            <StackPanel>
+                <TextBlock Foreground="{StaticResource ViewerTextBrush}"
+                           Text="{Binding Name}" />
+                <TextBlock FontSize="10"
+                           Foreground="{StaticResource ViewerDimTextBrush}"
+                           Text="{Binding Detail}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </StackPanel>
+    </HierarchicalDataTemplate>
+</ResourceDictionary>

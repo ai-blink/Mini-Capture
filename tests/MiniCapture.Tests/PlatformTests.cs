@@ -36,9 +36,12 @@ internal static class PlatformTests
         var themeKeys = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(app, "Themes", "Light.xaml")), "x:Key=\"(\\w+)\"")
             .Select(match => match.Groups[1].Value)
             .ToHashSet();
-        foreach (var file in new[] { "ViewerWindow.xaml", "SettingsWindow.xaml", "HotkeyDetectDialog.xaml" })
+        // 창에서 분리한 스타일 파일(Styles/*.xaml)은 창 리소스에 병합되므로 그 안의 키도 창 자체 키로 본다.
+        var styleFiles = Directory.GetFiles(Path.Combine(app, "Styles"), "*.xaml").Select(path => Path.Combine("Styles", Path.GetFileName(path)));
+        foreach (var file in new[] { "ViewerWindow.xaml", "SettingsWindow.xaml", "HotkeyDetectDialog.xaml" }.Concat(styleFiles))
         {
-            var xaml = File.ReadAllText(Path.Combine(app, file));
+            var xaml = File.ReadAllText(Path.Combine(app, file))
+                + string.Concat(styleFiles.Select(style => File.ReadAllText(Path.Combine(app, style))));
             var localKeys = System.Text.RegularExpressions.Regex.Matches(xaml, "x:Key=\"(\\w+)\"").Select(match => match.Groups[1].Value).ToHashSet();
             var missing = System.Text.RegularExpressions.Regex.Matches(xaml, "(?:StaticResource|ResourceKey=\")\\s*((?:Viewer|Settings)\\w*Brush)")
                 .Select(match => match.Groups[1].Value)
