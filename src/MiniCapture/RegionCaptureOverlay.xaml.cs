@@ -384,13 +384,57 @@ public partial class RegionCaptureOverlay : Window
         }
     }
 
-    private void OnPanelGripDrag(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    private void OnPanelGripDrag(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e) =>
+        MovePanelBy(e.HorizontalChange, e.VerticalChange);
+
+    private void MovePanelBy(double dx, double dy)
     {
         var current = _panelUserPosition ?? new WpfPoint(System.Windows.Controls.Canvas.GetLeft(AdjustPanel), System.Windows.Controls.Canvas.GetTop(AdjustPanel));
         _panelUserPosition = new WpfPoint(
-            Math.Clamp(current.X + e.HorizontalChange, 0, Math.Max(0, OverlayCanvas.ActualWidth - AdjustPanel.ActualWidth)),
-            Math.Clamp(current.Y + e.VerticalChange, 0, Math.Max(0, OverlayCanvas.ActualHeight - AdjustPanel.ActualHeight)));
+            Math.Clamp(current.X + dx, 0, Math.Max(0, OverlayCanvas.ActualWidth - AdjustPanel.ActualWidth)),
+            Math.Clamp(current.Y + dy, 0, Math.Max(0, OverlayCanvas.ActualHeight - AdjustPanel.ActualHeight)));
         RefreshAdjust();
+    }
+
+    // Dragging an empty part of the panel (not only the grip) moves it, like the empty-area window drag elsewhere.
+    private WpfPoint? _panelBodyDragLast;
+
+    private void OnAdjustPanelMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.Handled || !WindowDrag.IsEmptySpace(e.OriginalSource as DependencyObject))
+        {
+            return;
+        }
+
+        _panelBodyDragLast = e.GetPosition(OverlayCanvas);
+        AdjustPanel.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void OnAdjustPanelMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (_panelBodyDragLast is not { } last)
+        {
+            return;
+        }
+
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndPanelBodyDrag();
+            return;
+        }
+
+        var now = e.GetPosition(OverlayCanvas);
+        _panelBodyDragLast = now;
+        MovePanelBy(now.X - last.X, now.Y - last.Y);
+    }
+
+    private void OnAdjustPanelMouseUp(object sender, MouseButtonEventArgs e) => EndPanelBodyDrag();
+
+    private void EndPanelBodyDrag()
+    {
+        _panelBodyDragLast = null;
+        AdjustPanel.ReleaseMouseCapture();
     }
 
     private void OnPanelResetClick(object sender, RoutedEventArgs e)

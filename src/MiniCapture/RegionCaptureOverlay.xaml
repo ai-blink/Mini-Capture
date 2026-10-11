@@ -145,7 +145,10 @@
                 Background="{DynamicResource SettingsPanelBrush}"
                 BorderBrush="{DynamicResource SettingsBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="14">
+                CornerRadius="14"
+                MouseLeftButtonDown="OnAdjustPanelMouseDown"
+                MouseMove="OnAdjustPanelMouseMove"
+                MouseLeftButtonUp="OnAdjustPanelMouseUp">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.3" />
             </Border.Effect>
