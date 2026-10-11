@@ -12,12 +12,24 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
     private const int VkEscape = 0x1B;
     private const int SmCxVScroll = 2;
     private const uint GaRoot = 2;
+    private const uint WmMouseWheel = 0x020A;
+    private const uint CwpSkipInvisible = 0x0001;
+    private const uint CwpSkipDisabled = 0x0002;
+    private const uint CwpSkipTransparent = 0x0004;
 
     private readonly Rectangle _area;
     private readonly IntPtr _window;
     private readonly NativePoint _originalCursor;
     private readonly bool _hasCursor;
     private RenderMode _renderMode = RenderMode.Undecided;
+    private ScrollMode _scrollMode = ScrollMode.Message;
+    private bool _cursorMoved;
+
+    private enum ScrollMode
+    {
+        Message,
+        Cursor
+    }
 
     private enum RenderMode
     {
@@ -72,21 +84,36 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
     /// <summary>True while Esc is held; polled so the abort works wherever the keyboard focus is.</summary>
     public static bool IsEscapeDown() => (GetAsyncKeyState(VkEscape) & 0x8000) != 0;
 
-    /// <summary>Brings the target to the front and puts the pointer over its middle, so wheel events reach it.</summary>
+    /// <summary>Brings the target to the front. The pointer is not touched: wheel messages are posted straight to the target.</summary>
     public async Task PrepareAsync()
     {
         SetForegroundWindow(_window);
         await Task.Delay(250);
-        SetCursorPos(_area.Left + (_area.Width / 2), _area.Top + (_area.Height / 2));
-        await Task.Delay(60);
     }
 
     /// <summary>
-    /// Scrolls only while the pointer is over the target window. When the user moves it away (e.g. to the control card to
-    /// press a button) nothing is sent and the pointer is left alone, so their click never lands on the page.
+    /// First way: post WM_MOUSEWHEEL to the control under the middle of the area, so the pointer can be anywhere. If the
+    /// target ignores that, <see cref="UseFallbackScroll"/> switches to the real wheel, which needs the pointer over the target.
     /// </summary>
     public async Task<bool> ScrollDownAsync(int notches)
     {
+        if (_scrollMode == ScrollMode.Message)
+        {
+            var center = new NativePoint { X = _area.Left + (_area.Width / 2), Y = _area.Top + (_area.Height / 2) };
+            var receiver = FindReceiver(center);
+            var wParam = new IntPtr(unchecked((int)((uint)(ushort)(short)-WheelDelta << 16)));
+            var lParam = new IntPtr((center.Y << 16) | (center.X & 0xFFFF));
+            for (var i = 0; i < notches; i++)
+            {
+                PostMessage(receiver, WmMouseWheel, wParam, lParam);
+                await Task.Delay(12);
+            }
+
+            return true;
+        }
+
+        // Real wheel: only while the pointer is over the target. When the user moves it away (e.g. to the control card to
+        // press a button) nothing is sent and the pointer is left alone, so their click never lands on the page.
         if (!PointerOverTarget())
         {
             await Task.Delay(120);
@@ -100,6 +127,42 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
         }
 
         return true;
+    }
+
+    public bool UseFallbackScroll()
+    {
+        if (_scrollMode == ScrollMode.Cursor)
+        {
+            return false;
+        }
+
+        _scrollMode = ScrollMode.Cursor;
+        _cursorMoved = SetCursorPos(_area.Left + (_area.Width / 2), _area.Top + (_area.Height / 2));
+        return true;
+    }
+
+    /// <summary>The deepest visible child of the target at the point (a browser's render widget, an editor's text control).</summary>
+    private IntPtr FindReceiver(NativePoint screenPoint)
+    {
+        var current = _window;
+        for (var depth = 0; depth < 8; depth++)
+        {
+            var client = screenPoint;
+            if (!ScreenToClient(current, ref client))
+            {
+                break;
+            }
+
+            var child = ChildWindowFromPointEx(current, client, CwpSkipInvisible | CwpSkipDisabled | CwpSkipTransparent);
+            if (child == IntPtr.Zero || child == current)
+            {
+                break;
+            }
+
+            current = child;
+        }
+
+        return current;
     }
 
     /// <summary>
@@ -133,7 +196,7 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
 
     public void Dispose()
     {
-        if (_hasCursor)
+        if (_hasCursor && _cursorMoved)
         {
             SetCursorPos(_originalCursor.X, _originalCursor.Y);
         }
@@ -177,6 +240,15 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
 
     [DllImport("user32.dll")]
     private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool ScreenToClient(IntPtr hwnd, ref NativePoint point);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr ChildWindowFromPointEx(IntPtr parent, NativePoint point, uint flags);
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hwnd);

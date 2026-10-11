@@ -149,6 +149,9 @@ internal interface IScrollSource
     /// <summary>Scrolls down; false = nothing was sent (e.g. the pointer is away from the target), so the caller must not treat the frame as an end-of-page.</summary>
     Task<bool> ScrollDownAsync(int notches);
 
+    /// <summary>Called when the first scroll changed nothing: switches to a different way of scrolling. False = no other way left.</summary>
+    bool UseFallbackScroll() => false;
+
     Bitmap CaptureFrame();
 }
 
@@ -201,6 +204,7 @@ internal static class ScrollCaptureRunner
             double pixelsPerNotch = DefaultPixelsPerNotch;
             var notches = 1;
             var end = ScrollEnd.Finished;
+            var triedFallback = false;
             var lostRetries = 0;
             var recapture = false;
             var zeroRetries = 0; // a stalled or slow scroll looks like "no movement": scroll once more before calling it the end
@@ -235,6 +239,13 @@ internal static class ScrollCaptureRunner
                         next.Dispose();
                         if (zeroRetries++ < 1)
                         {
+                            continue;
+                        }
+
+                        if (!triedFallback && source.UseFallbackScroll())
+                        {
+                            triedFallback = true; // the target ignored the first way of scrolling; try the next one before calling the page unscrollable
+                            zeroRetries = 0;
                             continue;
                         }
 

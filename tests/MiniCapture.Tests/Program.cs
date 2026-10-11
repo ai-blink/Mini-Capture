@@ -83,6 +83,7 @@ var tests = new (string Name, Action Run)[]
     ("BrowserDebug_CapturesFullPageThroughFakeBrowser", BrowserDebug_CapturesFullPageThroughFakeBrowser),
     ("ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter", ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter),
     ("ScrollCapture_RecoversFromTransientBadFrame", ScrollCapture_RecoversFromTransientBadFrame),
+    ("ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored", ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored),
     ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
@@ -1922,6 +1923,32 @@ static void ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter()
     AssertTrue(capped.End == MiniCapture.ScrollEnd.HitMaxHeight && cappedImage is not null && cappedImage.Height < 1000, $"max height stops early, got {capped.End}/{cappedImage?.Height}");
 }
 
+static void ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored()
+{
+    const int width = 60;
+    using var page = ScrollTestBitmap(width, 1500, 11);
+    using var header = ScrollTestBitmap(width, 20, 12);
+    using var footer = ScrollTestBitmap(width, 12, 13);
+
+    // The target ignores the first way of scrolling (e.g. posted wheel messages): the runner must switch once and then finish.
+    var stubborn = new FakeScrollSource(page, header, footer, 200, 40, messageScrollWorks: false);
+    var result = MiniCapture.ScrollCaptureRunner.RunAsync(stubborn, 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    using var image = result.Image;
+    AssertTrue(stubborn.FallbackSwitches == 1, $"should switch scroll way exactly once, got {stubborn.FallbackSwitches}");
+    AssertTrue(result.End == MiniCapture.ScrollEnd.ReachedEnd && image is not null && image.Height == 20 + 1500 + 12, $"fallback should still stitch the whole page, got {result.End}/{image?.Height}");
+
+    // A source whose first way works never switches.
+    var fine = new FakeScrollSource(page, header, footer, 200, 40);
+    using var fineResult = MiniCapture.ScrollCaptureRunner.RunAsync(fine, 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult().Image;
+    AssertTrue(fine.FallbackSwitches == 0, "no switch when the first way works");
+
+    // Nothing scrolls at all: after the one switch the page is reported as not scrollable.
+    var dead = new FakeScrollSource(page, header, footer, 200, 0);
+    var deadResult = MiniCapture.ScrollCaptureRunner.RunAsync(dead, 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    deadResult.Image?.Dispose();
+    AssertTrue(deadResult.End == MiniCapture.ScrollEnd.NotScrollable && dead.FallbackSwitches == 1, $"unscrollable page ends NotScrollable after one switch, got {deadResult.End}/{dead.FallbackSwitches}");
+}
+
 static void ScrollCapture_RecoversFromTransientBadFrame()
 {
     const int width = 60;
@@ -2260,8 +2287,26 @@ sealed class FakeScrollSource : MiniCapture.IScrollSource
     private int _noiseSeed = 1000;
 
     /// <param name="glitchOnScroll">1-based scroll step whose settle phase only sees changing noise frames (0 = never).</param>
-    public FakeScrollSource(System.Drawing.Bitmap page, System.Drawing.Bitmap header, System.Drawing.Bitmap footer, int viewRows, int pixelsPerNotch, int glitchOnScroll = 0)
+    private readonly bool _messageScrollWorks;
+    private bool _fallback;
+
+    public int FallbackSwitches { get; private set; }
+
+    public bool UseFallbackScroll()
     {
+        if (_fallback)
+        {
+            return false;
+        }
+
+        _fallback = true;
+        FallbackSwitches++;
+        return true;
+    }
+
+    public FakeScrollSource(System.Drawing.Bitmap page, System.Drawing.Bitmap header, System.Drawing.Bitmap footer, int viewRows, int pixelsPerNotch, int glitchOnScroll = 0, bool messageScrollWorks = true)
+    {
+        _messageScrollWorks = messageScrollWorks;
         _glitchOnScroll = glitchOnScroll;
         _page = page;
         _header = header;
@@ -2274,7 +2319,11 @@ sealed class FakeScrollSource : MiniCapture.IScrollSource
 
     public Task<bool> ScrollDownAsync(int notches)
     {
-        _offset = Math.Min(_page.Height - _viewRows, _offset + (notches * _pixelsPerNotch));
+        if (_messageScrollWorks || _fallback)
+        {
+            _offset = Math.Min(_page.Height - _viewRows, _offset + (notches * _pixelsPerNotch));
+        }
+
         _scrolls++;
         if (_scrolls == _glitchOnScroll)
         {
