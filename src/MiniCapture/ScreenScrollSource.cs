@@ -22,6 +22,8 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
     private readonly NativePoint _originalCursor;
     private readonly bool _hasCursor;
     private RenderMode _renderMode = RenderMode.Undecided;
+    private static readonly TimeSpan RenderTimeout = TimeSpan.FromMilliseconds(1500);
+    private Task<Bitmap?>? _pendingRender;
     private ScrollMode _scrollMode = ScrollMode.Message;
     private bool _cursorMoved;
 
@@ -168,13 +170,14 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
     /// <summary>
     /// Prefers rendering only the target window (PrintWindow): windows stacked over it, dimming overlays and our own
     /// popups cannot leak into the frame and break the row matching. The mode is fixed on the first frame so frames never
-    /// mix two sources; apps that cannot render themselves fall back to a screen copy.
+    /// mix two sources: apps that cannot render themselves on that first frame fall back to a screen copy for good, and once
+    /// window rendering is chosen a failed or late render yields null (the runner looks again) instead of a screen copy.
     /// </summary>
-    public Bitmap CaptureFrame()
+    public async Task<Bitmap?> CaptureFrameAsync()
     {
         if (_renderMode != RenderMode.ScreenCopy)
         {
-            var rendered = NativeWindowApi.TryRenderWindow(_window, _area);
+            var rendered = await RenderWindowAsync();
             if (rendered is not null && rendered.Width == _area.Width && rendered.Height == _area.Height)
             {
                 _renderMode = RenderMode.WindowRender;
@@ -182,16 +185,40 @@ internal sealed class ScreenScrollSource : IScrollSource, IDisposable
             }
 
             rendered?.Dispose();
-            if (_renderMode == RenderMode.Undecided)
+            if (_renderMode == RenderMode.WindowRender)
             {
-                _renderMode = RenderMode.ScreenCopy;
+                return null;
             }
+
+            _renderMode = RenderMode.ScreenCopy;
         }
 
         var bitmap = new Bitmap(_area.Width, _area.Height, PixelFormat.Format32bppArgb);
         using var graphics = Graphics.FromImage(bitmap);
         graphics.CopyFromScreen(_area.Left, _area.Top, 0, 0, _area.Size, CopyPixelOperation.SourceCopy);
         return bitmap;
+    }
+
+    /// <summary>
+    /// PrintWindow waits for the target to paint, so it runs off the UI thread with a timeout (a hung target must not freeze the
+    /// cancel/save buttons). While an earlier render is still stuck no second one is started, so threads do not pile up.
+    /// </summary>
+    private async Task<Bitmap?> RenderWindowAsync()
+    {
+        if (_pendingRender is { IsCompleted: false })
+        {
+            return null;
+        }
+
+        var render = Task.Run(() => NativeWindowApi.TryRenderWindow(_window, _area));
+        _pendingRender = render;
+        if (await Task.WhenAny(render, Task.Delay(RenderTimeout)) == render)
+        {
+            return await render;
+        }
+
+        _ = render.ContinueWith(late => late.Result?.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
+        return null;
     }
 
     public void Dispose()

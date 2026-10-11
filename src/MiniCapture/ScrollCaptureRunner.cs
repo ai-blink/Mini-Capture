@@ -152,7 +152,8 @@ internal interface IScrollSource
     /// <summary>Called when the first scroll changed nothing: switches to a different way of scrolling. False = no other way left.</summary>
     bool UseFallbackScroll() => false;
 
-    Bitmap CaptureFrame();
+    /// <summary>One frame of the target; null = this source could not deliver one right now (the caller retries, it must not mix in another source).</summary>
+    Task<Bitmap?> CaptureFrameAsync();
 }
 
 internal sealed class ScrollCaptureControl
@@ -180,6 +181,7 @@ internal static class ScrollCaptureRunner
 {
     private const int MaxSettleTries = 8;
     private const int MaxLostRetries = 2;
+    private const int MaxFrameTries = 3;
     private const double TargetStepFraction = 0.6;
     private const int DefaultPixelsPerNotch = 100;
 
@@ -190,6 +192,11 @@ internal static class ScrollCaptureRunner
         try
         {
             var first = await SettledFrameAsync(source);
+            if (first is null)
+            {
+                return new ScrollCaptureResult(null, ScrollEnd.NotScrollable, 0); // the target never delivered a frame
+            }
+
             previous = first;
             var ignore = source.IgnoreRightPixels;
             var ignoreLeft = source.IgnoreLeftPixels;
@@ -230,6 +237,19 @@ internal static class ScrollCaptureRunner
 
                 recapture = false;
                 var next = await SettledFrameAsync(source);
+                if (next is null)
+                {
+                    // The target could not render right now (busy or hung). Look again in place, a few times, then stop with what we have.
+                    if (lostRetries++ < MaxLostRetries)
+                    {
+                        recapture = true;
+                        continue;
+                    }
+
+                    end = ScrollEnd.MatchLost;
+                    break;
+                }
+
                 var nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore, ignoreLeft));
 
                 if (!calibrated)
@@ -330,21 +350,42 @@ internal static class ScrollCaptureRunner
     }
 
     // Captures until two consecutive frames are identical (animations done) or the tries run out.
-    private static async Task<Bitmap> SettledFrameAsync(IScrollSource source)
+    // Null = the source delivered no frame in a few looks (the caller decides what that means).
+    private static async Task<Bitmap?> SettledFrameAsync(IScrollSource source)
     {
         if (source.SettleDelayMilliseconds > 0)
         {
             await Task.Delay(source.SettleDelayMilliseconds);
         }
 
-        var frame = source.CaptureFrame();
+        Bitmap? frame = null;
+        for (var attempt = 0; attempt < MaxFrameTries && frame is null; attempt++)
+        {
+            if (attempt > 0)
+            {
+                await Task.Delay(Math.Max(40, source.SettleDelayMilliseconds / 2));
+            }
+
+            frame = await source.CaptureFrameAsync();
+        }
+
+        if (frame is null)
+        {
+            return null;
+        }
+
         var ignore = source.IgnoreRightPixels;
-            var ignoreLeft = source.IgnoreLeftPixels;
+        var ignoreLeft = source.IgnoreLeftPixels;
         var hash = await Task.Run(() => ScrollMatch.HashRows(frame, ignore, ignoreLeft));
         for (var i = 0; i < MaxSettleTries && source.SettleDelayMilliseconds > 0; i++)
         {
             await Task.Delay(Math.Max(40, source.SettleDelayMilliseconds / 2));
-            var again = source.CaptureFrame();
+            var again = await source.CaptureFrameAsync();
+            if (again is null)
+            {
+                continue; // keep the last good frame and look again
+            }
+
             var againHash = await Task.Run(() => ScrollMatch.HashRows(again, ignore, ignoreLeft));
             var same = ScrollMatch.SameRows(hash, againHash, 0, hash.Length);
             frame.Dispose();

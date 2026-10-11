@@ -83,6 +83,7 @@ var tests = new (string Name, Action Run)[]
     ("BrowserDebug_CapturesFullPageThroughFakeBrowser", BrowserDebug_CapturesFullPageThroughFakeBrowser),
     ("ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter", ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter),
     ("ScrollCapture_RecoversFromTransientBadFrame", ScrollCapture_RecoversFromTransientBadFrame),
+    ("ScrollCapture_SurvivesFramesThatCannotBeRendered", ScrollCapture_SurvivesFramesThatCannotBeRendered),
     ("ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored", ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored),
     ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
@@ -1949,6 +1950,26 @@ static void ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored()
     AssertTrue(deadResult.End == MiniCapture.ScrollEnd.NotScrollable && dead.FallbackSwitches == 1, $"unscrollable page ends NotScrollable after one switch, got {deadResult.End}/{dead.FallbackSwitches}");
 }
 
+static void ScrollCapture_SurvivesFramesThatCannotBeRendered()
+{
+    const int width = 60;
+    using var page = ScrollTestBitmap(width, 1500, 11);
+    using var header = ScrollTestBitmap(width, 20, 12);
+    using var footer = ScrollTestBitmap(width, 12, 13);
+
+    // One whole look (3 tries) at step 3 delivers nothing: the runner looks again in place and the page still stitches completely.
+    var busy = new FakeScrollSource(page, header, footer, 200, 40) { NoFrameOnScroll = 3, NoFrameCount = 3 };
+    var recovered = MiniCapture.ScrollCaptureRunner.RunAsync(busy, 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    using var recoveredImage = recovered.Image;
+    AssertTrue(recovered.End == MiniCapture.ScrollEnd.ReachedEnd && recoveredImage is not null && recoveredImage.Height == 20 + 1500 + 12, $"a busy target should not end the capture, got {recovered.End}/{recoveredImage?.Height}");
+
+    // The target stops delivering frames for good: the capture ends with what it has (MatchLost) instead of hanging or mixing sources.
+    var dead = new FakeScrollSource(page, header, footer, 200, 40) { NoFrameOnScroll = 3, NoFrameCount = int.MaxValue };
+    var partial = MiniCapture.ScrollCaptureRunner.RunAsync(dead, 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    using var partialImage = partial.Image;
+    AssertTrue(partial.End == MiniCapture.ScrollEnd.MatchLost && partialImage is not null && partialImage.Height > 200 && partialImage.Height < 1532, $"a dead target ends with a partial result, got {partial.End}/{partialImage?.Height}");
+}
+
 static void ScrollCapture_RecoversFromTransientBadFrame()
 {
     const int width = 60;
@@ -2333,7 +2354,33 @@ sealed class FakeScrollSource : MiniCapture.IScrollSource
         return Task.FromResult(true);
     }
 
-    public System.Drawing.Bitmap CaptureFrame()
+    /// <summary>1-based scroll step after which the source delivers no frame for <see cref="NoFrameCount"/> captures (0 = never).</summary>
+    public int NoFrameOnScroll { get; init; }
+
+    public int NoFrameCount { get; init; }
+
+    private int _noFrames;
+
+    public Task<System.Drawing.Bitmap?> CaptureFrameAsync()
+    {
+        if (_scrolls == NoFrameOnScroll && NoFrameOnScroll > 0 && _noFrameArmed == false)
+        {
+            _noFrameArmed = true;
+            _noFrames = NoFrameCount;
+        }
+
+        if (_noFrames > 0)
+        {
+            _noFrames--;
+            return Task.FromResult<System.Drawing.Bitmap?>(null);
+        }
+
+        return Task.FromResult<System.Drawing.Bitmap?>(RenderFrame());
+    }
+
+    private bool _noFrameArmed;
+
+    private System.Drawing.Bitmap RenderFrame()
     {
         if (_noisyCaptures > 0)
         {
