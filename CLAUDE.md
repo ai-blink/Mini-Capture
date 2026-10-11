@@ -25,6 +25,20 @@ For non-trivial work:
 - Stop after acceptance checks pass and update the roadmap/run report instead of continuing adjacent hardening.
 - Keep implementation slices small and recoverable. Prefer git history and repeated validation over broad safety layers.
 
+## Recurrence Prevention (learned from the 2026-10-11 scroll-capture work)
+
+Scroll capture took six fix rounds because the real cause (a browser's fixed side strip) was found last. These rules exist so that does not repeat:
+
+- **Reproduce the user's own case before calling anything fixed.** When the user says "doesn't work", first read what the app actually produced (saved captures under `~\Pictures\MiniCapture`, result-card text, logs) and look at the real target app. A clean stand-in page is not that case. The strip showed in the user's saved screenshots from the start.
+- **"Verified" must name the environment.** State what was checked (app, DPI, elevated or not, pointer position) and mark everything else `NEEDS_USER_UI_CHECK`. Do not write "verified" for a different environment than the user's.
+- **A test harness is code that can be wrong.** Make it match real conditions (DPI-aware, target window kept topmost and uncovered, pointer parked elsewhere, same render path). When a result looks like an app bug, rule out a harness artifact first (a DPI-unaware harness once looked like an end-of-page bug).
+- **Never stop processes by name.** Stop only PIDs the harness started itself; start browsers with an isolated profile (`-no-remote -profile <temp>` / `--user-data-dir`). A name-based kill closed the user's running Notepad.
+- **Do not state another project's behaviour from model memory.** Clone it and read the code (the LLM answers about ShareX contradicted each other and one was wrong: it compares rows exactly).
+- **Native/threading changes get an independent review before "done"** (`/codex-review`): a synchronous `PrintWindow` on the UI thread and a mixed frame source were both introduced by our own change.
+- **Confirm the deployed state yourself**, not from a task notification: compare `C:\app\MiniCapture.dll` write time with the build and check the new process start time. Notifications can belong to an earlier task.
+- **Shell hygiene:** absolute paths and `git -C`, never `cd` in Bash; do not pipe a long-running harness through `head`; write source edits with the Edit/Write tools, not Python string escapes (a `\f` in a path became a form feed and broke a build).
+- **After two failed rounds on the same symptom, stop guessing:** collect evidence (saved outputs, a trace of each source call, the user's screenshot) and report what is known and unknown before the next change.
+
 ## Implementation Guardrails
 
 - Preferred stack for first build: C# WPF plus Win32 P/Invoke and Windows.Graphics.Capture.
