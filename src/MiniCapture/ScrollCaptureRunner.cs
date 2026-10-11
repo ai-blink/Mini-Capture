@@ -11,7 +11,8 @@ internal static class ScrollMatch
     /// <summary>Right-edge columns are not hashed: a scrollbar thumb changes on every step and would break every row.</summary>
     public const int IgnoreRightPixels = 24;
 
-    public static int[] HashRows(Bitmap bitmap, int ignoreRight = IgnoreRightPixels, int ignoreLeft = 0)
+    /// <param name="skipColumns">Columns that never scroll with the content (a browser's side strip, a docked panel); true = leave out.</param>
+    public static int[] HashRows(Bitmap bitmap, int ignoreRight = IgnoreRightPixels, int ignoreLeft = 0, bool[]? skipColumns = null)
     {
         var data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
         try
@@ -26,6 +27,11 @@ internal static class ScrollMatch
                 var hash = 2166136261u;
                 for (var x = first; x < used; x++)
                 {
+                    if (skipColumns is not null && x < skipColumns.Length && skipColumns[x])
+                    {
+                        continue;
+                    }
+
                     hash = (hash ^ (uint)(row[x] & 0x00FFFFFF)) * 16777619u;
                 }
 
@@ -37,6 +43,82 @@ internal static class ScrollMatch
         finally
         {
             bitmap.UnlockBits(data);
+        }
+    }
+
+    /// <summary>
+    /// Columns that hold the same pixels at the same row in (almost) every row of two frames taken at different scroll positions:
+    /// they do not scroll (a side strip with icons, a docked bar). Their row-specific content would count as mismatches in
+    /// every comparison, so they are left out of the row hashes. Null when nothing useful would be left out, or too little would remain.
+    /// </summary>
+    public static bool[]? StaticColumns(Bitmap a, Bitmap b, int ignoreLeft, int ignoreRight)
+    {
+        if (a.Width != b.Width || a.Height != b.Height)
+        {
+            return null;
+        }
+
+        var width = a.Width;
+        var height = a.Height;
+        var rect = new Rectangle(0, 0, width, height);
+        var da = a.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        var db = b.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        try
+        {
+            var differing = new int[width];
+            var varies = new bool[width]; // the column is not one flat colour: it carries row-specific content
+            var rowA = new int[width];
+            var rowB = new int[width];
+            var top = new int[width];
+            for (var y = 0; y < height; y++)
+            {
+                Marshal.Copy(da.Scan0 + (y * da.Stride), rowA, 0, width);
+                Marshal.Copy(db.Scan0 + (y * db.Stride), rowB, 0, width);
+                for (var x = 0; x < width; x++)
+                {
+                    var pixel = rowA[x] & 0x00FFFFFF;
+                    if (y == 0)
+                    {
+                        top[x] = pixel;
+                    }
+                    else if (pixel != top[x])
+                    {
+                        varies[x] = true;
+                    }
+
+                    if (pixel != (rowB[x] & 0x00FFFFFF))
+                    {
+                        differing[x]++;
+                    }
+                }
+            }
+
+            var first = Math.Clamp(ignoreLeft, 0, Math.Max(0, width - 2));
+            var used = Math.Max(first + 1, width - ignoreRight);
+            var allowed = height / 100; // a blinking caret or a hover highlight must not make a static column look scrolling
+            var skip = new bool[width];
+            var skipped = 0;
+            var remaining = 0;
+            for (var x = first; x < used; x++)
+            {
+                if (differing[x] <= allowed && varies[x])
+                {
+                    skip[x] = true;
+                    skipped++;
+                }
+                else
+                {
+                    remaining++;
+                }
+            }
+
+            // Flat columns (blank margins) are not touched: they hash the same either way. Never leave too few columns to tell rows apart.
+            return skipped == 0 || remaining < Math.Max(16, (used - first) / 10) ? null : skip;
+        }
+        finally
+        {
+            a.UnlockBits(da);
+            b.UnlockBits(db);
         }
     }
 
@@ -211,6 +293,7 @@ internal static class ScrollCaptureRunner
             double pixelsPerNotch = DefaultPixelsPerNotch;
             var notches = 1;
             var end = ScrollEnd.Finished;
+            bool[]? skipColumns = null;
             var triedFallback = false;
             var lostRetries = 0;
             var recapture = false;
@@ -250,7 +333,7 @@ internal static class ScrollCaptureRunner
                     break;
                 }
 
-                var nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore, ignoreLeft));
+                var nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore, ignoreLeft, skipColumns));
 
                 if (!calibrated)
                 {
@@ -271,6 +354,16 @@ internal static class ScrollCaptureRunner
 
                         end = ScrollEnd.NotScrollable;
                         break;
+                    }
+
+                    // The first real movement shows which columns stay put (a browser's side strip with icons, a docked bar): their
+                    // row-specific pixels would count as mismatches in every comparison, so they leave the hashes for the whole run.
+                    skipColumns = ScrollMatch.StaticColumns(first, next, ignoreLeft, ignore);
+                    if (skipColumns is not null)
+                    {
+                        var columns = skipColumns;
+                        previousHash = await Task.Run(() => ScrollMatch.HashRows(first, ignore, ignoreLeft, columns));
+                        nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore, ignoreLeft, columns));
                     }
 
                     (top, bottom) = ScrollMatch.StickyRows(previousHash, nextHash, frameHeight / 3);

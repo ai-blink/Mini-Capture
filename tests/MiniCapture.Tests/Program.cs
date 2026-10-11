@@ -84,6 +84,7 @@ var tests = new (string Name, Action Run)[]
     ("ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter", ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter),
     ("ScrollCapture_RecoversFromTransientBadFrame", ScrollCapture_RecoversFromTransientBadFrame),
     ("ScrollCapture_SurvivesFramesThatCannotBeRendered", ScrollCapture_SurvivesFramesThatCannotBeRendered),
+    ("ScrollCapture_IgnoresFixedSideStripWithIcons", ScrollCapture_IgnoresFixedSideStripWithIcons),
     ("ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored", ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored),
     ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
@@ -1950,6 +1951,58 @@ static void ScrollCapture_SwitchesToFallbackScrollWhenFirstWayIsIgnored()
     AssertTrue(deadResult.End == MiniCapture.ScrollEnd.NotScrollable && dead.FallbackSwitches == 1, $"unscrollable page ends NotScrollable after one switch, got {deadResult.End}/{dead.FallbackSwitches}");
 }
 
+static void ScrollCapture_IgnoresFixedSideStripWithIcons()
+{
+    const int width = 60;
+    const int strip = 12;
+    using var page = ScrollTestBitmap(width, 1500, 11);
+    using var header = ScrollTestBitmap(width, 20, 12);
+    using var footer = ScrollTestBitmap(width, 12, 13);
+
+    // Two icons on a strip that never scrolls differ from row to row: ~45 of ~230 rows, far above the 3% mismatch tolerance.
+    // Without leaving the strip out of the hashes the first step cannot be matched and the capture stops after one frame.
+    var source = new FakeScrollSource(page, header, footer, 200, 40) { SidebarColumns = strip };
+    var result = MiniCapture.ScrollCaptureRunner.RunAsync(source, 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    using var image = result.Image;
+    AssertTrue(result.End == MiniCapture.ScrollEnd.ReachedEnd && image is not null, $"a fixed side strip must not stop the capture, got {result.End}");
+    AssertTrue(image!.Height == 20 + 1500 + 12, $"stitched height should be 1532, got {image.Height}");
+
+    // Outside the strip the stitched rows are exactly the page.
+    var wrong = 0;
+    for (var y = 0; y < image.Height; y++)
+    {
+        for (var x = strip + 2; x < width; x += 5)
+        {
+            var expected = y < 20 ? header.GetPixel(x, y) : y < 20 + 1500 ? page.GetPixel(x, y - 20) : footer.GetPixel(x, y - 1520);
+            wrong += image.GetPixel(x, y) == expected ? 0 : 1;
+        }
+    }
+
+    AssertTrue(wrong == 0, $"{wrong} sampled pixels outside the strip differ from the page");
+
+    // Pure helper: a flat strip is left alone, icon rows make it a skipped column, a normally scrolling pair yields nothing.
+    using var a = new System.Drawing.Bitmap(80, 200, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+    using var b = new System.Drawing.Bitmap(80, 200, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+    using (var ga = System.Drawing.Graphics.FromImage(a))
+    using (var gb = System.Drawing.Graphics.FromImage(b))
+    {
+        ga.Clear(System.Drawing.Color.White);
+        gb.Clear(System.Drawing.Color.White);
+        for (var y = 0; y < 200; y += 3)
+        {
+            // page content (columns 20..79) moves between the frames; columns 0..9 hold the same icon in both
+            ga.FillRectangle(System.Drawing.Brushes.Black, 20, y, 40, 1);
+            gb.FillRectangle(System.Drawing.Brushes.Black, 20, y + 1, 40, 1);
+        }
+
+        ga.FillRectangle(System.Drawing.Brushes.Blue, 0, 30, 10, 10);
+        gb.FillRectangle(System.Drawing.Brushes.Blue, 0, 30, 10, 10);
+    }
+
+    var skip = MiniCapture.ScrollMatch.StaticColumns(a, b, 0, 0);
+    AssertTrue(skip is not null && skip[3] && !skip[30] && !skip[15], "icon strip columns are skipped, moving and flat columns are not");
+}
+
 static void ScrollCapture_SurvivesFramesThatCannotBeRendered()
 {
     const int width = 60;
@@ -2403,6 +2456,19 @@ sealed class FakeScrollSource : MiniCapture.IScrollSource
         g.DrawImageUnscaled(_header, 0, 0);
         g.DrawImage(_page, new System.Drawing.Rectangle(0, _header.Height, _page.Width, _viewRows), new System.Drawing.Rectangle(0, _offset, _page.Width, _viewRows), System.Drawing.GraphicsUnit.Pixel);
         g.DrawImageUnscaled(_footer, 0, _header.Height + _viewRows);
+        if (SidebarColumns > 0)
+        {
+            // A strip that never scrolls (a browser's side bar): flat dark with two icons at fixed frame rows.
+            using var strip = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(255, 20, 22, 28));
+            using var iconA = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(255, 74, 140, 255));
+            using var iconB = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(255, 150, 160, 170));
+            g.FillRectangle(strip, 0, 0, SidebarColumns, frame.Height);
+            g.FillRectangle(iconA, 2, 50, SidebarColumns - 4, 22);
+            g.FillRectangle(iconB, 2, frame.Height - 40, SidebarColumns - 4, 22);
+        }
+
         return frame;
     }
+
+    public int SidebarColumns { get; init; }
 }
