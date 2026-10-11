@@ -176,6 +176,7 @@ internal sealed record ScrollCaptureResult(Bitmap? Image, ScrollEnd End, int Pie
 internal static class ScrollCaptureRunner
 {
     private const int MaxSettleTries = 8;
+    private const int MaxLostRetries = 2;
     private const double TargetStepFraction = 0.6;
     private const int DefaultPixelsPerNotch = 100;
 
@@ -200,6 +201,8 @@ internal static class ScrollCaptureRunner
             double pixelsPerNotch = DefaultPixelsPerNotch;
             var notches = 1;
             var end = ScrollEnd.Finished;
+            var lostRetries = 0;
+            var recapture = false;
             var zeroRetries = 0; // a stalled or slow scroll looks like "no movement": scroll once more before calling it the end
 
             while (true)
@@ -215,11 +218,13 @@ internal static class ScrollCaptureRunner
                     break;
                 }
 
-                if (!await source.ScrollDownAsync(notches))
+                // After a failed match the page is already scrolled; capture again in place instead of scrolling further.
+                if (!recapture && !await source.ScrollDownAsync(notches))
                 {
                     continue; // the pointer is away from the target; check Abort/Finish again and wait
                 }
 
+                recapture = false;
                 var next = await SettledFrameAsync(source);
                 var nextHash = await Task.Run(() => ScrollMatch.HashRows(next, ignore, ignoreLeft));
 
@@ -261,11 +266,18 @@ internal static class ScrollCaptureRunner
                 if (shift < 0)
                 {
                     next.Dispose();
+                    if (lostRetries++ < MaxLostRetries)
+                    {
+                        recapture = true; // a half-rendered or momentarily changed frame often matches on the next look
+                        continue;
+                    }
+
                     end = ScrollEnd.MatchLost;
                     break;
                 }
 
                 zeroRetries = 0;
+                lostRetries = 0;
                 chunks.Add(Crop(next, frameHeight - bottom - shift, shift));
                 total += shift;
                 pixelsPerNotch = (double)shift / notches;

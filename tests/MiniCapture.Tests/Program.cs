@@ -82,6 +82,7 @@ var tests = new (string Name, Action Run)[]
     ("BrowserDebug_ParsesProtocolMessages", BrowserDebug_ParsesProtocolMessages),
     ("BrowserDebug_CapturesFullPageThroughFakeBrowser", BrowserDebug_CapturesFullPageThroughFakeBrowser),
     ("ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter", ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter),
+    ("ScrollCapture_RecoversFromTransientBadFrame", ScrollCapture_RecoversFromTransientBadFrame),
     ("HoldRepeatTiming_AcceleratesOnlyForFineSteps", HoldRepeatTiming_AcceleratesOnlyForFineSteps),
     ("RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge", RegionAdjustMath_SetAndMoveEdgesKeepOppositeEdge),
     ("RegionAdjustMath_MovesResizesAndClampsInsideBounds", RegionAdjustMath_MovesResizesAndClampsInsideBounds),
@@ -1921,6 +1922,21 @@ static void ScrollCapture_StitchesSyntheticPageWithHeaderAndFooter()
     AssertTrue(capped.End == MiniCapture.ScrollEnd.HitMaxHeight && cappedImage is not null && cappedImage.Height < 1000, $"max height stops early, got {capped.End}/{cappedImage?.Height}");
 }
 
+static void ScrollCapture_RecoversFromTransientBadFrame()
+{
+    const int width = 60;
+    using var page = ScrollTestBitmap(width, 1500, 11);
+    using var header = ScrollTestBitmap(width, 20, 12);
+    using var footer = ScrollTestBitmap(width, 12, 13);
+
+    // The 3rd step shows only noise while settling (a repaint in progress); the next look at the same position is clean.
+    var flaky = MiniCapture.ScrollCaptureRunner.RunAsync(
+        new FakeScrollSource(page, header, footer, 200, 40, glitchOnScroll: 3), 30000, new MiniCapture.ScrollCaptureControl(), null).GetAwaiter().GetResult();
+    using var flakyImage = flaky.Image;
+    AssertTrue(flaky.End == MiniCapture.ScrollEnd.ReachedEnd, $"a transient bad frame should not end the capture, got {flaky.End}");
+    AssertTrue(flakyImage is not null && flakyImage.Height == 20 + 1500 + 12, $"stitched height should be 1532, got {flakyImage?.Height}");
+}
+
 static void BrowserDebug_ParsesProtocolMessages()
 {
     const string list = "[{\"type\":\"page\",\"title\":\"Docs\",\"url\":\"https://example.com/\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:9222/devtools/page/A\"},"
@@ -2238,8 +2254,15 @@ sealed class FakeScrollSource : MiniCapture.IScrollSource
     private readonly int _pixelsPerNotch;
     private int _offset;
 
-    public FakeScrollSource(System.Drawing.Bitmap page, System.Drawing.Bitmap header, System.Drawing.Bitmap footer, int viewRows, int pixelsPerNotch)
+    private readonly int _glitchOnScroll;
+    private int _scrolls;
+    private int _noisyCaptures;
+    private int _noiseSeed = 1000;
+
+    /// <param name="glitchOnScroll">1-based scroll step whose settle phase only sees changing noise frames (0 = never).</param>
+    public FakeScrollSource(System.Drawing.Bitmap page, System.Drawing.Bitmap header, System.Drawing.Bitmap footer, int viewRows, int pixelsPerNotch, int glitchOnScroll = 0)
     {
+        _glitchOnScroll = glitchOnScroll;
         _page = page;
         _header = header;
         _footer = footer;
@@ -2252,11 +2275,33 @@ sealed class FakeScrollSource : MiniCapture.IScrollSource
     public Task<bool> ScrollDownAsync(int notches)
     {
         _offset = Math.Min(_page.Height - _viewRows, _offset + (notches * _pixelsPerNotch));
+        _scrolls++;
+        if (_scrolls == _glitchOnScroll)
+        {
+            _noisyCaptures = 1; // this source has no settle delay, so one look = one capture: the first look is noise
+        }
+
         return Task.FromResult(true);
     }
 
     public System.Drawing.Bitmap CaptureFrame()
     {
+        if (_noisyCaptures > 0)
+        {
+            _noisyCaptures--;
+            var noise = new System.Drawing.Bitmap(_page.Width, _header.Height + _viewRows + _footer.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            var rng = new Random(_noiseSeed++);
+            for (var y = 0; y < noise.Height; y++)
+            {
+                for (var x = 0; x < noise.Width; x++)
+                {
+                    noise.SetPixel(x, y, System.Drawing.Color.FromArgb(255, rng.Next(256), rng.Next(256), rng.Next(256)));
+                }
+            }
+
+            return noise;
+        }
+
         var frame = new System.Drawing.Bitmap(_page.Width, _header.Height + _viewRows + _footer.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using var g = System.Drawing.Graphics.FromImage(frame);
         g.DrawImageUnscaled(_header, 0, 0);
