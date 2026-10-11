@@ -1109,59 +1109,9 @@
                 <ColumnDefinition Width="*" MinWidth="420" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0"
-                    Background="{StaticResource ViewerPanelBackgroundBrush}"
-                    BorderBrush="{StaticResource ViewerBorderBrush}"
-                    BorderThickness="0,0,1,0">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Top"
-                                Margin="14,14,12,10">
-                        <TextBlock FontSize="15"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource ViewerTextBrush}"
-                                   Text="Capture Library" />
-                        <TextBlock x:Name="FolderTreeScopeText"
-                                   Margin="0,1,0,0"
-                                   FontSize="11"
-                                   Foreground="{StaticResource ViewerDimTextBrush}"
-                                   Text="{x:Static res:Strings.Folder_CaptureRoot}" />
-                    </StackPanel>
-                    <TreeView x:Name="FolderTree"
-                              AutomationProperties.AutomationId="CaptureFolderTree"
-                              BorderThickness="0"
-                              Background="Transparent"
-                              Foreground="{StaticResource ViewerTextBrush}"
-                              FontSize="13"
-                              ItemsSource="{Binding}"
-                              Padding="7,0,7,10"
-                              SelectedItemChanged="OnFolderTreeSelectedItemChanged">
-                        <TreeView.Resources>
-                            <StaticResource x:Key="{x:Static SystemColors.HighlightBrushKey}" ResourceKey="ViewerAccentMutedBrush" />
-                            <StaticResource x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" ResourceKey="ViewerAccentMutedBrush" />
-                            <StaticResource x:Key="{x:Static SystemColors.HighlightTextBrushKey}" ResourceKey="ViewerTextBrush" />
-                            <StaticResource x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" ResourceKey="ViewerTextBrush" />
-                        </TreeView.Resources>
-                        <TreeView.ItemContainerStyle>
-                            <Style TargetType="{x:Type TreeViewItem}">
-                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
-                                <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Padding" Value="4" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource ViewerHoverBrush}" />
-                                    </Trigger>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TreeView.ItemContainerStyle>
-                    </TreeView>
-                </DockPanel>
-            </Border>
+            <local:FolderTreePane x:Name="FolderTreePane"
+                                  Grid.Column="0"
+                                  SelectedItemChanged="OnFolderTreeSelectedItemChanged" />
 
             <Border Grid.Column="1"
                     Background="{StaticResource ViewerPanelRaisedBrush}"

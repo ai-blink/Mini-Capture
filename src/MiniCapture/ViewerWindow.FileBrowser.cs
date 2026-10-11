@@ -48,7 +48,7 @@ public partial class ViewerWindow
             }
 
             _folderNodes = snapshot.FolderNodes;
-            FolderTree.ItemsSource = _folderNodes;
+            FolderTreePane.Tree.ItemsSource = _folderNodes;
             SelectFolderPath(snapshot.TargetFolder);
             await LoadFolderAsync(snapshot.TargetFolder, snapshot.TargetPath, load, stopwatch);
         }
@@ -157,7 +157,7 @@ public partial class ViewerWindow
         _isExternalFolder = !CaptureFileIndex.IsUnderRoot(folderPath);
         _files.Clear();
         AddressText.Text = folderPath;
-        FolderTreeScopeText.Text = CaptureFileIndex.IsUnderRoot(folderPath) ? Strings.Folder_CaptureRoot : Strings.Viewer_FullPath;
+        FolderTreePane.ScopeText.Text = CaptureFileIndex.IsUnderRoot(folderPath) ? Strings.Folder_CaptureRoot : Strings.Viewer_FullPath;
         UpdateDateModeUi();
         OnFolderChangedForSearch();
 
@@ -445,7 +445,7 @@ public partial class ViewerWindow
             }
 
             _folderNodes = folderNodes;
-            FolderTree.ItemsSource = _folderNodes;
+            FolderTreePane.Tree.ItemsSource = _folderNodes;
             SelectFolderPath(folderPath);
             await LoadFolderAsync(folderPath, null, load, stopwatch);
         }
