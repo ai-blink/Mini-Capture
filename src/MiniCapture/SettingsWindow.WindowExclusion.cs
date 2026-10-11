@@ -25,7 +25,7 @@ public partial class SettingsWindow
             WindowExclusionItems.Add(new WindowExclusionItem(target));
         }
 
-        WindowExclusionList.SelectedIndex = WindowExclusionItems.Count > 0 ? 0 : -1;
+        WindowExclusionsPanel.WindowExclusionList.SelectedIndex = WindowExclusionItems.Count > 0 ? 0 : -1;
         SyncWindowExclusionRuleSelector();
     }
 
@@ -37,7 +37,7 @@ public partial class SettingsWindow
 
     private void OnAddRunningProcessExclusionClick(object sender, RoutedEventArgs e)
     {
-        if (RunningProcessBox.SelectedItem is not RunningProcessItem process)
+        if (WindowExclusionsPanel.RunningProcessBox.SelectedItem is not RunningProcessItem process)
         {
             SetStatus(Strings.Settings_Status_SelectProcessFirst);
             return;
@@ -59,14 +59,14 @@ public partial class SettingsWindow
         };
         if (dialog.ShowDialog(this) == true)
         {
-            WindowExclusionPathBox.Text = dialog.FileName;
+            WindowExclusionsPanel.WindowExclusionPathBox.Text = dialog.FileName;
         }
     }
 
     private void OnAddWindowExclusionPathClick(object sender, RoutedEventArgs e)
     {
         if (!MiniCaptureSettings.TryNormalizeWindowCaptureExcludedExecutablePath(
-                WindowExclusionPathBox.Text,
+                WindowExclusionsPanel.WindowExclusionPathBox.Text,
                 out _))
         {
             SetStatus(Strings.Settings_Status_InvalidExecutablePathOrBrowse);
@@ -74,13 +74,13 @@ public partial class SettingsWindow
         }
 
         AddWindowExclusion(
-            WindowExclusionPathBox.Text,
-            Path.GetFileNameWithoutExtension(WindowExclusionPathBox.Text.Trim()));
+            WindowExclusionsPanel.WindowExclusionPathBox.Text,
+            Path.GetFileNameWithoutExtension(WindowExclusionsPanel.WindowExclusionPathBox.Text.Trim()));
     }
 
     private void OnRemoveWindowExclusionClick(object sender, RoutedEventArgs e)
     {
-        if (WindowExclusionList.SelectedItem is not WindowExclusionItem selected)
+        if (WindowExclusionsPanel.WindowExclusionList.SelectedItem is not WindowExclusionItem selected)
         {
             SetStatus(Strings.Settings_Status_SelectExclusionToRemove);
             return;
@@ -110,13 +110,13 @@ public partial class SettingsWindow
     private void OnWindowExclusionRuleChanged(object sender, RoutedEventArgs e)
     {
         if (_isUpdatingWindowExclusionRule ||
-            WindowExclusionList.SelectedItem is not WindowExclusionItem selected ||
+            WindowExclusionsPanel.WindowExclusionList.SelectedItem is not WindowExclusionItem selected ||
             sender is not System.Windows.Controls.RadioButton { IsChecked: true })
         {
             return;
         }
 
-        var matchMode = ReferenceEquals(sender, WindowExclusionFilePathRuleRadio)
+        var matchMode = ReferenceEquals(sender, WindowExclusionsPanel.WindowExclusionFilePathRuleRadio)
             ? WindowCaptureExclusionMatchMode.FilePath
             : WindowCaptureExclusionMatchMode.ProcessName;
         if (matchMode == WindowCaptureExclusionMatchMode.FilePath && string.IsNullOrWhiteSpace(selected.ExecutablePath))
@@ -145,7 +145,7 @@ public partial class SettingsWindow
         _captureSettings = settings;
         MiniCaptureSettingsStore.Save(settings);
         LoadWindowExclusionFields();
-        WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item =>
+        WindowExclusionsPanel.WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item =>
             item.Target.HasSameIdentity(selected.Target));
         SetStatus(matchMode == WindowCaptureExclusionMatchMode.FilePath
             ? Strings.Settings_Status_RuleSwitchedToFilePath
@@ -154,7 +154,7 @@ public partial class SettingsWindow
 
     private void RefreshRunningProcesses()
     {
-        var selectedProcessId = (RunningProcessBox.SelectedItem as RunningProcessItem)?.ProcessId;
+        var selectedProcessId = (WindowExclusionsPanel.RunningProcessBox.SelectedItem as RunningProcessItem)?.ProcessId;
         var items = new List<RunningProcessItem>();
         var windowProcessIds = WindowPickerService.GetProcessIdsWithUserWindows();
         foreach (var process in Process.GetProcesses())
@@ -198,7 +198,7 @@ public partial class SettingsWindow
 
         if (selectedProcessId is int processId)
         {
-            RunningProcessBox.SelectedItem = RunningProcessItems.FirstOrDefault(item =>
+            WindowExclusionsPanel.RunningProcessBox.SelectedItem = RunningProcessItems.FirstOrDefault(item =>
                 item.ProcessId == processId);
         }
     }
@@ -240,9 +240,9 @@ public partial class SettingsWindow
                 existing.MatchMode = WindowCaptureExclusionMatchMode.FilePath;
                 _captureSettings = settings;
                 MiniCaptureSettingsStore.Save(settings);
-                WindowExclusionPathBox.Clear();
+                WindowExclusionsPanel.WindowExclusionPathBox.Clear();
                 LoadWindowExclusionFields();
-                WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item =>
+                WindowExclusionsPanel.WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item =>
                     item.Target.HasSameIdentity(target));
                 SetStatus(string.Format(Strings.Settings_Status_ExclusionUpgradedToFilePath, Path.GetFileName(normalizedPath)));
                 return;
@@ -255,9 +255,9 @@ public partial class SettingsWindow
         settings.WindowCaptureExclusionTargets.Add(target);
         _captureSettings = settings;
         MiniCaptureSettingsStore.Save(settings);
-        WindowExclusionPathBox.Clear();
+        WindowExclusionsPanel.WindowExclusionPathBox.Clear();
         LoadWindowExclusionFields();
-        WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item => item.Target.HasSameIdentity(target));
+        WindowExclusionsPanel.WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item => item.Target.HasSameIdentity(target));
         SetStatus(hasExecutablePath
             ? string.Format(Strings.Settings_Status_ExclusionAddedFilePath, Path.GetFileName(normalizedPath))
             : string.Format(Strings.Settings_Status_ExclusionAddedProcessName, normalizedProcessName));
@@ -265,7 +265,7 @@ public partial class SettingsWindow
 
     private void SyncWindowExclusionRuleSelector()
     {
-        if (WindowExclusionFilePathRuleRadio is null || WindowExclusionProcessNameRuleRadio is null)
+        if (WindowExclusionsPanel.WindowExclusionFilePathRuleRadio is null || WindowExclusionsPanel.WindowExclusionProcessNameRuleRadio is null)
         {
             return;
         }
@@ -273,19 +273,19 @@ public partial class SettingsWindow
         _isUpdatingWindowExclusionRule = true;
         try
         {
-            if (WindowExclusionList.SelectedItem is not WindowExclusionItem selected)
+            if (WindowExclusionsPanel.WindowExclusionList.SelectedItem is not WindowExclusionItem selected)
             {
-                WindowExclusionFilePathRuleRadio.IsEnabled = false;
-                WindowExclusionProcessNameRuleRadio.IsEnabled = false;
-                WindowExclusionFilePathRuleRadio.IsChecked = false;
-                WindowExclusionProcessNameRuleRadio.IsChecked = false;
+                WindowExclusionsPanel.WindowExclusionFilePathRuleRadio.IsEnabled = false;
+                WindowExclusionsPanel.WindowExclusionProcessNameRuleRadio.IsEnabled = false;
+                WindowExclusionsPanel.WindowExclusionFilePathRuleRadio.IsChecked = false;
+                WindowExclusionsPanel.WindowExclusionProcessNameRuleRadio.IsChecked = false;
                 return;
             }
 
-            WindowExclusionFilePathRuleRadio.IsEnabled = !string.IsNullOrWhiteSpace(selected.ExecutablePath);
-            WindowExclusionProcessNameRuleRadio.IsEnabled = true;
-            WindowExclusionFilePathRuleRadio.IsChecked = selected.MatchMode == WindowCaptureExclusionMatchMode.FilePath;
-            WindowExclusionProcessNameRuleRadio.IsChecked = selected.MatchMode == WindowCaptureExclusionMatchMode.ProcessName;
+            WindowExclusionsPanel.WindowExclusionFilePathRuleRadio.IsEnabled = !string.IsNullOrWhiteSpace(selected.ExecutablePath);
+            WindowExclusionsPanel.WindowExclusionProcessNameRuleRadio.IsEnabled = true;
+            WindowExclusionsPanel.WindowExclusionFilePathRuleRadio.IsChecked = selected.MatchMode == WindowCaptureExclusionMatchMode.FilePath;
+            WindowExclusionsPanel.WindowExclusionProcessNameRuleRadio.IsChecked = selected.MatchMode == WindowCaptureExclusionMatchMode.ProcessName;
         }
         finally
         {

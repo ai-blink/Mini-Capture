@@ -1,0 +1,285 @@
+<UserControl x:Class="MiniCapture.CaptureSettingsPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="clr-namespace:MiniCapture.Resources">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/SettingsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+        <ScrollViewer
+                      AutomationProperties.AutomationId="CaptureSettingsPanel"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource SettingsTextBrush}"
+                           Text="{x:Static res:Strings.Settings_Section_CaptureSettings}" />
+                <TextBlock Margin="0,5,0,18"
+                           FontSize="12"
+                           Foreground="{StaticResource SettingsMutedTextBrush}"
+                           Text="{x:Static res:Strings.Settings_Capture_Subtitle}" />
+    
+                <Border Padding="14"
+                        Background="{StaticResource SettingsPanelBrush}"
+                        BorderBrush="{StaticResource SettingsBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding HotkeyGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+    
+                                        <TextBlock Grid.Column="0"
+                                                   Margin="0,0,10,0"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SettingsTextBrush}"
+                                                   Text="{Binding Label}"
+                                                   TextWrapping="Wrap" />
+    
+                                        <ItemsControl Grid.Column="1"
+                                                      ItemsSource="{Binding Slots}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="1" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0"
+                                                          HorizontalAlignment="Left">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="74" />
+                                                            <ColumnDefinition Width="46" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="74" />
+                                                            <ColumnDefinition Width="46" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="74" />
+                                                            <ColumnDefinition Width="46" />
+                                                        </Grid.ColumnDefinitions>
+    
+                                                        <ComboBox Grid.Row="0"
+                                                                  Grid.Column="0"
+                                                                  AutomationProperties.AutomationId="{Binding FirstKeyAutomationId}"
+                                                                  AutomationProperties.Name="{Binding FirstKeyAutomationName}"
+                                                                  ItemsSource="{Binding ModifierOptions}"
+                                                                  SelectedItem="{Binding FirstKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Style="{StaticResource SettingsComboBoxStyle}"
+                                                                  ToolTip="{Binding StatusText}" />
+                                                        <Button Grid.Row="0"
+                                                                Grid.Column="1"
+                                                                Width="42"
+                                                                MinWidth="42"
+                                                                Margin="4,0,0,0"
+                                                                Padding="0"
+                                                                AutomationProperties.AutomationId="{Binding DetectFirstKeyAutomationId}"
+                                                                AutomationProperties.Name="{Binding DetectFirstKeyAutomationName}"
+                                                                Click="OnDetectKeyPartClick"
+                                                                Content="{x:Static res:Strings.Common_Detect}"
+                                                                Style="{StaticResource SettingsButtonStyle}"
+                                                                Tag="First"
+                                                                ToolTip="{Binding FirstKeyAutomationName}" />
+                                                        <TextBlock Grid.Row="0"
+                                                                   Grid.Column="2"
+                                                                   Margin="4,0"
+                                                                   VerticalAlignment="Center"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource SettingsMutedTextBrush}"
+                                                                   Text="+" />
+                                                        <ComboBox Grid.Row="0"
+                                                                  Grid.Column="3"
+                                                                  AutomationProperties.AutomationId="{Binding SecondKeyAutomationId}"
+                                                                  AutomationProperties.Name="{Binding SecondKeyAutomationName}"
+                                                                  ItemsSource="{Binding ModifierOptions}"
+                                                                  SelectedItem="{Binding SecondKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Style="{StaticResource SettingsComboBoxStyle}"
+                                                                  ToolTip="{Binding StatusText}" />
+                                                        <Button Grid.Row="0"
+                                                                Grid.Column="4"
+                                                                Width="42"
+                                                                MinWidth="42"
+                                                                Margin="4,0,0,0"
+                                                                Padding="0"
+                                                                AutomationProperties.AutomationId="{Binding DetectSecondKeyAutomationId}"
+                                                                AutomationProperties.Name="{Binding DetectSecondKeyAutomationName}"
+                                                                Click="OnDetectKeyPartClick"
+                                                                Content="{x:Static res:Strings.Common_Detect}"
+                                                                Style="{StaticResource SettingsButtonStyle}"
+                                                                Tag="Second"
+                                                                ToolTip="{Binding SecondKeyAutomationName}" />
+                                                        <TextBlock Grid.Row="0"
+                                                                   Grid.Column="5"
+                                                                   Margin="4,0"
+                                                                   VerticalAlignment="Center"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource SettingsMutedTextBrush}"
+                                                                   Text="+" />
+                                                        <ComboBox Grid.Row="0"
+                                                                  Grid.Column="6"
+                                                                  AutomationProperties.AutomationId="{Binding MainKeyAutomationId}"
+                                                                  AutomationProperties.Name="{Binding MainKeyAutomationName}"
+                                                                  IsEditable="True"
+                                                                  ItemsSource="{Binding MainKeyOptions}"
+                                                                  Style="{StaticResource SettingsComboBoxStyle}"
+                                                                  Text="{Binding MainKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  ToolTip="{Binding StatusText}" />
+                                                        <Button Grid.Row="0"
+                                                                Grid.Column="7"
+                                                                Width="42"
+                                                                MinWidth="42"
+                                                                Margin="4,0,0,0"
+                                                                Padding="0"
+                                                                AutomationProperties.AutomationId="{Binding DetectMainKeyAutomationId}"
+                                                                AutomationProperties.Name="{Binding DetectMainKeyAutomationName}"
+                                                                Click="OnDetectKeyPartClick"
+                                                                Content="{x:Static res:Strings.Common_Detect}"
+                                                                Style="{StaticResource SettingsButtonStyle}"
+                                                                Tag="Main"
+                                                                ToolTip="{Binding MainKeyAutomationName}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+    
+                        <TextBlock Margin="0,8,0,0"
+                                   FontSize="12"
+                                   Foreground="{StaticResource SettingsMutedTextBrush}"
+                                   Text="{x:Static res:Strings.Settings_Capture_HotkeyHelp}" />
+                    </StackPanel>
+                </Border>
+    
+                <Border Margin="0,12,0,0"
+                        Padding="14"
+                        Background="{StaticResource SettingsPanelBrush}"
+                        BorderBrush="{StaticResource SettingsBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="144" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+    
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="0"
+                                   Margin="0,0,12,10"
+                                   VerticalAlignment="Center"
+                                   Foreground="{StaticResource SettingsMutedTextBrush}"
+                                   Text="{x:Static res:Strings.Settings_Capture_TimerLabel}" />
+                        <ComboBox x:Name="TimerDelayBox"
+                                  Grid.Row="0"
+                                  Grid.Column="1"
+                                  MaxWidth="414"
+                                  Margin="0,0,0,10"
+                                  AutomationProperties.AutomationId="TimerDelaySecondsBox"
+                                  IsEditable="True"
+                                  Style="{StaticResource SettingsComboBoxStyle}">
+                            <ComboBoxItem Content="0" />
+                            <ComboBoxItem Content="3" />
+                            <ComboBoxItem Content="5" />
+                            <ComboBoxItem Content="7" />
+                            <ComboBoxItem Content="10" />
+                        </ComboBox>
+    
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="0"
+                                   Margin="0,0,12,10"
+                                   VerticalAlignment="Center"
+                                   Foreground="{StaticResource SettingsMutedTextBrush}"
+                                   Text="{x:Static res:Strings.Settings_Capture_ShortcutTimerLabel}" />
+                        <ComboBox x:Name="ShortcutTimerDelayBox"
+                                  Grid.Row="1"
+                                  Grid.Column="1"
+                                  MaxWidth="414"
+                                  Margin="0,0,0,10"
+                                  AutomationProperties.AutomationId="ShortcutTimerDelaySecondsBox"
+                                  IsEditable="True"
+                                  Style="{StaticResource SettingsComboBoxStyle}">
+                            <ComboBoxItem Content="3" />
+                            <ComboBoxItem Content="5" />
+                            <ComboBoxItem Content="7" />
+                            <ComboBoxItem Content="10" />
+                        </ComboBox>
+    
+                        <StackPanel Grid.Row="2"
+                                    Grid.Column="1">
+                            <CheckBox x:Name="QuickButtonVisibleCheck"
+                                      AutomationProperties.AutomationId="QuickButtonVisibleCheck"
+                                      Foreground="{StaticResource SettingsTextBrush}">
+                                <TextBlock Text="{x:Static res:Strings.Settings_Capture_QuickButtonVisible}" />
+                            </CheckBox>
+                            <CheckBox x:Name="LauncherVisibleCheck"
+                                      Margin="0,6,0,0"
+                                      AutomationProperties.AutomationId="LauncherVisibleCheck"
+                                      Foreground="{StaticResource SettingsTextBrush}">
+                                <TextBlock Text="{x:Static res:Strings.Settings_Capture_LauncherVisible}" />
+                            </CheckBox>
+                            <CheckBox x:Name="RegionAdjustCheck"
+                                      Margin="0,6,0,0"
+                                      AutomationProperties.AutomationId="RegionAdjustCheck"
+                                      Foreground="{StaticResource SettingsTextBrush}">
+                                <TextBlock Text="{x:Static res:Strings.Settings_Capture_RegionAdjust}"
+                                           TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Margin="0,10,0,4"
+                                       Foreground="{StaticResource SettingsTextBrush}"
+                                       Text="{x:Static res:Strings.Settings_Capture_QuickLayout}" />
+                            <ComboBox x:Name="QuickLayoutCombo"
+                                      AutomationProperties.AutomationId="QuickLayoutCombo"
+                                      Style="{StaticResource SettingsComboBoxStyle}"
+                                      SelectedIndex="0">
+                                <ComboBoxItem Tag="Fan" Content="{x:Static res:Strings.Settings_QuickLayout_Fan}" />
+                                <ComboBoxItem Tag="FanSeparateViewer" Content="{x:Static res:Strings.Settings_QuickLayout_FanSeparateViewer}" />
+                                <ComboBoxItem Tag="Bar" Content="{x:Static res:Strings.Settings_QuickLayout_Bar}" />
+                            </ComboBox>
+                        </StackPanel>
+    
+                        <CheckBox x:Name="CaptureUiExcludedCheck"
+                                  Grid.Row="3"
+                                  Grid.Column="1"
+                                  Margin="0,10,0,0"
+                                  AutomationProperties.AutomationId="CaptureUiExcludedCheck"
+                                  Foreground="{StaticResource SettingsTextBrush}">
+                            <TextBlock Text="{x:Static res:Strings.Settings_Capture_UiExcluded}" />
+                        </CheckBox>
+                    </Grid>
+                </Border>
+    
+                <WrapPanel Margin="0,14,0,0">
+                    <Button x:Name="SaveCaptureSettingsButton"
+                            AutomationProperties.AutomationId="SaveCaptureSettingsButton"
+                            Click="OnSaveCaptureSettingsClick"
+                            Content="{x:Static res:Strings.Common_Save}"
+                            Margin="0,0,10,10"
+                            MinWidth="96"
+                            Style="{StaticResource SettingsButtonStyle}" />
+                    <Button AutomationProperties.AutomationId="ResetCaptureSettingsButton"
+                            Click="OnResetCaptureSettingsClick"
+                            Content="{x:Static res:Strings.Common_ResetDefault}"
+                            Margin="0,0,10,10"
+                            MinWidth="96"
+                            Style="{StaticResource SettingsButtonStyle}" />
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
+</UserControl>

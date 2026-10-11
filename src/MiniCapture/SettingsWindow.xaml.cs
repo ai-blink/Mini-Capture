@@ -164,12 +164,12 @@ public partial class SettingsWindow : Window
 
     private void UpdateCaptureSaveButton()
     {
-        if (SaveCaptureSettingsButton is null)
+        if (CaptureSettingsPanel.SaveCaptureSettingsButton is null)
         {
             return;
         }
 
-        SaveCaptureSettingsButton.IsEnabled =
+        CaptureSettingsPanel.SaveCaptureSettingsButton.IsEnabled =
             !TryBuildCaptureSettings(out var candidate, out _) ||
             CaptureSignature(candidate) != CaptureSignature(_captureSettings);
     }
@@ -209,14 +209,14 @@ public partial class SettingsWindow : Window
         SetHotkeyTexts(CaptureHotkeyKind.Region, _captureSettings.GetHotkeySlots(CaptureHotkeyKind.Region));
         SetHotkeyTexts(CaptureHotkeyKind.FullScreen, _captureSettings.GetHotkeySlots(CaptureHotkeyKind.FullScreen));
         SetHotkeyTexts(CaptureHotkeyKind.Timer, _captureSettings.GetHotkeySlots(CaptureHotkeyKind.Timer));
-        TimerDelayBox.Text = _captureSettings.TimerDelaySeconds.ToString();
-        ShortcutTimerDelayBox.Text = _captureSettings.ShortcutTimerDelaySeconds.ToString();
-        QuickButtonVisibleCheck.IsChecked = _captureSettings.QuickButtonVisible;
-        QuickLayoutCombo.SelectedItem = QuickLayoutCombo.Items.OfType<System.Windows.Controls.ComboBoxItem>()
-            .FirstOrDefault(item => item.Tag as string == _captureSettings.QuickLayout.ToString()) ?? QuickLayoutCombo.Items[0];
-        LauncherVisibleCheck.IsChecked = _captureSettings.LauncherWindowVisible;
-        RegionAdjustCheck.IsChecked = _captureSettings.RegionAdjustAfterSelect;
-        CaptureUiExcludedCheck.IsChecked = _captureSettings.CaptureUiExcludedFromCapture;
+        CaptureSettingsPanel.TimerDelayBox.Text = _captureSettings.TimerDelaySeconds.ToString();
+        CaptureSettingsPanel.ShortcutTimerDelayBox.Text = _captureSettings.ShortcutTimerDelaySeconds.ToString();
+        CaptureSettingsPanel.QuickButtonVisibleCheck.IsChecked = _captureSettings.QuickButtonVisible;
+        CaptureSettingsPanel.QuickLayoutCombo.SelectedItem = CaptureSettingsPanel.QuickLayoutCombo.Items.OfType<System.Windows.Controls.ComboBoxItem>()
+            .FirstOrDefault(item => item.Tag as string == _captureSettings.QuickLayout.ToString()) ?? CaptureSettingsPanel.QuickLayoutCombo.Items[0];
+        CaptureSettingsPanel.LauncherVisibleCheck.IsChecked = _captureSettings.LauncherWindowVisible;
+        CaptureSettingsPanel.RegionAdjustCheck.IsChecked = _captureSettings.RegionAdjustAfterSelect;
+        CaptureSettingsPanel.CaptureUiExcludedCheck.IsChecked = _captureSettings.CaptureUiExcludedFromCapture;
         UpdateCaptureSaveButton();
     }
 
@@ -225,13 +225,13 @@ public partial class SettingsWindow : Window
         settings = _captureSettings.Clone();
         error = string.Empty;
 
-        if (!int.TryParse(TimerDelayBox.Text, out var seconds) || seconds < 0 || seconds > 60)
+        if (!int.TryParse(CaptureSettingsPanel.TimerDelayBox.Text, out var seconds) || seconds < 0 || seconds > 60)
         {
             error = Strings.Settings_Status_TimerRangeInvalid;
             return false;
         }
 
-        if (!int.TryParse(ShortcutTimerDelayBox.Text, out var shortcutTimerSeconds) ||
+        if (!int.TryParse(CaptureSettingsPanel.ShortcutTimerDelayBox.Text, out var shortcutTimerSeconds) ||
             shortcutTimerSeconds < 1 ||
             shortcutTimerSeconds > 60)
         {
@@ -283,13 +283,13 @@ public partial class SettingsWindow : Window
         settings.SetHotkeySlots(CaptureHotkeyKind.Timer, normalizedByKind[CaptureHotkeyKind.Timer]);
         settings.TimerDelaySeconds = seconds;
         settings.ShortcutTimerDelaySeconds = shortcutTimerSeconds;
-        settings.QuickButtonVisible = QuickButtonVisibleCheck.IsChecked == true;
-        settings.QuickLayout = QuickLayoutCombo.SelectedItem is System.Windows.Controls.ComboBoxItem { Tag: string layoutTag } && Enum.TryParse<QuickLayout>(layoutTag, out var layout)
+        settings.QuickButtonVisible = CaptureSettingsPanel.QuickButtonVisibleCheck.IsChecked == true;
+        settings.QuickLayout = CaptureSettingsPanel.QuickLayoutCombo.SelectedItem is System.Windows.Controls.ComboBoxItem { Tag: string layoutTag } && Enum.TryParse<QuickLayout>(layoutTag, out var layout)
             ? layout
             : QuickLayout.Fan;
-        settings.LauncherWindowVisible = LauncherVisibleCheck.IsChecked == true;
-        settings.RegionAdjustAfterSelect = RegionAdjustCheck.IsChecked == true;
-        settings.CaptureUiExcludedFromCapture = CaptureUiExcludedCheck.IsChecked == true;
+        settings.LauncherWindowVisible = CaptureSettingsPanel.LauncherVisibleCheck.IsChecked == true;
+        settings.RegionAdjustAfterSelect = CaptureSettingsPanel.RegionAdjustCheck.IsChecked == true;
+        settings.CaptureUiExcludedFromCapture = CaptureSettingsPanel.CaptureUiExcludedCheck.IsChecked == true;
         return true;
     }
 
