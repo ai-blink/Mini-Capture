@@ -47,6 +47,8 @@
 - Launcher, timer, countdown and capture-result popups use the app theme keys with magnifier-style cards (radius 14, 34-40 px buttons, accent only on the primary action). Countdown is cancellable (Esc/Cancel); the timer accepts any 1-60 s; the result card auto-closes after 12 s without hover pause.
 - Empty areas of normal windows move the window (`WindowDrag`); the floating button window and full-screen overlays are excluded, the viewer image stage opts out; popups move via offsets.
 - Scope expansion approved by the user on 2026-10-10: scrolling capture, both A (auto-scroll stitching) and B (browser DevTools full page). OCR, upload/cloud and recording remain out of scope.
+- 2026-10-12: the region adjust panel inside the full-screen overlay (excluded from `WindowDrag`) moves by dragging any empty part of the panel itself (`RegionCaptureOverlay` `OnAdjustPanelMouseDown/Move/Up`, empty = `WindowDrag.IsEmptySpace`); the grip Thumb and `Overlay_PanelDrag` string were removed. Commits `7e6cf41`, `b89e5db`. User UI check pending.
+- 2026-10-12: the quick button right-click menu (`MainWindow.xaml` `Button.ContextMenu`) now uses the app theme (panel/border/selected/text keys, rounded card, flat items, themed separator) instead of the system menu look. Build 0 warnings, 90/90 tests; not deployed, `NEEDS_USER_UI_CHECK` (light and dark).
 
 ## D-027 (2026-10-10) Scrolling capture A details
 - Esc and the card "중단" discard the capture; only "지금까지 저장" saves a partial result (the mock note said otherwise, two identical buttons made no sense). The preview is the latest frame, not a piece strip.
