@@ -108,10 +108,26 @@
                                 Style="{StaticResource HeaderActionButtonStyle}">
                             <Button.ContextMenu>
                                 <ContextMenu Style="{StaticResource ViewerContextMenuStyle}">
-                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenButton" Click="OnOpenClick" Header="{x:Static res:Strings.Viewer_Open}" Style="{StaticResource ViewerMenuItemStyle}" />
-                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenFolderButton" Click="OnOpenFolderClick" Header="{x:Static res:Strings.Viewer_OpenFolder}" Style="{StaticResource ViewerMenuItemStyle}" />
-                                    <MenuItem AutomationProperties.AutomationId="ViewerCopyPathButton" Click="OnCopyPathClick" Header="{x:Static res:Strings.Viewer_CopyPath}" Style="{StaticResource ViewerMenuItemStyle}" />
-                                    <MenuItem AutomationProperties.AutomationId="ViewerRefreshButton" Click="OnRefreshClick" Header="{x:Static res:Strings.Viewer_Refresh}" Style="{StaticResource ViewerMenuItemStyle}" />
+                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenButton" Click="OnOpenClick" Header="{x:Static res:Strings.Viewer_Open}" Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE8E5;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenFolderButton" Click="OnOpenFolderClick" Header="{x:Static res:Strings.Viewer_OpenFolder}" Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xED25;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem AutomationProperties.AutomationId="ViewerCopyPathButton" Click="OnCopyPathClick" Header="{x:Static res:Strings.Viewer_CopyPath}" Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE8C8;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem AutomationProperties.AutomationId="ViewerRefreshButton" Click="OnRefreshClick" Header="{x:Static res:Strings.Viewer_Refresh}" Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE72C;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
@@ -423,21 +439,37 @@
                                           Click="OnCutSelectionClick"
                                           InputGestureText="Ctrl+X"
                                           Header="{x:Static res:Strings.Viewer_Cut}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE8C6;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 <MenuItem AutomationProperties.AutomationId="ViewerCopySelectionButton"
                                           Click="OnCopySelectionClick"
                                           InputGestureText="Ctrl+C"
                                           Header="{x:Static res:Strings.Viewer_Copy}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE8C8;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 <MenuItem AutomationProperties.AutomationId="ViewerPasteSelectionButton"
                                           Click="OnPasteSelectionClick"
                                           InputGestureText="Ctrl+V"
                                           Header="{x:Static res:Strings.Viewer_Paste}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE77F;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 <MenuItem AutomationProperties.AutomationId="ViewerAddImageButton"
                                           Click="OnAddImageClick"
                                           Header="{x:Static res:Strings.Viewer_AddImage}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE91B;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>
@@ -456,23 +488,43 @@
                                 <MenuItem AutomationProperties.AutomationId="ViewerRotateLeftButton"
                                           Click="OnRotateLeftClick"
                                           Header="{x:Static res:Strings.Viewer_RotateLeft}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe UI Symbol" FontSize="17" Text="⟲" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 <MenuItem AutomationProperties.AutomationId="ViewerRotateRightButton"
                                           Click="OnRotateRightClick"
                                           Header="{x:Static res:Strings.Viewer_RotateRight}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe UI Symbol" FontSize="17" Text="⟳" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 <MenuItem AutomationProperties.AutomationId="ViewerFlipHorizontalButton"
                                           Click="OnFlipHorizontalClick"
                                           Header="{x:Static res:Strings.Viewer_FlipH}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe UI Symbol" FontSize="17" Text="&#x21C6;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 <MenuItem AutomationProperties.AutomationId="ViewerFlipVerticalButton"
                                           Click="OnFlipVerticalClick"
                                           Header="{x:Static res:Strings.Viewer_FlipV}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe UI Symbol" FontSize="17" Text="&#x21C5;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 <MenuItem AutomationProperties.AutomationId="ViewerResizeButton"
                                           Click="OnResizeImageClick"
                                           Header="{x:Static res:Strings.Viewer_Resize}"
-                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                          Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe UI Symbol" FontSize="17" Text="&#x2922;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>

@@ -517,6 +517,49 @@
         </Setter>
     </Style>
 
+    <!-- Big menu rows for the ribbon drop-downs: an icon tile, a 14 px label and the shortcut, 48 px high. -->
+    <ControlTemplate x:Key="ViewerBigMenuItemTemplate" TargetType="MenuItem">
+        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="8,5" SnapsToDevicePixels="True">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="IconTile"
+                        Width="36"
+                        Height="36"
+                        Margin="0,0,12,0"
+                        Background="{StaticResource ViewerToolbarGroupAltBrush}"
+                        CornerRadius="8">
+                    <ContentPresenter ContentSource="Icon" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2"
+                           Margin="26,0,0,0"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{StaticResource ViewerDimTextBrush}"
+                           Text="{TemplateBinding InputGestureText}" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
+                <Setter TargetName="IconTile" Property="Background" Value="{StaticResource ViewerPanelBackgroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="ViewerBigMenuItemStyle" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Template" Value="{StaticResource ViewerBigMenuItemTemplate}" />
+    </Style>
+
     <Style x:Key="ViewerContextMenuStyle" TargetType="ContextMenu">
         <Setter Property="Background" Value="{StaticResource ViewerPanelBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource ViewerBorderBrush}" />
@@ -529,8 +572,8 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1"
                             CornerRadius="6"
-                            Padding="4"
-                            MinWidth="190">
+                            Padding="6"
+                            MinWidth="250">
                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                     </Border>
                 </ControlTemplate>
