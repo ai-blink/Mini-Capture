@@ -346,6 +346,8 @@ public partial class ViewerWindow
 
     private void OnImageScrollChanged(object sender, ScrollChangedEventArgs e)
     {
+        UpdateNavigator();
+
         if (Math.Abs(e.HorizontalChange) < 0.1 && Math.Abs(e.VerticalChange) < 0.1)
         {
             return;

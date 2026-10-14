@@ -397,6 +397,11 @@
   <data name="Viewer_Menu_View" xml:space="preserve"><value>视图</value></data>
   <data name="Viewer_Menu_Image" xml:space="preserve"><value>图像</value></data>
   <data name="Viewer_Menu_Layer" xml:space="preserve"><value>图层</value></data>
+  <data name="Viewer_Dock_Navigator" xml:space="preserve"><value>导航器</value></data>
+  <data name="Viewer_Dock_Palette" xml:space="preserve"><value>调色板</value></data>
+  <data name="Viewer_Dock_History" xml:space="preserve"><value>历史</value></data>
+  <data name="Viewer_History_Original" xml:space="preserve"><value>初始状态</value></data>
+  <data name="Viewer_History_Step" xml:space="preserve"><value>步骤 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>像素区域</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>像素区域 (M) — 拖动：指定区域 / 在区域内拖动：移动 / 复制·剪切·粘贴 / Esc：取消</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>复制</value></data>

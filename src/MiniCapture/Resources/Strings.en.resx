@@ -397,6 +397,11 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Menu_View" xml:space="preserve"><value>View</value></data>
   <data name="Viewer_Menu_Image" xml:space="preserve"><value>Image</value></data>
   <data name="Viewer_Menu_Layer" xml:space="preserve"><value>Layer</value></data>
+  <data name="Viewer_Dock_Navigator" xml:space="preserve"><value>Navigator</value></data>
+  <data name="Viewer_Dock_Palette" xml:space="preserve"><value>Palette</value></data>
+  <data name="Viewer_Dock_History" xml:space="preserve"><value>History</value></data>
+  <data name="Viewer_History_Original" xml:space="preserve"><value>Original</value></data>
+  <data name="Viewer_History_Step" xml:space="preserve"><value>Step {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>Pixel Region</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>Pixel region (M) — Drag: select an area / Drag inside: move / Copy·Cut·Paste / Esc: clear</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>Copy</value></data>

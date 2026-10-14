@@ -150,9 +150,10 @@ internal static class ViewerInteractionTests
         AssertTrue(history.TryUndo(current, out current) && current == "b", "first undo returns the state before the last action");
         AssertTrue(history.TryUndo(current, out current) && current == "a", "second undo returns the initial state");
         AssertTrue(!history.TryUndo(current, out _), "nothing left to undo");
+        AssertIntEqual(2, history.RedoCount, "both undone actions can be redone");
         AssertTrue(history.TryRedo(current, out current) && current == "b", "redo re-applies the first action");
         AssertTrue(history.TryRedo(current, out current) && current == "c", "redo re-applies the second action");
-        AssertTrue(!history.CanRedo && history.UndoCount == 2, "redo moves states back to the undo side");
+        AssertTrue(!history.CanRedo && history.UndoCount == 2 && history.RedoCount == 0, "redo moves states back to the undo side");
     }
 
     internal static void EditHistory_NewActionDropsRedoAndKeepsCapacity()

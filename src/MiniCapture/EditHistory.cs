@@ -18,6 +18,8 @@ internal sealed class EditHistory<T>
 
     public int UndoCount => _undo.Count;
 
+    public int RedoCount => _redo.Count;
+
     // 새 동작이 들어오면 되돌린 뒤의 갈래(redo)는 버린다. 가장 오래된 상태부터 잘라 용량을 지킨다.
     public void Push(T before)
     {

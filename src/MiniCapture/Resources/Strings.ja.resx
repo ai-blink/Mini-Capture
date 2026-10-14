@@ -397,6 +397,11 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Menu_View" xml:space="preserve"><value>表示</value></data>
   <data name="Viewer_Menu_Image" xml:space="preserve"><value>画像</value></data>
   <data name="Viewer_Menu_Layer" xml:space="preserve"><value>レイヤー</value></data>
+  <data name="Viewer_Dock_Navigator" xml:space="preserve"><value>ナビゲーター</value></data>
+  <data name="Viewer_Dock_Palette" xml:space="preserve"><value>パレット</value></data>
+  <data name="Viewer_Dock_History" xml:space="preserve"><value>履歴</value></data>
+  <data name="Viewer_History_Original" xml:space="preserve"><value>最初の状態</value></data>
+  <data name="Viewer_History_Step" xml:space="preserve"><value>手順 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>ピクセル範囲</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>ピクセル範囲 (M) — ドラッグ: 範囲指定 / 範囲内をドラッグ: 移動 / コピー・切り取り・貼り付け / Esc: 解除</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>コピー</value></data>

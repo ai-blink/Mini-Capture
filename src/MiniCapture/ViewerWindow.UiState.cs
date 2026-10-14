@@ -115,6 +115,8 @@ public partial class ViewerWindow
 
     private void UpdateEditButtons()
     {
+        RefreshHistoryPanel();
+
         if (UndoButton is not null)
         {
             UndoButton.IsEnabled = _editHistory.CanUndo || MaskCanUndo;

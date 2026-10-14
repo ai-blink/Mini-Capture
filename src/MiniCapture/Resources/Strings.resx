@@ -443,6 +443,11 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Menu_View" xml:space="preserve"><value>보기</value></data>
   <data name="Viewer_Menu_Image" xml:space="preserve"><value>이미지</value></data>
   <data name="Viewer_Menu_Layer" xml:space="preserve"><value>레이어</value></data>
+  <data name="Viewer_Dock_Navigator" xml:space="preserve"><value>탐색기</value></data>
+  <data name="Viewer_Dock_Palette" xml:space="preserve"><value>팔레트</value></data>
+  <data name="Viewer_Dock_History" xml:space="preserve"><value>기록</value></data>
+  <data name="Viewer_History_Original" xml:space="preserve"><value>처음 상태</value></data>
+  <data name="Viewer_History_Step" xml:space="preserve"><value>단계 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>픽셀 영역</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>픽셀 영역 (M) — 드래그: 영역 지정 / 영역 안 드래그: 이동 / 복사·잘라내기·붙여넣기 / Esc: 해제</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>복사</value></data>

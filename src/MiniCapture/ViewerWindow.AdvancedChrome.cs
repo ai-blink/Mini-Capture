@@ -73,7 +73,13 @@ public partial class ViewerWindow
         UpdateAdvancedDock();
     }
 
-    // The dock only shows while it has something to hold (for now the layer panel).
-    private void UpdateAdvancedDock() =>
-        AdvancedDock.Visibility = _advancedMode && LayerPanel.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+    private void UpdateAdvancedDock()
+    {
+        if (_advancedMode)
+        {
+            EnsureAdvancedDockBuilt();
+        }
+
+        AdvancedDock.Visibility = _advancedMode ? Visibility.Visible : Visibility.Collapsed;
+    }
 }

@@ -100,6 +100,11 @@ internal static class PlatformTests
         var before = Order();
         field.SetValue(viewer, true);
         apply.Invoke(viewer, null);
+        if (viewer.AdvancedDockPanel.Children.Count < 4 || viewer.AdvancedDock.Visibility != System.Windows.Visibility.Visible)
+        {
+            throw new InvalidOperationException($"advanced dock should hold navigator, layers, palette and history, has {viewer.AdvancedDockPanel.Children.Count}");
+        }
+
         if (viewer.AdvancedToolboxPanel.Children.Count < 14 || viewer.AdvancedToolbox.Visibility != System.Windows.Visibility.Visible)
         {
             throw new InvalidOperationException($"advanced layout should hold the 14 tools, has {viewer.AdvancedToolboxPanel.Children.Count}");

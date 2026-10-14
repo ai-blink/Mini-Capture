@@ -460,6 +460,11 @@ public static class Strings
     public static string Viewer_Menu_View => Get(nameof(Viewer_Menu_View));
     public static string Viewer_Menu_Image => Get(nameof(Viewer_Menu_Image));
     public static string Viewer_Menu_Layer => Get(nameof(Viewer_Menu_Layer));
+    public static string Viewer_Dock_Navigator => Get(nameof(Viewer_Dock_Navigator));
+    public static string Viewer_Dock_Palette => Get(nameof(Viewer_Dock_Palette));
+    public static string Viewer_Dock_History => Get(nameof(Viewer_Dock_History));
+    public static string Viewer_History_Original => Get(nameof(Viewer_History_Original));
+    public static string Viewer_History_Step => Get(nameof(Viewer_History_Step));
     public static string Viewer_Tool_PixelRegion => Get(nameof(Viewer_Tool_PixelRegion));
     public static string Viewer_Tool_PixelRegionTip => Get(nameof(Viewer_Tool_PixelRegionTip));
     public static string Viewer_Copy => Get(nameof(Viewer_Copy));
