@@ -93,6 +93,7 @@ public partial class ViewerWindow
         var settings = MiniCaptureSettingsStore.Load();
         ApplyStoredWindowBounds(settings);
         ApplyStoredExplorerLayout(settings);
+        RestoreLibraryCollapsed(settings);
         var viewMode = settings.ViewerExplorerViewMode;
         SetViewMode(IsDefinedViewMode(viewMode)
             ? viewMode.GetValueOrDefault()
@@ -161,14 +162,15 @@ public partial class ViewerWindow
             ? nameof(WindowState.Maximized)
             : nameof(WindowState.Normal);
         settings.ViewerExplorerViewMode = _viewMode;
-        settings.ViewerFolderTreeWidth = FolderTreeColumn.ActualWidth > 0
-            ? FolderTreeColumn.ActualWidth
-            : FolderTreeColumn.Width.Value;
-        settings.ViewerFileListWidth = FileListColumn.ActualWidth > 0
-            ? FileListColumn.ActualWidth
-            : FileListColumn.Width.Value;
+        settings.ViewerFolderTreeWidth = _libraryCollapsed
+            ? _folderTreeWidth
+            : FolderTreeColumn.ActualWidth > 0 ? FolderTreeColumn.ActualWidth : FolderTreeColumn.Width.Value;
+        settings.ViewerFileListWidth = _libraryCollapsed
+            ? _fileListWidth
+            : FileListColumn.ActualWidth > 0 ? FileListColumn.ActualWidth : FileListColumn.Width.Value;
         SaveDateViewState(settings);
         SaveEditorMode(settings);
+        SaveLibraryCollapsed(settings);
         MiniCaptureSettingsStore.Save(settings);
     }
 

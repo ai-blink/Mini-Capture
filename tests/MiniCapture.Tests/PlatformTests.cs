@@ -78,6 +78,14 @@ internal static class PlatformTests
         AssertTrue(failure is null, $"constructing the windows failed: {failure?.GetBaseException().Message}");
     }
 
+    internal static void ViewerSettings_KeepLibraryCollapsedAndEditorMode()
+    {
+        var clone = new MiniCaptureSettings { ViewerLibraryCollapsed = true, ViewerAdvancedMode = true }.Clone();
+        AssertTrue(clone.ViewerLibraryCollapsed == true, "settings clone keeps the folded capture list");
+        AssertTrue(clone.ViewerAdvancedMode == true, "settings clone keeps the editor mode");
+        AssertTrue(new MiniCaptureSettings().ViewerLibraryCollapsed is null, "the capture list starts unfolded");
+    }
+
     internal static void DecodeImageFile_AllowsBackgroundDecode()
     {
         var folder = CreateTemporaryFolder();

@@ -389,6 +389,9 @@
   <data name="Viewer_RotateRight" xml:space="preserve"><value>右转</value></data>
   <data name="Viewer_RotateRightTip" xml:space="preserve"><value>向右旋转</value></data>
   <data name="Viewer_Group_Region" xml:space="preserve"><value>区域</value></data>
+  <data name="Viewer_Group_Transform" xml:space="preserve"><value>变换</value></data>
+  <data name="Viewer_LibraryToggle" xml:space="preserve"><value>显示或隐藏截图列表</value></data>
+  <data name="Viewer_LibraryLabel" xml:space="preserve"><value>列表</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>像素区域</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>像素区域 (M) — 拖动：指定区域 / 在区域内拖动：移动 / 复制·剪切·粘贴 / Esc：取消</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>复制</value></data>

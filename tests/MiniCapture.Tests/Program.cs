@@ -77,6 +77,7 @@ var tests = new (string Name, Action Run)[]
     ("ThemedWindows_ReferenceOnlyDefinedThemeKeys", ThemedWindows_ReferenceOnlyDefinedThemeKeys),
     ("BuildGaussianKernel_NormalizesAndIsSymmetric", BuildGaussianKernel_NormalizesAndIsSymmetric),
     ("ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge", ApplyGaussianBlurRegion_PreservesUniformColorAndSoftensSharpEdge),
+    ("ViewerSettings_KeepLibraryCollapsedAndEditorMode", ViewerSettings_KeepLibraryCollapsedAndEditorMode),
     ("DecodeImageFile_AllowsBackgroundDecode", DecodeImageFile_AllowsBackgroundDecode),
     ("IsGifFile_RecognizesGifExtensionOnly", IsGifFile_RecognizesGifExtensionOnly),
     ("ClipboardService_RetriesClipboardCannotOpen", ClipboardService_RetriesClipboardCannotOpen),

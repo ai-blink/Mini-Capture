@@ -91,6 +91,9 @@ public sealed class MiniCaptureSettings
     /// <summary>Editor shows the specialist tools (Hand, Fill, Mask). Null/false = simple mode.</summary>
     public bool? ViewerAdvancedMode { get; set; }
 
+    // The capture list (folder tree + file list) is folded away in the viewer.
+    public bool? ViewerLibraryCollapsed { get; set; }
+
     public string? ViewerDatePreset { get; set; }
 
     public DateTime? ViewerDateStart { get; set; }
@@ -144,6 +147,7 @@ public sealed class MiniCaptureSettings
             ViewerFileListWidth = ViewerFileListWidth,
             ViewerDateModeActive = ViewerDateModeActive,
             ViewerAdvancedMode = ViewerAdvancedMode,
+            ViewerLibraryCollapsed = ViewerLibraryCollapsed,
             ViewerDatePreset = ViewerDatePreset,
             ViewerDateStart = ViewerDateStart,
             ViewerDateEnd = ViewerDateEnd,

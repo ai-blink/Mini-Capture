@@ -389,6 +389,9 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_RotateRight" xml:space="preserve"><value>Rotate Right</value></data>
   <data name="Viewer_RotateRightTip" xml:space="preserve"><value>Rotate right</value></data>
   <data name="Viewer_Group_Region" xml:space="preserve"><value>Region</value></data>
+  <data name="Viewer_Group_Transform" xml:space="preserve"><value>Transform</value></data>
+  <data name="Viewer_LibraryToggle" xml:space="preserve"><value>Show or hide the capture list</value></data>
+  <data name="Viewer_LibraryLabel" xml:space="preserve"><value>List</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>Pixel Region</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>Pixel region (M) — Drag: select an area / Drag inside: move / Copy·Cut·Paste / Esc: clear</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>Copy</value></data>

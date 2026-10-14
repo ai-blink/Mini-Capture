@@ -452,6 +452,9 @@ public static class Strings
     public static string Viewer_RotateRight => Get(nameof(Viewer_RotateRight));
     public static string Viewer_RotateRightTip => Get(nameof(Viewer_RotateRightTip));
     public static string Viewer_Group_Region => Get(nameof(Viewer_Group_Region));
+    public static string Viewer_Group_Transform => Get(nameof(Viewer_Group_Transform));
+    public static string Viewer_LibraryToggle => Get(nameof(Viewer_LibraryToggle));
+    public static string Viewer_LibraryLabel => Get(nameof(Viewer_LibraryLabel));
     public static string Viewer_Tool_PixelRegion => Get(nameof(Viewer_Tool_PixelRegion));
     public static string Viewer_Tool_PixelRegionTip => Get(nameof(Viewer_Tool_PixelRegionTip));
     public static string Viewer_Copy => Get(nameof(Viewer_Copy));

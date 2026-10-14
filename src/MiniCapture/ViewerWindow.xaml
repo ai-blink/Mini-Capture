@@ -5,7 +5,7 @@
         xmlns:local="clr-namespace:MiniCapture"
         Title="Mini Capture Viewer"
         Icon="Assets/App/MiniCapture.ico"
-        Width="1180"
+        Width="1280"
         Height="760"
         MinWidth="980"
         MinHeight="580"
@@ -150,6 +150,13 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
                                        Text="{x:Static res:Strings.Viewer_Group_View}" />
+                            <Button x:Name="LibraryToggleButton"
+                                    AutomationProperties.AutomationId="ViewerLibraryToggleButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_LibraryLabel}"
+                                    Click="OnLibraryToggleClick"
+                                    Content="&#xE700;"
+                                    ToolTip="{x:Static res:Strings.Viewer_LibraryToggle}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                             <Button x:Name="PreviousButton"
                                     AutomationProperties.AutomationId="ViewerPreviousButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Previous}"
@@ -377,6 +384,12 @@
                                     Content="&#xE7A6;"
                                     ToolTip="{x:Static res:Strings.Viewer_RedoTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
+                                       Text="{x:Static res:Strings.Viewer_Group_Transform}" />
                             <Button AutomationProperties.AutomationId="ViewerRotateLeftButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_RotateLeft}"
                                     Click="OnRotateLeftClick"
@@ -1113,7 +1126,8 @@
                                   Grid.Column="0"
                                   SelectedItemChanged="OnFolderTreeSelectedItemChanged" />
 
-            <Border Grid.Column="1"
+            <Border x:Name="FileListPane"
+                    Grid.Column="1"
                     Background="{StaticResource ViewerPanelRaisedBrush}"
                     BorderBrush="{StaticResource ViewerBorderBrush}"
                     BorderThickness="0,0,1,0">
@@ -1748,7 +1762,8 @@
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="2"
+            <GridSplitter x:Name="LibrarySplitter"
+                          Grid.Column="2"
                           Width="5"
                           HorizontalAlignment="Stretch"
                           Background="{StaticResource ViewerBorderBrush}"

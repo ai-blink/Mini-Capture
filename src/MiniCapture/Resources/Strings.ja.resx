@@ -389,6 +389,9 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_RotateRight" xml:space="preserve"><value>右回転</value></data>
   <data name="Viewer_RotateRightTip" xml:space="preserve"><value>右に回転</value></data>
   <data name="Viewer_Group_Region" xml:space="preserve"><value>範囲</value></data>
+  <data name="Viewer_Group_Transform" xml:space="preserve"><value>変形</value></data>
+  <data name="Viewer_LibraryToggle" xml:space="preserve"><value>キャプチャ一覧の表示/非表示</value></data>
+  <data name="Viewer_LibraryLabel" xml:space="preserve"><value>一覧</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>ピクセル範囲</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>ピクセル範囲 (M) — ドラッグ: 範囲指定 / 範囲内をドラッグ: 移動 / コピー・切り取り・貼り付け / Esc: 解除</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>コピー</value></data>
