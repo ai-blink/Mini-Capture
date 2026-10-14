@@ -115,12 +115,6 @@
                                 Content="{x:Static res:Strings.Viewer_OpenFolder}"
                                 ToolTip="{x:Static res:Strings.Viewer_OpenFolder}"
                                 Style="{StaticResource HeaderActionButtonStyle}" />
-                        <Button AutomationProperties.AutomationId="ViewerOpenButton"
-                                AutomationProperties.Name="{x:Static res:Strings.Viewer_Open}"
-                                Click="OnOpenClick"
-                                Content="{x:Static res:Strings.Viewer_Open}"
-                                ToolTip="{x:Static res:Strings.Viewer_Open}"
-                                Style="{StaticResource HeaderActionButtonStyle}" />
                         <Button AutomationProperties.AutomationId="ViewerRefreshButton"
                                 AutomationProperties.Name="{x:Static res:Strings.Viewer_Refresh}"
                                 Click="OnRefreshClick"
