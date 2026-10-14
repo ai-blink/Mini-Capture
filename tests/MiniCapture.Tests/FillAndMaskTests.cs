@@ -249,6 +249,42 @@ internal static class FillAndMaskTests
         AssertTrue(baseImage[3] == 255 && baseImage[7] == 255 && baseImage[11] == 255, "alpha stays opaque when both layers are opaque");
     }
 
+    internal static void BackgroundRemover_FindsSubjectInsideLooseHintAndKeepsOutsideClear()
+    {
+        const int width = 120;
+        const int height = 100;
+        var pixels = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var offset = (y * width + x) * 4;
+                var inSubject = x >= 40 && x < 80 && y >= 30 && y < 70;
+                pixels[offset] = (byte)(inSubject ? 20 : 200 + (x % 3));
+                pixels[offset + 1] = (byte)(inSubject ? 20 : 150 + (y % 3));
+                pixels[offset + 2] = (byte)(inSubject ? 230 : 40);
+                pixels[offset + 3] = 255;
+            }
+        }
+
+        // The hint is a loose box around the subject (30..90 x 20..80).
+        var hint = new byte[width * height];
+        for (var y = 20; y < 80; y++)
+        {
+            for (var x = 30; x < 90; x++)
+            {
+                hint[y * width + x] = 255;
+            }
+        }
+
+        var subject = BackgroundRemover.ExtractSubject(pixels, hint, width, height);
+        AssertTrue(subject is not null, "GrabCut separates a flat subject from a flat background");
+        AssertTrue(subject![60 * width + 60 - width * 10] > 200, "the middle of the subject is kept");
+        AssertTrue(subject[22 * width + 32] < 128, $"background inside the loose hint is cut away, got {subject[22 * width + 32]}");
+        AssertTrue(subject[90 * width + 110] == 0, "pixels far outside the hint stay background");
+        AssertTrue(BackgroundRemover.ExtractSubject(pixels, new byte[width * height], width, height) is null, "an empty hint gives no result");
+    }
+
     internal static void MaskExport_CropKeepsOnlyMaskAndGray8PngRoundTrips()
     {
         // 4x3 image, mask covers (1,1) and (2,2) -> bounds 2x2 at (1,1).

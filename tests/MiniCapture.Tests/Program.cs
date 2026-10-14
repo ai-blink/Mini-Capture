@@ -43,6 +43,7 @@ var tests = new (string Name, Action Run)[]
     ("MaskOps_DiscSegmentAndPolygonPaintExactPixels", MaskOps_DiscSegmentAndPolygonPaintExactPixels),
     ("MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented", MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented),
     ("MaskExport_FillTransparentAndBlendScaleByWeight", MaskExport_FillTransparentAndBlendScaleByWeight),
+    ("BackgroundRemover_FindsSubjectInsideLooseHintAndKeepsOutsideClear", BackgroundRemover_FindsSubjectInsideLooseHintAndKeepsOutsideClear),
     ("MaskExport_CropKeepsOnlyMaskAndGray8PngRoundTrips", MaskExport_CropKeepsOnlyMaskAndGray8PngRoundTrips),
     ("FolderSelection_IgnoresCurrentExternalFolder", FolderSelection_IgnoresCurrentExternalFolder),
     ("OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder", OpenImage_UsesIncrementalUpdateForNewFileInCurrentFolder),

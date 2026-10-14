@@ -758,6 +758,10 @@ public static class Strings
     public static string Viewer_Mask_ActionOpacity => Get(nameof(Viewer_Mask_ActionOpacity));
     public static string Viewer_MaskAction_Fill => Get(nameof(Viewer_MaskAction_Fill));
     public static string Viewer_MaskAction_Transparent => Get(nameof(Viewer_MaskAction_Transparent));
+    public static string Viewer_MaskAction_RemoveBackground => Get(nameof(Viewer_MaskAction_RemoveBackground));
+    public static string Viewer_Status_BackgroundRemoving => Get(nameof(Viewer_Status_BackgroundRemoving));
+    public static string Viewer_Status_BackgroundRemoved => Get(nameof(Viewer_Status_BackgroundRemoved));
+    public static string Viewer_Status_BackgroundRemoveFailed => Get(nameof(Viewer_Status_BackgroundRemoveFailed));
     public static string Viewer_MaskAction_Mosaic => Get(nameof(Viewer_MaskAction_Mosaic));
     public static string Viewer_MaskAction_Copy => Get(nameof(Viewer_MaskAction_Copy));
     public static string Viewer_MaskAction_Cut => Get(nameof(Viewer_MaskAction_Cut));

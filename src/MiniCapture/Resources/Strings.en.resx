@@ -689,6 +689,10 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Mask_ActionOpacity" xml:space="preserve"><value>Opacity</value></data>
   <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>Fill with color</value></data>
   <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>Make transparent</value></data>
+  <data name="Viewer_MaskAction_RemoveBackground" xml:space="preserve"><value>Remove background (auto)</value></data>
+  <data name="Viewer_Status_BackgroundRemoving" xml:space="preserve"><value>Removing the background...</value></data>
+  <data name="Viewer_Status_BackgroundRemoved" xml:space="preserve"><value>Background removed. (Undo restores it)</value></data>
+  <data name="Viewer_Status_BackgroundRemoveFailed" xml:space="preserve"><value>Could not separate the subject. Try painting a little wider around it.</value></data>
   <data name="Viewer_MaskAction_Mosaic" xml:space="preserve"><value>Mosaic region</value></data>
   <data name="Viewer_MaskAction_Copy" xml:space="preserve"><value>Copy region</value></data>
   <data name="Viewer_MaskAction_Cut" xml:space="preserve"><value>Cut region</value></data>

@@ -689,6 +689,10 @@
   <data name="Viewer_Mask_ActionOpacity" xml:space="preserve"><value>不透明度</value></data>
   <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>用颜色填充</value></data>
   <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>区域透明化</value></data>
+  <data name="Viewer_MaskAction_RemoveBackground" xml:space="preserve"><value>自动去除背景</value></data>
+  <data name="Viewer_Status_BackgroundRemoving" xml:space="preserve"><value>正在去除背景…</value></data>
+  <data name="Viewer_Status_BackgroundRemoved" xml:space="preserve"><value>已去除背景。(撤销可恢复)</value></data>
+  <data name="Viewer_Status_BackgroundRemoveFailed" xml:space="preserve"><value>无法区分主体。请将主体周围涂得稍大一些。</value></data>
   <data name="Viewer_MaskAction_Mosaic" xml:space="preserve"><value>区域马赛克</value></data>
   <data name="Viewer_MaskAction_Copy" xml:space="preserve"><value>复制区域</value></data>
   <data name="Viewer_MaskAction_Cut" xml:space="preserve"><value>剪切区域</value></data>

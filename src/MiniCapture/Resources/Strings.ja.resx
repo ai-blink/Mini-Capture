@@ -689,6 +689,10 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Mask_ActionOpacity" xml:space="preserve"><value>不透明度</value></data>
   <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>色で塗りつぶし</value></data>
   <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>領域を透明化</value></data>
+  <data name="Viewer_MaskAction_RemoveBackground" xml:space="preserve"><value>背景を自動で削除</value></data>
+  <data name="Viewer_Status_BackgroundRemoving" xml:space="preserve"><value>背景を削除しています…</value></data>
+  <data name="Viewer_Status_BackgroundRemoved" xml:space="preserve"><value>背景を削除しました。(元に戻すで復元)</value></data>
+  <data name="Viewer_Status_BackgroundRemoveFailed" xml:space="preserve"><value>被写体を区別できませんでした。周囲を少し広めに塗ってください。</value></data>
   <data name="Viewer_MaskAction_Mosaic" xml:space="preserve"><value>領域をモザイク</value></data>
   <data name="Viewer_MaskAction_Copy" xml:space="preserve"><value>領域をコピー</value></data>
   <data name="Viewer_MaskAction_Cut" xml:space="preserve"><value>領域を切り取り</value></data>
