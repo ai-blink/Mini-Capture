@@ -97,40 +97,36 @@
                         </StackPanel>
                     </Border>
                     <StackPanel x:Name="HeaderSimpleActions" Orientation="Horizontal">
-                        <Button x:Name="MoreMenuButton"
-                                MinWidth="32"
-                                AutomationProperties.AutomationId="ViewerMoreMenuButton"
-                                AutomationProperties.Name="{x:Static res:Strings.Viewer_MoreMenu}"
-                                Click="OnRibbonMenuClick"
-                                Content="&#xE712;"
-                                FontFamily="Segoe MDL2 Assets"
-                                ToolTip="{x:Static res:Strings.Viewer_MoreMenu}"
-                                Style="{StaticResource HeaderActionButtonStyle}">
-                            <Button.ContextMenu>
-                                <ContextMenu Style="{StaticResource ViewerContextMenuStyle}">
-                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenButton" Click="OnOpenClick" Header="{x:Static res:Strings.Viewer_Open}" Style="{StaticResource ViewerBigMenuItemStyle}">
-                                        <MenuItem.Icon>
-                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE8E5;" />
-                                        </MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenFolderButton" Click="OnOpenFolderClick" Header="{x:Static res:Strings.Viewer_OpenFolder}" Style="{StaticResource ViewerBigMenuItemStyle}">
-                                        <MenuItem.Icon>
-                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xED25;" />
-                                        </MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem AutomationProperties.AutomationId="ViewerCopyPathButton" Click="OnCopyPathClick" Header="{x:Static res:Strings.Viewer_CopyPath}" Style="{StaticResource ViewerBigMenuItemStyle}">
-                                        <MenuItem.Icon>
-                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE8C8;" />
-                                        </MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem AutomationProperties.AutomationId="ViewerRefreshButton" Click="OnRefreshClick" Header="{x:Static res:Strings.Viewer_Refresh}" Style="{StaticResource ViewerBigMenuItemStyle}">
-                                        <MenuItem.Icon>
-                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE72C;" />
-                                        </MenuItem.Icon>
-                                    </MenuItem>
-                                </ContextMenu>
-                            </Button.ContextMenu>
-                        </Button>
+                        <Button AutomationProperties.AutomationId="ViewerSimpleCopyImageButton"
+                                AutomationProperties.Name="{x:Static res:Strings.Viewer_CopyImage}"
+                                Click="OnCopyImageClick"
+                                Content="{x:Static res:Strings.Viewer_CopyImage}"
+                                ToolTip="{x:Static res:Strings.Viewer_CopyImageTip}"
+                                Style="{StaticResource HeaderActionButtonStyle}" />
+                        <Button AutomationProperties.AutomationId="ViewerCopyPathButton"
+                                AutomationProperties.Name="{x:Static res:Strings.Viewer_CopyPath}"
+                                Click="OnCopyPathClick"
+                                Content="{x:Static res:Strings.Viewer_CopyPath}"
+                                ToolTip="{x:Static res:Strings.Viewer_CopyFilePathTip}"
+                                Style="{StaticResource HeaderActionButtonStyle}" />
+                        <Button AutomationProperties.AutomationId="ViewerOpenFolderButton"
+                                AutomationProperties.Name="{x:Static res:Strings.Viewer_OpenFolder}"
+                                Click="OnOpenFolderClick"
+                                Content="{x:Static res:Strings.Viewer_OpenFolder}"
+                                ToolTip="{x:Static res:Strings.Viewer_OpenFolder}"
+                                Style="{StaticResource HeaderActionButtonStyle}" />
+                        <Button AutomationProperties.AutomationId="ViewerOpenButton"
+                                AutomationProperties.Name="{x:Static res:Strings.Viewer_Open}"
+                                Click="OnOpenClick"
+                                Content="{x:Static res:Strings.Viewer_Open}"
+                                ToolTip="{x:Static res:Strings.Viewer_Open}"
+                                Style="{StaticResource HeaderActionButtonStyle}" />
+                        <Button AutomationProperties.AutomationId="ViewerRefreshButton"
+                                AutomationProperties.Name="{x:Static res:Strings.Viewer_Refresh}"
+                                Click="OnRefreshClick"
+                                Content="{x:Static res:Strings.Viewer_Refresh}"
+                                ToolTip="{x:Static res:Strings.Viewer_Refresh}"
+                                Style="{StaticResource HeaderActionButtonStyle}" />
                     </StackPanel>
                     <StackPanel x:Name="HeaderFileActions" Orientation="Horizontal" Visibility="Collapsed">
                     <Button x:Name="HeaderSaveButton"
@@ -229,12 +225,6 @@
                                     Content="&#xE74E;"
                                     ToolTip="{x:Static res:Strings.Viewer_Save}"
                                     Foreground="{StaticResource ViewerAccentBrush}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerCopyImageButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_CopyImage}"
-                                    Click="OnCopyImageClick"
-                                    Content="&#xE8C8;"
-                                    ToolTip="{x:Static res:Strings.Viewer_CopyImageWithMarkupTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
                         </StackPanel>
                     </Border>
