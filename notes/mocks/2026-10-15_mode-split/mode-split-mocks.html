@@ -60,7 +60,7 @@ canvas{display:block}
 .sz.on{border-color:var(--accent);background:var(--sel)}
 .sz i{display:block;border-radius:50%;background:var(--text)}
 .zoompill{position:absolute;right:14px;bottom:16px;display:flex;align-items:center;gap:2px;padding:3px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--border);font-size:12px}
-.hint{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(20,24,26,.88);color:#fff;font-size:12px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(20,24,26,.88);color:#fff;font-size:12px;padding:4px 12px;border-radius:999px;white-space:nowrap}
 .drawer{position:absolute;left:0;top:48px;bottom:0;width:250px;background:var(--panel);border-right:1px solid var(--border);box-shadow:8px 0 24px rgba(0,0,0,.25);transform:translateX(-102%);transition:transform .18s;z-index:5;display:flex;flex-direction:column}
 .drawer.open{transform:none}
 .drawer h4{margin:0;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
@@ -71,6 +71,29 @@ canvas{display:block}
 .menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:7px 12px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
 .menu button:hover{background:var(--sel)}
 .menu hr{border:0;border-top:1px solid var(--border);margin:4px 6px}
+.s-tools{display:flex;align-items:stretch;gap:0;padding:4px 10px;border-bottom:1px solid var(--border);background:var(--panel);overflow:hidden}
+.grp{display:flex;flex-direction:column;padding:0 8px;border-right:1px solid var(--border)}
+.grp:last-of-type{border-right:0}
+.grp .gl{font-size:10px;color:var(--muted);text-align:center;margin-top:1px}
+.grp .row{display:flex;gap:1px}
+.tb{border:0;background:transparent;color:var(--text);min-width:44px;height:46px;border-radius:7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;padding:0 3px}
+.tb span{font-size:16px;line-height:1.1}.tb small{font-size:10px;color:var(--muted);white-space:nowrap}
+.tb:hover{background:var(--sel)}
+.tb.on{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent)}.tb.on small{color:var(--hi)}
+.tb:disabled{opacity:.35;cursor:default}
+.tb.act{color:var(--text)}
+.s-body{flex:1;display:flex;min-height:0;position:relative}
+.s-lib{width:230px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;flex:none}
+.s-lib.closed{display:none}
+.s-lib .lh{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600}
+.s-lib .srch{margin:8px;padding:5px 10px;border:1px solid var(--btnb);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;font-size:12px}
+.s-lib .seg{display:flex;gap:2px;margin:0 8px 6px;font-size:11px}
+.s-lib .seg button{flex:1;border:1px solid var(--btnb);background:var(--btn);color:var(--text);border-radius:6px;padding:2px 0;cursor:pointer;font:inherit;font-size:11px}
+.s-lib .seg button.on{border-color:var(--accent);background:var(--sel)}
+.s-open{position:absolute;left:6px;top:6px;z-index:4}
+.s-status{height:26px;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--header);border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.s-status input[type=range]{width:120px;accent-color:var(--accent)}
+.chipok{background:var(--sel);color:var(--hi);border-radius:5px;padding:0 8px}
 /* ================= 고급 모드 ================= */
 .a-menu{height:30px;display:flex;align-items:center;gap:2px;padding:0 8px;background:var(--header);border-bottom:1px solid var(--border);font-size:13px}
 .a-menu span.m{padding:3px 10px;border-radius:5px;cursor:default}
@@ -135,53 +158,75 @@ details li{margin:3px 0}
     <span class="sp"></span>
     <button class="btn" id="theme">라이트 / 다크</button>
   </div>
-  <div class="legend">용어: <b>일반 모드</b> = 캡처를 보고 간단히 꾸며서 저장하는 최소 화면 · <b>고급 모드</b> = 레이어·정밀 입력·팔레트까지 쓰는 전문 편집 화면 · <b>옵션 줄</b> = 고른 도구의 설정(굵기·색 등)이 바뀌어 보이는 줄</div>
+  <div class="legend">용어: <b>일반 모드</b> = 평소 쓰는 기능을 정돈해서 보여 주는 기본 화면 · <b>고급 모드</b> = 레이어·정밀 입력·팔레트까지 쓰는 전문 편집 화면 · <b>옵션 줄</b> = 고른 도구의 설정(굵기·색 등)이 바뀌어 보이는 줄</div>
 
   <!-- ============ ① 직접 써 보기 ============ -->
   <section id="tab-demo">
-    <div class="note"><b>위 오른쪽의 「일반 | 고급」 스위치</b>로 화면 전체가 통째로 바뀝니다. 두 화면 모두 <b>그림이 실제로 그려집니다</b>(펜·직선·화살표·사각형·원·모자이크·글자). 일반 모드는 <b>도구 7개와 저장·복사만</b> 보이고, 고급 모드는 왼쪽 도구함·옵션 줄·오른쪽 패널(탐색기·속성·레이어·팔레트·기록)이 나옵니다. 같은 파일이라 <b>한쪽에서 그린 것이 다른 쪽에도 남습니다</b>.</div>
+    <div class="note"><b>위 오른쪽의 「일반 | 고급」 스위치</b>로 화면 전체가 통째로 바뀝니다. 두 화면 모두 <b>그림이 실제로 그려집니다</b>(펜·직선·화살표·사각형·원·모자이크·글자). 일반 모드는 <b>지금 쓰던 기능을 그대로 두고 두 줄(파일·보기 / 도구)로 정리</b>했고(왼쪽 캡처 목록은 접을 수 있음), 고급 모드는 왼쪽 도구함·옵션 줄·오른쪽 패널(탐색기·속성·레이어·팔레트·기록)이 더 나옵니다. 같은 파일이라 <b>한쪽에서 그린 것이 다른 쪽에도 남습니다</b>.</div>
     <div class="win" id="win">
 
       <!-- ---------- 일반 ---------- -->
       <div id="simple" style="display:flex;flex-direction:column;flex:1;min-height:0;position:relative">
         <div class="s-top">
-          <button class="ib" id="sLib" title="라이브러리 열기(캡처 목록)">☰</button>
           <span class="logo">M</span>
-          <button class="ib" title="이전">‹</button><span class="fname" id="sName">화면캡처_2026-10-15_01-02.png</span><button class="ib" title="다음">›</button>
-          <span class="mut">3 / 128</span>
+          <button class="btn" data-a="열기" style="padding:3px 10px">열기</button>
+          <button class="btn" data-a="폴더 열기" style="padding:3px 10px">폴더 열기</button>
+          <button class="btn primary" data-a="저장했습니다" style="padding:3px 14px">저장</button>
+          <button class="btn" data-a="이미지를 복사했습니다" style="padding:3px 10px">이미지 복사</button>
+          <button class="btn" data-a="경로를 복사했습니다" style="padding:3px 10px">경로 복사</button>
+          <span class="vr"></span>
+          <button class="ib" title="이전">‹</button><button class="ib" title="다음">›</button>
+          <button class="btn" data-a="맞춤" style="padding:3px 10px">맞춤</button><button class="btn" data-a="원본 크기" style="padding:3px 10px">1:1</button>
+          <button class="ib">−</button><span class="mut" id="sZoom">80%</span><button class="ib">+</button>
           <span class="sp"></span>
           <span class="sw" id="modeSw1"><button class="on" data-m="simple">일반</button><button data-m="adv">고급</button></span>
-          <button class="btn" id="sCopy">복사</button>
-          <button class="btn primary" id="sSave">저장</button>
-          <button class="ib" id="sMore" title="더 보기">⋯</button>
         </div>
-        <div class="stagewrap" id="sStage">
-          <canvas class="cv" id="cvS" width="720" height="420"></canvas>
-          <div class="hint" id="sHint">펜 — 이미지 위를 끌어서 그리세요</div>
-          <div class="pill" id="sPill">
-            <button class="ib on" data-t="select"><span>⌖</span><small>선택</small></button>
-            <button class="ib" data-t="pen"><span>✎</span><small>펜</small></button>
-            <button class="ib" data-t="arrow"><span>↗</span><small>화살표</small></button>
-            <button class="ib" data-t="rect"><span>▢</span><small>네모</small></button>
-            <button class="ib" data-t="text"><span>A</span><small>글자</small></button>
-            <button class="ib" data-t="mosaic"><span>▦</span><small>모자이크</small></button>
-            <button class="ib" data-t="crop"><span>⛶</span><small>자르기</small></button>
-            <span class="vr"></span>
-            <span id="sColors"></span>
-            <span class="vr"></span>
-            <span id="sSizes"></span>
-            <span class="vr"></span>
-            <button class="ib" id="sUndo" title="되돌리기" style="width:34px;height:34px">↶</button>
-            <button class="ib" id="sRedo" title="다시" style="width:34px;height:34px">↷</button>
+        <div class="s-tools" id="sStrip">
+          <div class="grp"><div class="row">
+            <button class="tb on" data-t="select"><span>⌖</span><small>선택</small></button>
+            <button class="tb" data-t="pen"><span>✎</span><small>펜</small></button>
+            <button class="tb" data-t="line"><span>／</span><small>직선</small></button>
+            <button class="tb" data-t="arrow"><span>↗</span><small>화살표</small></button>
+            <button class="tb" data-t="rect"><span>▢</span><small>네모</small></button>
+            <button class="tb" data-t="ellipse"><span>◯</span><small>원</small></button>
+            <button class="tb" data-t="text"><span>A</span><small>글자</small></button>
+            <button class="tb" data-t="mosaic"><span>▦</span><small>모자이크</small></button>
+          </div><div class="gl">마크업</div></div>
+          <div class="grp"><div class="row">
+            <button class="tb" data-t="pixsel"><span>⬚</span><small>영역</small></button>
+            <button class="tb act" data-a="오렸습니다"><span>✂</span><small>오리기</small></button>
+            <button class="tb act" data-a="복사했습니다"><span>⧉</span><small>복사</small></button>
+            <button class="tb act" data-a="붙였습니다"><span>⎘</span><small>붙이기</small></button>
+            <button class="tb act" data-a="이미지를 얹었습니다"><span>🖼</span><small>이미지</small></button>
+            <button class="tb" data-t="crop"><span>⛶</span><small>자르기</small></button>
+          </div><div class="gl">영역·편집</div></div>
+          <div class="grp"><div class="row">
+            <button class="tb act" data-a="왼쪽으로 돌렸습니다"><span>⟲</span><small>좌회전</small></button>
+            <button class="tb act" data-a="오른쪽으로 돌렸습니다"><span>⟳</span><small>우회전</small></button>
+            <button class="tb act" data-a="좌우로 뒤집었습니다"><span>⇆</span><small>좌우</small></button>
+            <button class="tb act" data-a="상하로 뒤집었습니다"><span>⇅</span><small>상하</small></button>
+            <button class="tb act" data-a="크기 조절 창이 열립니다"><span>⤢</span><small>크기</small></button>
+          </div><div class="gl">변형</div></div>
+          <div class="grp"><div class="row" style="align-items:center;height:46px;gap:6px;padding:0 4px">
+            <span id="sColors"></span><span id="sSizes"></span>
+            <button class="tb" id="sUndo" style="min-width:34px"><span>↶</span><small>되돌리기</small></button>
+            <button class="tb" id="sRedo" style="min-width:34px"><span>↷</span><small>다시</small></button>
+          </div><div class="gl">색 · 굵기 · 기록</div></div>
+        </div>
+        <div class="s-body">
+          <div class="s-lib" id="sLibDock">
+            <div class="lh"><span>캡처 라이브러리</span><span class="sp"></span><button class="ib" id="sLibClose" title="목록 접기" style="width:24px;height:24px">‹</button></div>
+            <input class="srch" placeholder="검색 (파일 이름·날짜)">
+            <div class="seg"><button>자세히</button><button>작게</button><button class="on">중간</button><button>크게</button></div>
+            <div class="thumbs" id="sThumbs"></div>
           </div>
-          <div class="zoompill"><button class="ib" style="width:24px;height:24px">−</button><span id="sZoom">80%</span><button class="ib" style="width:24px;height:24px">+</button><button class="ib" style="width:auto;padding:0 8px;font-size:12px">맞춤</button></div>
-          <div class="drawer" id="sDrawer"><h4>캡처 라이브러리 <span class="mut">(닫으려면 ☰)</span></h4><div class="thumbs" id="sThumbs"></div></div>
-          <div class="menu hide" id="sMenu">
-            <button>열기…</button><button>폴더 열기</button><button>경로 복사</button><hr>
-            <button>왼쪽으로 돌리기</button><button>오른쪽으로 돌리기</button><button>좌우 뒤집기</button><button>크기 조절…</button><hr>
-            <button id="sGoAdv">고급 모드로 열기 ▸</button>
+          <div class="stagewrap" id="sStage">
+            <button class="ib s-open hide" id="sLibOpen" title="목록 펴기" style="background:var(--panel);border:1px solid var(--border)">☰</button>
+            <canvas class="cv" id="cvS" width="720" height="420"></canvas>
+            <div class="hint" id="sHint">선택 — 이미지 위의 표시를 끌어서 옮기는 도구(이 시안에서는 동작 생략)</div>
           </div>
         </div>
+        <div class="s-status"><span class="chipok">저장됨</span><span>800 × 500 px</span><span>PNG</span><span class="sp"></span><span>확대</span><input type="range" min="10" max="400" value="80" id="sZoomR"></div>
       </div>
 
       <!-- ---------- 고급 ---------- -->
@@ -224,8 +269,8 @@ details li{margin:3px 0}
       <div class="card"><h3>지금 화면(일반 모드, 실제 렌더)</h3><img class="cur-img" src="current-viewer.png" alt="현재 뷰어 화면"><p class="mut">2줄 리본(파일·보기·마크업·영역)과 왼쪽 파일 트리가 항상 보입니다. 처음 보는 사람에게 버튼이 30개 넘게 보입니다.</p></div>
       <div class="card"><h3>이번 안 요약</h3>
         <ul>
-          <li><span class="tag">일반</span> 위 한 줄(이름·이전/다음·모드·복사·저장) + 아래 떠 있는 도구 알약(7개) + 이미지 가운데. 파일 목록은 ☰ 서랍으로 숨김.</li>
-          <li><span class="tag">일반</span> 색·굵기는 도구 알약 안의 점 5개·크기 3개. 옵션 줄도 패널도 없음. 드물게 쓰는 기능(열기·회전·뒤집기·크기)은 ⋯ 메뉴로.</li>
+          <li><span class="tag">일반</span> <b>두 줄</b>: ① 파일·보기(열기·폴더·저장·이미지/경로 복사 · 이전/다음·맞춤·확대) ② 이름 붙은 도구 묶음(마크업 · 영역·편집 · 변형 · 색/굵기/기록). 왼쪽 <b>캡처 목록은 그대로 두되 접을 수 있음</b>. 지금 쓰던 기능은 빠지지 않음.</li>
+          <li><span class="tag">일반</span> 색 5개·굵기 3개 고정. 옵션 줄·오른쪽 패널·레이어·숫자 입력·메뉴 줄은 없음(고급에서만).</li>
           <li><span class="tag adv">고급</span> 메뉴 줄 + 옵션 줄 + 왼쪽 세로 도구함 + 오른쪽 패널(탐색기·속성·레이어·팔레트·기록) + 아래 상태 줄. 단축키 글자가 도구 옆에 보임.</li>
           <li>모드를 바꿔도 <b>같은 파일·같은 그림·같은 되돌리기 기록</b>을 쓰고, 마지막으로 쓴 모드를 기억합니다(지금도 기억함).</li>
         </ul>
@@ -234,20 +279,20 @@ details li{margin:3px 0}
     <h2>기능 배치표 — 어느 모드에서 쓰나</h2>
     <table>
       <tr><th style="width:26%">기능</th><th style="width:37%">일반 모드</th><th>고급 모드</th></tr>
-      <tr><td>파일 목록·검색·날짜 보기</td><td>☰ 서랍(썸네일 격자). 필요할 때만 열림</td><td>오른쪽 패널의 「라이브러리」 / 기존 왼쪽 트리 유지</td></tr>
-      <tr><td>그리기 도구</td><td>선택·펜·화살표·네모·글자·모자이크·자르기 (7개)</td><td>위 + 직선/곡선·타원·손바닥·영역 선택·시드 채우기·마스크</td></tr>
-      <tr><td>색·굵기</td><td>알약 안 색 점 5개 + 크기 3개</td><td>옵션 줄(굵기·불투명도·색) + 팔레트 패널 + 정밀 입력</td></tr>
-      <tr><td>되돌리기/다시</td><td>알약 안 ↶ ↷</td><td>편집 메뉴·단축키 + 기록 패널(단계 목록)</td></tr>
-      <tr><td>복사·오리기·붙이기·이미지 얹기</td><td>복사(전체)만 위 줄에. 나머지는 ⋯ 메뉴 또는 단축키</td><td>편집 메뉴 + 이미지 오버레이(레이어)</td></tr>
-      <tr><td>회전·뒤집기·크기</td><td>⋯ 메뉴</td><td>이미지 메뉴 + 속성 패널(숫자 입력)</td></tr>
+      <tr><td>파일 목록·검색·날짜 보기</td><td>왼쪽 캡처 목록(검색·보기 크기) — 접고 펼 수 있음</td><td>왼쪽 목록 유지 + 폴더 트리·날짜 보기</td></tr>
+      <tr><td>그리기 도구</td><td>선택·펜·직선·화살표·네모·원·글자·모자이크 · 영역 선택·자르기 (10개)</td><td>위 + 곡선(베지어)·손바닥·시드 채우기·마스크</td></tr>
+      <tr><td>색·굵기</td><td>도구 줄 안 색 점 5개 + 굵기 3개</td><td>옵션 줄(굵기·불투명도·색) + 팔레트 패널 + 정밀 입력</td></tr>
+      <tr><td>되돌리기/다시</td><td>도구 줄 안 ↶ ↷</td><td>편집 메뉴·단축키 + 기록 패널(단계 목록)</td></tr>
+      <tr><td>복사·오리기·붙이기·이미지 얹기</td><td>「영역·편집」 묶음에 그대로(오리기·복사·붙이기·이미지)</td><td>편집 메뉴 + 이미지 오버레이(레이어)</td></tr>
+      <tr><td>회전·뒤집기·크기</td><td>「변형」 묶음(좌/우 회전·좌우/상하 뒤집기·크기)</td><td>이미지 메뉴 + 속성 패널(숫자 입력)</td></tr>
       <tr><td>레이어</td><td>없음(그린 것은 그림 위 표시로만)</td><td>레이어 패널(보이기·불투명도·순서)</td></tr>
-      <tr><td>확대/맞춤</td><td>오른쪽 아래 작은 알약</td><td>탐색기(미니맵 + 슬라이더) + 상태 줄</td></tr>
+      <tr><td>확대/맞춤</td><td>위 줄(맞춤·1:1·−·+) + 아래 슬라이더</td><td>탐색기(미니맵 + 슬라이더) + 상태 줄</td></tr>
       <tr><td>안내선·눈금자·좌표</td><td>없음</td><td>눈금자 · 상태 줄 좌표/크기</td></tr>
     </table>
     <h2>구현 크기(승인받을 때 쓸 분해)</h2>
     <table>
       <tr><th style="width:8%">단계</th><th>내용</th><th style="width:14%">위험</th></tr>
-      <tr><td>M1</td><td>일반 모드 전용 화면 틀: 위 한 줄 + 도구 알약 + 서랍 + ⋯ 메뉴 (기존 도구 코드·이벤트 그대로 연결, 화면만 새로)</td><td>중간</td></tr>
+      <tr><td>M1</td><td>일반 모드 전용 화면 틀: 두 줄(파일·보기 / 이름 붙은 도구 묶음) + 접을 수 있는 캡처 목록 + 상태 줄 (기존 도구 코드·이벤트 그대로 연결, 화면만 새로)</td><td>중간</td></tr>
       <tr><td>M2</td><td>고급 모드 전용 화면 틀: 메뉴 줄·옵션 줄·세로 도구함·상태 줄 (기존 리본 항목을 옮김)</td><td>중간</td></tr>
       <tr><td>M3</td><td>고급 오른쪽 패널: 탐색기·속성·팔레트·기록 (레이어 패널은 이미 있음)</td><td>중간</td></tr>
       <tr><td>M4</td><td>모드 전환 시 상태 유지·마지막 모드 기억·키보드 포커스·UIA 이름 점검</td><td>낮음</td></tr>
@@ -264,7 +309,7 @@ details li{margin:3px 0}
           <li>캡처 편집 창은 <b>리본형</b>(<code>BaseRibbonButtonControl</code>) + 별도 뷰어 창 구조. 그리기 도구는 <b>선택·펜·형광펜·텍스트·사각형·원·모자이크·지우개·배경 제거</b> 9종 안팎으로 <b>한 줄에 큰 아이콘</b>으로 노출.</li>
           <li>캡처 방식이 창으로 분리됨: 사용자 지정 크기/원/둥근 사각형, 개체, 스크롤, 크기 지정, 동영상.</li>
           <li>OCR·번역·Google Lens·AI 편집이 한쪽 패널(섹션)로 붙음 — <b>이 앱 범위 밖</b>(OCR·클라우드는 제외 범위)이라 참고만.</li>
-          <li><b>이 안에 반영</b>: 도구를 한 줄에 큰 아이콘 + 짧은 이름으로 모으기, 도구 수를 7개 안팎으로 제한, 드문 기능은 뒤로.</li>
+          <li><b>이 안에 반영</b>: 도구를 큰 아이콘 + 짧은 이름으로, <b>묶음 이름표(마크업·영역·편집·변형)</b>로 정리. 기능을 빼기보다 <b>위치·크기·간격을 정리</b>하는 쪽(전문 기능만 고급으로).</li>
         </ul>
       </div>
       <div class="card"><h3>photocraft (storytold/photocraft) — 고급 모드의 참고</h3>
@@ -278,7 +323,7 @@ details li{margin:3px 0}
     </div>
     <h2>왜 두 모드를 "통째로" 나누나</h2>
     <ul>
-      <li>일반: 처음 보는 사람이 <b>3초 안에 "그리고 저장"</b>까지 가야 합니다 → 메뉴·패널을 아예 숨겨서 선택지를 줄임.</li>
+      <li>일반: 평소 쓰는 기능은 <b>모두 눈에 보이되 정돈</b>되어야 합니다 → 메뉴 줄·옵션 줄·오른쪽 패널·레이어 같은 <b>전문 요소만</b> 숨김.</li>
       <li>고급: 반복 작업하는 사람은 <b>도구·값에 한 번에 도달</b>해야 합니다 → 항상 보이는 도구함·옵션 줄·패널이 유리.</li>
       <li>한 화면에서 "숨김/표시"만 바꾸면(지금 방식) 일반 모드가 고급 화면의 자리·여백을 그대로 끌고 와서 깔끔해지지 않습니다.</li>
     </ul>
@@ -304,11 +349,11 @@ $('#theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.data
 const COLORS=['#e5484d','#f5a623','#2fb344','#2f7bf5','#111111'];
 const st={tool:'select',color:COLORS[0],size:4,ops:[],redo:[],cur:-1,mode:'simple',alpha:100};
 const TOOLS=[ // key,아이콘,이름,단축키,고급전용
- ['select','⌖','이동/선택','V',0],['pixsel','⬚','영역 선택','M',1],['pan','✋','손바닥','H',1],'-',
- ['pen','✎','펜','P',0],['line','／','직선/곡선','L',1],['arrow','↗','화살표','A',0],['rect','▢','사각형','R',0],['ellipse','◯','타원','E',1],['text','A','글자','T',0],'-',
+ ['select','⌖','이동/선택','V',0],['pixsel','⬚','영역 선택','M',0],['pan','✋','손바닥','H',1],'-',
+ ['pen','✎','펜','P',0],['line','／','직선/곡선','L',0],['arrow','↗','화살표','A',0],['rect','▢','사각형','R',0],['ellipse','◯','타원','E',0],['text','A','글자','T',0],'-',
  ['mosaic','▦','모자이크','B',0],['seed','◍','시드 채우기','G',1],['mask','◐','마스크','Q',1],'-',['crop','⛶','자르기','C',0]];
 const TNAME=Object.fromEntries(TOOLS.filter(t=>t!=='-').map(t=>[t[0],t[2]]));
-const HINT={select:'선택 — 이미지 위의 표시를 끌어서 옮기는 도구(이 시안에서는 동작 생략)',pen:'펜 — 이미지 위를 끌어서 그리세요',arrow:'화살표 — 끌어서 시작점에서 끝점까지',rect:'네모 — 끌어서 영역 표시',text:'글자 — 클릭한 자리에 글자를 넣습니다',mosaic:'모자이크 — 가리고 싶은 영역을 끄세요',crop:'자르기 — 남길 영역을 끌어서 지정(시안은 표시만)'};
+const HINT={pixsel:'영역 — 끌어서 오리기·복사할 영역을 고릅니다(시안은 표시만)',line:'직선 — 끌어서 시작점에서 끝점까지',ellipse:'원 — 끌어서 영역 표시',select:'선택 — 이미지 위의 표시를 끌어서 옮기는 도구(이 시안에서는 동작 생략)',pen:'펜 — 이미지 위를 끌어서 그리세요',arrow:'화살표 — 끌어서 시작점에서 끝점까지',rect:'네모 — 끌어서 영역 표시',text:'글자 — 클릭한 자리에 글자를 넣습니다',mosaic:'모자이크 — 가리고 싶은 영역을 끄세요',crop:'자르기 — 남길 영역을 끌어서 지정(시안은 표시만)'};
 
 // ---- 샘플 이미지(두 캔버스 공통)
 function base(ctx,w,h){
@@ -339,7 +384,7 @@ function mount(cv){
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
   cv.addEventListener('mousedown',e=>{
     const [x,y]=pos(e),t=st.tool;
-    if(['select','pixsel','pan','seed','mask','crop'].includes(t)&&t!=='crop')return;
+    if(['select','pan','seed','mask'].includes(t))return;
     start=[x,y];
     if(t==='pen')live={t,color:st.color,size:st.size,pts:[[x,y]],alpha:st.alpha};
     else if(t==='text'){push({t,color:st.color,size:st.size,x,y,alpha:st.alpha});start=null;return;}
@@ -365,17 +410,16 @@ mount($('#cvS'));mount($('#cvA'));
   $('#sSizes').innerHTML=[2,4,8].map((s,i)=>`<span class="sz ${i==1?'on':''}" data-s="${s}"><i style="width:${s+3}px;height:${s+3}px"></i></span>`).join(' ');
   $('#sColors').onclick=e=>{const d=e.target.closest('.dot');if(!d)return;st.color=d.dataset.c;$$('#sColors .dot').forEach(x=>x.classList.toggle('on',x===d));syncAdv();};
   $('#sSizes').onclick=e=>{const d=e.target.closest('.sz');if(!d)return;st.size=+d.dataset.s;$$('#sSizes .sz').forEach(x=>x.classList.toggle('on',x===d));syncAdv();};
-  $('#sPill').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;setTool(b.dataset.t);};
+  $('#sStrip').onclick=e=>{const b=e.target.closest('[data-t]');if(b)return setTool(b.dataset.t);const a=e.target.closest('[data-a]');if(a)flash(a.dataset.a);};
+  $$('.s-top [data-a]').forEach(b=>b.onclick=()=>flash(b.dataset.a));
   $('#sUndo').onclick=undo;$('#sRedo').onclick=redo;
-  $('#sLib').onclick=()=>$('#sDrawer').classList.toggle('open');
-  $('#sMore').onclick=e=>{e.stopPropagation();$('#sMenu').classList.toggle('hide');};
-  document.addEventListener('click',()=>$('#sMenu').classList.add('hide'));
-  $('#sGoAdv').onclick=()=>setMode('adv');
-  const cols=['#3f8fb0','#6d5bd0','#2fb344','#f5a623','#e5484d','#4aa3a0'];
+  $('#sLibClose').onclick=()=>{$('#sLibDock').classList.add('closed');$('#sLibOpen').classList.remove('hide');};
+  $('#sLibOpen').onclick=()=>{$('#sLibDock').classList.remove('closed');$('#sLibOpen').classList.add('hide');};
+  $('#sZoomR').oninput=e=>{$('#sZoom').textContent=e.target.value+'%';};
+  const cols=['#3f8fb0','#6d5bd0','#2fb344','#f5a623','#e5484d','#4aa3a0','#8e44ad','#16a085'];
   $('#sThumbs').innerHTML=cols.map((c,i)=>`<div class="th ${i==2?'cur':''}" style="background:linear-gradient(135deg,${c},#243b55)">캡처 ${128-i}</div>`).join('');
-  $('#sCopy').onclick=()=>flash('이미지를 복사했습니다');$('#sSave').onclick=()=>flash('저장했습니다');
 })();
-function flash(m){const h=$('#sHint');const old=h.textContent;h.textContent=m;setTimeout(()=>h.textContent=old,1400);}
+function flash(m){const h=$('#sHint');if(!h)return;const old=h.dataset.base||h.textContent;h.dataset.base=old;h.textContent=m;clearTimeout(h._t);h._t=setTimeout(()=>h.textContent=h.dataset.base,1400);}
 
 // ---- 고급 모드 UI
 const OPT={
@@ -422,8 +466,8 @@ function refreshLists(){
 }
 
 // ---- 공통: 도구·모드
-function setTool(t){st.tool=t;$$('#sPill [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#aTools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $('#sHint').textContent=HINT[t]||(TNAME[t]+' — 이 시안에서는 동작을 생략했습니다');renderOpt();
+function setTool(t){st.tool=t;$$('#sStrip [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#aTools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  {const h=$('#sHint');h.dataset.base=HINT[t]||(TNAME[t]+' — 이 시안에서는 동작을 생략했습니다');h.textContent=h.dataset.base;}renderOpt();
   // 고급 전용 도구를 일반 모드로 가져오면 선택으로 되돌림(이 앱의 현재 규칙과 같음)
 }
 function setMode(m){st.mode=m;
