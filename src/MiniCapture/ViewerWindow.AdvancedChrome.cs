@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using WpfButton = System.Windows.Controls.Button;
+using WpfHorizontalAlignment = System.Windows.HorizontalAlignment;
 using WpfPanel = System.Windows.Controls.Panel;
 
 namespace MiniCapture;
@@ -11,6 +12,7 @@ namespace MiniCapture;
 public partial class ViewerWindow
 {
     private readonly List<(WpfButton Button, WpfPanel Parent, int Index)> _toolboxOrigins = [];
+    private readonly Dictionary<WpfButton, (WpfHorizontalAlignment Alignment, Thickness Margin)> _toolboxLooks = [];
 
     // Order of the toolbox: view/select, drawing, mosaic/fill/mask, crop.
     private WpfButton[] ToolboxButtons =>
@@ -30,6 +32,7 @@ public partial class ViewerWindow
                 if (button.Parent is WpfPanel parent)
                 {
                     _toolboxOrigins.Add((button, parent, parent.Children.IndexOf(button)));
+                    _toolboxLooks[button] = (button.HorizontalAlignment, button.Margin);
                 }
             }
         }
@@ -42,8 +45,11 @@ public partial class ViewerWindow
                 AdvancedToolboxPanel.Children.Remove(button);
             }
 
+            // Equal cells: the buttons size to their label, which left the two columns ragged (long English names).
             foreach (var button in ToolboxButtons)
             {
+                button.HorizontalAlignment = WpfHorizontalAlignment.Stretch;
+                button.Margin = new Thickness(2);
                 AdvancedToolboxPanel.Children.Add(button);
             }
         }
@@ -52,6 +58,11 @@ public partial class ViewerWindow
             foreach (var (button, _, _) in _toolboxOrigins)
             {
                 AdvancedToolboxPanel.Children.Remove(button);
+                if (_toolboxLooks.TryGetValue(button, out var look))
+                {
+                    button.HorizontalAlignment = look.Alignment;
+                    button.Margin = look.Margin;
+                }
             }
 
             // Re-insert in ascending original order so every index is valid again.

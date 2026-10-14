@@ -1844,10 +1844,10 @@
                         BorderThickness="0,0,1,0"
                         Visibility="Collapsed">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <WrapPanel x:Name="AdvancedToolboxPanel"
-                                   Width="108"
-                                   Margin="6,8,6,8"
-                                   Orientation="Horizontal" />
+                        <UniformGrid x:Name="AdvancedToolboxPanel"
+                                     Margin="6,8,6,8"
+                                     VerticalAlignment="Top"
+                                     Columns="2" />
                     </ScrollViewer>
                 </Border>
 
