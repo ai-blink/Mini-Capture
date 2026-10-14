@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>큰 버튼 · 세로형 목록 시안</title>
+<style>
+:root{
+  --bg:#EEF1F1;--header:#F1F4F4;--panel:#FAFBFB;--alt:#F1F4F4;--border:#CCD4D4;--deep:#E4E9E9;
+  --accent:#197F78;--sel:#D8EEEB;--text:#293638;--muted:#59686A;--hi:#197F78;
+  --btn:#E8EEEE;--btnb:#B9C4C5;--onacc:#fff;--stage:#1e2124;
+  --tile-w:66px;--tile-h:62px;--tile-ico:22px;--tile-lab:12px;--row-h:40px;--row-font:13px;
+}
+:root[data-theme="dark"]{
+  --bg:#121414;--header:#16191A;--panel:#181B1C;--alt:#1F2427;--border:#31383E;--deep:#0E1011;
+  --accent:#2A9D93;--sel:#173C39;--text:#E6E8EA;--muted:#A8B0B8;--hi:#5EEAD4;
+  --btn:#25303A;--btnb:#425160;--onacc:#fff;--stage:#0b0c0d;
+}
+body.s-small{--tile-w:50px;--tile-h:48px;--tile-ico:15px;--tile-lab:10px;--row-h:30px;--row-font:11px}
+body.s-large{--tile-w:80px;--tile-h:76px;--tile-ico:26px;--tile-lab:13px;--row-h:46px;--row-font:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.top h1{font-size:18px;margin:0 10px 0 0}
+.btn,.tab{border:1px solid var(--btnb);background:var(--btn);color:var(--text);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.sp{flex:1}
+.legend{font-size:12px;color:var(--muted);margin:0 0 10px}
+.note{background:var(--alt);border:1px solid var(--border);border-radius:8px;padding:9px 14px;margin:0 0 10px;font-size:13px}
+.note b{color:var(--hi)}
+.ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--btnb);border-radius:999px;overflow:hidden;background:var(--btn)}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 14px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--accent);color:var(--onacc)}
+/* ---- 창 ---- */
+.win{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;height:680px;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.hd{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--border);background:var(--header)}
+.logo{width:24px;height:24px;border-radius:6px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.modesw{display:inline-flex;border:1px solid var(--btnb);border-radius:6px;padding:2px}
+.modesw span{padding:3px 12px;font-size:12px;border-radius:4px}.modesw .on{background:var(--accent);color:#fff}
+/* 도구 막대 */
+.bar{display:flex;align-items:stretch;gap:2px;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--header);overflow:hidden;flex-wrap:wrap}
+.grp{display:flex;gap:2px;padding:0 8px;border-right:1px solid var(--border)}
+.grp:last-child{border-right:0}
+.tile{width:var(--tile-w);height:var(--tile-h);border:0;border-radius:9px;background:transparent;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit}
+.tile i{font-style:normal;font-size:var(--tile-ico);line-height:1}
+.tile small{font-size:var(--tile-lab);color:var(--muted);white-space:nowrap}
+.tile:hover{background:var(--sel)}
+.tile.on{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--accent)}.tile.on small{color:var(--hi)}
+.tile.dis{opacity:.4}
+.body{flex:1;display:flex;min-height:0}
+.stage{flex:1;background:var(--stage);display:flex;align-items:center;justify-content:center;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:16px 16px}
+.img{width:420px;height:280px;border-radius:4px;background:linear-gradient(135deg,#3f8fb0,#7c5cd6);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.status{height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:1px solid var(--border);background:var(--header);font-size:12px;color:var(--muted)}
+/* ---- 라이브러리: 지금(가로) ---- */
+.lib-now{width:300px;border-right:1px solid var(--border);background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.lib-now .box{border:1px solid var(--btnb);border-radius:4px;padding:5px 9px;background:var(--header);color:var(--muted);display:flex;justify-content:space-between}
+.lib-now .row{display:flex;gap:2px;align-items:center}
+.lib-now .row button{border:1px solid transparent;background:transparent;color:var(--text);font-size:11px;height:30px;padding:0 8px;cursor:pointer;border-radius:3px}
+.lib-now .row button.on{border-color:var(--accent);background:var(--sel);color:var(--hi)}
+/* ---- 라이브러리: 제안 A(세로 쌓기) ---- */
+.lib-a{width:290px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.lib-a .sec{padding:10px 12px 4px;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.vb{display:flex;align-items:center;gap:10px;width:calc(100% - 20px);margin:2px 10px;height:var(--row-h);padding:0 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:var(--row-font);cursor:pointer;text-align:left}
+.vb i{font-style:normal;width:22px;text-align:center;font-size:calc(var(--row-font) + 4px)}
+.vb:hover{background:var(--sel)}
+.vb.on{background:var(--sel);border-color:var(--accent);color:var(--hi);font-weight:600}
+.vb .r{margin-left:auto;font-size:11px;color:var(--muted)}
+.srch{margin:6px 10px;height:var(--row-h);border:1px solid var(--btnb);border-radius:9px;background:var(--header);color:var(--text);padding:0 12px;font:inherit;font-size:var(--row-font)}
+/* ---- 라이브러리: 제안 B(세로 레일 + 목록) ---- */
+.rail{width:78px;border-right:1px solid var(--border);background:var(--header);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px}
+.rail .tile{width:68px;height:62px;position:relative}
+.rail .tile.on::before{content:"";position:absolute;left:-5px;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--accent)}
+.rail hr{width:46px;border:0;border-top:1px solid var(--border);margin:6px 0}
+.lib-b{width:248px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+/* 파일 목록 */
+.files{flex:1;overflow:auto;padding:6px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.files.grid{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+.fi{display:flex;align-items:center;gap:10px;padding:6px;border-radius:8px;border:1px solid transparent;cursor:pointer;font-size:12px}
+.fi:hover{background:var(--sel)}.fi.cur{border-color:var(--accent);background:var(--sel)}
+.fi .th{width:var(--th,44px);height:calc(var(--th,44px) * .75);border-radius:5px;flex:none}
+.files.grid .fi{flex-direction:column;align-items:stretch;gap:4px}
+.files.grid .fi .th{width:100%;height:calc(var(--th,44px) * .75)}
+.fi span.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.hide{display:none!important}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--panel)}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--header);font-size:12px}
+details{margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px}
+details summary{cursor:pointer;color:var(--muted)}
+details li{margin:3px 0}
+</style>
+</head>
+<body class="">
+<div class="wrap">
+  <div class="top">
+    <h1>큰 버튼 · 세로형 목록 시안</h1>
+    <span class="seg" id="layoutSw"><button data-l="now" class="on">지금</button><button data-l="a">A. 세로 쌓기</button><button data-l="b">B. 세로 레일</button></span>
+    <span class="sp"></span>
+    <button class="btn" id="theme">라이트 / 다크</button>
+  </div>
+  <div class="legend">용어: <b>타일</b> = 위 막대의 큰 아이콘 버튼 · <b>세로형</b> = 버튼을 가로로 늘어놓지 않고 위에서 아래로 한 줄에 하나씩 쌓는 방식 · <b>레일</b> = 창 왼쪽 가장자리의 좁은 세로 버튼 줄</div>
+  <div class="note"><b>위 「지금 / A / B」</b>로 왼쪽 캡처 목록의 조작부를 바꿔 보고, 아래 <b>버튼 크기</b>로 위 막대와 목록 버튼의 크기를 바꿔 보세요. 파일 목록의 <b>보기 크기</b>(자세히·작게·중간·크게)도 실제로 바뀝니다.</div>
+  <div class="ctl">버튼 크기 <span class="seg" id="sizeSw"><button data-s="small">작게(지금)</button><button data-s="normal" class="on">보통(제안)</button><button data-s="large">크게</button></span>
+    <span class="mut" style="color:var(--muted);font-size:12px">150% 배율 화면에서는 보통이 지금의 크게와 비슷하게 보입니다.</span></div>
+
+  <div class="win">
+    <div class="hd"><span class="logo">M</span><b style="font-size:13px">20261015_020237_848.png</b><span class="sp"></span><span class="modesw"><span class="on">간단 모드</span><span>고급 모드</span></span><button class="btn" style="padding:2px 10px">···</button></div>
+    <div class="bar">
+      <div class="grp"><button class="tile"><i>💾</i><small>저장</small></button><button class="tile"><i>⧉</i><small>이미지 복사</small></button></div>
+      <div class="grp"><button class="tile dis"><i>↶</i><small>되돌리기</small></button><button class="tile dis"><i>↷</i><small>다시</small></button><button class="tile dis"><i>🗑</i><small>삭제</small></button></div>
+      <div class="grp" id="tools"></div>
+      <div class="grp"><button class="tile"><i>✎</i><small>편집 ▾</small></button><button class="tile"><i>⟳</i><small>변형 ▾</small></button></div>
+    </div>
+    <div class="body">
+      <div id="libNow" class="lib-now">
+        <div class="box"><span>C:\Users\user\Pictures\MiniCapture\…</span><span>⟳</span></div>
+        <div class="row"><span class="box" style="flex:1">검색 (파일 이름·날짜)</span><button>캡처 전체</button><button class="on">현재 폴더</button></div>
+        <div class="row"><button class="on">파일</button><button>날짜</button><span style="margin:0 2px;color:var(--muted)">3 files</span><button data-vs="d">자세히</button><button data-vs="s">작게</button><button data-vs="m" class="on">중간</button><button data-vs="l">크게</button></div>
+        <div class="files" id="filesNow"></div>
+      </div>
+      <div id="libA" class="lib-a hide">
+        <div class="sec">경로</div>
+        <button class="vb"><i>📁</i>MiniCapture / 2026 / 10 / 15<span class="r">⟳</span></button>
+        <input class="srch" placeholder="🔍  파일 이름·날짜 검색">
+        <div class="sec">범위</div>
+        <button class="vb"><i>🗂</i>캡처 전체</button>
+        <button class="vb on"><i>📂</i>현재 폴더</button>
+        <div class="sec">보기 방식</div>
+        <button class="vb on"><i>🖼</i>파일</button>
+        <button class="vb"><i>📅</i>날짜</button>
+        <div class="sec">썸네일 크기</div>
+        <button class="vb" data-vs="d"><i>☰</i>자세히</button>
+        <button class="vb" data-vs="s"><i>▫</i>작게</button>
+        <button class="vb on" data-vs="m"><i>▣</i>중간</button>
+        <button class="vb" data-vs="l"><i>▤</i>크게<span class="r">3개</span></button>
+        <div class="files" id="filesA" style="margin-top:6px"></div>
+      </div>
+      <div id="libB" class="hide" style="display:none">
+        <div style="display:flex;height:100%">
+          <div class="rail">
+            <button class="tile on"><i>🖼</i><small>파일</small></button>
+            <button class="tile"><i>📅</i><small>날짜</small></button>
+            <button class="tile"><i>🔍</i><small>검색</small></button>
+            <hr>
+            <button class="tile"><i>🗂</i><small>전체</small></button>
+            <button class="tile on"><i>📂</i><small>폴더</small></button>
+            <hr>
+            <button class="tile" data-vs="d"><i>☰</i><small>자세히</small></button>
+            <button class="tile" data-vs="s"><i>▫</i><small>작게</small></button>
+            <button class="tile on" data-vs="m"><i>▣</i><small>중간</small></button>
+            <button class="tile" data-vs="l"><i>▤</i><small>크게</small></button>
+          </div>
+          <div class="lib-b">
+            <div class="sec" style="padding:10px 12px 2px;font-size:11px;color:var(--muted)">MiniCapture / 2026 / 10 / 15 · 3개</div>
+            <div class="files" id="filesB"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage"><div class="img"></div></div>
+    </div>
+    <div class="status"><button class="btn" style="padding:4px 12px">목록</button><button class="btn" style="padding:4px 12px">이전</button><button class="btn" style="padding:4px 12px">다음</button><button class="btn" style="padding:4px 12px">맞춤</button><span class="sp"></span>저장됨 · 82%</div>
+  </div>
+
+  <h2 style="font-size:15px;margin:16px 0 6px">어떻게 만드나 (쉬운 말)</h2>
+  <table>
+    <tr><th style="width:22%">고칠 곳</th><th>방법</th><th style="width:16%">규모</th></tr>
+    <tr><td>위 막대 버튼이 작다</td><td>타일 크기를 키우고(가로 66, 세로 62), 아이콘을 14에서 22로, 이름 글자를 11에서 12~13으로 키웁니다. 클릭하기 쉬운 크기(세로 40 이상)로 맞춥니다.</td><td>작음 (스타일 값만)</td></tr>
+    <tr><td>목록 위 조작부가 가로로 빽빽</td><td>범위·보기 방식·썸네일 크기 버튼을 <b>한 줄에 하나씩 세로로 쌓고</b> 높이 40, 아이콘+글자를 같이 넣습니다(A안). 또는 창 왼쪽에 아이콘 세로 줄(레일)을 두고 그 오른쪽에 목록만 둡니다(B안).</td><td>중간 (왼쪽 패널 XAML)</td></tr>
+    <tr><td>깔끔하게 보이게</td><td>버튼 사이 간격 균일, 선택된 것만 색(강조색 테두리), 설명 글자는 옅은 색, 구역마다 작은 제목(경로·범위·보기 방식). 한 구역에 버튼 4개를 넘기지 않습니다.</td><td>같이 작업</td></tr>
+  </table>
+  <details open><summary>🔧 개발 연결 메모 (평소에는 접어 둠)</summary><ul>
+    <li>위 막대: <code>ToolbarIconButtonStyle</code>의 <code>MinWidth</code>(38) · <code>Height</code>(48) · <code>FontSize</code>(14)와 라벨 스타일 <code>ToolButtonLabelStyle</code> 값을 올림(전체 막대에 적용). 설정으로 「버튼 크기: 작게/보통/크게」를 둘 수도 있음(<code>ViewerButtonScale</code>).</li>
+    <li>목록 조작부: <code>ViewerWindow.xaml</code>의 파일 목록 Grid 행 0~2(주소·검색·모드/보기 크기)를 <code>StackPanel</code> 세로 + 새 스타일 <code>SideNavButtonStyle</code>(전폭, 높이 40)로 교체. 기존 <code>x:Name</code>·<code>AutomationId</code>(<code>FilesModeButton</code>, <code>DateModeButton</code>, <code>DetailsViewButton</code> …)와 클릭 핸들러는 그대로 유지(이름·이벤트만 이동).</li>
+    <li>B안은 왼쪽에 <code>Auto</code> 열(레일)을 추가하고 폴더 트리 열과 목록 열 사이 구조를 바꿈 → A안보다 위험.</li>
+    <li>폴더 트리(<code>FolderTreePane</code>)는 Explorer 방식 유지 지침(CLAUDE.md)에 따라 유지하되, 일반 모드에서 접힘을 기본으로 하는 선택지가 있음.</li>
+  </ul></details>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$('#theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';};
+// 도구 타일
+const T=[['⌖','핸드',1],['↖','객체 선택'],['✎','펜'],['⟋','꺾은선'],['↗','화살표'],['▢','네모'],['◯','원'],['A','글자'],['▦','모자이크'],['⬚','픽셀 영역'],['⛶','자르기']];
+$('#tools').innerHTML=T.map(t=>`<button class="tile ${t[2]?'on':''}"><i>${t[0]}</i><small>${t[1]}</small></button>`).join('');
+$('#tools').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;$$('#tools .tile').forEach(x=>x.classList.toggle('on',x===b));};
+// 파일 목록
+const COL=['#3f8fb0','#6d5bd0','#2fb344','#f5a623','#e5484d','#4aa3a0','#8e44ad','#16a085'];
+const FILES=COL.map((c,i)=>({n:`2026101${5}_0${20237+i*13}_${848+i}.png`,c}));
+const THS={d:30,s:44,m:64,l:96};
+let vs='m';
+function renderFiles(){
+  const grid=vs==='l'||vs==='m'&&false;
+  ['filesNow','filesA','filesB'].forEach(id=>{
+    const el=$('#'+id);const g=(vs==='l')&&id!=='filesNow'; el.classList.toggle('grid',g);
+    el.style.setProperty('--th',THS[vs]+'px');
+    el.innerHTML=FILES.slice(0,vs==='d'?8:6).map((f,i)=>`<div class="fi ${i==1?'cur':''}"><div class="th" style="background:linear-gradient(135deg,${f.c},#243b55)"></div><span class="n">${f.n}</span></div>`).join('');
+  });
+  $$('[data-vs]').forEach(b=>b.classList.toggle('on',b.dataset.vs===vs));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vs]');if(b){vs=b.dataset.vs;renderFiles();}});
+// 레이아웃/크기
+$('#layoutSw').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$$('#layoutSw button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#libNow').classList.toggle('hide',b.dataset.l!=='now');$('#libA').classList.toggle('hide',b.dataset.l!=='a');
+  const B=$('#libB');B.classList.toggle('hide',b.dataset.l!=='b');B.style.display=b.dataset.l==='b'?'block':'none';};
+$('#sizeSw').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;$$('#sizeSw button').forEach(x=>x.classList.toggle('on',x===b));
+  document.body.className=b.dataset.s==='normal'?'':'s-'+b.dataset.s;};
+renderFiles();
+const hh=location.hash.slice(1);if(hh==='a'||hh==='b')$('#layoutSw [data-l="'+hh+'"]').click();
+</script>
+</body>
+</html>
