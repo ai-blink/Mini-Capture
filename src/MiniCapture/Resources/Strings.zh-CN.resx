@@ -690,6 +690,15 @@
   <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>用颜色填充</value></data>
   <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>区域透明化</value></data>
   <data name="Viewer_MaskAction_RemoveBackground" xml:space="preserve"><value>自动去除背景</value></data>
+  <data name="Viewer_Tool_BackgroundRemove" xml:space="preserve"><value>去除背景</value></data>
+  <data name="Viewer_Tool_BackgroundRemoveTip" xml:space="preserve"><value>去除背景 (K) — 圈出主体后会显示去除背景的预览。</value></data>
+  <data name="Viewer_Settings_BackgroundRemove" xml:space="preserve"><value>去除背景</value></data>
+  <data name="Viewer_BgRemove_Steps" xml:space="preserve"><value>① 大致圈出主体  ② 左键拖动=保留 · 右键拖动(Ctrl+拖动)=去除  ③ 应用</value></data>
+  <data name="Viewer_BgRemove_Apply" xml:space="preserve"><value>应用 (Enter)</value></data>
+  <data name="Viewer_BgRemove_Cancel" xml:space="preserve"><value>取消 (Esc)</value></data>
+  <data name="Viewer_ToolHint_BackgroundRemove" xml:space="preserve"><value>去除背景(K):请在主体周围拖动圈出较大的范围。</value></data>
+  <data name="Viewer_Status_BackgroundRefineHint" xml:space="preserve"><value>红色区域是将被去除的背景。左键拖动=保留,右键拖动(Ctrl+拖动)=去除,Enter=应用,Esc=取消。</value></data>
+  <data name="Viewer_Status_BackgroundLoopTooSmall" xml:space="preserve"><value>圈出的范围太小。请在主体周围圈出更大的范围。</value></data>
   <data name="Viewer_Status_BackgroundRemoving" xml:space="preserve"><value>正在去除背景…</value></data>
   <data name="Viewer_Status_BackgroundRemoved" xml:space="preserve"><value>已去除背景。(撤销可恢复)</value></data>
   <data name="Viewer_Status_BackgroundRemoveFailed" xml:space="preserve"><value>无法区分主体。请将主体周围涂得稍大一些。</value></data>

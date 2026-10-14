@@ -65,7 +65,9 @@ internal static class PlatformTests
                 var app = new System.Windows.Application();
                 ThemeService.Apply(app, AppTheme.Light);
                 _ = new SettingsWindow();
-                CheckEditorModeRoundTrip(new ViewerWindow(null));
+                var viewer = new ViewerWindow(null);
+                CheckEditorModeRoundTrip(viewer);
+                CheckBackgroundRemoveApply(viewer);
             }
             catch (Exception exception)
             {
@@ -119,6 +121,49 @@ internal static class PlatformTests
         {
             throw new InvalidOperationException($"simple layout should restore the ribbon order: before [{before}] after [{Order()}]");
         }
+    }
+
+    // The background-removal tool's last step: a finished GrabCut result makes everything outside the subject transparent,
+    // keeps the subject opaque and leaves one undo step. (The loop/stroke gestures need a laid-out window, so they are not driven here.)
+    private static void CheckBackgroundRemoveApply(ViewerWindow viewer)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        T Get<T>(string name) => (T)typeof(ViewerWindow).GetField(name, flags)!.GetValue(viewer)!;
+        void Set(string name, object? value) => typeof(ViewerWindow).GetField(name, flags)!.SetValue(viewer, value);
+
+        const int width = 40;
+        const int height = 30;
+        var pixels = new byte[width * height * 4];
+        for (var index = 0; index < width * height; index++)
+        {
+            pixels[index * 4 + 3] = 255;
+        }
+
+        var image = System.Windows.Media.Imaging.BitmapSource.Create(width, height, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, pixels, width * 4);
+        typeof(ViewerWindow).GetMethod("SetEditableImage", flags)!.Invoke(viewer, [image, "test", true]);
+        Set("_advancedMode", true);
+        typeof(ViewerWindow).GetMethod("SetEditTool", flags, [typeof(ViewerEditTool)])!.Invoke(viewer, [ViewerEditTool.BackgroundRemove]);
+
+        var subject = new byte[width * height];
+        for (var y = 10; y < 20; y++)
+        {
+            for (var x = 10; x < 20; x++)
+            {
+                subject[y * width + x] = 255;
+            }
+        }
+
+        Set("_bgWidth", width);
+        Set("_bgHeight", height);
+        Set("_bgSubject", subject);
+        typeof(ViewerWindow).GetMethod("ApplyBackgroundRemoval", flags)!.Invoke(viewer, null);
+
+        var result = Get<System.Windows.Media.Imaging.BitmapSource>("_editableImage");
+        var after = new byte[width * height * 4];
+        result.CopyPixels(after, width * 4, 0);
+        AssertTrue(after[(15 * width + 15) * 4 + 3] == 255, "the subject stays opaque");
+        AssertTrue(after[(2 * width + 2) * 4 + 3] == 0, "the background becomes transparent");
+        AssertTrue(Get<byte[]?>("_bgSubject") is null, "the tool session is cleared after applying");
     }
 
     internal static void DecodeImageFile_AllowsBackgroundDecode()

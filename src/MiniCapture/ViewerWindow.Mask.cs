@@ -76,6 +76,7 @@ public partial class ViewerWindow
     // The mask belongs to one image: a new image, or one with another size (rotate, crop), starts with an empty mask.
     private void ResetMask()
     {
+        ResetBackgroundRemove();
         EndMaskPaint();
         CancelMaskRegion();
         _mask = null;

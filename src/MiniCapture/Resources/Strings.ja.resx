@@ -690,6 +690,15 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>色で塗りつぶし</value></data>
   <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>領域を透明化</value></data>
   <data name="Viewer_MaskAction_RemoveBackground" xml:space="preserve"><value>背景を自動で削除</value></data>
+  <data name="Viewer_Tool_BackgroundRemove" xml:space="preserve"><value>背景の削除</value></data>
+  <data name="Viewer_Tool_BackgroundRemoveTip" xml:space="preserve"><value>背景の削除 (K) — 被写体を囲むと背景を消したプレビューが表示されます。</value></data>
+  <data name="Viewer_Settings_BackgroundRemove" xml:space="preserve"><value>背景の削除</value></data>
+  <data name="Viewer_BgRemove_Steps" xml:space="preserve"><value>① 被写体を大きく囲む  ② 左ドラッグ=残す・右ドラッグ(Ctrl+ドラッグ)=消す  ③ 適用</value></data>
+  <data name="Viewer_BgRemove_Apply" xml:space="preserve"><value>適用 (Enter)</value></data>
+  <data name="Viewer_BgRemove_Cancel" xml:space="preserve"><value>キャンセル (Esc)</value></data>
+  <data name="Viewer_ToolHint_BackgroundRemove" xml:space="preserve"><value>背景の削除(K): 被写体の周りを広めにドラッグで囲んでください。</value></data>
+  <data name="Viewer_Status_BackgroundRefineHint" xml:space="preserve"><value>赤い部分が削除される背景です。左ドラッグ=残す、右ドラッグ(Ctrl+ドラッグ)=消す、Enter=適用、Esc=キャンセル。</value></data>
+  <data name="Viewer_Status_BackgroundLoopTooSmall" xml:space="preserve"><value>囲んだ範囲が小さすぎます。被写体の周りをもっと大きく囲んでください。</value></data>
   <data name="Viewer_Status_BackgroundRemoving" xml:space="preserve"><value>背景を削除しています…</value></data>
   <data name="Viewer_Status_BackgroundRemoved" xml:space="preserve"><value>背景を削除しました。(元に戻すで復元)</value></data>
   <data name="Viewer_Status_BackgroundRemoveFailed" xml:space="preserve"><value>被写体を区別できませんでした。周囲を少し広めに塗ってください。</value></data>

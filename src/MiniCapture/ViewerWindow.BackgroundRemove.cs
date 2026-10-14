@@ -1,0 +1,419 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using MiniCapture.Resources;
+using WpfColor = System.Windows.Media.Color;
+using WpfPoint = System.Windows.Point;
+
+namespace MiniCapture;
+
+// Background removal tool: (1) drag a loose loop around the subject, (2) the result appears at once with the background
+// tinted red, (3) optionally drag over parts to keep (left button) or to remove (right button / Ctrl + left) and the result
+// updates, (4) Enter makes the background transparent as one undo step, Esc cancels. The cut-out itself is GrabCut
+// (BackgroundRemover); everything here is only the interaction.
+public partial class ViewerWindow
+{
+    private const double BackgroundBrushDisplayPixels = 14;
+
+    private bool IsBackgroundRemoveTool => _editTool == ViewerEditTool.BackgroundRemove;
+
+    private readonly List<WpfPoint> _bgLasso = new();
+    private byte[]? _bgPixels;
+    private byte[]? _bgHint;
+    private byte[]? _bgKeep;
+    private byte[]? _bgRemove;
+    private byte[]? _bgSubject;
+    private int _bgWidth;
+    private int _bgHeight;
+    private int _bgGeneration;
+    private bool _bgDragging;
+    private bool _bgStrokeRemove;
+    private bool _bgLassoPhase;
+    private WpfPoint _bgLastPixel;
+    private System.Windows.Shapes.Polyline? _bgLassoShape;
+    private WriteableBitmap? _bgPreviewBitmap;
+    private System.Windows.Controls.Image? _bgPreviewElement;
+
+    private bool BackgroundRemoveActive => _bgLassoPhase || _bgSubject is not null || _bgHint is not null;
+
+    private void OnBackgroundRemoveApplyClick(object sender, RoutedEventArgs e) => ApplyBackgroundRemoval();
+
+    private void OnBackgroundRemoveCancelClick(object sender, RoutedEventArgs e)
+    {
+        if (CancelBackgroundRemove())
+        {
+            SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
+        }
+    }
+
+    private void OnImageMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!IsBackgroundRemoveTool || _editableImage is null || _bgSubject is null || _bgDragging)
+        {
+            return;
+        }
+
+        BeginBackgroundStroke(ClampToSurface(e.GetPosition(AnnotationOverlay)), remove: true);
+        e.Handled = true;
+    }
+
+    private void OnImageMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_bgDragging)
+        {
+            EndBackgroundDrag();
+            e.Handled = true;
+        }
+    }
+
+    // Left button: the first drag is the loop; after that every drag is a keep stroke (Ctrl = remove stroke).
+    private void BackgroundRemoveMouseDown(WpfPoint displayPoint)
+    {
+        if (_editableImage is null || _bgDragging)
+        {
+            return;
+        }
+
+        if (_bgSubject is not null)
+        {
+            BeginBackgroundStroke(displayPoint, remove: Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+            return;
+        }
+
+        if (_bgHint is not null)
+        {
+            return; // GrabCut is still working on the loop.
+        }
+
+        _bgLasso.Clear();
+        _bgLasso.Add(DisplayToPixel(displayPoint));
+        _bgLassoPhase = true;
+        _bgDragging = true;
+        _bgLassoShape = new System.Windows.Shapes.Polyline
+        {
+            Stroke = new SolidColorBrush(WpfColor.FromRgb(94, 234, 212)),
+            StrokeThickness = 2,
+            StrokeDashArray = new DoubleCollection { 4, 3 },
+            IsHitTestVisible = false
+        };
+        AnnotationOverlay.Children.Add(_bgLassoShape);
+        UpdateBackgroundLassoShape();
+        AnnotationOverlay.CaptureMouse();
+    }
+
+    private void BeginBackgroundStroke(WpfPoint displayPoint, bool remove)
+    {
+        _bgKeep ??= new byte[_bgWidth * _bgHeight];
+        _bgRemove ??= new byte[_bgWidth * _bgHeight];
+        _bgStrokeRemove = remove;
+        _bgDragging = true;
+        _bgLastPixel = DisplayToPixel(displayPoint);
+        StampBackgroundStroke(_bgLastPixel, _bgLastPixel);
+        AnnotationOverlay.CaptureMouse();
+    }
+
+    private void BackgroundRemoveMouseMove(WpfPoint displayPoint)
+    {
+        var pixel = DisplayToPixel(displayPoint);
+        if (_bgLassoPhase)
+        {
+            _bgLasso.Add(pixel);
+            UpdateBackgroundLassoShape();
+            return;
+        }
+
+        StampBackgroundStroke(_bgLastPixel, pixel);
+        _bgLastPixel = pixel;
+    }
+
+    private void StampBackgroundStroke(WpfPoint from, WpfPoint to)
+    {
+        if (_bgKeep is null || _bgRemove is null)
+        {
+            return;
+        }
+
+        var overlayWidth = Math.Max(1, AnnotationOverlay.ActualWidth);
+        var diameter = Math.Max(4, BackgroundBrushDisplayPixels * _bgWidth / overlayWidth);
+        var target = _bgStrokeRemove ? _bgRemove : _bgKeep;
+        var other = _bgStrokeRemove ? _bgKeep : _bgRemove;
+        MaskOps.StampSegment(target, _bgWidth, _bgHeight, from, to, diameter, 255);
+        MaskOps.StampSegment(other, _bgWidth, _bgHeight, from, to, diameter, 0);
+        UpdateBackgroundPreview();
+    }
+
+    private void EndBackgroundDrag()
+    {
+        if (!_bgDragging)
+        {
+            return;
+        }
+
+        _bgDragging = false;
+        AnnotationOverlay.ReleaseMouseCapture();
+        if (!_bgLassoPhase)
+        {
+            _ = RunBackgroundRemovalAsync();
+            return;
+        }
+
+        _bgLassoPhase = false;
+        RemoveBackgroundLassoShape();
+        if (_editableImage is null || _bgLasso.Count < 3 || BackgroundLassoTooSmall())
+        {
+            _bgLasso.Clear();
+            SetViewerStatus(Strings.Viewer_Status_BackgroundLoopTooSmall);
+            return;
+        }
+
+        _bgWidth = _editableImage.PixelWidth;
+        _bgHeight = _editableImage.PixelHeight;
+        _bgPixels = CopyBgra(_editableImage);
+        _bgHint = new byte[_bgWidth * _bgHeight];
+        MaskOps.FillPolygon(_bgHint, _bgWidth, _bgHeight, _bgLasso, 255);
+        _bgLasso.Clear();
+        _ = RunBackgroundRemovalAsync();
+    }
+
+    private bool BackgroundLassoTooSmall()
+    {
+        var minX = _bgLasso.Min(point => point.X);
+        var maxX = _bgLasso.Max(point => point.X);
+        var minY = _bgLasso.Min(point => point.Y);
+        var maxY = _bgLasso.Max(point => point.Y);
+        return maxX - minX < 8 || maxY - minY < 8;
+    }
+
+    private async Task RunBackgroundRemovalAsync()
+    {
+        if (_bgPixels is null || _bgHint is null)
+        {
+            return;
+        }
+
+        var generation = ++_bgGeneration;
+        var pixels = _bgPixels;
+        var hint = _bgHint;
+        var keep = _bgKeep is null ? null : (byte[])_bgKeep.Clone();
+        var remove = _bgRemove is null ? null : (byte[])_bgRemove.Clone();
+        var width = _bgWidth;
+        var height = _bgHeight;
+        SetViewerStatus(Strings.Viewer_Status_BackgroundRemoving);
+        byte[]? subject;
+        try
+        {
+            subject = await Task.Run(() => BackgroundRemover.ExtractSubject(pixels, hint, width, height, keep, remove));
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or OpenCvSharp.OpenCVException)
+        {
+            subject = null;
+        }
+
+        if (generation != _bgGeneration || !IsBackgroundRemoveTool)
+        {
+            return;
+        }
+
+        if (subject is null)
+        {
+            if (_bgSubject is null)
+            {
+                // Nothing usable yet: forget the loop so the user can draw a new one.
+                _bgHint = null;
+                _bgPixels = null;
+            }
+
+            SetViewerStatus(Strings.Viewer_Status_BackgroundRemoveFailed);
+            return;
+        }
+
+        _bgSubject = subject;
+        UpdateBackgroundPreview();
+        SetViewerStatus(Strings.Viewer_Status_BackgroundRefineHint);
+        UpdateEditButtons();
+    }
+
+    // The result as a red tint over the removed background (premultiplied), drawn over the whole image.
+    private void UpdateBackgroundPreview()
+    {
+        if (_editableImage is null || _bgWidth == 0)
+        {
+            return;
+        }
+
+        if (_bgPreviewBitmap is null || _bgPreviewBitmap.PixelWidth != _bgWidth || _bgPreviewBitmap.PixelHeight != _bgHeight)
+        {
+            _bgPreviewBitmap = new WriteableBitmap(_bgWidth, _bgHeight, 96, 96, PixelFormats.Pbgra32, null);
+        }
+
+        var buffer = new byte[_bgWidth * _bgHeight * 4];
+        for (var index = 0; index < _bgWidth * _bgHeight; index++)
+        {
+            var offset = index * 4;
+            if (_bgKeep is not null && _bgKeep[index] != 0)
+            {
+                WritePremultiplied(buffer, offset, 60, 200, 80, 110); // keep stroke: green
+                continue;
+            }
+
+            if (_bgRemove is not null && _bgRemove[index] != 0)
+            {
+                WritePremultiplied(buffer, offset, 40, 40, 240, 150); // remove stroke: red
+                continue;
+            }
+
+            if (_bgSubject is null)
+            {
+                continue;
+            }
+
+            var backgroundWeight = 255 - _bgSubject[index];
+            if (backgroundWeight == 0)
+            {
+                continue;
+            }
+
+            WritePremultiplied(buffer, offset, 60, 40, 255, backgroundWeight * 150 / 255);
+        }
+
+        _bgPreviewBitmap.WritePixels(new Int32Rect(0, 0, _bgWidth, _bgHeight), buffer, _bgWidth * 4, 0);
+        if (_bgPreviewElement is null)
+        {
+            RefreshBackgroundRemoveVisuals();
+        }
+    }
+
+    private static void WritePremultiplied(byte[] buffer, int offset, int blue, int green, int red, int alpha)
+    {
+        buffer[offset] = (byte)(blue * alpha / 255);
+        buffer[offset + 1] = (byte)(green * alpha / 255);
+        buffer[offset + 2] = (byte)(red * alpha / 255);
+        buffer[offset + 3] = (byte)alpha;
+    }
+
+    // The overlay children are rebuilt on every zoom/resize, so the preview image and the loop outline are re-added here.
+    private void RefreshBackgroundRemoveVisuals()
+    {
+        if (_bgPreviewElement is not null)
+        {
+            AnnotationOverlay.Children.Remove(_bgPreviewElement);
+            _bgPreviewElement = null;
+        }
+
+        if (_bgLassoShape is not null)
+        {
+            AnnotationOverlay.Children.Remove(_bgLassoShape);
+            AnnotationOverlay.Children.Add(_bgLassoShape);
+        }
+
+        if (!IsBackgroundRemoveTool || _editableImage is null || _bgPreviewBitmap is null)
+        {
+            return;
+        }
+
+        var rect = PixelToDisplayRect(new Rect(0, 0, _bgWidth, _bgHeight));
+        _bgPreviewElement = new System.Windows.Controls.Image
+        {
+            Source = _bgPreviewBitmap,
+            Width = Math.Max(1, rect.Width),
+            Height = Math.Max(1, rect.Height),
+            Stretch = Stretch.Fill,
+            IsHitTestVisible = false
+        };
+        RenderOptions.SetBitmapScalingMode(_bgPreviewElement, BitmapScalingMode.NearestNeighbor);
+        Canvas.SetLeft(_bgPreviewElement, rect.Left);
+        Canvas.SetTop(_bgPreviewElement, rect.Top);
+        AnnotationOverlay.Children.Add(_bgPreviewElement);
+    }
+
+    private void UpdateBackgroundLassoShape()
+    {
+        if (_bgLassoShape is not null)
+        {
+            _bgLassoShape.Points = new PointCollection(_bgLasso.Select(PixelToDisplayPoint));
+        }
+    }
+
+    private void RemoveBackgroundLassoShape()
+    {
+        if (_bgLassoShape is not null)
+        {
+            AnnotationOverlay.Children.Remove(_bgLassoShape);
+            _bgLassoShape = null;
+        }
+    }
+
+    // Enter: the removed background becomes transparent (one undo step).
+    private void ApplyBackgroundRemoval()
+    {
+        if (_editableImage is null || _bgSubject is null)
+        {
+            return;
+        }
+
+        if (_editableImage.PixelWidth != _bgWidth || _editableImage.PixelHeight != _bgHeight)
+        {
+            ResetBackgroundRemove();
+            return;
+        }
+
+        var weights = new byte[_bgSubject.Length];
+        for (var index = 0; index < weights.Length; index++)
+        {
+            weights[index] = (byte)(255 - _bgSubject[index]);
+        }
+
+        var pixels = CopyBgra(_editableImage);
+        MaskExport.MakeTransparent(pixels, weights);
+        var bitmap = BitmapSource.Create(_bgWidth, _bgHeight, _editableImage.DpiX, _editableImage.DpiY, PixelFormats.Bgra32, null, pixels, _bgWidth * 4);
+        ResetBackgroundRemove();
+        PushUndoSnapshot();
+        SetEditableImage(bitmap, Strings.Viewer_Status_BackgroundRemoved);
+        // Mosaic objects show a patch cut from the old pixels; cut them again from the changed image.
+        foreach (var mosaic in _annotations.Where(annotation => annotation.Kind == ViewerAnnotationKind.Mosaic))
+        {
+            RefreshAnnotationVisual(mosaic);
+        }
+    }
+
+    // Esc / Cancel / leaving the tool: drops the loop, the strokes and the preview. True when something was active.
+    private bool CancelBackgroundRemove()
+    {
+        if (!BackgroundRemoveActive && !_bgDragging)
+        {
+            return false;
+        }
+
+        ResetBackgroundRemove();
+        return true;
+    }
+
+    private void ResetBackgroundRemove()
+    {
+        _bgGeneration++;
+        if (_bgDragging)
+        {
+            AnnotationOverlay.ReleaseMouseCapture();
+        }
+
+        _bgDragging = false;
+        _bgLassoPhase = false;
+        _bgLasso.Clear();
+        RemoveBackgroundLassoShape();
+        _bgPixels = null;
+        _bgHint = null;
+        _bgKeep = null;
+        _bgRemove = null;
+        _bgSubject = null;
+        _bgPreviewBitmap = null;
+        if (_bgPreviewElement is not null)
+        {
+            AnnotationOverlay.Children.Remove(_bgPreviewElement);
+            _bgPreviewElement = null;
+        }
+
+        UpdateEditButtons();
+    }
+}

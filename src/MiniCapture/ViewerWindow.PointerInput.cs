@@ -113,6 +113,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_editTool == ViewerEditTool.BackgroundRemove)
+        {
+            BackgroundRemoveMouseDown(position);
+            e.Handled = true;
+            return;
+        }
+
         if (_editTool == ViewerEditTool.Mask)
         {
             HandleMaskMouseDown(position, e.ClickCount);
@@ -224,6 +231,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_bgDragging)
+        {
+            BackgroundRemoveMouseMove(ClampToSurface(e.GetPosition(AnnotationOverlay)));
+            e.Handled = true;
+            return;
+        }
+
         if (_isMaskPainting)
         {
             ContinueMaskPaint(ClampToSurface(e.GetPosition(AnnotationOverlay)));
@@ -295,6 +309,13 @@ public partial class ViewerWindow
         _pressedAnnotation = null;
         if (TryEndCropDrag())
         {
+            e.Handled = true;
+            return;
+        }
+
+        if (_bgDragging)
+        {
+            EndBackgroundDrag();
             e.Handled = true;
             return;
         }

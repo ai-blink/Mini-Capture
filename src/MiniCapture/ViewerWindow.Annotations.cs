@@ -190,6 +190,7 @@ public partial class ViewerWindow
         RenderPixelSelectionFrame();
         RestoreLinePreview();
         RefreshMaskVisuals();
+        RefreshBackgroundRemoveVisuals();
     }
 
     private void RenderCropPreview()

@@ -139,8 +139,14 @@ public partial class ViewerWindow
 
         EndMaskPaint();
         CancelMaskRegion();
+        if (tool != ViewerEditTool.BackgroundRemove)
+        {
+            CancelBackgroundRemove();
+        }
+
         _editTool = tool;
         RefreshMaskVisuals();
+        RefreshBackgroundRemoveVisuals();
         if (tool != ViewerEditTool.SeedFill)
         {
             ClearSeedPreview();
@@ -166,6 +172,7 @@ public partial class ViewerWindow
             ViewerEditTool.Line => Strings.Viewer_ToolHint_Line,
             ViewerEditTool.SeedFill => Strings.Viewer_ToolHint_SeedFill,
             ViewerEditTool.Mask => Strings.Viewer_ToolHint_Mask,
+            ViewerEditTool.BackgroundRemove => Strings.Viewer_ToolHint_BackgroundRemove,
             ViewerEditTool.ZoomIn => Strings.Viewer_ToolHint_ZoomIn,
             ViewerEditTool.ZoomOut => Strings.Viewer_ToolHint_ZoomOut,
             ViewerEditTool.PixelPen => Strings.Viewer_ToolHint_PixelPen,

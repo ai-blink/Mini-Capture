@@ -12,16 +12,23 @@ internal static class BackgroundRemover
 
     /// <summary>
     /// Returns the subject as weights (0 = background, 255 = subject, soft edge in between), or null when the hint is
-    /// empty, covers the whole image or GrabCut cannot separate anything.
+    /// empty, covers the whole image or GrabCut cannot separate anything. <paramref name="keep"/> / <paramref name="remove"/>
+    /// are optional refinement strokes (non-zero = this is surely subject / surely background).
     /// </summary>
-    public static byte[]? ExtractSubject(byte[] bgra, byte[] hint, int width, int height)
+    public static byte[]? ExtractSubject(byte[] bgra, byte[] hint, int width, int height, byte[]? keep = null, byte[]? remove = null)
     {
-        if (bgra.Length != width * height * 4 || hint.Length != width * height)
+        if (bgra.Length != width * height * 4 || hint.Length != width * height ||
+            (keep is not null && keep.Length != hint.Length) || (remove is not null && remove.Length != hint.Length))
         {
             return null;
         }
 
         var bounds = MaskOps.Bounds(hint, width, height);
+        if (keep is not null && MaskOps.Bounds(keep, width, height) is { } keepBox)
+        {
+            bounds = bounds is { } hintBox ? MaskOps.Union(hintBox, keepBox) : keepBox;
+        }
+
         if (bounds is not { } box || MaskOps.Count(hint) == width * height)
         {
             return null;
@@ -45,12 +52,12 @@ internal static class BackgroundRemover
         var workHeight = Math.Max(4, (int)Math.Round(roiHeight * scale));
 
         using var source = new Cv.Mat(roiHeight, roiWidth, Cv.MatType.CV_8UC4);
-        using var hintRoi = new Cv.Mat(roiHeight, roiWidth, Cv.MatType.CV_8UC1);
         for (var y = 0; y < roiHeight; y++)
         {
             Marshal.Copy(bgra, ((top + y) * width + left) * 4, source.Data + y * (int)source.Step(), roiWidth * 4);
-            Marshal.Copy(hint, (top + y) * width + left, hintRoi.Data + y * (int)hintRoi.Step(), roiWidth);
         }
+
+        using var hintRoi = CopyRegion(hint, width, left, top, roiWidth, roiHeight);
 
         using var colorFull = new Cv.Mat();
         Cv.Cv2.CvtColor(source, colorFull, Cv.ColorConversionCodes.BGRA2BGR);
@@ -75,6 +82,21 @@ internal static class BackgroundRemover
         labels.SetTo(new Cv.Scalar(2), wide);
         labels.SetTo(new Cv.Scalar(3), hintBinary);
         labels.SetTo(new Cv.Scalar(1), core);
+        if (keep is not null)
+        {
+            using var keepRoi = CopyRegion(keep, width, left, top, roiWidth, roiHeight);
+            using var keepWork = new Cv.Mat();
+            Cv.Cv2.Resize(keepRoi, keepWork, workSize, 0, 0, Cv.InterpolationFlags.Nearest);
+            labels.SetTo(new Cv.Scalar(1), keepWork);
+        }
+
+        if (remove is not null)
+        {
+            using var removeRoi = CopyRegion(remove, width, left, top, roiWidth, roiHeight);
+            using var removeWork = new Cv.Mat();
+            Cv.Cv2.Resize(removeRoi, removeWork, workSize, 0, 0, Cv.InterpolationFlags.Nearest);
+            labels.SetTo(new Cv.Scalar(0), removeWork);
+        }
 
         if (Cv.Cv2.CountNonZero(hintBinary) == 0 || Cv.Cv2.CountNonZero(wide) == workWidth * workHeight)
         {
@@ -109,5 +131,16 @@ internal static class BackgroundRemover
         }
 
         return weights;
+    }
+
+    private static Cv.Mat CopyRegion(byte[] plane, int width, int left, int top, int regionWidth, int regionHeight)
+    {
+        var region = new Cv.Mat(regionHeight, regionWidth, Cv.MatType.CV_8UC1);
+        for (var y = 0; y < regionHeight; y++)
+        {
+            Marshal.Copy(plane, (top + y) * width + left, region.Data + y * (int)region.Step(), regionWidth);
+        }
+
+        return region;
     }
 }

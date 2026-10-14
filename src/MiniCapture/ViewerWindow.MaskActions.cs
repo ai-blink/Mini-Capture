@@ -21,7 +21,6 @@ public partial class ViewerWindow
         AddMaskActionItem(menu, Strings.Viewer_MaskAction_Fill, ApplyMaskFill);
         AddMaskActionItem(menu, Strings.Viewer_MaskAction_Transparent, ApplyMaskTransparent);
         AddMaskActionItem(menu, Strings.Viewer_MaskAction_Mosaic, ApplyMaskMosaic);
-        AddMaskActionItem(menu, Strings.Viewer_MaskAction_RemoveBackground, () => _ = ApplyMaskRemoveBackgroundAsync());
         menu.Items.Add(new Separator());
         AddMaskActionItem(menu, Strings.Viewer_MaskAction_Copy, CopyMaskRegion);
         AddMaskActionItem(menu, Strings.Viewer_MaskAction_Cut, CutMaskRegion);
@@ -101,52 +100,6 @@ public partial class ViewerWindow
         }
 
         ApplyMaskPixels(weights, pixels => MaskExport.MakeTransparent(pixels, weights), Strings.Viewer_Status_MaskMadeTransparent);
-    }
-
-    // Mask = the user's hint for the subject; GrabCut finds the real outline and everything outside it becomes transparent.
-    private bool _isRemovingBackground;
-
-    private async Task ApplyMaskRemoveBackgroundAsync()
-    {
-        if (_isRemovingBackground || _editableImage is null || !EnsureMask() || _mask is null || MaskOps.Count(_mask) == 0)
-        {
-            SetViewerStatus(Strings.Viewer_Status_MaskEmpty);
-            return;
-        }
-
-        _isRemovingBackground = true;
-        SetViewerStatus(Strings.Viewer_Status_BackgroundRemoving);
-        var image = _editableImage;
-        var pixels = CopyBgra(image);
-        var hint = (byte[])_mask.Clone();
-        var width = _maskWidth;
-        var height = _maskHeight;
-        try
-        {
-            var subject = await Task.Run(() => BackgroundRemover.ExtractSubject(pixels, hint, width, height));
-            if (subject is null)
-            {
-                SetViewerStatus(Strings.Viewer_Status_BackgroundRemoveFailed);
-                return;
-            }
-
-            // The image may have been changed or replaced while GrabCut ran; apply only to the one it was computed for.
-            if (!ReferenceEquals(image, _editableImage))
-            {
-                return;
-            }
-
-            for (var index = 0; index < subject.Length; index++)
-            {
-                subject[index] = (byte)(255 - subject[index]);
-            }
-
-            ApplyMaskPixels(subject, edit => MaskExport.MakeTransparent(edit, subject), Strings.Viewer_Status_BackgroundRemoved);
-        }
-        finally
-        {
-            _isRemovingBackground = false;
-        }
     }
 
     private void ApplyMaskMosaic()

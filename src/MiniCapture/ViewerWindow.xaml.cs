@@ -43,6 +43,7 @@ internal enum ViewerEditTool
     Line,
     SeedFill,
     Mask,
+    BackgroundRemove,
     ZoomIn,
     ZoomOut,
     PixelPen

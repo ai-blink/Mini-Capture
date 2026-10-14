@@ -690,6 +690,15 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_MaskAction_Fill" xml:space="preserve"><value>Fill with color</value></data>
   <data name="Viewer_MaskAction_Transparent" xml:space="preserve"><value>Make transparent</value></data>
   <data name="Viewer_MaskAction_RemoveBackground" xml:space="preserve"><value>Remove background (auto)</value></data>
+  <data name="Viewer_Tool_BackgroundRemove" xml:space="preserve"><value>Remove background</value></data>
+  <data name="Viewer_Tool_BackgroundRemoveTip" xml:space="preserve"><value>Remove background (K) - draw a loop around the subject and a preview with the background removed appears.</value></data>
+  <data name="Viewer_Settings_BackgroundRemove" xml:space="preserve"><value>Remove background</value></data>
+  <data name="Viewer_BgRemove_Steps" xml:space="preserve"><value>1) Loop around the subject  2) Left-drag = keep, right-drag (Ctrl+drag) = remove  3) Apply</value></data>
+  <data name="Viewer_BgRemove_Apply" xml:space="preserve"><value>Apply (Enter)</value></data>
+  <data name="Viewer_BgRemove_Cancel" xml:space="preserve"><value>Cancel (Esc)</value></data>
+  <data name="Viewer_ToolHint_BackgroundRemove" xml:space="preserve"><value>Remove background (K): drag a loose loop around the subject.</value></data>
+  <data name="Viewer_Status_BackgroundRefineHint" xml:space="preserve"><value>The red area is the background to be removed. Left-drag = keep, right-drag (Ctrl+drag) = remove, Enter = apply, Esc = cancel.</value></data>
+  <data name="Viewer_Status_BackgroundLoopTooSmall" xml:space="preserve"><value>The loop is too small. Drag a bigger loop around the subject.</value></data>
   <data name="Viewer_Status_BackgroundRemoving" xml:space="preserve"><value>Removing the background...</value></data>
   <data name="Viewer_Status_BackgroundRemoved" xml:space="preserve"><value>Background removed. (Undo restores it)</value></data>
   <data name="Viewer_Status_BackgroundRemoveFailed" xml:space="preserve"><value>Could not separate the subject. Try painting a little wider around it.</value></data>

@@ -759,6 +759,15 @@ public static class Strings
     public static string Viewer_MaskAction_Fill => Get(nameof(Viewer_MaskAction_Fill));
     public static string Viewer_MaskAction_Transparent => Get(nameof(Viewer_MaskAction_Transparent));
     public static string Viewer_MaskAction_RemoveBackground => Get(nameof(Viewer_MaskAction_RemoveBackground));
+    public static string Viewer_Tool_BackgroundRemove => Get(nameof(Viewer_Tool_BackgroundRemove));
+    public static string Viewer_Tool_BackgroundRemoveTip => Get(nameof(Viewer_Tool_BackgroundRemoveTip));
+    public static string Viewer_Settings_BackgroundRemove => Get(nameof(Viewer_Settings_BackgroundRemove));
+    public static string Viewer_BgRemove_Steps => Get(nameof(Viewer_BgRemove_Steps));
+    public static string Viewer_BgRemove_Apply => Get(nameof(Viewer_BgRemove_Apply));
+    public static string Viewer_BgRemove_Cancel => Get(nameof(Viewer_BgRemove_Cancel));
+    public static string Viewer_ToolHint_BackgroundRemove => Get(nameof(Viewer_ToolHint_BackgroundRemove));
+    public static string Viewer_Status_BackgroundRefineHint => Get(nameof(Viewer_Status_BackgroundRefineHint));
+    public static string Viewer_Status_BackgroundLoopTooSmall => Get(nameof(Viewer_Status_BackgroundLoopTooSmall));
     public static string Viewer_Status_BackgroundRemoving => Get(nameof(Viewer_Status_BackgroundRemoving));
     public static string Viewer_Status_BackgroundRemoved => Get(nameof(Viewer_Status_BackgroundRemoved));
     public static string Viewer_Status_BackgroundRemoveFailed => Get(nameof(Viewer_Status_BackgroundRemoveFailed));

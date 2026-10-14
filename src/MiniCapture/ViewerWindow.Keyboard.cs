@@ -149,6 +149,10 @@ public partial class ViewerWindow
                 FinishLine(closed: false);
                 e.Handled = true;
                 break;
+            case Key.Enter when IsBackgroundRemoveTool && _bgSubject is not null:
+                ApplyBackgroundRemoval();
+                e.Handled = true;
+                break;
             case Key.Enter when IsMaskTool && _maskRegionPoints.Count > 0:
                 FinishMaskRegion();
                 e.Handled = true;
@@ -239,6 +243,7 @@ public partial class ViewerWindow
             Key.H => ViewerEditTool.Pan,
             Key.G => ViewerEditTool.SeedFill,
             Key.Q => ViewerEditTool.Mask,
+            Key.K => ViewerEditTool.BackgroundRemove,
             Key.Z => ViewerEditTool.ZoomIn,
             Key.D => ViewerEditTool.PixelPen,
             Key.X => ViewerEditTool.ZoomOut,
@@ -267,6 +272,12 @@ public partial class ViewerWindow
         if (_linePoints.Count > 0)
         {
             CancelLineDrawing();
+            SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
+            return;
+        }
+
+        if (CancelBackgroundRemove())
+        {
             SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
             return;
         }
