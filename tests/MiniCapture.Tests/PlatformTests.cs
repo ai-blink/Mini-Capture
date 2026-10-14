@@ -97,6 +97,9 @@ internal static class PlatformTests
             ? panel.Children.OfType<System.Windows.FrameworkElement>().Select(element => element.Name)
             : []);
 
+        // The window starts in whatever mode the real settings file remembers, so pin the starting point to the simple layout.
+        field.SetValue(viewer, false);
+        apply.Invoke(viewer, null);
         var before = Order();
         field.SetValue(viewer, true);
         apply.Invoke(viewer, null);
