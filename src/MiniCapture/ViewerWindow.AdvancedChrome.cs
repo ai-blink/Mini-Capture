@@ -80,6 +80,7 @@ public partial class ViewerWindow
         AdvancedMenuBar.Visibility = visibility;
         // Save and the copy buttons live in the ribbon in the simple layout; the advanced layout has no ribbon, so the header carries them.
         HeaderFileActions.Visibility = visibility;
+        HeaderSimpleActions.Visibility = _advancedMode ? Visibility.Collapsed : Visibility.Visible;
         AdvancedToolbox.Visibility = visibility;
         // The menu bar replaces the ribbon in the advanced layout; every ribbon action is reachable from a menu.
         RibbonGroupsPanel.Visibility = _advancedMode ? Visibility.Collapsed : Visibility.Visible;

@@ -392,6 +392,8 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Group_Transform" xml:space="preserve"><value>変形</value></data>
   <data name="Viewer_LibraryToggle" xml:space="preserve"><value>キャプチャ一覧の表示/非表示</value></data>
   <data name="Viewer_LibraryLabel" xml:space="preserve"><value>一覧</value></data>
+  <data name="Viewer_EditMenu" xml:space="preserve"><value>編集</value></data>
+  <data name="Viewer_MoreMenu" xml:space="preserve"><value>その他</value></data>
   <data name="Viewer_Menu_File" xml:space="preserve"><value>ファイル</value></data>
   <data name="Viewer_Menu_Edit" xml:space="preserve"><value>編集</value></data>
   <data name="Viewer_Menu_View" xml:space="preserve"><value>表示</value></data>

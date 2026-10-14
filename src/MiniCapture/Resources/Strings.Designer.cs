@@ -455,6 +455,8 @@ public static class Strings
     public static string Viewer_Group_Transform => Get(nameof(Viewer_Group_Transform));
     public static string Viewer_LibraryToggle => Get(nameof(Viewer_LibraryToggle));
     public static string Viewer_LibraryLabel => Get(nameof(Viewer_LibraryLabel));
+    public static string Viewer_EditMenu => Get(nameof(Viewer_EditMenu));
+    public static string Viewer_MoreMenu => Get(nameof(Viewer_MoreMenu));
     public static string Viewer_Menu_File => Get(nameof(Viewer_Menu_File));
     public static string Viewer_Menu_Edit => Get(nameof(Viewer_Menu_Edit));
     public static string Viewer_Menu_View => Get(nameof(Viewer_Menu_View));

@@ -392,6 +392,8 @@
   <data name="Viewer_Group_Transform" xml:space="preserve"><value>变换</value></data>
   <data name="Viewer_LibraryToggle" xml:space="preserve"><value>显示或隐藏截图列表</value></data>
   <data name="Viewer_LibraryLabel" xml:space="preserve"><value>列表</value></data>
+  <data name="Viewer_EditMenu" xml:space="preserve"><value>编辑</value></data>
+  <data name="Viewer_MoreMenu" xml:space="preserve"><value>更多</value></data>
   <data name="Viewer_Menu_File" xml:space="preserve"><value>文件</value></data>
   <data name="Viewer_Menu_Edit" xml:space="preserve"><value>编辑</value></data>
   <data name="Viewer_Menu_View" xml:space="preserve"><value>视图</value></data>

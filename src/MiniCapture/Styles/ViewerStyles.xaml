@@ -517,4 +517,25 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ViewerContextMenuStyle" TargetType="ContextMenu">
+        <Setter Property="Background" Value="{StaticResource ViewerPanelBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ViewerBorderBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="4"
+                            MinWidth="190">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>

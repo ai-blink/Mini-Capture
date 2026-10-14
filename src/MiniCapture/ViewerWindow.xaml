@@ -96,6 +96,26 @@
                                          Style="{StaticResource ModeSegmentStyle}" />
                         </StackPanel>
                     </Border>
+                    <StackPanel x:Name="HeaderSimpleActions" Orientation="Horizontal">
+                        <Button x:Name="MoreMenuButton"
+                                MinWidth="32"
+                                AutomationProperties.AutomationId="ViewerMoreMenuButton"
+                                AutomationProperties.Name="{x:Static res:Strings.Viewer_MoreMenu}"
+                                Click="OnRibbonMenuClick"
+                                Content="&#xE712;"
+                                FontFamily="Segoe MDL2 Assets"
+                                ToolTip="{x:Static res:Strings.Viewer_MoreMenu}"
+                                Style="{StaticResource HeaderActionButtonStyle}">
+                            <Button.ContextMenu>
+                                <ContextMenu Style="{StaticResource ViewerContextMenuStyle}">
+                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenButton" Click="OnOpenClick" Header="{x:Static res:Strings.Viewer_Open}" Style="{StaticResource ViewerMenuItemStyle}" />
+                                    <MenuItem AutomationProperties.AutomationId="ViewerOpenFolderButton" Click="OnOpenFolderClick" Header="{x:Static res:Strings.Viewer_OpenFolder}" Style="{StaticResource ViewerMenuItemStyle}" />
+                                    <MenuItem AutomationProperties.AutomationId="ViewerCopyPathButton" Click="OnCopyPathClick" Header="{x:Static res:Strings.Viewer_CopyPath}" Style="{StaticResource ViewerMenuItemStyle}" />
+                                    <MenuItem AutomationProperties.AutomationId="ViewerRefreshButton" Click="OnRefreshClick" Header="{x:Static res:Strings.Viewer_Refresh}" Style="{StaticResource ViewerMenuItemStyle}" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
                     <StackPanel x:Name="HeaderFileActions" Orientation="Horizontal" Visibility="Collapsed">
                     <Button x:Name="HeaderSaveButton"
                             AutomationProperties.AutomationId="ViewerHeaderSaveButton"
@@ -183,139 +203,48 @@
             <WrapPanel x:Name="RibbonGroupsPanel"
                        Margin="10,7,0,2"
                        Orientation="Horizontal">
-                    <Border Style="{StaticResource RibbonGroupStyle}">
+                    <Border
+                            Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="RibbonSaveButton"
                                     AutomationProperties.AutomationId="ViewerSaveButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Save}"
                                     Click="OnSaveClick"
-                                    Content="{x:Static res:Strings.Viewer_Save}"
+                                    Content="&#xE74E;"
                                     ToolTip="{x:Static res:Strings.Viewer_Save}"
-                                    Style="{StaticResource PrimaryRibbonButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerOpenButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Open}"
-                                    Click="OnOpenClick"
-                                    Content="{x:Static res:Strings.Viewer_Open}"
-                                    ToolTip="{x:Static res:Strings.Viewer_Open}"
-                                    Style="{StaticResource RibbonTextButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerOpenFolderButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_OpenFolder}"
-                                    Click="OnOpenFolderClick"
-                                    Content="{x:Static res:Strings.Viewer_OpenFolder}"
-                                    ToolTip="{x:Static res:Strings.Viewer_OpenFolder}"
-                                    Style="{StaticResource RibbonTextButtonStyle}" />
+                                    Foreground="{StaticResource ViewerAccentBrush}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                             <Button AutomationProperties.AutomationId="ViewerCopyImageButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_CopyImage}"
                                     Click="OnCopyImageClick"
-                                    Content="{x:Static res:Strings.Viewer_CopyImage}"
+                                    Content="&#xE8C8;"
                                     ToolTip="{x:Static res:Strings.Viewer_CopyImageWithMarkupTip}"
-                                    Style="{StaticResource RibbonTextButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerCopyPathButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_CopyFilePath}"
-                                    Click="OnCopyPathClick"
-                                    Content="{x:Static res:Strings.Viewer_CopyPath}"
-                                    ToolTip="{x:Static res:Strings.Viewer_CopyFilePath}"
-                                    Style="{StaticResource RibbonTextButtonStyle}" />
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                         </StackPanel>
                     </Border>
-
-                    <Border Style="{StaticResource RibbonGroupStyle}">
+                    <Border
+                            Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="LibraryToggleButton"
-                                    AutomationProperties.AutomationId="ViewerLibraryToggleButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_LibraryLabel}"
-                                    Click="OnLibraryToggleClick"
-                                    Content="&#xE700;"
-                                    ToolTip="{x:Static res:Strings.Viewer_LibraryToggle}"
+                            <Button x:Name="UndoButton"
+                                    AutomationProperties.AutomationId="ViewerUndoButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Undo}"
+                                    Click="OnUndoClick"
+                                    Content="&#xE7A7;"
+                                    ToolTip="{x:Static res:Strings.Viewer_Undo}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="PreviousButton"
-                                    AutomationProperties.AutomationId="ViewerPreviousButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Previous}"
-                                    Click="OnPreviousClick"
-                                    Content="&#xE76B;"
-                                    ToolTip="{x:Static res:Strings.Viewer_PreviousTip}"
+                            <Button x:Name="RedoButton"
+                                    AutomationProperties.AutomationId="ViewerRedoButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Redo}"
+                                    Click="OnRedoClick"
+                                    Content="&#xE7A6;"
+                                    ToolTip="{x:Static res:Strings.Viewer_RedoTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="NextButton"
-                                    AutomationProperties.AutomationId="ViewerNextButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Next}"
-                                    Click="OnNextClick"
-                                    Content="&#xE76C;"
-                                    ToolTip="{x:Static res:Strings.Viewer_NextTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerFitButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Fit}"
-                                    Click="OnFitClick"
-                                    Content="&#xE9A6;"
-                                    ToolTip="{x:Static res:Strings.Viewer_FitTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerActualSizeButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Actual}"
-                                    Click="OnActualSizeClick"
-                                    Content="1:1"
-                                    FontFamily="Segoe UI"
-                                    FontSize="11"
-                                    ToolTip="{x:Static res:Strings.Viewer_ActualTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerZoomOutButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomOut}"
-                                    Click="OnZoomOutClick"
-                                    Content="−"
-                                    ToolTip="{x:Static res:Strings.Viewer_ZoomOut}"
-                                    Style="{StaticResource ZoomIconButtonStyle}" />
-                            <TextBox x:Name="ZoomText"
-                                     Width="54"
-                                     Height="28"
-                                     Margin="2,0,3,0"
-                                     Padding="3,0"
-                                     VerticalAlignment="Center"
-                                     AutomationProperties.AutomationId="ViewerZoomInput"
-                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomPercent}"
-                                     Background="{StaticResource ViewerPanelBackgroundBrush}"
-                                     BorderBrush="{StaticResource ViewerMutedBorderBrush}"
-                                     Foreground="{StaticResource ViewerTextBrush}"
-                                     GotKeyboardFocus="OnZoomTextGotKeyboardFocus"
-                                     LostKeyboardFocus="OnZoomTextLostKeyboardFocus"
-                                     PreviewKeyDown="OnZoomTextPreviewKeyDown"
-                                     TextAlignment="Center"
-                                     ToolTip="{x:Static res:Strings.Viewer_ZoomPercentTip}"
-                                     VerticalContentAlignment="Center" />
-                            <Button AutomationProperties.AutomationId="ViewerZoomInButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomIn}"
-                                    Click="OnZoomInClick"
-                                    Content="+"
-                                    ToolTip="{x:Static res:Strings.Viewer_ZoomIn}"
-                                    Style="{StaticResource ZoomIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerRefreshButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Refresh}"
-                                    Click="OnRefreshClick"
-                                    Content="&#xE72C;"
-                                    ToolTip="{x:Static res:Strings.Viewer_RefreshTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="ZoomInToolButton"
-                                    AutomationProperties.AutomationId="ViewerZoomInToolButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomIn}"
-                                    Click="OnToolButtonClick"
-                                    Content="&#xE8A3;"
-                                    FontFamily="Segoe MDL2 Assets"
-                                    ToolTip="{x:Static res:Strings.Viewer_ZoomInToolTip}"
-                                    Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="ZoomIn" />
-                            <Button x:Name="ZoomOutToolButton"
-                                    AutomationProperties.AutomationId="ViewerZoomOutToolButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomOut}"
-                                    Click="OnToolButtonClick"
-                                    Content="&#xE71F;"
-                                    FontFamily="Segoe MDL2 Assets"
-                                    ToolTip="{x:Static res:Strings.Viewer_ZoomOutToolTip}"
-                                    Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="ZoomOut" />
-                            <Button x:Name="GuidesButton"
-                                    AutomationProperties.AutomationId="ViewerGuidesButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Guides}"
-                                    Click="OnGuidesClick"
-                                    Content="&#x229E;"
-                                    FontFamily="Segoe UI Symbol"
-                                    ToolTip="{x:Static res:Strings.Viewer_GuidesTip}"
+                            <Button x:Name="DeleteAnnotationButton"
+                                    AutomationProperties.AutomationId="ViewerDeleteAnnotationButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Delete}"
+                                    Click="OnDeleteAnnotationClick"
+                                    Content="&#xE74D;"
+                                    ToolTip="{x:Static res:Strings.Viewer_DeleteTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
                         </StackPanel>
                     </Border>
@@ -359,14 +288,6 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_PenTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="Pen" />
-                            <Button x:Name="ArrowToolButton"
-                                    AutomationProperties.AutomationId="ViewerArrowToolButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Arrow}"
-                                    Click="OnToolButtonClick"
-                                    Content="↗"
-                                    ToolTip="{x:Static res:Strings.Viewer_Tool_ArrowTip}"
-                                    Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Arrow" />
                             <Button x:Name="LineToolButton"
                                     AutomationProperties.AutomationId="ViewerLineToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Line}"
@@ -375,6 +296,14 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_LineTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="Line" />
+                            <Button x:Name="ArrowToolButton"
+                                    AutomationProperties.AutomationId="ViewerArrowToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Arrow}"
+                                    Click="OnToolButtonClick"
+                                    Content="↗"
+                                    ToolTip="{x:Static res:Strings.Viewer_Tool_ArrowTip}"
+                                    Style="{StaticResource ToolGlyphButtonStyle}"
+                                    Tag="Arrow" />
                             <Button x:Name="RectangleToolButton"
                                     AutomationProperties.AutomationId="ViewerRectangleToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Rectangle}"
@@ -407,6 +336,21 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_MosaicTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="Mosaic" />
+                            <Button x:Name="PixelSelectToolButton"
+                                    AutomationProperties.AutomationId="ViewerPixelSelectToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_PixelRegion}"
+                                    Click="OnToolButtonClick"
+                                    Content="▧"
+                                    ToolTip="{x:Static res:Strings.Viewer_Tool_PixelRegionTip}"
+                                    Style="{StaticResource ToolGlyphButtonStyle}"
+                                    Tag="PixelSelect" />
+                            <Button x:Name="CropToolButton"
+                                    AutomationProperties.AutomationId="ViewerCropToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Crop}"
+                                    Click="OnCropToolClick"
+                                    Content="&#xE7A8;"
+                                    ToolTip="{x:Static res:Strings.Viewer_CropTip}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}" />
                             <Button x:Name="SeedFillToolButton"
                                     AutomationProperties.AutomationId="ViewerSeedFillToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_SeedFill}"
@@ -432,106 +376,24 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_PixelPenTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="PixelPen" />
-                            <Button x:Name="DeleteAnnotationButton"
-                                    AutomationProperties.AutomationId="ViewerDeleteAnnotationButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Delete}"
-                                    Click="OnDeleteAnnotationClick"
-                                    Content="&#xE74D;"
-                                    ToolTip="{x:Static res:Strings.Viewer_DeleteTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="UndoButton"
-                                    AutomationProperties.AutomationId="ViewerUndoButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Undo}"
-                                    Click="OnUndoClick"
-                                    Content="&#xE7A7;"
-                                    ToolTip="{x:Static res:Strings.Viewer_Undo}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="RedoButton"
-                                    AutomationProperties.AutomationId="ViewerRedoButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Redo}"
-                                    Click="OnRedoClick"
-                                    Content="&#xE7A6;"
-                                    ToolTip="{x:Static res:Strings.Viewer_RedoTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource RibbonGroupStyle}">
-                        <StackPanel Orientation="Horizontal">
-                            <Button AutomationProperties.AutomationId="ViewerRotateLeftButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_RotateLeft}"
-                                    Click="OnRotateLeftClick"
-                                    Content="⟲"
-                                    FontFamily="Segoe UI Symbol"
-                                    ToolTip="{x:Static res:Strings.Viewer_RotateLeftTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerRotateRightButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_RotateRight}"
-                                    Click="OnRotateRightClick"
-                                    Content="⟳"
-                                    FontFamily="Segoe UI Symbol"
-                                    ToolTip="{x:Static res:Strings.Viewer_RotateRightTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerFlipHorizontalButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_FlipH}"
-                                    Click="OnFlipHorizontalClick"
-                                    Content="&#x21C6;"
-                                    FontFamily="Segoe UI Symbol"
-                                    ToolTip="{x:Static res:Strings.Viewer_FlipHTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerFlipVerticalButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_FlipV}"
-                                    Click="OnFlipVerticalClick"
-                                    Content="&#x21C5;"
-                                    FontFamily="Segoe UI Symbol"
-                                    ToolTip="{x:Static res:Strings.Viewer_FlipVTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerResizeButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Resize}"
-                                    Click="OnResizeImageClick"
-                                    Content="&#x2922;"
-                                    FontFamily="Segoe UI Symbol"
-                                    ToolTip="{x:Static res:Strings.Viewer_ResizeTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource RibbonGroupStyle}">
-                        <StackPanel Orientation="Horizontal">
-                            <Button x:Name="PixelSelectToolButton"
-                                    AutomationProperties.AutomationId="ViewerPixelSelectToolButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_PixelRegion}"
+                            <Button x:Name="ZoomInToolButton"
+                                    AutomationProperties.AutomationId="ViewerZoomInToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomIn}"
                                     Click="OnToolButtonClick"
-                                    Content="▧"
-                                    ToolTip="{x:Static res:Strings.Viewer_Tool_PixelRegionTip}"
+                                    Content="&#xE8A3;"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    ToolTip="{x:Static res:Strings.Viewer_ZoomInToolTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="PixelSelect" />
-                            <Button x:Name="CopySelectionButton"
-                                    AutomationProperties.AutomationId="ViewerCopySelectionButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Copy}"
-                                    Click="OnCopySelectionClick"
-                                    Content="&#xE8C8;"
-                                    ToolTip="{x:Static res:Strings.Viewer_CopyRegionTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="CutSelectionButton"
-                                    AutomationProperties.AutomationId="ViewerCutSelectionButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Cut}"
-                                    Click="OnCutSelectionClick"
-                                    Content="&#xE8C6;"
-                                    ToolTip="{x:Static res:Strings.Viewer_CutRegionTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="PasteSelectionButton"
-                                    AutomationProperties.AutomationId="ViewerPasteSelectionButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Paste}"
-                                    Click="OnPasteSelectionClick"
-                                    Content="&#xE77F;"
-                                    ToolTip="{x:Static res:Strings.Viewer_PasteTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="AddImageButton"
-                                    AutomationProperties.AutomationId="ViewerAddImageButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_AddImage}"
-                                    Click="OnAddImageClick"
-                                    Content="&#xE91B;"
-                                    ToolTip="{x:Static res:Strings.Viewer_AddImageTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
+                                    Tag="ZoomIn" />
+                            <Button x:Name="ZoomOutToolButton"
+                                    AutomationProperties.AutomationId="ViewerZoomOutToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomOut}"
+                                    Click="OnToolButtonClick"
+                                    Content="&#xE71F;"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    ToolTip="{x:Static res:Strings.Viewer_ZoomOutToolTip}"
+                                    Style="{StaticResource ToolGlyphButtonStyle}"
+                                    Tag="ZoomOut" />
                             <Button x:Name="LayerToolButton"
                                     AutomationProperties.AutomationId="ViewerLayerToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Layers}"
@@ -540,13 +402,80 @@
                                     ToolTip="{x:Static res:Strings.Viewer_LayersTip}"
                                     Visibility="Collapsed"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button x:Name="CropToolButton"
-                                    AutomationProperties.AutomationId="ViewerCropToolButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Crop}"
-                                    Click="OnCropToolClick"
-                                    Content="&#xE7A8;"
-                                    ToolTip="{x:Static res:Strings.Viewer_CropTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+                    <Border
+                            Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="EditMenuButton"
+                                    AutomationProperties.AutomationId="ViewerEditMenuButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_EditMenu}"
+                                    Click="OnRibbonMenuClick"
+                                    ToolTip="{x:Static res:Strings.Viewer_EditMenu}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="14" Text="&#xE70F;" />
+                                    <TextBlock Margin="3,7,0,0" FontFamily="Segoe MDL2 Assets" FontSize="7" Text="&#xE70D;" />
+                                </StackPanel>
+                                <Button.ContextMenu>
+                                    <ContextMenu Style="{StaticResource ViewerContextMenuStyle}">
+                                <MenuItem AutomationProperties.AutomationId="ViewerCutSelectionButton"
+                                          Click="OnCutSelectionClick"
+                                          InputGestureText="Ctrl+X"
+                                          Header="{x:Static res:Strings.Viewer_Cut}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                <MenuItem AutomationProperties.AutomationId="ViewerCopySelectionButton"
+                                          Click="OnCopySelectionClick"
+                                          InputGestureText="Ctrl+C"
+                                          Header="{x:Static res:Strings.Viewer_Copy}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                <MenuItem AutomationProperties.AutomationId="ViewerPasteSelectionButton"
+                                          Click="OnPasteSelectionClick"
+                                          InputGestureText="Ctrl+V"
+                                          Header="{x:Static res:Strings.Viewer_Paste}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                <MenuItem AutomationProperties.AutomationId="ViewerAddImageButton"
+                                          Click="OnAddImageClick"
+                                          Header="{x:Static res:Strings.Viewer_AddImage}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                            <Button x:Name="TransformMenuButton"
+                                    AutomationProperties.AutomationId="ViewerTransformMenuButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Group_Transform}"
+                                    Click="OnRibbonMenuClick"
+                                    ToolTip="{x:Static res:Strings.Viewer_Group_Transform}"
+                                    Style="{StaticResource ToolbarIconButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="14" Text="&#xE7AD;" />
+                                    <TextBlock Margin="3,7,0,0" FontFamily="Segoe MDL2 Assets" FontSize="7" Text="&#xE70D;" />
+                                </StackPanel>
+                                <Button.ContextMenu>
+                                    <ContextMenu Style="{StaticResource ViewerContextMenuStyle}">
+                                <MenuItem AutomationProperties.AutomationId="ViewerRotateLeftButton"
+                                          Click="OnRotateLeftClick"
+                                          Header="{x:Static res:Strings.Viewer_RotateLeft}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                <MenuItem AutomationProperties.AutomationId="ViewerRotateRightButton"
+                                          Click="OnRotateRightClick"
+                                          Header="{x:Static res:Strings.Viewer_RotateRight}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                <MenuItem AutomationProperties.AutomationId="ViewerFlipHorizontalButton"
+                                          Click="OnFlipHorizontalClick"
+                                          Header="{x:Static res:Strings.Viewer_FlipH}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                <MenuItem AutomationProperties.AutomationId="ViewerFlipVerticalButton"
+                                          Click="OnFlipVerticalClick"
+                                          Header="{x:Static res:Strings.Viewer_FlipV}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                <MenuItem AutomationProperties.AutomationId="ViewerResizeButton"
+                                          Click="OnResizeImageClick"
+                                          Header="{x:Static res:Strings.Viewer_Resize}"
+                                          Style="{StaticResource ViewerMenuItemStyle}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
                         </StackPanel>
                     </Border>
             </WrapPanel>
@@ -1963,9 +1892,76 @@
                    BorderBrush="{StaticResource ViewerBorderBrush}"
                    BorderThickness="0,1,0,0">
             <DockPanel Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=StatusBar}}">
+                <StackPanel DockPanel.Dock="Left"
+                            Margin="4,0,10,0"
+                            Orientation="Horizontal">
+                    <Button x:Name="LibraryToggleButton"
+                            AutomationProperties.AutomationId="ViewerLibraryToggleButton"
+                            Click="OnLibraryToggleClick"
+                            Content="{x:Static res:Strings.Viewer_LibraryLabel}"
+                            ToolTip="{x:Static res:Strings.Viewer_LibraryToggle}"
+                            Style="{StaticResource ViewButtonStyle}" />
+                    <Button x:Name="PreviousButton"
+                            AutomationProperties.AutomationId="ViewerPreviousButton"
+                            Click="OnPreviousClick"
+                            Content="{x:Static res:Strings.Viewer_Previous}"
+                            ToolTip="{x:Static res:Strings.Viewer_PreviousTip}"
+                            Style="{StaticResource ViewButtonStyle}" />
+                    <Button x:Name="NextButton"
+                            AutomationProperties.AutomationId="ViewerNextButton"
+                            Click="OnNextClick"
+                            Content="{x:Static res:Strings.Viewer_Next}"
+                            ToolTip="{x:Static res:Strings.Viewer_NextTip}"
+                            Style="{StaticResource ViewButtonStyle}" />
+                    <Button AutomationProperties.AutomationId="ViewerFitButton"
+                            Click="OnFitClick"
+                            Content="{x:Static res:Strings.Viewer_Fit}"
+                            ToolTip="{x:Static res:Strings.Viewer_FitTip}"
+                            Style="{StaticResource ViewButtonStyle}" />
+                    <Button AutomationProperties.AutomationId="ViewerActualSizeButton"
+                            Click="OnActualSizeClick"
+                            Content="1:1"
+                            ToolTip="{x:Static res:Strings.Viewer_ActualTip}"
+                            Style="{StaticResource ViewButtonStyle}" />
+                </StackPanel>
                 <StackPanel DockPanel.Dock="Right"
                             Margin="10,0,6,0"
                             Orientation="Horizontal">
+                    <Button x:Name="GuidesButton"
+                            AutomationProperties.AutomationId="ViewerGuidesButton"
+                            Click="OnGuidesClick"
+                            Content="{x:Static res:Strings.Viewer_Guides}"
+                            ToolTip="{x:Static res:Strings.Viewer_GuidesTip}"
+                            Style="{StaticResource ViewButtonStyle}" />
+                    <Button AutomationProperties.AutomationId="ViewerZoomOutButton"
+                            Click="OnZoomOutClick"
+                            Content="−"
+                            MinWidth="30"
+                            ToolTip="{x:Static res:Strings.Viewer_ZoomOut}"
+                            Style="{StaticResource ViewButtonStyle}" />
+<TextBox x:Name="ZoomText"
+                                     Width="54"
+                                     Height="28"
+                                     Margin="2,0,2,0"
+                                     Padding="3,0"
+                                     VerticalAlignment="Center"
+                                     AutomationProperties.AutomationId="ViewerZoomInput"
+                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomPercent}"
+                                     Background="{StaticResource ViewerPanelBackgroundBrush}"
+                                     BorderBrush="{StaticResource ViewerMutedBorderBrush}"
+                                     Foreground="{StaticResource ViewerTextBrush}"
+                                     GotKeyboardFocus="OnZoomTextGotKeyboardFocus"
+                                     LostKeyboardFocus="OnZoomTextLostKeyboardFocus"
+                                     PreviewKeyDown="OnZoomTextPreviewKeyDown"
+                                     TextAlignment="Center"
+                                     ToolTip="{x:Static res:Strings.Viewer_ZoomPercentTip}"
+                                     VerticalContentAlignment="Center" />
+                    <Button AutomationProperties.AutomationId="ViewerZoomInButton"
+                            Click="OnZoomInClick"
+                            Content="+"
+                            MinWidth="30"
+                            ToolTip="{x:Static res:Strings.Viewer_ZoomIn}"
+                            Style="{StaticResource ViewButtonStyle}" />
                     <TextBlock x:Name="CursorPositionText"
                                Margin="0,0,10,0"
                                VerticalAlignment="Center"
@@ -1981,7 +1977,7 @@
                                    Foreground="{StaticResource ViewerMutedTextBrush}"
                                    Text="{x:Static res:Strings.Viewer_Idle}" />
                     </Border>
-                    <Border Style="{StaticResource StatusBadgeStyle}">
+                    <Border Style="{StaticResource StatusBadgeStyle}" Visibility="Collapsed">
                         <TextBlock x:Name="StatusZoomText"
                                    FontSize="11"
                                    Foreground="{StaticResource ViewerMutedTextBrush}"

@@ -438,6 +438,8 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Group_Transform" xml:space="preserve"><value>변형</value></data>
   <data name="Viewer_LibraryToggle" xml:space="preserve"><value>캡처 목록 접기/펴기</value></data>
   <data name="Viewer_LibraryLabel" xml:space="preserve"><value>목록</value></data>
+  <data name="Viewer_EditMenu" xml:space="preserve"><value>편집</value></data>
+  <data name="Viewer_MoreMenu" xml:space="preserve"><value>더 보기</value></data>
   <data name="Viewer_Menu_File" xml:space="preserve"><value>파일</value></data>
   <data name="Viewer_Menu_Edit" xml:space="preserve"><value>편집</value></data>
   <data name="Viewer_Menu_View" xml:space="preserve"><value>보기</value></data>
