@@ -35,6 +35,7 @@ public partial class ViewerWindow
         MaskToolButton.Visibility = advanced;
         PixelPenToolButton.Visibility = advanced;
         EditorModeButton.Content = _advancedMode ? Strings.Viewer_Mode_Advanced : Strings.Viewer_Mode_Simple;
+        ApplyAdvancedChrome();
         ApplyLayerPanelVisibility();
         RefreshLayers();
 

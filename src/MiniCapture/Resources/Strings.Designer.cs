@@ -455,6 +455,11 @@ public static class Strings
     public static string Viewer_Group_Transform => Get(nameof(Viewer_Group_Transform));
     public static string Viewer_LibraryToggle => Get(nameof(Viewer_LibraryToggle));
     public static string Viewer_LibraryLabel => Get(nameof(Viewer_LibraryLabel));
+    public static string Viewer_Menu_File => Get(nameof(Viewer_Menu_File));
+    public static string Viewer_Menu_Edit => Get(nameof(Viewer_Menu_Edit));
+    public static string Viewer_Menu_View => Get(nameof(Viewer_Menu_View));
+    public static string Viewer_Menu_Image => Get(nameof(Viewer_Menu_Image));
+    public static string Viewer_Menu_Layer => Get(nameof(Viewer_Menu_Layer));
     public static string Viewer_Tool_PixelRegion => Get(nameof(Viewer_Tool_PixelRegion));
     public static string Viewer_Tool_PixelRegionTip => Get(nameof(Viewer_Tool_PixelRegionTip));
     public static string Viewer_Copy => Get(nameof(Viewer_Copy));

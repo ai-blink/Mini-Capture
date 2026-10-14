@@ -106,7 +106,63 @@
                 Background="{StaticResource ViewerToolbarBackgroundBrush}"
                 BorderBrush="{StaticResource ViewerBorderBrush}"
                 BorderThickness="0,0,0,1">
-            <WrapPanel Margin="10,7,0,2"
+            <StackPanel>
+            <Menu x:Name="AdvancedMenuBar"
+                  Margin="8,4,8,0"
+                  AutomationProperties.AutomationId="ViewerAdvancedMenuBar"
+                  Background="Transparent"
+                  Visibility="Collapsed">
+                <Menu.Resources>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource ViewerMenuItemStyle}" />
+                    <Style TargetType="Separator" BasedOn="{StaticResource ViewerMenuSeparatorStyle}" />
+                </Menu.Resources>
+                <MenuItem Header="{x:Static res:Strings.Viewer_Menu_File}">
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Open}" Click="OnOpenClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_OpenFolder}" Click="OnOpenFolderClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Save}" Click="OnSaveClick" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_CopyImage}" Click="OnCopyImageClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_CopyPath}" Click="OnCopyPathClick" />
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.Viewer_Menu_Edit}">
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Undo}" Click="OnUndoClick" InputGestureText="Ctrl+Z" IsEnabled="{Binding IsEnabled, ElementName=UndoButton}" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Redo}" Click="OnRedoClick" InputGestureText="Ctrl+Y" IsEnabled="{Binding IsEnabled, ElementName=RedoButton}" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Delete}" Click="OnDeleteAnnotationClick" InputGestureText="Del" IsEnabled="{Binding IsEnabled, ElementName=DeleteAnnotationButton}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Cut}" Click="OnCutSelectionClick" InputGestureText="Ctrl+X" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Copy}" Click="OnCopySelectionClick" InputGestureText="Ctrl+C" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Paste}" Click="OnPasteSelectionClick" InputGestureText="Ctrl+V" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_AddImage}" Click="OnAddImageClick" />
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.Viewer_Menu_View}">
+                    <MenuItem Header="{x:Static res:Strings.Viewer_LibraryToggle}" Click="OnLibraryToggleClick" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Previous}" Click="OnPreviousClick" IsEnabled="{Binding IsEnabled, ElementName=PreviousButton}" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Next}" Click="OnNextClick" IsEnabled="{Binding IsEnabled, ElementName=NextButton}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Fit}" Click="OnFitClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Actual}" Click="OnActualSizeClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_ZoomIn}" Click="OnZoomInClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_ZoomOut}" Click="OnZoomOutClick" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Guides}" Click="OnGuidesClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Refresh}" Click="OnRefreshClick" />
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.Viewer_Menu_Image}">
+                    <MenuItem Header="{x:Static res:Strings.Viewer_RotateLeft}" Click="OnRotateLeftClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_RotateRight}" Click="OnRotateRightClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_FlipH}" Click="OnFlipHorizontalClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_FlipV}" Click="OnFlipVerticalClick" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Resize}" Click="OnResizeImageClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Crop}" Click="OnCropToolClick" />
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.Viewer_Menu_Layer}">
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Layers}" Click="OnLayerToolClick" />
+                </MenuItem>
+            </Menu>
+            <WrapPanel x:Name="RibbonGroupsPanel"
+                       Margin="10,7,0,2"
                        Orientation="Horizontal">
                     <Border Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
@@ -439,19 +495,22 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_PixelRegionTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="PixelSelect" />
-                            <Button AutomationProperties.AutomationId="ViewerCopySelectionButton"
+                            <Button x:Name="CopySelectionButton"
+                                    AutomationProperties.AutomationId="ViewerCopySelectionButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Copy}"
                                     Click="OnCopySelectionClick"
                                     Content="&#xE8C8;"
                                     ToolTip="{x:Static res:Strings.Viewer_CopyRegionTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerCutSelectionButton"
+                            <Button x:Name="CutSelectionButton"
+                                    AutomationProperties.AutomationId="ViewerCutSelectionButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Cut}"
                                     Click="OnCutSelectionClick"
                                     Content="&#xE8C6;"
                                     ToolTip="{x:Static res:Strings.Viewer_CutRegionTip}"
                                     Style="{StaticResource ToolbarIconButtonStyle}" />
-                            <Button AutomationProperties.AutomationId="ViewerPasteSelectionButton"
+                            <Button x:Name="PasteSelectionButton"
+                                    AutomationProperties.AutomationId="ViewerPasteSelectionButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Paste}"
                                     Click="OnPasteSelectionClick"
                                     Content="&#xE77F;"
@@ -482,6 +541,7 @@
                         </StackPanel>
                     </Border>
             </WrapPanel>
+            </StackPanel>
         </Border>
 
         <Border x:Name="ContextToolbar"
@@ -1769,7 +1829,29 @@
                           Background="{StaticResource ViewerBorderBrush}"
                           ResizeBehavior="PreviousAndNext" />
 
-            <Grid Grid.Column="3"
+            <Grid Grid.Column="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="AdvancedToolbox"
+                        Grid.Column="0"
+                        AutomationProperties.AutomationId="ViewerAdvancedToolbox"
+                        Background="{StaticResource ViewerToolbarBackgroundBrush}"
+                        BorderBrush="{StaticResource ViewerBorderBrush}"
+                        BorderThickness="0,0,1,0"
+                        Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <WrapPanel x:Name="AdvancedToolboxPanel"
+                                   Width="108"
+                                   Margin="6,8,6,8"
+                                   Orientation="Horizontal" />
+                    </ScrollViewer>
+                </Border>
+
+            <Grid Grid.Column="1"
                   local:WindowDrag.IsDisabled="True"
                   Background="{StaticResource ViewerCanvasDotBrush}">
                 <ScrollViewer x:Name="ImageScrollViewer"
@@ -1824,15 +1906,6 @@
                         </Border>
                     </Grid>
                 </ScrollViewer>
-                <Border x:Name="LayerPanel"
-                        Margin="12,12,0,0"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        Background="{DynamicResource ViewerPanelBackgroundBrush}"
-                        BorderBrush="{DynamicResource ViewerBorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="4"
-                        Visibility="Collapsed" />
                 <Border x:Name="PiecePanel"
                         Margin="0,12,24,0"
                         HorizontalAlignment="Right"
@@ -1848,6 +1921,30 @@
                            FontSize="14"
                            Foreground="{StaticResource ViewerMutedTextBrush}"
                            Text="{x:Static res:Strings.Viewer_NoImage}" />
+            </Grid>
+
+                <Border x:Name="AdvancedDock"
+                        Grid.Column="2"
+                        Width="292"
+                        AutomationProperties.AutomationId="ViewerAdvancedDock"
+                        Background="{StaticResource ViewerToolbarBackgroundBrush}"
+                        BorderBrush="{StaticResource ViewerBorderBrush}"
+                        BorderThickness="1,0,0,0"
+                        Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="AdvancedDockPanel">
+                        <Border x:Name="LayerPanel"
+                                Margin="8,8,8,0"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Top"
+                                Background="{DynamicResource ViewerPanelBackgroundBrush}"
+                                BorderBrush="{DynamicResource ViewerBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
             </Grid>
         </Grid>
 

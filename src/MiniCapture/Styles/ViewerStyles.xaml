@@ -408,4 +408,87 @@
             </StackPanel>
         </StackPanel>
     </HierarchicalDataTemplate>
+    <!-- Advanced-mode menu bar (themed: the system menu look clashes with the dark theme). -->
+    <ControlTemplate x:Key="ViewerTopMenuItemTemplate" TargetType="MenuItem">
+        <Grid>
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="10,3">
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+            </Border>
+            <Popup x:Name="PART_Popup"
+                   AllowsTransparency="True"
+                   Focusable="False"
+                   IsOpen="{TemplateBinding IsSubmenuOpen}"
+                   Placement="Bottom"
+                   PopupAnimation="Fade">
+                <Border Margin="0,2,10,10"
+                        Padding="4"
+                        MinWidth="200"
+                        Background="{StaticResource ViewerPanelBackgroundBrush}"
+                        BorderBrush="{StaticResource ViewerBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="14" Opacity="0.3" ShadowDepth="3" />
+                    </Border.Effect>
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="ViewerSubMenuItemTemplate" TargetType="MenuItem">
+        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="12,6" SnapsToDevicePixels="True">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Margin="28,0,0,0"
+                           VerticalAlignment="Center"
+                           FontSize="11"
+                           Foreground="{StaticResource ViewerDimTextBrush}"
+                           Text="{TemplateBinding InputGestureText}" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="ViewerMenuItemStyle" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
+        <Setter Property="Template" Value="{StaticResource ViewerSubMenuItemTemplate}" />
+        <Style.Triggers>
+            <Trigger Property="Role" Value="TopLevelHeader">
+                <Setter Property="Template" Value="{StaticResource ViewerTopMenuItemTemplate}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ViewerMenuSeparatorStyle" TargetType="Separator">
+        <Setter Property="Margin" Value="8,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Background="{StaticResource ViewerBorderBrush}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>

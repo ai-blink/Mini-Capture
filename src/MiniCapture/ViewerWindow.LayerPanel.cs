@@ -97,6 +97,7 @@ public partial class ViewerWindow
         var show = _advancedMode && _editableImage is not null && (_layerPanelWanted || _layers.Count > 0);
         LayerPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         LayerToolButton.Visibility = _advancedMode ? Visibility.Visible : Visibility.Collapsed;
+        UpdateAdvancedDock();
     }
 
     private void BuildLayerPanel()

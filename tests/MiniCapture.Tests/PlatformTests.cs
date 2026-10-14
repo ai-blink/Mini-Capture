@@ -65,7 +65,7 @@ internal static class PlatformTests
                 var app = new System.Windows.Application();
                 ThemeService.Apply(app, AppTheme.Light);
                 _ = new SettingsWindow();
-                _ = new ViewerWindow(null);
+                CheckEditorModeRoundTrip(new ViewerWindow(null));
             }
             catch (Exception exception)
             {
@@ -84,6 +84,33 @@ internal static class PlatformTests
         AssertTrue(clone.ViewerLibraryCollapsed == true, "settings clone keeps the folded capture list");
         AssertTrue(clone.ViewerAdvancedMode == true, "settings clone keeps the editor mode");
         AssertTrue(new MiniCaptureSettings().ViewerLibraryCollapsed is null, "the capture list starts unfolded");
+    }
+
+    // The advanced layout moves the ribbon's tool buttons into its toolbox and the simple layout must put every one back
+    // where it was (same order), otherwise the ribbon silently loses or reorders tools.
+    private static void CheckEditorModeRoundTrip(ViewerWindow viewer)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var field = typeof(ViewerWindow).GetField("_advancedMode", flags)!;
+        var apply = typeof(ViewerWindow).GetMethod("ApplyEditorMode", flags)!;
+        string Order() => string.Join(",", viewer.PanToolButton.Parent is System.Windows.Controls.Panel panel
+            ? panel.Children.OfType<System.Windows.FrameworkElement>().Select(element => element.Name)
+            : []);
+
+        var before = Order();
+        field.SetValue(viewer, true);
+        apply.Invoke(viewer, null);
+        if (viewer.AdvancedToolboxPanel.Children.Count < 14 || viewer.AdvancedToolbox.Visibility != System.Windows.Visibility.Visible)
+        {
+            throw new InvalidOperationException($"advanced layout should hold the 14 tools, has {viewer.AdvancedToolboxPanel.Children.Count}");
+        }
+
+        field.SetValue(viewer, false);
+        apply.Invoke(viewer, null);
+        if (viewer.AdvancedToolboxPanel.Children.Count != 0 || Order() != before)
+        {
+            throw new InvalidOperationException($"simple layout should restore the ribbon order: before [{before}] after [{Order()}]");
+        }
     }
 
     internal static void DecodeImageFile_AllowsBackgroundDecode()

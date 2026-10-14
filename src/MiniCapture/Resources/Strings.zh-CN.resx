@@ -392,6 +392,11 @@
   <data name="Viewer_Group_Transform" xml:space="preserve"><value>变换</value></data>
   <data name="Viewer_LibraryToggle" xml:space="preserve"><value>显示或隐藏截图列表</value></data>
   <data name="Viewer_LibraryLabel" xml:space="preserve"><value>列表</value></data>
+  <data name="Viewer_Menu_File" xml:space="preserve"><value>文件</value></data>
+  <data name="Viewer_Menu_Edit" xml:space="preserve"><value>编辑</value></data>
+  <data name="Viewer_Menu_View" xml:space="preserve"><value>视图</value></data>
+  <data name="Viewer_Menu_Image" xml:space="preserve"><value>图像</value></data>
+  <data name="Viewer_Menu_Layer" xml:space="preserve"><value>图层</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>像素区域</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>像素区域 (M) — 拖动：指定区域 / 在区域内拖动：移动 / 复制·剪切·粘贴 / Esc：取消</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>复制</value></data>

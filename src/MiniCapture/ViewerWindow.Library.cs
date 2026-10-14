@@ -10,6 +10,10 @@ public partial class ViewerWindow
     private double _folderTreeWidth = 220;
     private double _fileListWidth = 310;
 
+    // The advanced layout needs the width for its toolbox and dock, so it folds the list on entry and unfolds it again when the
+    // simple layout returns. A fold the user chose by hand (the toggle) is never undone and is what gets saved.
+    private bool _libraryAutoFolded;
+
     private void RestoreLibraryCollapsed(MiniCaptureSettings settings)
     {
         if (settings.ViewerLibraryCollapsed == true)
@@ -18,10 +22,25 @@ public partial class ViewerWindow
         }
     }
 
-    private void SaveLibraryCollapsed(MiniCaptureSettings settings) => settings.ViewerLibraryCollapsed = _libraryCollapsed;
+    private void SaveLibraryCollapsed(MiniCaptureSettings settings) => settings.ViewerLibraryCollapsed = _libraryCollapsed && !_libraryAutoFolded;
+
+    private void ApplyLibraryForMode()
+    {
+        if (_advancedMode && !_libraryCollapsed)
+        {
+            SetLibraryCollapsed(true);
+            _libraryAutoFolded = true;
+        }
+        else if (!_advancedMode && _libraryAutoFolded)
+        {
+            _libraryAutoFolded = false;
+            SetLibraryCollapsed(false);
+        }
+    }
 
     private void OnLibraryToggleClick(object sender, RoutedEventArgs e)
     {
+        _libraryAutoFolded = false;
         SetLibraryCollapsed(!_libraryCollapsed);
         var settings = MiniCaptureSettingsStore.Load();
         SaveLibraryCollapsed(settings);
