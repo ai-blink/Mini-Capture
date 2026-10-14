@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일반 / 고급 모드 완전 분리 시안</title>
+<style>
+:root{
+  --bg:#EEF1F1;--header:#F1F4F4;--panel:#FAFBFB;--alt:#F1F4F4;--border:#CCD4D4;--deep:#E4E9E9;
+  --accent:#197F78;--sel:#D8EEEB;--text:#293638;--muted:#59686A;--hi:#197F78;--ok:#15803D;
+  --btn:#E8EEEE;--btnb:#B9C4C5;--onacc:#fff;--stage:#1e2124;--warn:#B45309;
+}
+:root[data-theme="dark"]{
+  --bg:#121414;--header:#16191A;--panel:#181B1C;--alt:#1F2427;--border:#31383E;--deep:#0E1011;
+  --accent:#2A9D93;--sel:#173C39;--text:#E6E8EA;--muted:#A8B0B8;--hi:#5EEAD4;--ok:#90EE90;
+  --btn:#25303A;--btnb:#425160;--onacc:#fff;--stage:#0b0c0d;--warn:#F59E0B;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.top h1{font-size:18px;margin:0 10px 0 0}
+.tab,.btn{border:1px solid var(--btnb);background:var(--btn);color:var(--text);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.btn:hover,.tab:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.badge{display:inline-block;font-size:11px;padding:0 8px;border-radius:9px;background:var(--sel);color:var(--hi);margin-left:6px}
+.legend{font-size:12px;color:var(--muted);margin:0 0 10px}
+.note{background:var(--alt);border:1px solid var(--border);border-radius:8px;padding:9px 14px;margin:0 0 10px;font-size:13px}
+.note b{color:var(--hi)}
+.hide{display:none!important}
+h2{font-size:15px;margin:14px 0 6px}
+/* ---- 창 틀 ---- */
+.win{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative;height:640px;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.sw{display:inline-flex;border:1px solid var(--btnb);border-radius:999px;overflow:hidden;background:var(--btn)}
+.sw button{border:0;background:transparent;color:var(--muted);padding:4px 14px;cursor:pointer;font:inherit;font-size:13px}
+.sw button.on{background:var(--accent);color:var(--onacc)}
+.ib{border:0;background:transparent;color:var(--text);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover{background:var(--sel)}
+.ib.on{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent);color:var(--hi)}
+.ib:disabled{opacity:.35;cursor:default}
+.sp{flex:1}
+.fname{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.mut{color:var(--muted);font-size:12px}
+canvas{display:block}
+.stagewrap{position:relative;flex:1;background:var(--stage);overflow:hidden;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:16px 16px}
+.cv{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 30px rgba(0,0,0,.5);cursor:crosshair;max-width:100%}
+/* ================= 일반 모드 ================= */
+.s-top{height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--border);background:var(--header)}
+.logo{width:24px;height:24px;border-radius:6px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.pill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--border);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.pill .ib{width:54px;height:50px;flex-direction:column;font-size:17px;gap:0;line-height:1.1}
+.pill .ib small{font-size:10px;color:var(--muted);white-space:nowrap}
+.pill .ib.on small{color:var(--hi)}
+.vr{width:1px;height:30px;background:var(--border);margin:0 6px;flex:none}
+#sColors,#sSizes{display:inline-flex;align-items:center;gap:4px;flex:none}
+.dot{display:inline-block;vertical-align:middle;margin:0 2px;width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:0 0 0 1px var(--border)}
+.dot.on{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}
+.sz{width:30px;height:30px;border-radius:8px;border:1px solid var(--btnb);background:var(--btn);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.sz.on{border-color:var(--accent);background:var(--sel)}
+.sz i{display:block;border-radius:50%;background:var(--text)}
+.zoompill{position:absolute;right:14px;bottom:16px;display:flex;align-items:center;gap:2px;padding:3px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--border);font-size:12px}
+.hint{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(20,24,26,.88);color:#fff;font-size:12px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.drawer{position:absolute;left:0;top:48px;bottom:0;width:250px;background:var(--panel);border-right:1px solid var(--border);box-shadow:8px 0 24px rgba(0,0,0,.25);transform:translateX(-102%);transition:transform .18s;z-index:5;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer h4{margin:0;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.thumbs{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto}
+.th{aspect-ratio:4/3;border-radius:6px;border:1px solid var(--border);display:flex;align-items:flex-end;padding:3px 5px;font-size:10px;color:#fff;cursor:pointer}
+.th.cur{outline:2px solid var(--accent)}
+.menu{position:absolute;right:12px;top:46px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:4px;z-index:6;min-width:170px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:7px 12px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.menu button:hover{background:var(--sel)}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px 6px}
+/* ================= 고급 모드 ================= */
+.a-menu{height:30px;display:flex;align-items:center;gap:2px;padding:0 8px;background:var(--header);border-bottom:1px solid var(--border);font-size:13px}
+.a-menu span.m{padding:3px 10px;border-radius:5px;cursor:default}
+.a-menu span.m:hover{background:var(--sel)}
+.a-opt{height:42px;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--alt);border-bottom:1px solid var(--border);font-size:12px}
+.a-opt label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.a-opt input[type=range]{width:110px;accent-color:var(--accent)}
+.a-opt .swatch{width:20px;height:20px;border-radius:4px;border:1px solid var(--btnb);cursor:pointer}
+.a-opt b{color:var(--text)}
+.a-main{flex:1;display:flex;min-height:0}
+.a-tools{width:46px;background:var(--header);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;overflow:auto}
+.a-tools .ib{width:34px;height:32px;position:relative}
+.a-tools .ib sub{position:absolute;right:1px;bottom:0;font-size:8px;color:var(--muted)}
+.a-tools hr{width:26px;border:0;border-top:1px solid var(--border);margin:4px 0}
+.a-center{flex:1;display:flex;flex-direction:column;min-width:0}
+.a-tab{height:30px;display:flex;align-items:flex-end;gap:2px;padding:0 8px;background:var(--header);border-bottom:1px solid var(--border)}
+.a-tab span{padding:4px 12px;font-size:12px;border:1px solid var(--border);border-bottom:0;border-radius:6px 6px 0 0;background:var(--panel)}
+.a-dock{width:262px;background:var(--panel);border-left:1px solid var(--border);overflow:auto;display:flex;flex-direction:column}
+.pn{border-bottom:1px solid var(--border)}
+.pn>h5{margin:0;padding:6px 10px;font-size:12px;background:var(--header);display:flex;justify-content:space-between;cursor:pointer;user-select:none}
+.pn>div{padding:8px 10px;font-size:12px}
+.pn.closed>div{display:none}
+.lrow{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:5px;cursor:pointer;font-size:12px}
+.lrow:hover{background:var(--sel)}
+.lrow.cur{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent)}
+.lrow .eye{width:18px;text-align:center;cursor:pointer;color:var(--muted)}
+.lrow .nm{flex:1}
+.lrow .tn{width:22px;height:16px;border-radius:3px;background:var(--deep);border:1px solid var(--border)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kv div{display:flex;align-items:center;gap:6px;background:var(--alt);border:1px solid var(--border);border-radius:5px;padding:2px 8px}
+.kv span{color:var(--muted);width:14px}
+.a-status{height:26px;display:flex;align-items:center;gap:18px;padding:0 12px;background:var(--header);border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.ruler-h{height:16px;background:var(--header);border-bottom:1px solid var(--border);background-image:repeating-linear-gradient(90deg,var(--btnb) 0 1px,transparent 1px 10px)}
+.navmini{width:100%;height:70px;border-radius:5px;background:linear-gradient(135deg,#4aa3a0,#6d5bd0);position:relative;border:1px solid var(--border)}
+.navmini i{position:absolute;inset:14% 22% 20% 18%;border:2px solid #fff;border-radius:3px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.sw8{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.sw8 i{aspect-ratio:1;border-radius:4px;border:1px solid var(--btnb);cursor:pointer}
+/* ================= 비교·근거 ================= */
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--panel)}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--header);font-size:12px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.cmp{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+.card h3{margin:0 0 6px;font-size:15px}
+.card li{margin:3px 0}
+.tag{display:inline-block;font-size:11px;padding:0 7px;border-radius:5px;background:var(--sel);color:var(--hi);margin-right:4px}
+.tag.adv{background:rgba(180,83,9,.15);color:var(--warn)}
+.cur-img{width:100%;border:1px solid var(--border);border-radius:8px}
+details{margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px}
+details summary{cursor:pointer;color:var(--muted)}
+details li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>뷰어 일반 / 고급 모드 완전 분리 시안</h1>
+    <button class="tab on" data-tab="demo">① 직접 써 보기</button>
+    <button class="tab" data-tab="cmp">② 나란히 비교·분리 규칙</button>
+    <button class="tab" data-tab="why">③ 조사 근거(ezCapture · photocraft)</button>
+    <span class="sp"></span>
+    <button class="btn" id="theme">라이트 / 다크</button>
+  </div>
+  <div class="legend">용어: <b>일반 모드</b> = 캡처를 보고 간단히 꾸며서 저장하는 최소 화면 · <b>고급 모드</b> = 레이어·정밀 입력·팔레트까지 쓰는 전문 편집 화면 · <b>옵션 줄</b> = 고른 도구의 설정(굵기·색 등)이 바뀌어 보이는 줄</div>
+
+  <!-- ============ ① 직접 써 보기 ============ -->
+  <section id="tab-demo">
+    <div class="note"><b>위 오른쪽의 「일반 | 고급」 스위치</b>로 화면 전체가 통째로 바뀝니다. 두 화면 모두 <b>그림이 실제로 그려집니다</b>(펜·직선·화살표·사각형·원·모자이크·글자). 일반 모드는 <b>도구 7개와 저장·복사만</b> 보이고, 고급 모드는 왼쪽 도구함·옵션 줄·오른쪽 패널(탐색기·속성·레이어·팔레트·기록)이 나옵니다. 같은 파일이라 <b>한쪽에서 그린 것이 다른 쪽에도 남습니다</b>.</div>
+    <div class="win" id="win">
+
+      <!-- ---------- 일반 ---------- -->
+      <div id="simple" style="display:flex;flex-direction:column;flex:1;min-height:0;position:relative">
+        <div class="s-top">
+          <button class="ib" id="sLib" title="라이브러리 열기(캡처 목록)">☰</button>
+          <span class="logo">M</span>
+          <button class="ib" title="이전">‹</button><span class="fname" id="sName">화면캡처_2026-10-15_01-02.png</span><button class="ib" title="다음">›</button>
+          <span class="mut">3 / 128</span>
+          <span class="sp"></span>
+          <span class="sw" id="modeSw1"><button class="on" data-m="simple">일반</button><button data-m="adv">고급</button></span>
+          <button class="btn" id="sCopy">복사</button>
+          <button class="btn primary" id="sSave">저장</button>
+          <button class="ib" id="sMore" title="더 보기">⋯</button>
+        </div>
+        <div class="stagewrap" id="sStage">
+          <canvas class="cv" id="cvS" width="720" height="420"></canvas>
+          <div class="hint" id="sHint">펜 — 이미지 위를 끌어서 그리세요</div>
+          <div class="pill" id="sPill">
+            <button class="ib on" data-t="select"><span>⌖</span><small>선택</small></button>
+            <button class="ib" data-t="pen"><span>✎</span><small>펜</small></button>
+            <button class="ib" data-t="arrow"><span>↗</span><small>화살표</small></button>
+            <button class="ib" data-t="rect"><span>▢</span><small>네모</small></button>
+            <button class="ib" data-t="text"><span>A</span><small>글자</small></button>
+            <button class="ib" data-t="mosaic"><span>▦</span><small>모자이크</small></button>
+            <button class="ib" data-t="crop"><span>⛶</span><small>자르기</small></button>
+            <span class="vr"></span>
+            <span id="sColors"></span>
+            <span class="vr"></span>
+            <span id="sSizes"></span>
+            <span class="vr"></span>
+            <button class="ib" id="sUndo" title="되돌리기" style="width:34px;height:34px">↶</button>
+            <button class="ib" id="sRedo" title="다시" style="width:34px;height:34px">↷</button>
+          </div>
+          <div class="zoompill"><button class="ib" style="width:24px;height:24px">−</button><span id="sZoom">80%</span><button class="ib" style="width:24px;height:24px">+</button><button class="ib" style="width:auto;padding:0 8px;font-size:12px">맞춤</button></div>
+          <div class="drawer" id="sDrawer"><h4>캡처 라이브러리 <span class="mut">(닫으려면 ☰)</span></h4><div class="thumbs" id="sThumbs"></div></div>
+          <div class="menu hide" id="sMenu">
+            <button>열기…</button><button>폴더 열기</button><button>경로 복사</button><hr>
+            <button>왼쪽으로 돌리기</button><button>오른쪽으로 돌리기</button><button>좌우 뒤집기</button><button>크기 조절…</button><hr>
+            <button id="sGoAdv">고급 모드로 열기 ▸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 고급 ---------- -->
+      <div id="adv" style="display:none;flex-direction:column;flex:1;min-height:0">
+        <div class="a-menu">
+          <span class="m">파일</span><span class="m">편집</span><span class="m">보기</span><span class="m">이미지</span><span class="m">레이어</span><span class="m">선택</span><span class="m">도움말</span>
+          <span class="sp"></span>
+          <span class="sw" id="modeSw2"><button data-m="simple">일반</button><button class="on" data-m="adv">고급</button></span>
+          <button class="btn" style="padding:2px 12px;margin-left:8px">복사</button>
+          <button class="btn primary" style="padding:2px 12px">저장</button>
+        </div>
+        <div class="a-opt" id="aOpt"></div>
+        <div class="a-main">
+          <div class="a-tools" id="aTools"></div>
+          <div class="a-center">
+            <div class="a-tab"><span>화면캡처_2026-10-15_01-02.png @ 80%</span></div>
+            <div class="ruler-h"></div>
+            <div class="stagewrap"><canvas class="cv" id="cvA" width="720" height="420"></canvas></div>
+          </div>
+          <div class="a-dock">
+            <div class="pn"><h5>탐색기 <span>▾</span></h5><div><div class="navmini"><i></i></div><label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:6px">확대 <input type="range" min="10" max="400" value="80" style="flex:1;accent-color:var(--accent)" id="aZoomR"> <b id="aZoomT">80%</b></label></div></div>
+            <div class="pn"><h5>속성(정밀) <span>▾</span></h5><div><div class="kv" id="aProps"></div></div></div>
+            <div class="pn"><h5>레이어 <span>▾</span></h5><div><div id="aLayers"></div>
+              <label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:6px">불투명도 <input type="range" id="aAlpha" min="10" max="100" value="100" style="flex:1;accent-color:var(--accent)"> <b id="aAlphaT">100%</b></label></div></div>
+            <div class="pn"><h5>팔레트 <span>▾</span></h5><div><div class="sw8" id="aPal"></div></div></div>
+            <div class="pn"><h5>기록 <span>▾</span></h5><div id="aHist" style="max-height:110px;overflow:auto"></div></div>
+          </div>
+        </div>
+        <div class="a-status"><span id="aXY">x 0, y 0</span><span>800 × 500 px</span><span>PNG</span><span id="aTool">도구: 이동</span><span class="sp"></span><span>저장됨</span></div>
+      </div>
+
+    </div>
+    <div class="mut" style="margin-top:6px">※ 시안의 캡처 이미지는 임의로 그린 그림입니다. 실제 앱에서는 사용자의 캡처 파일이 들어갑니다.</div>
+  </section>
+
+  <!-- ============ ② 비교·규칙 ============ -->
+  <section id="tab-cmp" class="hide">
+    <div class="note"><b>지금</b>은 두 모드가 같은 배치(2줄 리본 + 왼쪽 파일 트리)이고 도구만 줄고 늘어납니다. <b>이번 안</b>은 모드마다 화면 구조 자체가 다릅니다. 아래 표가 분리 규칙입니다.</div>
+    <div class="cmp">
+      <div class="card"><h3>지금 화면(일반 모드, 실제 렌더)</h3><img class="cur-img" src="current-viewer.png" alt="현재 뷰어 화면"><p class="mut">2줄 리본(파일·보기·마크업·영역)과 왼쪽 파일 트리가 항상 보입니다. 처음 보는 사람에게 버튼이 30개 넘게 보입니다.</p></div>
+      <div class="card"><h3>이번 안 요약</h3>
+        <ul>
+          <li><span class="tag">일반</span> 위 한 줄(이름·이전/다음·모드·복사·저장) + 아래 떠 있는 도구 알약(7개) + 이미지 가운데. 파일 목록은 ☰ 서랍으로 숨김.</li>
+          <li><span class="tag">일반</span> 색·굵기는 도구 알약 안의 점 5개·크기 3개. 옵션 줄도 패널도 없음. 드물게 쓰는 기능(열기·회전·뒤집기·크기)은 ⋯ 메뉴로.</li>
+          <li><span class="tag adv">고급</span> 메뉴 줄 + 옵션 줄 + 왼쪽 세로 도구함 + 오른쪽 패널(탐색기·속성·레이어·팔레트·기록) + 아래 상태 줄. 단축키 글자가 도구 옆에 보임.</li>
+          <li>모드를 바꿔도 <b>같은 파일·같은 그림·같은 되돌리기 기록</b>을 쓰고, 마지막으로 쓴 모드를 기억합니다(지금도 기억함).</li>
+        </ul>
+      </div>
+    </div>
+    <h2>기능 배치표 — 어느 모드에서 쓰나</h2>
+    <table>
+      <tr><th style="width:26%">기능</th><th style="width:37%">일반 모드</th><th>고급 모드</th></tr>
+      <tr><td>파일 목록·검색·날짜 보기</td><td>☰ 서랍(썸네일 격자). 필요할 때만 열림</td><td>오른쪽 패널의 「라이브러리」 / 기존 왼쪽 트리 유지</td></tr>
+      <tr><td>그리기 도구</td><td>선택·펜·화살표·네모·글자·모자이크·자르기 (7개)</td><td>위 + 직선/곡선·타원·손바닥·영역 선택·시드 채우기·마스크</td></tr>
+      <tr><td>색·굵기</td><td>알약 안 색 점 5개 + 크기 3개</td><td>옵션 줄(굵기·불투명도·색) + 팔레트 패널 + 정밀 입력</td></tr>
+      <tr><td>되돌리기/다시</td><td>알약 안 ↶ ↷</td><td>편집 메뉴·단축키 + 기록 패널(단계 목록)</td></tr>
+      <tr><td>복사·오리기·붙이기·이미지 얹기</td><td>복사(전체)만 위 줄에. 나머지는 ⋯ 메뉴 또는 단축키</td><td>편집 메뉴 + 이미지 오버레이(레이어)</td></tr>
+      <tr><td>회전·뒤집기·크기</td><td>⋯ 메뉴</td><td>이미지 메뉴 + 속성 패널(숫자 입력)</td></tr>
+      <tr><td>레이어</td><td>없음(그린 것은 그림 위 표시로만)</td><td>레이어 패널(보이기·불투명도·순서)</td></tr>
+      <tr><td>확대/맞춤</td><td>오른쪽 아래 작은 알약</td><td>탐색기(미니맵 + 슬라이더) + 상태 줄</td></tr>
+      <tr><td>안내선·눈금자·좌표</td><td>없음</td><td>눈금자 · 상태 줄 좌표/크기</td></tr>
+    </table>
+    <h2>구현 크기(승인받을 때 쓸 분해)</h2>
+    <table>
+      <tr><th style="width:8%">단계</th><th>내용</th><th style="width:14%">위험</th></tr>
+      <tr><td>M1</td><td>일반 모드 전용 화면 틀: 위 한 줄 + 도구 알약 + 서랍 + ⋯ 메뉴 (기존 도구 코드·이벤트 그대로 연결, 화면만 새로)</td><td>중간</td></tr>
+      <tr><td>M2</td><td>고급 모드 전용 화면 틀: 메뉴 줄·옵션 줄·세로 도구함·상태 줄 (기존 리본 항목을 옮김)</td><td>중간</td></tr>
+      <tr><td>M3</td><td>고급 오른쪽 패널: 탐색기·속성·팔레트·기록 (레이어 패널은 이미 있음)</td><td>중간</td></tr>
+      <tr><td>M4</td><td>모드 전환 시 상태 유지·마지막 모드 기억·키보드 포커스·UIA 이름 점검</td><td>낮음</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ ③ 조사 근거 ============ -->
+  <section id="tab-why" class="hide">
+    <div class="note"><b>이 시안에서 가져온 것은 화면 구성의 일반적인 방식뿐</b>입니다. 두 프로그램의 코드·그림 자산·문구는 가져오지 않았고, 이 앱 안의 기능과 이름으로 다시 그렸습니다.</div>
+    <div class="cmp">
+      <div class="card"><h3>ezCapture (C:\Program Files\MobSoft\ezCapture) — 일반 모드의 참고</h3>
+        <p class="mut">REA(리버스 엔지니어링 도구)로 <b>어셈블리 메타데이터만 정적 점검</b>했습니다(실행·디컴파일 안 함, 형식 591개·메서드 4,109개).</p>
+        <ul>
+          <li>캡처 편집 창은 <b>리본형</b>(<code>BaseRibbonButtonControl</code>) + 별도 뷰어 창 구조. 그리기 도구는 <b>선택·펜·형광펜·텍스트·사각형·원·모자이크·지우개·배경 제거</b> 9종 안팎으로 <b>한 줄에 큰 아이콘</b>으로 노출.</li>
+          <li>캡처 방식이 창으로 분리됨: 사용자 지정 크기/원/둥근 사각형, 개체, 스크롤, 크기 지정, 동영상.</li>
+          <li>OCR·번역·Google Lens·AI 편집이 한쪽 패널(섹션)로 붙음 — <b>이 앱 범위 밖</b>(OCR·클라우드는 제외 범위)이라 참고만.</li>
+          <li><b>이 안에 반영</b>: 도구를 한 줄에 큰 아이콘 + 짧은 이름으로 모으기, 도구 수를 7개 안팎으로 제한, 드문 기능은 뒤로.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>photocraft (storytold/photocraft) — 고급 모드의 참고</h3>
+        <p class="mut">README·구성 문서를 읽었습니다(Rust로 만든 Photoshop 방식 편집기, 상용 편집기의 익숙한 배치를 그대로 따름).</p>
+        <ul>
+          <li>메뉴 줄 + <b>옵션 줄</b> + 왼쪽 <b>세로 도구함</b> + 오른쪽 <b>도킹 패널(레이어·조정·속성)</b> + 상태 줄. 도구 옆 단축키 표기.</li>
+          <li>레이어·마스크·조정 레이어·곡선 편집기 등 <b>정밀 도구는 패널로</b> 분리, 캔버스는 가운데에 최대한 크게.</li>
+          <li><b>이 안에 반영</b>: 고급 모드를 이 배치로. 단, 이 앱의 범위(브러시 편집기·필터는 제외)에 맞게 도구는 지금 있는 것만 담음.</li>
+        </ul>
+      </div>
+    </div>
+    <h2>왜 두 모드를 "통째로" 나누나</h2>
+    <ul>
+      <li>일반: 처음 보는 사람이 <b>3초 안에 "그리고 저장"</b>까지 가야 합니다 → 메뉴·패널을 아예 숨겨서 선택지를 줄임.</li>
+      <li>고급: 반복 작업하는 사람은 <b>도구·값에 한 번에 도달</b>해야 합니다 → 항상 보이는 도구함·옵션 줄·패널이 유리.</li>
+      <li>한 화면에서 "숨김/표시"만 바꾸면(지금 방식) 일반 모드가 고급 화면의 자리·여백을 그대로 끌고 와서 깔끔해지지 않습니다.</li>
+    </ul>
+    <details open><summary>🔧 개발 연결 메모 (평소에는 접어 둠)</summary>
+      <ul>
+        <li>REA 사용: <code>inspect-managed-artifact</code>, <code>inspect-managed-members</code> 로 <code>ezCapture.dll</code> 정적 점검. 결과는 스크래치 폴더에만 두고 저장소에는 넣지 않음. 설치 위치 <code>~/.claude/skills/reverse-engineer-anything</code> + <code>~/.claude.json</code>의 MCP 등록(백업 <code>.rea.backup</code>).</li>
+        <li>ezCapture는 상용 프로그램이므로 <b>화면 구조 관찰까지만</b>. 코드·리소스·문구 복제 금지. 이용약관상 분석 제한이 있을 수 있어 앞으로의 분석도 이 범위를 넘지 않음.</li>
+        <li>구현 위치: <code>ViewerWindow.xaml</code>(리본·툴바 약 1,900줄)을 <code>SimpleModeView</code> / <code>AdvancedModeView</code>(UserControl)로 분리하는 방향. 이전 세션의 pane 분리 방법(이벤트 전달, 스타일 병합, 화면 구성 테스트)을 그대로 씀.</li>
+        <li>기존 <code>_advancedMode</code>, <code>IsAdvancedOnlyTool</code>, <code>ViewerAdvancedMode</code> 설정은 유지. 모드 전환은 보기 전환이고 편집 상태(되돌리기 기록·그림 개체)는 공유.</li>
+        <li>접근성: 알약·세로 도구함 버튼에 <code>AutomationProperties.Name</code>, 기존 AutomationId 유지(ViewerEditorModeButton 등).</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// ---- 탭/테마
+$$('.tab').forEach(b=>b.onclick=()=>{ $$('.tab').forEach(x=>x.classList.toggle('on',x===b)); ['demo','cmp','why'].forEach(k=>$('#tab-'+k).classList.toggle('hide',k!==b.dataset.tab)); });
+$('#theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';redraw();};
+
+// ---- 공유 상태(두 모드가 같은 그림을 씀)
+const COLORS=['#e5484d','#f5a623','#2fb344','#2f7bf5','#111111'];
+const st={tool:'select',color:COLORS[0],size:4,ops:[],redo:[],cur:-1,mode:'simple',alpha:100};
+const TOOLS=[ // key,아이콘,이름,단축키,고급전용
+ ['select','⌖','이동/선택','V',0],['pixsel','⬚','영역 선택','M',1],['pan','✋','손바닥','H',1],'-',
+ ['pen','✎','펜','P',0],['line','／','직선/곡선','L',1],['arrow','↗','화살표','A',0],['rect','▢','사각형','R',0],['ellipse','◯','타원','E',1],['text','A','글자','T',0],'-',
+ ['mosaic','▦','모자이크','B',0],['seed','◍','시드 채우기','G',1],['mask','◐','마스크','Q',1],'-',['crop','⛶','자르기','C',0]];
+const TNAME=Object.fromEntries(TOOLS.filter(t=>t!=='-').map(t=>[t[0],t[2]]));
+const HINT={select:'선택 — 이미지 위의 표시를 끌어서 옮기는 도구(이 시안에서는 동작 생략)',pen:'펜 — 이미지 위를 끌어서 그리세요',arrow:'화살표 — 끌어서 시작점에서 끝점까지',rect:'네모 — 끌어서 영역 표시',text:'글자 — 클릭한 자리에 글자를 넣습니다',mosaic:'모자이크 — 가리고 싶은 영역을 끄세요',crop:'자르기 — 남길 영역을 끌어서 지정(시안은 표시만)'};
+
+// ---- 샘플 이미지(두 캔버스 공통)
+function base(ctx,w,h){
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#3f8fb0');g.addColorStop(1,'#7c5cd6');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(40,36,w-80,40);
+  ctx.fillStyle='#293638';ctx.font='600 17px Segoe UI, Malgun Gothic, sans-serif';ctx.fillText('주문 내역 — 홍길동  010-1234-5678',54,62);
+  for(let i=0;i<4;i++){ctx.fillStyle='rgba(255,255,255,.82)';ctx.fillRect(40,100+i*74,w-80,60);ctx.fillStyle='#59686A';ctx.font='14px Segoe UI, Malgun Gothic, sans-serif';ctx.fillText('항목 '+(i+1)+'  ·  배송 준비 중  ·  '+(12000+i*3400).toLocaleString()+'원',58,136+i*74);}
+}
+function drawOp(ctx,o){
+  ctx.save();ctx.globalAlpha=(o.alpha??100)/100;ctx.strokeStyle=o.color;ctx.fillStyle=o.color;ctx.lineWidth=o.size;ctx.lineCap='round';ctx.lineJoin='round';
+  if(o.t==='pen'){ctx.beginPath();o.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();}
+  if(o.t==='rect'){ctx.strokeRect(o.x,o.y,o.w,o.h);}
+  if(o.t==='ellipse'){ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,Math.abs(o.w/2),Math.abs(o.h/2),0,0,7);ctx.stroke();}
+  if(o.t==='line'||o.t==='arrow'){const x2=o.x+o.w,y2=o.y+o.h;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(x2,y2);ctx.stroke();
+    if(o.t==='arrow'){const a=Math.atan2(o.h,o.w),L=10+o.size*2;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-L*Math.cos(a-.45),y2-L*Math.sin(a-.45));ctx.moveTo(x2,y2);ctx.lineTo(x2-L*Math.cos(a+.45),y2-L*Math.sin(a+.45));ctx.stroke();}}
+  if(o.t==='text'){ctx.font='700 '+(14+o.size*3)+'px Segoe UI, Malgun Gothic, sans-serif';ctx.fillText('여기 확인',o.x,o.y);}
+  if(o.t==='mosaic'){const x=Math.min(o.x,o.x+o.w),y=Math.min(o.y,o.y+o.h),w=Math.abs(o.w),h=Math.abs(o.h),b=10;
+    for(let yy=y;yy<y+h;yy+=b)for(let xx=x;xx<x+w;xx+=b){const d=ctx.getImageData(Math.min(xx+b/2,ctx.canvas.width-1),Math.min(yy+b/2,ctx.canvas.height-1),1,1).data;ctx.fillStyle=`rgb(${d[0]},${d[1]},${d[2]})`;ctx.fillRect(xx,yy,Math.min(b,x+w-xx),Math.min(b,y+h-yy));}}
+  if(o.t==='crop'){ctx.setLineDash([6,4]);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(o.x,o.y,o.w,o.h);}
+  ctx.restore();
+}
+function render(cv,live){const c=cv.getContext('2d');base(c,cv.width,cv.height);st.ops.forEach(o=>{if(!o.hidden)drawOp(c,o);});if(live)drawOp(c,live);}
+function redraw(){render($('#cvS'));render($('#cvA'));refreshLists();}
+
+// ---- 캔버스 입력(두 캔버스 공통)
+function mount(cv){
+  let live=null,start=null;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
+  cv.addEventListener('mousedown',e=>{
+    const [x,y]=pos(e),t=st.tool;
+    if(['select','pixsel','pan','seed','mask','crop'].includes(t)&&t!=='crop')return;
+    start=[x,y];
+    if(t==='pen')live={t,color:st.color,size:st.size,pts:[[x,y]],alpha:st.alpha};
+    else if(t==='text'){push({t,color:st.color,size:st.size,x,y,alpha:st.alpha});start=null;return;}
+    else live={t,color:st.color,size:st.size,x,y,w:0,h:0,alpha:st.alpha};
+  });
+  window.addEventListener('mousemove',e=>{
+    if(cv.id==='cvA'){const r=cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const [x,y]=pos(e);$('#aXY').textContent='x '+Math.round(x)+', y '+Math.round(y);}}
+    if(!live||!start)return;const [x,y]=pos(e);
+    if(live.t==='pen')live.pts.push([x,y]);else{live.w=x-start[0];live.h=y-start[1];}
+    render(cv,live);
+  });
+  window.addEventListener('mouseup',()=>{if(!live)return;const o=live;live=null;start=null;
+    if(o.t!=='pen'&&Math.abs(o.w)<3&&Math.abs(o.h)<3){render(cv);return;}push(o);});
+}
+function push(o){st.ops.length=st.cur+1;st.ops.push(o);st.cur=st.ops.length-1;st.redo=[];st.sel=st.cur;redraw();}
+function undo(){if(st.cur<0)return;st.redo.push(st.ops.pop());st.cur=st.ops.length-1;st.sel=st.cur;redraw();}
+function redo(){if(!st.redo.length)return;st.ops.push(st.redo.pop());st.cur=st.ops.length-1;st.sel=st.cur;redraw();}
+mount($('#cvS'));mount($('#cvA'));
+
+// ---- 일반 모드 UI
+(function(){
+  $('#sColors').innerHTML=COLORS.map((c,i)=>`<span class="dot ${i?'':'on'}" data-c="${c}" style="background:${c}"></span>`).join(' ');
+  $('#sSizes').innerHTML=[2,4,8].map((s,i)=>`<span class="sz ${i==1?'on':''}" data-s="${s}"><i style="width:${s+3}px;height:${s+3}px"></i></span>`).join(' ');
+  $('#sColors').onclick=e=>{const d=e.target.closest('.dot');if(!d)return;st.color=d.dataset.c;$$('#sColors .dot').forEach(x=>x.classList.toggle('on',x===d));syncAdv();};
+  $('#sSizes').onclick=e=>{const d=e.target.closest('.sz');if(!d)return;st.size=+d.dataset.s;$$('#sSizes .sz').forEach(x=>x.classList.toggle('on',x===d));syncAdv();};
+  $('#sPill').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;setTool(b.dataset.t);};
+  $('#sUndo').onclick=undo;$('#sRedo').onclick=redo;
+  $('#sLib').onclick=()=>$('#sDrawer').classList.toggle('open');
+  $('#sMore').onclick=e=>{e.stopPropagation();$('#sMenu').classList.toggle('hide');};
+  document.addEventListener('click',()=>$('#sMenu').classList.add('hide'));
+  $('#sGoAdv').onclick=()=>setMode('adv');
+  const cols=['#3f8fb0','#6d5bd0','#2fb344','#f5a623','#e5484d','#4aa3a0'];
+  $('#sThumbs').innerHTML=cols.map((c,i)=>`<div class="th ${i==2?'cur':''}" style="background:linear-gradient(135deg,${c},#243b55)">캡처 ${128-i}</div>`).join('');
+  $('#sCopy').onclick=()=>flash('이미지를 복사했습니다');$('#sSave').onclick=()=>flash('저장했습니다');
+})();
+function flash(m){const h=$('#sHint');const old=h.textContent;h.textContent=m;setTimeout(()=>h.textContent=old,1400);}
+
+// ---- 고급 모드 UI
+const OPT={
+  select:'<label>자동 선택 <input type="checkbox" checked></label><label>정렬 <b>⇤ ⇹ ⇥</b></label><span class="mut">선택한 개체를 끌어서 옮깁니다</span>',
+  pixsel:'<label>모드 <b>새로 · 더하기 · 빼기</b></label><label>가장자리 부드럽게 <input type="range" min="0" max="10" value="0"></label>',
+  pan:'<span class="mut">끌어서 화면을 옮깁니다 · 스페이스를 누른 채 끌어도 됩니다</span>',
+  pen:'<label>굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>불투명도 <input type="range" min="10" max="100" value="100" data-o="alpha"> <b data-v="alpha">100%</b></label><label>색 <span class="swatch" data-sw></span></label><label>부드럽게 <input type="checkbox" checked></label>',
+  line:'<label>굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>형태 <b>직선 · 곡선(베지어)</b></label><label>색 <span class="swatch" data-sw></span></label>',
+  arrow:'<label>굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>화살촉 <b>열림 · 채움</b></label><label>색 <span class="swatch" data-sw></span></label>',
+  rect:'<label>선 굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>채우기 <b>없음 · 단색 · 시드</b></label><label>둥글게 <input type="range" min="0" max="30" value="0"></label><label>색 <span class="swatch" data-sw></span></label>',
+  ellipse:'<label>선 굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>채우기 <b>없음 · 단색</b></label><label>색 <span class="swatch" data-sw></span></label>',
+  text:'<label>글꼴 <b>Segoe UI ▾</b></label><label>크기 <input type="range" min="1" max="12" value="4" data-o="size"> <b data-v="size">4</b></label><label>색 <span class="swatch" data-sw></span></label><label>굵게 <input type="checkbox" checked></label>',
+  mosaic:'<label>블록 크기 <input type="range" min="4" max="30" value="10"></label><label>영역 <b>사각형 · 브러시</b></label>',
+  seed:'<label>허용 오차 <input type="range" min="0" max="100" value="24"></label><label>인접만 <input type="checkbox" checked></label><label>색 <span class="swatch" data-sw></span></label>',
+  mask:'<label>마스크 <b>만들기 · 반전 · PNG 내보내기</b></label><label>표시 <input type="checkbox" checked></label>',
+  crop:'<label>비율 <b>자유 · 1:1 · 16:9 · 4:3</b></label><label>X/Y/너비/높이 <b>숫자 입력은 속성 패널</b></label>'
+};
+(function(){
+  $('#aTools').innerHTML=TOOLS.map(t=>t==='-'?'<hr>':`<button class="ib ${t[0]==='select'?'on':''}" data-t="${t[0]}" title="${t[2]} (${t[3]})">${t[1]}<sub>${t[3]}</sub></button>`).join('');
+  $('#aTools').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t);};
+  $('#aPal').innerHTML=['#e5484d','#f5a623','#f7d84a','#2fb344','#2f7bf5','#6d5bd0','#111111','#ffffff','#ff8fab','#00b7c3','#8e562e','#7f8c8d','#c0392b','#16a085','#2980b9','#8e44ad'].map(c=>`<i style="background:${c}" data-c="${c}"></i>`).join('');
+  $('#aPal').onclick=e=>{const i=e.target.closest('[data-c]');if(!i)return;st.color=i.dataset.c;syncAdv();};
+  $('#aZoomR').oninput=e=>{$('#aZoomT').textContent=e.target.value+'%';};
+  $('#aAlpha').oninput=e=>{st.alpha=+e.target.value;$('#aAlphaT').textContent=st.alpha+'%';if(st.sel!=null&&st.ops[st.sel]){st.ops[st.sel].alpha=st.alpha;redraw();}};
+  $$('.pn>h5').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
+  renderOpt();
+})();
+function renderOpt(){
+  $('#aOpt').innerHTML=`<b>${TNAME[st.tool]}</b>`+(OPT[st.tool]||'');
+  $$('#aOpt [data-sw]').forEach(s=>s.style.background=st.color);
+  $$('#aOpt [data-o]').forEach(r=>{r.oninput=()=>{if(r.dataset.o==='size')st.size=Math.max(1,+r.value);if(r.dataset.o==='alpha')st.alpha=+r.value;const v=$('#aOpt [data-v="'+r.dataset.o+'"]');if(v)v.textContent=r.value+(r.dataset.o==='alpha'?'%':'');};});
+  $('#aTool').textContent='도구: '+TNAME[st.tool];
+}
+function syncAdv(){renderOpt();}
+function refreshLists(){
+  const L=$('#aLayers');
+  const rows=st.ops.map((o,i)=>`<div class="lrow ${st.sel===i?'cur':''}" data-i="${i}"><span class="eye" data-eye="${i}">${o.hidden?'─':'◉'}</span><span class="tn"></span><span class="nm">${TNAME[o.t]||o.t} ${i+1}</span><span class="mut">${o.alpha??100}%</span></div>`).reverse().join('');
+  L.innerHTML=rows+`<div class="lrow"><span class="eye">◉</span><span class="tn" style="background:linear-gradient(135deg,#3f8fb0,#7c5cd6)"></span><span class="nm">배경(캡처)</span><span class="mut">🔒</span></div>`;
+  $$('#aLayers .lrow[data-i]').forEach(r=>r.onclick=e=>{const i=+r.dataset.i;if(e.target.dataset.eye!=null){st.ops[i].hidden=!st.ops[i].hidden;}else{st.sel=i;$('#aAlpha').value=st.ops[i].alpha??100;$('#aAlphaT').textContent=($('#aAlpha').value)+'%';}redraw();});
+  const o=st.ops[st.sel];const f=(n,v)=>`<div><span>${n}</span>${v==null?'—':Math.round(v)}</div>`;
+  $('#aProps').innerHTML=o&&o.t!=='pen'?f('X',Math.min(o.x,o.x+(o.w||0)))+f('Y',Math.min(o.y,o.y+(o.h||0)))+f('W',Math.abs(o.w||0))+f('H',Math.abs(o.h||0)):f('X',null)+f('Y',null)+f('W',null)+f('H',null);
+  $('#aHist').innerHTML=['캡처 열기'].concat(st.ops.map((o,i)=>(TNAME[o.t]||o.t)+' '+(i+1))).map((t,i,a)=>`<div class="lrow ${i===a.length-1?'cur':''}"><span class="nm">${t}</span></div>`).join('');
+  $('#sUndo').disabled=st.cur<0;$('#sRedo').disabled=!st.redo.length;
+}
+
+// ---- 공통: 도구·모드
+function setTool(t){st.tool=t;$$('#sPill [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#aTools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#sHint').textContent=HINT[t]||(TNAME[t]+' — 이 시안에서는 동작을 생략했습니다');renderOpt();
+  // 고급 전용 도구를 일반 모드로 가져오면 선택으로 되돌림(이 앱의 현재 규칙과 같음)
+}
+function setMode(m){st.mode=m;
+  const simple=m==='simple';
+  $('#simple').style.display=simple?'flex':'none';$('#adv').style.display=simple?'none':'flex';
+  $$('#modeSw1 button,#modeSw2 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  if(simple&&TOOLS.find(t=>t!=='-'&&t[0]===st.tool&&t[4])){setTool('select');}
+  redraw();
+}
+['#modeSw1','#modeSw2'].forEach(s=>$(s).onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m);});
+window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.ctrlKey&&e.key==='z'){undo();e.preventDefault();}if(e.ctrlKey&&(e.key==='y'||(e.shiftKey&&e.key==='Z'))){redo();e.preventDefault();}
+  if(st.mode==='adv'){const t=TOOLS.find(t=>t!=='-'&&t[3].toLowerCase()===e.key.toLowerCase()&&!e.ctrlKey);if(t)setTool(t[0]);}});
+setTool('select');setMode(location.hash==='#adv'?'adv':'simple');
+</script>
+</body>
+</html>
