@@ -1,3 +1,5 @@
+using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -39,6 +41,117 @@ public partial class ViewerWindow
     private bool BackgroundRemoveActive => _bgLassoPhase || _bgSubject is not null || _bgHint is not null;
 
     private void OnBackgroundRemoveApplyClick(object sender, RoutedEventArgs e) => ApplyBackgroundRemoval();
+
+    private void OnBackgroundRemoveAiClick(object sender, RoutedEventArgs e) => _ = StartAutoBackgroundRemovalAsync(useAi: true);
+
+    private void OnBackgroundRemoveQuickClick(object sender, RoutedEventArgs e) => _ = StartAutoBackgroundRemovalAsync(useAi: false);
+
+    // One click: find the subject by itself (AI model, or the model-free colour-contrast method), show the result as the same
+    // red-tinted preview as the loop tool, and let the user refine with strokes or apply with Enter.
+    private async Task StartAutoBackgroundRemovalAsync(bool useAi)
+    {
+        if (_editableImage is null)
+        {
+            SetViewerStatus(Strings.Viewer_Status_NothingToOpen);
+            return;
+        }
+
+        if (!IsBackgroundRemoveTool)
+        {
+            SetEditTool(ViewerEditTool.BackgroundRemove);
+        }
+
+        ResetBackgroundRemove();
+        if (useAi && !await EnsureAiModelAsync())
+        {
+            return;
+        }
+
+        var image = _editableImage;
+        var generation = ++_bgGeneration;
+        var pixels = CopyBgra(image);
+        var width = image.PixelWidth;
+        var height = image.PixelHeight;
+        SetViewerStatus(Strings.Viewer_Status_AutoRemoving);
+        byte[]? weights;
+        try
+        {
+            weights = await Task.Run(() =>
+            {
+                if (!useAi)
+                {
+                    return BackgroundRemover.AutoSubject(pixels, width, height);
+                }
+
+                var matte = AiCutout.PredictMatte(pixels, width, height);
+                return matte is null ? null : BackgroundRemover.RefineMatte(pixels, matte, width, height);
+            });
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or OpenCvSharp.OpenCVException or
+            Microsoft.ML.OnnxRuntime.OnnxRuntimeException or InvalidOperationException)
+        {
+            SetViewerStatus(string.Format(Strings.Viewer_Status_AiModelDownloadFailed, ex.Message));
+            return;
+        }
+
+        if (generation != _bgGeneration || !IsBackgroundRemoveTool || !ReferenceEquals(image, _editableImage))
+        {
+            return;
+        }
+
+        if (weights is null || MaskOps.Count(weights) == 0)
+        {
+            SetViewerStatus(Strings.Viewer_Status_AutoFailed);
+            return;
+        }
+
+        _bgWidth = width;
+        _bgHeight = height;
+        _bgPixels = pixels;
+        _bgHint = new byte[weights.Length];
+        for (var index = 0; index < weights.Length; index++)
+        {
+            _bgHint[index] = (byte)(weights[index] >= 128 ? 255 : 0);
+        }
+
+        _bgSubject = weights;
+        UpdateBackgroundPreview();
+        SetViewerStatus(Strings.Viewer_Status_BackgroundRefineHint);
+        UpdateEditButtons();
+    }
+
+    // The AI model is a one-time 170 MB download; ask first, then fetch it with progress in the status line.
+    private async Task<bool> EnsureAiModelAsync()
+    {
+        if (AiCutout.IsModelAvailable())
+        {
+            return true;
+        }
+
+        var answer = System.Windows.MessageBox.Show(
+            this,
+            Strings.Viewer_AiModel_Prompt,
+            Strings.Viewer_AiModel_PromptTitle,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes)
+        {
+            return false;
+        }
+
+        try
+        {
+            var progress = new Progress<double>(value =>
+                SetViewerStatus(string.Format(Strings.Viewer_Status_AiModelDownloading, (int)Math.Round(value * 100))));
+            await AiCutout.DownloadModelAsync(progress, CancellationToken.None);
+            return AiCutout.IsModelAvailable();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException)
+        {
+            SetViewerStatus(string.Format(Strings.Viewer_Status_AiModelDownloadFailed, ex.Message));
+            return false;
+        }
+    }
 
     private void OnBackgroundRemoveCancelClick(object sender, RoutedEventArgs e)
     {

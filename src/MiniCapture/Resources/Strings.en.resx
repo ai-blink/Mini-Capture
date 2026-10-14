@@ -693,9 +693,20 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Tool_BackgroundRemove" xml:space="preserve"><value>Remove background</value></data>
   <data name="Viewer_Tool_BackgroundRemoveTip" xml:space="preserve"><value>Remove background (K) - draw a loop around the subject and a preview with the background removed appears.</value></data>
   <data name="Viewer_Settings_BackgroundRemove" xml:space="preserve"><value>Remove background</value></data>
-  <data name="Viewer_BgRemove_Steps" xml:space="preserve"><value>1) Loop around the subject  2) Left-drag = keep, right-drag (Ctrl+drag) = remove  3) Apply</value></data>
+  <data name="Viewer_BgRemove_Steps" xml:space="preserve"><value>or 1) loop around the subject  2) left-drag = keep, right-drag (Ctrl+drag) = remove  3) Apply</value></data>
   <data name="Viewer_BgRemove_Apply" xml:space="preserve"><value>Apply (Enter)</value></data>
   <data name="Viewer_BgRemove_Cancel" xml:space="preserve"><value>Cancel (Esc)</value></data>
+  <data name="Viewer_BgRemove_Ai" xml:space="preserve"><value>AI auto remove</value></data>
+  <data name="Viewer_BgRemove_AiTip" xml:space="preserve"><value>The AI model finds the subject and shows a preview with the background removed. Best for photos of people, animals and objects.</value></data>
+  <data name="Viewer_BgRemove_Quick" xml:space="preserve"><value>Quick auto</value></data>
+  <data name="Viewer_BgRemove_QuickTip" xml:space="preserve"><value>Finds the subject from colour contrast, no model needed. Fast and light when the background is simple.</value></data>
+  <data name="Viewer_Menu_RemoveBackground" xml:space="preserve"><value>Remove background (auto)</value></data>
+  <data name="Viewer_Status_AutoRemoving" xml:space="preserve"><value>Looking for the subject...</value></data>
+  <data name="Viewer_Status_AutoFailed" xml:space="preserve"><value>Could not find a subject. Try dragging a loop around it yourself.</value></data>
+  <data name="Viewer_AiModel_PromptTitle" xml:space="preserve"><value>Download AI model</value></data>
+  <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>Automatic background removal (AI) needs a model file (about 170 MB). It is downloaded once from the internet and stored on this PC; your photos are never sent anywhere.&#10;&#10;Download it now?</value></data>
+  <data name="Viewer_Status_AiModelDownloading" xml:space="preserve"><value>Downloading the AI model... {0}%</value></data>
+  <data name="Viewer_Status_AiModelDownloadFailed" xml:space="preserve"><value>Could not download the AI model: {0}</value></data>
   <data name="Viewer_ToolHint_BackgroundRemove" xml:space="preserve"><value>Remove background (K): drag a loose loop around the subject.</value></data>
   <data name="Viewer_Status_BackgroundRefineHint" xml:space="preserve"><value>The red area is the background to be removed. Left-drag = keep, right-drag (Ctrl+drag) = remove, Enter = apply, Esc = cancel.</value></data>
   <data name="Viewer_Status_BackgroundLoopTooSmall" xml:space="preserve"><value>The loop is too small. Drag a bigger loop around the subject.</value></data>

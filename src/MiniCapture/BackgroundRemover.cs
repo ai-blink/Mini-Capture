@@ -171,6 +171,139 @@ internal static class BackgroundRemover
         return weights;
     }
 
+    /// <summary>
+    /// Turns a soft subject matte (0..1, e.g. from the AI model) into final weights: the photo shapes the edge inside a band
+    /// around the matte's 50% line, so a 1024 px network output still follows the real edge of a large photo.
+    /// </summary>
+    public static byte[]? RefineMatte(byte[] bgra, float[] matte, int width, int height)
+    {
+        if (bgra.Length != width * height * 4 || matte.Length != width * height)
+        {
+            return null;
+        }
+
+        using var source = new Cv.Mat(height, width, Cv.MatType.CV_8UC4);
+        Marshal.Copy(bgra, 0, source.Data, bgra.Length);
+        var radius = Math.Clamp((int)Math.Round(Math.Max(width, height) / 300.0), 2, 10);
+        var refined = RefineEdge(source, matte, width, height, radius);
+        var weights = new byte[width * height];
+        for (var i = 0; i < weights.Length; i++)
+        {
+            weights[i] = (byte)Math.Round(Math.Clamp(refined[i], 0f, 1f) * 255);
+        }
+
+        return weights;
+    }
+
+    /// <summary>
+    /// Model-free "find the main subject": colour-contrast saliency (distance from the image's mean colour, frequency-tuned
+    /// saliency, Achanta et al. CVPR 2009, mixed with the distance from the border colour) -> Otsu threshold -> a rough mask
+    /// that seeds the same GrabCut + edge pipeline as the loop tool. A heuristic: good for a distinct object on a calm
+    /// background, not a semantic segmenter. Null when nothing stands out.
+    /// </summary>
+    public static byte[]? AutoSubject(byte[] bgra, int width, int height)
+    {
+        if (bgra.Length != width * height * 4 || width < 8 || height < 8)
+        {
+            return null;
+        }
+
+        using var source = new Cv.Mat(height, width, Cv.MatType.CV_8UC4);
+        Marshal.Copy(bgra, 0, source.Data, bgra.Length);
+        using var color = new Cv.Mat();
+        Cv.Cv2.CvtColor(source, color, Cv.ColorConversionCodes.BGRA2BGR);
+
+        var scale = Math.Min(1.0, 400.0 / Math.Max(width, height));
+        var smallSize = new Cv.Size(Math.Max(8, (int)Math.Round(width * scale)), Math.Max(8, (int)Math.Round(height * scale)));
+        using var small = new Cv.Mat();
+        Cv.Cv2.Resize(color, small, smallSize, 0, 0, Cv.InterpolationFlags.Area);
+        using var smallFloat = new Cv.Mat();
+        small.ConvertTo(smallFloat, Cv.MatType.CV_32FC3, 1.0 / 255.0);
+        using var lab = new Cv.Mat();
+        Cv.Cv2.CvtColor(smallFloat, lab, Cv.ColorConversionCodes.BGR2Lab);
+        using var blurred = new Cv.Mat();
+        Cv.Cv2.GaussianBlur(lab, blurred, new Cv.Size(5, 5), 0);
+
+        var w = blurred.Cols;
+        var h = blurred.Rows;
+        var mean = Cv.Cv2.Mean(blurred);
+        var frame = Math.Max(2, Math.Min(w, h) / 40);
+        double borderL = 0, borderA = 0, borderB = 0;
+        var borderCount = 0;
+        for (var y = 0; y < h; y++)
+        {
+            for (var x = 0; x < w; x++)
+            {
+                if (x >= frame && x < w - frame && y >= frame && y < h - frame)
+                {
+                    continue;
+                }
+
+                var pixel = blurred.At<Cv.Vec3f>(y, x);
+                borderL += pixel.Item0;
+                borderA += pixel.Item1;
+                borderB += pixel.Item2;
+                borderCount++;
+            }
+        }
+
+        borderL /= Math.Max(1, borderCount);
+        borderA /= Math.Max(1, borderCount);
+        borderB /= Math.Max(1, borderCount);
+
+        var saliency = new float[w * h];
+        var low = float.MaxValue;
+        var high = float.MinValue;
+        for (var y = 0; y < h; y++)
+        {
+            for (var x = 0; x < w; x++)
+            {
+                var pixel = blurred.At<Cv.Vec3f>(y, x);
+                var fromMean = Distance(pixel, mean.Val0, mean.Val1, mean.Val2);
+                var fromBorder = Distance(pixel, borderL, borderA, borderB);
+                var value = 0.4f * fromMean + 0.6f * fromBorder;
+                saliency[y * w + x] = value;
+                low = Math.Min(low, value);
+                high = Math.Max(high, value);
+            }
+        }
+
+        var range = Math.Max(1e-6f, high - low);
+        using var saliency8 = new Cv.Mat(h, w, Cv.MatType.CV_8UC1);
+        for (var i = 0; i < saliency.Length; i++)
+        {
+            saliency8.Set(i / w, i % w, (byte)Math.Round((saliency[i] - low) / range * 255));
+        }
+
+        using var rough = new Cv.Mat();
+        var otsu = Cv.Cv2.Threshold(saliency8, rough, 0, 255, Cv.ThresholdTypes.Binary | Cv.ThresholdTypes.Otsu);
+        if (otsu < 0.15 * 255 || otsu > 0.85 * 255)
+        {
+            Cv.Cv2.Threshold(saliency8, rough, Math.Clamp(otsu, 0.15 * 255, 0.85 * 255), 255, Cv.ThresholdTypes.Binary);
+        }
+
+        using var tidy = CleanMask(rough, null);
+        var covered = Cv.Cv2.CountNonZero(tidy);
+        if (covered == 0 || covered > smallSize.Width * smallSize.Height * 0.95)
+        {
+            return null;
+        }
+
+        using var fullHint = new Cv.Mat();
+        Cv.Cv2.Resize(tidy, fullHint, new Cv.Size(width, height), 0, 0, Cv.InterpolationFlags.Nearest);
+        var hint = new byte[width * height];
+        Marshal.Copy(fullHint.Data, hint, 0, hint.Length);
+        return ExtractSubject(bgra, hint, width, height);
+    }
+
+    private static float Distance(Cv.Vec3f pixel, double l, double a, double b)
+    {
+        var dl = pixel.Item0 - l;
+        var da = pixel.Item1 - a;
+        var db = pixel.Item2 - b;
+        return (float)Math.Sqrt(dl * dl + da * da + db * db);
+    }
+
     // Keeps components at least a fifth of the largest (or touching a keep stroke) and fills holes smaller than 5% of the area.
     private static Cv.Mat CleanMask(Cv.Mat mask, Cv.Mat? keepSmall)
     {

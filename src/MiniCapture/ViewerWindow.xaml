@@ -463,6 +463,14 @@
                                             <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE91B;" />
                                         </MenuItem.Icon>
                                     </MenuItem>
+                                    <MenuItem AutomationProperties.AutomationId="ViewerRemoveBackgroundMenuItem"
+                                              Click="OnBackgroundRemoveAiClick"
+                                              Header="{x:Static res:Strings.Viewer_Menu_RemoveBackground}"
+                                              Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE8B9;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>
@@ -917,7 +925,18 @@
                                         AutomationProperties.AutomationId="ViewerBackgroundRemoveContextGroup"
                                         Orientation="Horizontal"
                                         Visibility="Collapsed">
-                                <TextBlock Margin="10,0,12,0"
+                                <Button AutomationProperties.AutomationId="ViewerBackgroundRemoveAiButton"
+                                        Margin="10,0,0,0"
+                                        Click="OnBackgroundRemoveAiClick"
+                                        Content="{x:Static res:Strings.Viewer_BgRemove_Ai}"
+                                        Style="{StaticResource ViewButtonStyle}"
+                                        ToolTip="{x:Static res:Strings.Viewer_BgRemove_AiTip}" />
+                                <Button AutomationProperties.AutomationId="ViewerBackgroundRemoveQuickButton"
+                                        Click="OnBackgroundRemoveQuickClick"
+                                        Content="{x:Static res:Strings.Viewer_BgRemove_Quick}"
+                                        Style="{StaticResource ViewButtonStyle}"
+                                        ToolTip="{x:Static res:Strings.Viewer_BgRemove_QuickTip}" />
+                                <TextBlock Margin="12,0,12,0"
                                            VerticalAlignment="Center"
                                            FontSize="12"
                                            Foreground="{StaticResource ViewerTextBrush}"

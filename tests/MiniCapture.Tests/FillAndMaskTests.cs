@@ -285,6 +285,31 @@ internal static class FillAndMaskTests
         AssertTrue(BackgroundRemover.ExtractSubject(pixels, new byte[width * height], width, height) is null, "an empty hint gives no result");
     }
 
+    internal static void BackgroundRemover_AutoSubjectFindsADistinctObjectWithoutAHint()
+    {
+        const int width = 160;
+        const int height = 120;
+        var pixels = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var offset = (y * width + x) * 4;
+                var inSubject = x >= 50 && x < 110 && y >= 30 && y < 90;
+                pixels[offset] = (byte)(inSubject ? 30 : 220);
+                pixels[offset + 1] = (byte)(inSubject ? 40 : 200 + x % 4);
+                pixels[offset + 2] = (byte)(inSubject ? 220 : 190);
+                pixels[offset + 3] = 255;
+            }
+        }
+
+        var weights = BackgroundRemover.AutoSubject(pixels, width, height);
+        AssertTrue(weights is not null, "a distinct object on a calm background is found with no hint");
+        AssertTrue(weights![60 * width + 80] > 200, "the middle of the object is kept");
+        AssertTrue(weights[5 * width + 5] < 40, "the calm background is removed");
+        AssertTrue(BackgroundRemover.AutoSubject(new byte[width * height * 4], width, height) is null, "an empty image has no subject");
+    }
+
     internal static void GuidedFilter_BoxMeanIsExactAndEdgeFollowsThePhoto()
     {
         // 3x3 box mean of 1..9 laid out in a 3x3 grid: centre = 5, corner = mean of the 2x2 corner block.

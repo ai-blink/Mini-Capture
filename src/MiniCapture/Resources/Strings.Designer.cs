@@ -765,6 +765,17 @@ public static class Strings
     public static string Viewer_BgRemove_Steps => Get(nameof(Viewer_BgRemove_Steps));
     public static string Viewer_BgRemove_Apply => Get(nameof(Viewer_BgRemove_Apply));
     public static string Viewer_BgRemove_Cancel => Get(nameof(Viewer_BgRemove_Cancel));
+    public static string Viewer_BgRemove_Ai => Get(nameof(Viewer_BgRemove_Ai));
+    public static string Viewer_BgRemove_AiTip => Get(nameof(Viewer_BgRemove_AiTip));
+    public static string Viewer_BgRemove_Quick => Get(nameof(Viewer_BgRemove_Quick));
+    public static string Viewer_BgRemove_QuickTip => Get(nameof(Viewer_BgRemove_QuickTip));
+    public static string Viewer_Menu_RemoveBackground => Get(nameof(Viewer_Menu_RemoveBackground));
+    public static string Viewer_Status_AutoRemoving => Get(nameof(Viewer_Status_AutoRemoving));
+    public static string Viewer_Status_AutoFailed => Get(nameof(Viewer_Status_AutoFailed));
+    public static string Viewer_AiModel_PromptTitle => Get(nameof(Viewer_AiModel_PromptTitle));
+    public static string Viewer_AiModel_Prompt => Get(nameof(Viewer_AiModel_Prompt));
+    public static string Viewer_Status_AiModelDownloading => Get(nameof(Viewer_Status_AiModelDownloading));
+    public static string Viewer_Status_AiModelDownloadFailed => Get(nameof(Viewer_Status_AiModelDownloadFailed));
     public static string Viewer_ToolHint_BackgroundRemove => Get(nameof(Viewer_ToolHint_BackgroundRemove));
     public static string Viewer_Status_BackgroundRefineHint => Get(nameof(Viewer_Status_BackgroundRefineHint));
     public static string Viewer_Status_BackgroundLoopTooSmall => Get(nameof(Viewer_Status_BackgroundLoopTooSmall));
