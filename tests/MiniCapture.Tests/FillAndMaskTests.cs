@@ -285,6 +285,70 @@ internal static class FillAndMaskTests
         AssertTrue(BackgroundRemover.ExtractSubject(pixels, new byte[width * height], width, height) is null, "an empty hint gives no result");
     }
 
+    internal static void GuidedFilter_BoxMeanIsExactAndEdgeFollowsThePhoto()
+    {
+        // 3x3 box mean of 1..9 laid out in a 3x3 grid: centre = 5, corner = mean of the 2x2 corner block.
+        var grid = new float[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+        var mean = GuidedFilter.BoxMean(grid, 3, 3, 1);
+        AssertTrue(Math.Abs(mean[4] - 5f) < 1e-5f, $"centre mean of 1..9 is 5, got {mean[4]}");
+        AssertTrue(Math.Abs(mean[0] - 3f) < 1e-5f, $"corner mean of 1,2,4,5 is 3, got {mean[0]}");
+
+        // A hard mask whose step sits 2 px away from the photo's real edge snaps onto the photo's edge.
+        const int width = 40;
+        const int height = 12;
+        var red = new float[width * height];
+        var green = new float[width * height];
+        var blue = new float[width * height];
+        var mask = new float[width * height];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var photoSubject = x >= 20;
+                red[y * width + x] = photoSubject ? 0.9f : 0.1f;
+                green[y * width + x] = photoSubject ? 0.9f : 0.1f;
+                blue[y * width + x] = photoSubject ? 0.9f : 0.1f;
+                mask[y * width + x] = x >= 22 ? 1f : 0f;
+            }
+        }
+
+        var filtered = GuidedFilter.FilterColor(red, green, blue, mask, width, height, 4, 1e-4f);
+        AssertTrue(filtered[6 * width + 21] > 0.4f, $"the pixel on the photo's subject side of the edge moves towards subject (was 0), got {filtered[6 * width + 21]}");
+        AssertTrue(filtered[6 * width + 19] < 0.3f, $"the pixel on the background side stays background, got {filtered[6 * width + 19]}");
+    }
+
+    internal static void GuidedFilter_DecontaminateOnlyChangesSoftEdgeColor()
+    {
+        const int width = 24;
+        const int height = 8;
+        var bgra = new byte[width * height * 4];
+        var alpha = new byte[width * height];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var offset = (y * width + x) * 4;
+                // Solid blue subject on the left, a fringe column that still carries white backdrop colour, transparent right.
+                var solid = x < 10;
+                var fringe = x == 10;
+                bgra[offset] = (byte)(solid ? 200 : 255);
+                bgra[offset + 1] = (byte)(solid ? 40 : 255);
+                bgra[offset + 2] = (byte)(solid ? 40 : 255);
+                bgra[offset + 3] = 255;
+                alpha[y * width + x] = (byte)(solid ? 255 : fringe ? 100 : 0);
+            }
+        }
+
+        var before = (byte[])bgra.Clone();
+        GuidedFilter.Decontaminate(bgra, alpha, width, height, 3);
+        var fringeOffset = (4 * width + 10) * 4;
+        AssertTrue(bgra[fringeOffset + 1] < before[fringeOffset + 1] - 100, $"the white fringe turns towards the subject colour, got G={bgra[fringeOffset + 1]}");
+        var solidOffset = (4 * width + 3) * 4;
+        AssertTrue(bgra[solidOffset] == before[solidOffset] && bgra[solidOffset + 1] == before[solidOffset + 1], "opaque subject pixels are untouched");
+        var farOffset = (4 * width + 20) * 4;
+        AssertTrue(bgra[farOffset] == before[farOffset], "fully transparent pixels are untouched");
+    }
+
     internal static void MaskExport_CropKeepsOnlyMaskAndGray8PngRoundTrips()
     {
         // 4x3 image, mask covers (1,1) and (2,2) -> bounds 2x2 at (1,1).

@@ -366,6 +366,8 @@ public partial class ViewerWindow
         }
 
         var pixels = CopyBgra(_editableImage);
+        // Fringe pixels keep the old background colour; pull it towards the subject's own colour before they turn see-through.
+        GuidedFilter.Decontaminate(pixels, _bgSubject, _bgWidth, _bgHeight, Math.Max(3, Math.Max(_bgWidth, _bgHeight) / 300));
         MaskExport.MakeTransparent(pixels, weights);
         var bitmap = BitmapSource.Create(_bgWidth, _bgHeight, _editableImage.DpiX, _editableImage.DpiY, PixelFormats.Bgra32, null, pixels, _bgWidth * 4);
         ResetBackgroundRemove();

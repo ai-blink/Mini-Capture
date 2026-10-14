@@ -107,7 +107,7 @@ internal static class BackgroundRemover
         using var subjectModel = new Cv.Mat();
         Cv.Cv2.GrabCut(color, labels, default, backgroundModel, subjectModel, GrabCutIterations, Cv.GrabCutModes.InitWithMask);
 
-        // Subject = sure + probable subject, softened a little so the cut-out edge is not a staircase.
+        // Subject = sure + probable subject at working resolution.
         using var isSure = new Cv.Mat();
         using var isProbable = new Cv.Mat();
         using var subjectSmall = new Cv.Mat();
@@ -119,18 +119,240 @@ internal static class BackgroundRemover
             return null;
         }
 
+        // Tidy: drop stray islands and pinholes, but never undo what the user explicitly painted.
+        using var keepSmall = keep is null ? null : ResizeRegion(keep, width, left, top, roiWidth, roiHeight, workSize);
+        using var removeSmall = remove is null ? null : ResizeRegion(remove, width, left, top, roiWidth, roiHeight, workSize);
+        using var tidy = CleanMask(subjectSmall, keepSmall);
+        if (keepSmall is not null)
+        {
+            tidy.SetTo(new Cv.Scalar(255), keepSmall);
+        }
+
+        if (removeSmall is not null)
+        {
+            tidy.SetTo(new Cv.Scalar(0), removeSmall);
+        }
+
+        // Back to full resolution, then let the photo itself shape the edge (guided filter) so hair and soft edges survive.
         using var subjectFull = new Cv.Mat();
-        Cv.Cv2.Resize(subjectSmall, subjectFull, new Cv.Size(roiWidth, roiHeight), 0, 0, Cv.InterpolationFlags.Linear);
-        using var soft = new Cv.Mat();
-        Cv.Cv2.GaussianBlur(subjectFull, soft, new Cv.Size(5, 5), 0);
+        Cv.Cv2.Resize(tidy, subjectFull, new Cv.Size(roiWidth, roiHeight), 0, 0, Cv.InterpolationFlags.Linear);
+        var rough = new float[roiWidth * roiHeight];
+        for (var y = 0; y < roiHeight; y++)
+        {
+            for (var x = 0; x < roiWidth; x++)
+            {
+                rough[y * roiWidth + x] = subjectFull.At<byte>(y, x) / 255f;
+            }
+        }
+
+        var radius = Math.Clamp((int)Math.Round(Math.Max(roiWidth, roiHeight) / 300.0), 2, 10);
+        var refined = RefineEdge(source, rough, roiWidth, roiHeight, radius);
 
         var weights = new byte[width * height];
         for (var y = 0; y < roiHeight; y++)
         {
-            Marshal.Copy(soft.Data + y * (int)soft.Step(), weights, (top + y) * width + left, roiWidth);
+            for (var x = 0; x < roiWidth; x++)
+            {
+                var index = (top + y) * width + left + x;
+                var value = (int)Math.Round(Math.Clamp(refined[y * roiWidth + x], 0f, 1f) * 255);
+                if (keep is not null && keep[index] != 0)
+                {
+                    value = 255;
+                }
+                else if (remove is not null && remove[index] != 0)
+                {
+                    value = 0;
+                }
+
+                weights[index] = (byte)value;
+            }
         }
 
         return weights;
+    }
+
+    // Keeps components at least a fifth of the largest (or touching a keep stroke) and fills holes smaller than 5% of the area.
+    private static Cv.Mat CleanMask(Cv.Mat mask, Cv.Mat? keepSmall)
+    {
+        using var labels = new Cv.Mat();
+        using var stats = new Cv.Mat();
+        using var centroids = new Cv.Mat();
+        var count = Cv.Cv2.ConnectedComponentsWithStats(mask, labels, stats, centroids, Cv.PixelConnectivity.Connectivity4);
+        var largest = 0;
+        for (var label = 1; label < count; label++)
+        {
+            largest = Math.Max(largest, stats.At<int>(label, (int)Cv.ConnectedComponentsTypes.Area));
+        }
+
+        var result = new Cv.Mat(mask.Size(), Cv.MatType.CV_8UC1, new Cv.Scalar(0));
+        if (largest == 0)
+        {
+            return result;
+        }
+
+        var minimum = (int)Math.Ceiling(largest * 0.2);
+        var keepLabel = new bool[count];
+        for (var label = 1; label < count; label++)
+        {
+            keepLabel[label] = stats.At<int>(label, (int)Cv.ConnectedComponentsTypes.Area) >= minimum;
+        }
+
+        if (keepSmall is not null)
+        {
+            for (var y = 0; y < mask.Rows; y++)
+            {
+                for (var x = 0; x < mask.Cols; x++)
+                {
+                    if (keepSmall.At<byte>(y, x) != 0)
+                    {
+                        keepLabel[labels.At<int>(y, x)] = true;
+                    }
+                }
+            }
+        }
+
+        keepLabel[0] = false;
+        var area = 0;
+        for (var y = 0; y < mask.Rows; y++)
+        {
+            for (var x = 0; x < mask.Cols; x++)
+            {
+                if (keepLabel[labels.At<int>(y, x)])
+                {
+                    result.Set(y, x, (byte)255);
+                    area++;
+                }
+            }
+        }
+
+        // Holes: background components that do not touch the border.
+        using var inverse = new Cv.Mat();
+        Cv.Cv2.BitwiseNot(result, inverse);
+        using var holeLabels = new Cv.Mat();
+        using var holeStats = new Cv.Mat();
+        using var holeCentroids = new Cv.Mat();
+        var holeCount = Cv.Cv2.ConnectedComponentsWithStats(inverse, holeLabels, holeStats, holeCentroids, Cv.PixelConnectivity.Connectivity4);
+        var maximumHole = area * 0.05;
+        for (var label = 1; label < holeCount; label++)
+        {
+            var left = holeStats.At<int>(label, (int)Cv.ConnectedComponentsTypes.Left);
+            var top = holeStats.At<int>(label, (int)Cv.ConnectedComponentsTypes.Top);
+            var width = holeStats.At<int>(label, (int)Cv.ConnectedComponentsTypes.Width);
+            var height = holeStats.At<int>(label, (int)Cv.ConnectedComponentsTypes.Height);
+            var holeArea = holeStats.At<int>(label, (int)Cv.ConnectedComponentsTypes.Area);
+            var touchesBorder = left == 0 || top == 0 || left + width == mask.Cols || top + height == mask.Rows;
+            if (touchesBorder || holeArea > maximumHole)
+            {
+                continue;
+            }
+
+            for (var y = top; y < top + height; y++)
+            {
+                for (var x = left; x < left + width; x++)
+                {
+                    if (holeLabels.At<int>(y, x) == label)
+                    {
+                        result.Set(y, x, (byte)255);
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
+    // Guided-filter soft edge inside a band around the mask boundary, processed in horizontal strips so large photos stay cheap.
+    private static float[] RefineEdge(Cv.Mat bgra, float[] rough, int width, int height, int radius)
+    {
+        var refined = (float[])rough.Clone();
+        var halo = radius * 3 + 2;
+        const int strip = 256;
+        var band = radius + 1;
+        using var color = new Cv.Mat();
+        Cv.Cv2.CvtColor(bgra, color, Cv.ColorConversionCodes.BGRA2BGR);
+        for (var start = 0; start < height; start += strip)
+        {
+            var coreBottom = Math.Min(height, start + strip);
+            var rowTop = Math.Max(0, start - halo);
+            var rowBottom = Math.Min(height, coreBottom + halo);
+            var rows = rowBottom - rowTop;
+
+            // Boundary of the binarised rough mask inside this strip (with its halo).
+            using var binary = new Cv.Mat(rows, width, Cv.MatType.CV_8UC1);
+            var hasBoundary = false;
+            for (var y = 0; y < rows; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    binary.Set(y, x, (byte)(rough[(rowTop + y) * width + x] >= 0.5f ? 255 : 0));
+                }
+            }
+
+            using var eroded = new Cv.Mat();
+            Cv.Cv2.Erode(binary, eroded, null);
+            using var edge = new Cv.Mat();
+            Cv.Cv2.Subtract(binary, eroded, edge);
+            using var dilatedInverse = new Cv.Mat();
+            Cv.Cv2.Dilate(binary, dilatedInverse, null);
+            using var outerEdge = new Cv.Mat();
+            Cv.Cv2.Subtract(dilatedInverse, binary, outerEdge);
+            using var boundary = new Cv.Mat();
+            Cv.Cv2.BitwiseOr(edge, outerEdge, boundary);
+            hasBoundary = Cv.Cv2.CountNonZero(boundary) > 0;
+            if (!hasBoundary)
+            {
+                continue;
+            }
+
+            using var notBoundary = new Cv.Mat();
+            Cv.Cv2.BitwiseNot(boundary, notBoundary);
+            using var distance = new Cv.Mat();
+            Cv.Cv2.DistanceTransform(notBoundary, distance, Cv.DistanceTypes.L2, Cv.DistanceTransformMasks.Mask3);
+
+            var red = new float[width * rows];
+            var green = new float[width * rows];
+            var blue = new float[width * rows];
+            var p = new float[width * rows];
+            for (var y = 0; y < rows; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var pixel = color.At<Cv.Vec3b>(rowTop + y, x);
+                    var index = y * width + x;
+                    blue[index] = pixel.Item0 / 255f;
+                    green[index] = pixel.Item1 / 255f;
+                    red[index] = pixel.Item2 / 255f;
+                    p[index] = rough[(rowTop + y) * width + x];
+                }
+            }
+
+            var filtered = GuidedFilter.FilterColor(red, green, blue, p, width, rows, radius, 1e-4f);
+            for (var y = start; y < coreBottom; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var local = (y - rowTop) * width + x;
+                    var weight = Math.Clamp(band - distance.At<float>(y - rowTop, x), 0f, 1f);
+                    if (weight <= 0f)
+                    {
+                        continue;
+                    }
+
+                    var original = rough[y * width + x];
+                    refined[y * width + x] = original + (Math.Clamp(filtered[local], 0f, 1f) - original) * weight;
+                }
+            }
+        }
+
+        return refined;
+    }
+
+    private static Cv.Mat ResizeRegion(byte[] plane, int width, int left, int top, int regionWidth, int regionHeight, Cv.Size workSize)
+    {
+        using var region = CopyRegion(plane, width, left, top, regionWidth, regionHeight);
+        var resized = new Cv.Mat();
+        Cv.Cv2.Resize(region, resized, workSize, 0, 0, Cv.InterpolationFlags.Nearest);
+        return resized;
     }
 
     private static Cv.Mat CopyRegion(byte[] plane, int width, int left, int top, int regionWidth, int regionHeight)
