@@ -251,8 +251,8 @@ public static class CaptureFileIndex
 
     internal static HashSet<string> GetImageExtensions()
     {
-        return FileAssociationRegistrar.GetRegistrationExtensions(
-                MiniCaptureSettingsStore.Load().AdditionalImageExtensions)
+        var settings = MiniCaptureSettingsStore.Load();
+        return FileAssociationRegistrar.GetEnabledExtensions(settings.AdditionalImageExtensions, settings.DisabledImageExtensions)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 

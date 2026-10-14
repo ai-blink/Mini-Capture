@@ -18,6 +18,7 @@ public sealed class ExtensionAssociationItem(
     string extension,
     string displayName) : INotifyPropertyChanged
 {
+    private bool _isEnabled = true;
     private bool _isAssociated;
     private string _statusText = Strings.Settings_Extension_StatusPending;
     private string _statusDetail = string.Empty;
@@ -29,7 +30,12 @@ public sealed class ExtensionAssociationItem(
 
     public string DisplayName { get; } = displayName;
 
-    public string ChangeAutomationName => string.Format(Strings.Settings_Extension_ChangeAutomationName, Extension);
+    // Ticked = the viewer lists this extension and the app offers itself to Windows for it; staged until the Apply button saves it.
+    public bool IsEnabled
+    {
+        get => _isEnabled;
+        set => SetField(ref _isEnabled, value, nameof(IsEnabled));
+    }
 
     public bool IsAssociated
     {

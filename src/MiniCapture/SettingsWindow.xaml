@@ -117,7 +117,12 @@
                                       OpenDefaultAppsClick="OnOpenDefaultAppsClick"
                                       RegisterAssociationCandidatesClick="OnRegisterAssociationCandidatesClick"
                                       RefreshAssociationsClick="OnRefreshAssociationsClick"
-                                      CopyExecutablePathClick="OnCopyExecutablePathClick" />
+                                      CopyExecutablePathClick="OnCopyExecutablePathClick"
+                                      SelectAllExtensionsClick="OnSelectAllExtensionsClick"
+                                      SelectDefaultExtensionsClick="OnSelectDefaultExtensionsClick"
+                                      SelectNoExtensionsClick="OnSelectNoExtensionsClick"
+                                      ApplyExtensionsClick="OnApplyExtensionsClick"
+                                      UndoExtensionsClick="OnUndoExtensionsClick" />
 
                 <local:LanguagePane x:Name="LanguagePanel"
                                     Visibility="Collapsed"

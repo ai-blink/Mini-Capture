@@ -90,6 +90,14 @@
   <data name="Settings_Extension_RestoreCandidates" xml:space="preserve"><value>Restore Selection List</value></data>
   <data name="Settings_Extension_CopyExecutablePath" xml:space="preserve"><value>Copy Executable Path</value></data>
   <data name="Settings_Extension_ChangeAutomationName" xml:space="preserve"><value>Change Windows default app for {0}</value></data>
+  <data name="Settings_Extension_SelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="Settings_Extension_SelectDefaults" xml:space="preserve"><value>Defaults Only</value></data>
+  <data name="Settings_Extension_SelectNone" xml:space="preserve"><value>Clear All</value></data>
+  <data name="Settings_Extension_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Settings_Extension_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Settings_Extension_SelectionCount" xml:space="preserve"><value>{0} / {1} selected</value></data>
+  <data name="Settings_Status_ExtensionsApplied" xml:space="preserve"><value>Applied the ticked extensions. Unticked ones are removed from the viewer list and the Windows selection list (existing Windows associations are left as they are).</value></data>
+  <data name="Settings_Status_NeedOneExtension" xml:space="preserve"><value>Keep at least one extension ticked.</value></data>
   <data name="Settings_Extension_HelpDialogTitle" xml:space="preserve"><value>File Association Help</value></data>
   <data name="Settings_Extension_HelpDialogBody" xml:space="preserve"><value>You can register image extensions beyond the default PNG/JPG/JPEG by adding them in the field below.
 

@@ -82,6 +82,31 @@ public static class FileAssociationRegistrar
             .ToArray();
     }
 
+    public static IReadOnlyList<string> NormalizeDisabledExtensions(IEnumerable<string>? extensions)
+    {
+        if (extensions is null)
+        {
+            return [];
+        }
+
+        return extensions
+            .Select(extension => TryNormalizeExtension(extension, out var normalized) ? normalized : null)
+            .Where(extension => extension is not null)
+            .Cast<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(extension => extension, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    /// <summary>The registration list minus the ticked-off ones; never empty (an all-disabled hand-edited file falls back to everything).</summary>
+    public static IReadOnlyList<string> GetEnabledExtensions(IEnumerable<string>? additionalExtensions, IEnumerable<string>? disabledExtensions)
+    {
+        var all = GetRegistrationExtensions(additionalExtensions);
+        var disabled = NormalizeDisabledExtensions(disabledExtensions).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var enabled = all.Where(extension => !disabled.Contains(extension)).ToArray();
+        return enabled.Length == 0 ? all : enabled;
+    }
+
     public static IReadOnlyList<string> NormalizeAdditionalExtensions(IEnumerable<string>? extensions)
     {
         if (extensions is null)

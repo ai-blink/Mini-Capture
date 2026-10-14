@@ -129,58 +129,65 @@
                                         Style="{StaticResource SettingsButtonStyle}" />
                             </Grid>
     
-                            <Grid Margin="0,0,0,5">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="86" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="190" />
-                                    <ColumnDefinition Width="92" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" FontSize="11" Foreground="{StaticResource SettingsMutedTextBrush}" Text="{x:Static res:Strings.Settings_Extension_ColumnExtension}" />
-                                <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource SettingsMutedTextBrush}" Text="{x:Static res:Strings.Settings_Extension_ColumnFormat}" />
-                                <TextBlock Grid.Column="2" FontSize="11" Foreground="{StaticResource SettingsMutedTextBrush}" Text="{x:Static res:Strings.Settings_Extension_ColumnCurrentApp}" />
-                                <TextBlock Grid.Column="3" FontSize="11" Foreground="{StaticResource SettingsMutedTextBrush}" Text="{x:Static res:Strings.Settings_Extension_ColumnEdit}" />
-                            </Grid>
-    
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock x:Name="ExtensionSelectionCountText"
+                                           AutomationProperties.AutomationId="ExtensionSelectionCountText"
+                                           DockPanel.Dock="Right"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           Foreground="{StaticResource SettingsMutedTextBrush}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button AutomationProperties.AutomationId="SelectAllExtensionsButton"
+                                            Click="OnSelectAllExtensionsClick"
+                                            Content="{x:Static res:Strings.Settings_Extension_SelectAll}"
+                                            Margin="0,0,8,0"
+                                            MinWidth="84"
+                                            Style="{StaticResource SettingsButtonStyle}" />
+                                    <Button AutomationProperties.AutomationId="SelectDefaultExtensionsButton"
+                                            Click="OnSelectDefaultExtensionsClick"
+                                            Content="{x:Static res:Strings.Settings_Extension_SelectDefaults}"
+                                            Margin="0,0,8,0"
+                                            MinWidth="104"
+                                            Style="{StaticResource SettingsButtonStyle}" />
+                                    <Button AutomationProperties.AutomationId="SelectNoExtensionsButton"
+                                            Click="OnSelectNoExtensionsClick"
+                                            Content="{x:Static res:Strings.Settings_Extension_SelectNone}"
+                                            MinWidth="84"
+                                            Style="{StaticResource SettingsButtonStyle}" />
+                                </StackPanel>
+                            </DockPanel>
+
                             <ItemsControl x:Name="ExtensionItemsList"
                                           AutomationProperties.AutomationId="ExtensionItemsList"
                                           ItemsSource="{Binding ExtensionItems}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid MinHeight="38">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="86" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="190" />
-                                                <ColumnDefinition Width="92" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0"
-                                                       VerticalAlignment="Center"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{StaticResource SettingsTextBrush}"
-                                                       Text="{Binding Extension}" />
-                                            <TextBlock Grid.Column="1"
-                                                       Margin="0,0,12,0"
-                                                       VerticalAlignment="Center"
-                                                       Foreground="{StaticResource SettingsMutedTextBrush}"
-                                                       Text="{Binding DisplayName}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="2"
-                                                       VerticalAlignment="Center"
-                                                       FontSize="12"
-                                                       Foreground="{Binding StatusBrush}"
-                                                       Text="{Binding StatusText}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding StatusDetail}" />
-                                            <Button Grid.Column="3"
-                                                    Width="72"
-                                                    Margin="0,2,0,2"
-                                                    HorizontalAlignment="Left"
-                                                    AutomationProperties.Name="{Binding ChangeAutomationName}"
-                                                    Click="OnOpenDefaultAppsClick"
-                                                    Content="{x:Static res:Strings.Settings_Extension_ColumnEdit}"
-                                                    Style="{StaticResource SettingsButtonStyle}" />
-                                        </Grid>
+                                        <Border Margin="0,0,8,8"
+                                                Padding="10,8"
+                                                Background="{StaticResource SettingsPanelAltBrush}"
+                                                BorderBrush="{StaticResource SettingsBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6">
+                                            <CheckBox AutomationProperties.Name="{Binding Extension}"
+                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                      ToolTip="{Binding StatusDetail}"
+                                                      VerticalContentAlignment="Center">
+                                                <StackPanel Margin="4,0,0,0">
+                                                    <TextBlock FontWeight="SemiBold"
+                                                               Foreground="{StaticResource SettingsTextBrush}"
+                                                               Text="{Binding Extension}" />
+                                                    <TextBlock FontSize="11"
+                                                               Foreground="{Binding StatusBrush}"
+                                                               Text="{Binding StatusText}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -195,6 +202,22 @@
                         BorderBrush="{StaticResource SettingsBorderBrush}"
                         BorderThickness="0,1,0,0">
                     <WrapPanel>
+                        <Button x:Name="ApplyExtensionsButton"
+                                AutomationProperties.AutomationId="ApplyExtensionsButton"
+                                Click="OnApplyExtensionsClick"
+                                Content="{x:Static res:Strings.Settings_Extension_Apply}"
+                                IsEnabled="False"
+                                Margin="0,0,10,10"
+                                MinWidth="84"
+                                Style="{StaticResource SettingsButtonStyle}" />
+                        <Button x:Name="UndoExtensionsButton"
+                                AutomationProperties.AutomationId="UndoExtensionsButton"
+                                Click="OnUndoExtensionsClick"
+                                Content="{x:Static res:Strings.Settings_Extension_Undo}"
+                                IsEnabled="False"
+                                Margin="0,0,10,10"
+                                MinWidth="84"
+                                Style="{StaticResource SettingsButtonStyle}" />
                         <Button AutomationProperties.AutomationId="OpenWindowsDefaultAppsButton"
                                 Click="OnOpenDefaultAppsClick"
                                 Content="{x:Static res:Strings.Settings_Extension_OpenDefaultApps}"

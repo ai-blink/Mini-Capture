@@ -73,6 +73,7 @@ public static class MiniCaptureSettingsStore
         settings.SetHotkeySlots(CaptureHotkeyKind.Region, settings.GetHotkeySlots(CaptureHotkeyKind.Region));
         settings.SetHotkeySlots(CaptureHotkeyKind.FullScreen, settings.GetHotkeySlots(CaptureHotkeyKind.FullScreen));
         settings.SetHotkeySlots(CaptureHotkeyKind.Timer, settings.GetHotkeySlots(CaptureHotkeyKind.Timer));
+        settings.DisabledImageExtensions = FileAssociationRegistrar.NormalizeDisabledExtensions(settings.DisabledImageExtensions).ToList();
         settings.AdditionalImageExtensions = FileAssociationRegistrar.NormalizeAdditionalExtensions(
                 settings.AdditionalImageExtensions)
             .ToList();

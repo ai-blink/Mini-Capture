@@ -90,6 +90,14 @@
   <data name="Settings_Extension_RestoreCandidates" xml:space="preserve"><value>選択リストを復元</value></data>
   <data name="Settings_Extension_CopyExecutablePath" xml:space="preserve"><value>実行ファイルのパスをコピー</value></data>
   <data name="Settings_Extension_ChangeAutomationName" xml:space="preserve"><value>{0} の Windows 既定アプリを変更</value></data>
+  <data name="Settings_Extension_SelectAll" xml:space="preserve"><value>すべて選択</value></data>
+  <data name="Settings_Extension_SelectDefaults" xml:space="preserve"><value>標準のみ</value></data>
+  <data name="Settings_Extension_SelectNone" xml:space="preserve"><value>選択解除</value></data>
+  <data name="Settings_Extension_Apply" xml:space="preserve"><value>適用</value></data>
+  <data name="Settings_Extension_Undo" xml:space="preserve"><value>元に戻す</value></data>
+  <data name="Settings_Extension_SelectionCount" xml:space="preserve"><value>{0} / {1} 選択</value></data>
+  <data name="Settings_Status_ExtensionsApplied" xml:space="preserve"><value>チェックした拡張子を適用しました。外した拡張子はビューアーの一覧と Windows の選択リスト登録から除かれます(Windows の既存の関連付けはそのままです)。</value></data>
+  <data name="Settings_Status_NeedOneExtension" xml:space="preserve"><value>拡張子を 1 つ以上選択してください。</value></data>
   <data name="Settings_Extension_HelpDialogTitle" xml:space="preserve"><value>拡張子の関連付けについて</value></data>
   <data name="Settings_Extension_HelpDialogBody" xml:space="preserve"><value>既定の PNG/JPG/JPEG 以外の画像拡張子は、下の入力欄に追加して選択リストに登録できます。
 

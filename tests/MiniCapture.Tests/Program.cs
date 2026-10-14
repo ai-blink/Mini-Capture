@@ -22,6 +22,7 @@ var tests = new (string Name, Action Run)[]
     ("WindowExclusions_NormalizeAndMatchExecutablePaths", WindowExclusions_NormalizeAndMatchExecutablePaths),
     ("WindowExclusions_RetainProcessNameAndSwitchOnlyByMode", WindowExclusions_RetainProcessNameAndSwitchOnlyByMode),
     ("ImageExtensions_NormalizeAndPreserveCustomRegistration", ImageExtensions_NormalizeAndPreserveCustomRegistration),
+    ("ImageExtensions_UntickedOnesLeaveViewerAndRegistration", ImageExtensions_UntickedOnesLeaveViewerAndRegistration),
     ("OpenFileArgument_AcceptsExistingAssociatedFile", OpenFileArgument_AcceptsExistingAssociatedFile),
     ("GetImages_AllowsExternalFolderWithoutRecursiveScan", GetImages_AllowsExternalFolderWithoutRecursiveScan),
     ("GetImages_DoesNotRecursivelyScanCaptureSubfolders", GetImages_DoesNotRecursivelyScanCaptureSubfolders),

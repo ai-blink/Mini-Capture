@@ -18,6 +18,11 @@ public partial class ExtensionsPane : WpfUserControl
     public event RoutedEventHandler? RegisterAssociationCandidatesClick;
     public event RoutedEventHandler? RefreshAssociationsClick;
     public event RoutedEventHandler? CopyExecutablePathClick;
+    public event RoutedEventHandler? SelectAllExtensionsClick;
+    public event RoutedEventHandler? SelectDefaultExtensionsClick;
+    public event RoutedEventHandler? SelectNoExtensionsClick;
+    public event RoutedEventHandler? ApplyExtensionsClick;
+    public event RoutedEventHandler? UndoExtensionsClick;
 
     private void OnShowExtensionHelpClick(object sender, RoutedEventArgs e) => ShowExtensionHelpClick?.Invoke(sender, e);
     private void OnAddImageExtensionClick(object sender, RoutedEventArgs e) => AddImageExtensionClick?.Invoke(sender, e);
@@ -25,4 +30,9 @@ public partial class ExtensionsPane : WpfUserControl
     private void OnRegisterAssociationCandidatesClick(object sender, RoutedEventArgs e) => RegisterAssociationCandidatesClick?.Invoke(sender, e);
     private void OnRefreshAssociationsClick(object sender, RoutedEventArgs e) => RefreshAssociationsClick?.Invoke(sender, e);
     private void OnCopyExecutablePathClick(object sender, RoutedEventArgs e) => CopyExecutablePathClick?.Invoke(sender, e);
+    private void OnSelectAllExtensionsClick(object sender, RoutedEventArgs e) => SelectAllExtensionsClick?.Invoke(sender, e);
+    private void OnSelectDefaultExtensionsClick(object sender, RoutedEventArgs e) => SelectDefaultExtensionsClick?.Invoke(sender, e);
+    private void OnSelectNoExtensionsClick(object sender, RoutedEventArgs e) => SelectNoExtensionsClick?.Invoke(sender, e);
+    private void OnApplyExtensionsClick(object sender, RoutedEventArgs e) => ApplyExtensionsClick?.Invoke(sender, e);
+    private void OnUndoExtensionsClick(object sender, RoutedEventArgs e) => UndoExtensionsClick?.Invoke(sender, e);
 }

@@ -40,6 +40,9 @@ public sealed class MiniCaptureSettings
 
     public List<string> AdditionalImageExtensions { get; set; } = [];
 
+    // Extensions (default or added) the user unticked in the settings: hidden from the viewer and left out of the Windows candidate registration.
+    public List<string> DisabledImageExtensions { get; set; } = [];
+
     public List<WindowCaptureExclusionTarget> WindowCaptureExclusionTargets { get; set; } = [];
 
     [JsonPropertyName("WindowCaptureExcludedExecutablePaths")]
@@ -114,6 +117,7 @@ public sealed class MiniCaptureSettings
             Language = Language,
             Theme = Theme,
             AdditionalImageExtensions = FileAssociationRegistrar.NormalizeAdditionalExtensions(AdditionalImageExtensions).ToList(),
+            DisabledImageExtensions = FileAssociationRegistrar.NormalizeDisabledExtensions(DisabledImageExtensions).ToList(),
             WindowCaptureExclusionTargets = NormalizeWindowCaptureExclusionTargets(
                     WindowCaptureExclusionTargets,
                     LegacyWindowCaptureExcludedExecutablePaths)

@@ -189,10 +189,10 @@ public partial class App : System.Windows.Application
             var executablePath = Environment.ProcessPath ??
                 System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName ??
                 Path.Combine(AppContext.BaseDirectory, "MiniCapture.exe");
+            var settings = MiniCaptureSettingsStore.Load();
             FileAssociationRegistrar.RegisterViewerCandidates(
                 executablePath,
-                FileAssociationRegistrar.GetRegistrationExtensions(
-                    MiniCaptureSettingsStore.Load().AdditionalImageExtensions));
+                FileAssociationRegistrar.GetEnabledExtensions(settings.AdditionalImageExtensions, settings.DisabledImageExtensions));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)
         {

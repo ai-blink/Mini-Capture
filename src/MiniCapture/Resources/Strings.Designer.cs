@@ -153,6 +153,14 @@ public static class Strings
     public static string Settings_Extension_RestoreCandidates => Get(nameof(Settings_Extension_RestoreCandidates));
     public static string Settings_Extension_CopyExecutablePath => Get(nameof(Settings_Extension_CopyExecutablePath));
     public static string Settings_Extension_ChangeAutomationName => Get(nameof(Settings_Extension_ChangeAutomationName));
+    public static string Settings_Extension_SelectAll => Get(nameof(Settings_Extension_SelectAll));
+    public static string Settings_Extension_SelectDefaults => Get(nameof(Settings_Extension_SelectDefaults));
+    public static string Settings_Extension_SelectNone => Get(nameof(Settings_Extension_SelectNone));
+    public static string Settings_Extension_Apply => Get(nameof(Settings_Extension_Apply));
+    public static string Settings_Extension_Undo => Get(nameof(Settings_Extension_Undo));
+    public static string Settings_Extension_SelectionCount => Get(nameof(Settings_Extension_SelectionCount));
+    public static string Settings_Status_ExtensionsApplied => Get(nameof(Settings_Status_ExtensionsApplied));
+    public static string Settings_Status_NeedOneExtension => Get(nameof(Settings_Status_NeedOneExtension));
     public static string Settings_Extension_HelpDialogTitle => Get(nameof(Settings_Extension_HelpDialogTitle));
     public static string Settings_Extension_HelpDialogBody => Get(nameof(Settings_Extension_HelpDialogBody));
 

@@ -50,7 +50,7 @@ public partial class SettingsWindow
         {
             FileAssociationRegistrar.RegisterViewerCandidates(
                 GetExecutablePath(),
-                FileAssociationRegistrar.GetRegistrationExtensions(_captureSettings.AdditionalImageExtensions));
+                FileAssociationRegistrar.GetEnabledExtensions(_captureSettings.AdditionalImageExtensions, _captureSettings.DisabledImageExtensions));
             RefreshAssociationStates(Strings.Settings_Extension_RestoreCandidates);
             SetStatus(Strings.Settings_Status_RestoreCandidatesDone);
         }
@@ -87,12 +87,18 @@ public partial class SettingsWindow
         {
             FileAssociationRegistrar.RegisterViewerCandidates(
                 GetExecutablePath(),
-                FileAssociationRegistrar.GetRegistrationExtensions(additionalExtensions));
+                FileAssociationRegistrar.GetEnabledExtensions(additionalExtensions, settings.DisabledImageExtensions));
             settings.AdditionalImageExtensions = additionalExtensions.ToList();
             _captureSettings = settings;
             MiniCaptureSettingsStore.Save(settings);
             ExtensionDefaultsPanel.AdditionalImageExtensionBox.Clear();
+            var stagedTicks = ExtensionItems.ToDictionary(item => item.Extension, item => item.IsEnabled, StringComparer.OrdinalIgnoreCase);
             LoadExtensionItems();
+            foreach (var item in ExtensionItems)
+            {
+                item.IsEnabled = stagedTicks.GetValueOrDefault(item.Extension, true);
+            }
+
             RefreshAssociationStates(string.Format(Strings.Settings_Status_ExtensionRegisteredReason, extension));
             SetStatus(string.Format(Strings.Settings_Status_ExtensionRegistered, extension));
         }
@@ -137,12 +143,91 @@ public partial class SettingsWindow
     private void LoadExtensionItems()
     {
         ExtensionItems.Clear();
+        var disabled = FileAssociationRegistrar.NormalizeDisabledExtensions(_captureSettings.DisabledImageExtensions)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var extension in FileAssociationRegistrar.GetRegistrationExtensions(
                      _captureSettings.AdditionalImageExtensions))
         {
-            ExtensionItems.Add(new ExtensionAssociationItem(
+            var item = new ExtensionAssociationItem(
                 extension,
-                FileAssociationRegistrar.GetDisplayName(extension)));
+                FileAssociationRegistrar.GetDisplayName(extension))
+            {
+                IsEnabled = !disabled.Contains(extension)
+            };
+            item.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(ExtensionAssociationItem.IsEnabled))
+                {
+                    UpdateExtensionApplyButtons();
+                }
+            };
+            ExtensionItems.Add(item);
         }
+
+        UpdateExtensionApplyButtons();
+    }
+
+    private IReadOnlyList<string> GetUntickedExtensions() =>
+        FileAssociationRegistrar.NormalizeDisabledExtensions(
+            ExtensionItems.Where(item => !item.IsEnabled).Select(item => item.Extension));
+
+    private void UpdateExtensionApplyButtons()
+    {
+        var dirty = !GetUntickedExtensions().SequenceEqual(
+            FileAssociationRegistrar.NormalizeDisabledExtensions(_captureSettings.DisabledImageExtensions),
+            StringComparer.OrdinalIgnoreCase);
+        ExtensionDefaultsPanel.ApplyExtensionsButton.IsEnabled = dirty;
+        ExtensionDefaultsPanel.UndoExtensionsButton.IsEnabled = dirty;
+        ExtensionDefaultsPanel.ExtensionSelectionCountText.Text = string.Format(
+            Strings.Settings_Extension_SelectionCount, ExtensionItems.Count(item => item.IsEnabled), ExtensionItems.Count);
+    }
+
+    private void OnSelectAllExtensionsClick(object sender, RoutedEventArgs e) => SetExtensionTicks(_ => true);
+
+    private void OnSelectDefaultExtensionsClick(object sender, RoutedEventArgs e) =>
+        SetExtensionTicks(item => FileAssociationRegistrar.DefaultExtensions.Contains(item.Extension, StringComparer.OrdinalIgnoreCase));
+
+    private void OnSelectNoExtensionsClick(object sender, RoutedEventArgs e) => SetExtensionTicks(_ => false);
+
+    private void SetExtensionTicks(Func<ExtensionAssociationItem, bool> isTicked)
+    {
+        foreach (var item in ExtensionItems)
+        {
+            item.IsEnabled = isTicked(item);
+        }
+    }
+
+    private void OnApplyExtensionsClick(object sender, RoutedEventArgs e)
+    {
+        var unticked = GetUntickedExtensions();
+        if (unticked.Count >= ExtensionItems.Count)
+        {
+            SetStatus(Strings.Settings_Status_NeedOneExtension);
+            return;
+        }
+
+        try
+        {
+            var settings = MiniCaptureSettingsStore.Load();
+            settings.DisabledImageExtensions = unticked.ToList();
+            FileAssociationRegistrar.RegisterViewerCandidates(
+                GetExecutablePath(),
+                FileAssociationRegistrar.GetEnabledExtensions(settings.AdditionalImageExtensions, settings.DisabledImageExtensions));
+            _captureSettings = settings;
+            MiniCaptureSettingsStore.Save(settings);
+            UpdateExtensionApplyButtons();
+            RefreshAssociationStates(Strings.Settings_Extension_Apply);
+            SetStatus(Strings.Settings_Status_ExtensionsApplied);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)
+        {
+            SetStatus(string.Format(Strings.Settings_Status_ExtensionRegisterFailed, string.Join(", ", unticked), ex.Message));
+        }
+    }
+
+    private void OnUndoExtensionsClick(object sender, RoutedEventArgs e)
+    {
+        LoadExtensionItems();
+        RefreshAssociationStates(Strings.Settings_Extension_Undo);
     }
 }

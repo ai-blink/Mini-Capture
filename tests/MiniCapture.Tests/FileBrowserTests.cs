@@ -32,6 +32,29 @@ internal static class FileBrowserTests
             "settings copies should retain only valid custom extensions");
     }
 
+    internal static void ImageExtensions_UntickedOnesLeaveViewerAndRegistration()
+    {
+        var disabled = FileAssociationRegistrar.NormalizeDisabledExtensions([".GIF", "svg", ".gif", ".heic", ".bad-extension"]);
+        AssertTrue(
+            disabled.SequenceEqual([".gif", ".heic", ".svg"], StringComparer.OrdinalIgnoreCase),
+            "unticked extensions should be normalized, deduplicated and sorted; invalid values dropped");
+
+        var enabled = FileAssociationRegistrar.GetEnabledExtensions([".heic", ".ico"], disabled);
+        AssertTrue(
+            enabled.SequenceEqual([".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tif", ".tiff", ".ico"], StringComparer.OrdinalIgnoreCase),
+            "default and custom extensions minus the unticked ones should stay enabled");
+
+        var allDisabled = FileAssociationRegistrar.GetRegistrationExtensions([]);
+        AssertTrue(
+            FileAssociationRegistrar.GetEnabledExtensions([], allDisabled).SequenceEqual(allDisabled, StringComparer.OrdinalIgnoreCase),
+            "a settings file that unticks everything must not leave the viewer with no extension at all");
+
+        var clone = new MiniCaptureSettings { DisabledImageExtensions = ["GIF", ".gif", "bad extension"] }.Clone();
+        AssertTrue(
+            clone.DisabledImageExtensions.SequenceEqual([".gif"], StringComparer.OrdinalIgnoreCase),
+            "settings copies should keep the unticked extensions");
+    }
+
     internal static void OpenFileArgument_AcceptsExistingAssociatedFile()
     {
         var folder = CreateTemporaryFolder();
