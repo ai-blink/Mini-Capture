@@ -38,6 +38,11 @@ public partial class ViewerWindow
         }
 
         InvalidateMaskIfSizeChanged(bitmap);
+        if (BackgroundRemoveActive)
+        {
+            ResetBackgroundRemove();
+        }
+
         _editableImage = bitmap;
         _isDirty = markDirty || _isDirty;
         PreviewImage.Source = _editableImage;

@@ -707,6 +707,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>自動背景削除(AI)にはモデルファイル(約 170MB)が必要です。一度だけインターネットからダウンロードしてこの PC に保存します。写真は外部に送信されません。&#10;&#10;今すぐダウンロードしますか?</value></data>
   <data name="Viewer_Status_AiModelDownloading" xml:space="preserve"><value>AI モデルをダウンロード中… {0}%</value></data>
   <data name="Viewer_Status_AiModelDownloadFailed" xml:space="preserve"><value>AI モデルをダウンロードできませんでした: {0}</value></data>
+  <data name="Viewer_Status_AutoRunFailed" xml:space="preserve"><value>自動背景削除に失敗しました: {0}</value></data>
   <data name="Viewer_ToolHint_BackgroundRemove" xml:space="preserve"><value>背景の削除(K): 被写体の周りを広めにドラッグで囲んでください。</value></data>
   <data name="Viewer_Status_BackgroundRefineHint" xml:space="preserve"><value>赤い部分が削除される背景です。左ドラッグ=残す、右ドラッグ(Ctrl+ドラッグ)=消す、Enter=適用、Esc=キャンセル。</value></data>
   <data name="Viewer_Status_BackgroundLoopTooSmall" xml:space="preserve"><value>囲んだ範囲が小さすぎます。被写体の周りをもっと大きく囲んでください。</value></data>

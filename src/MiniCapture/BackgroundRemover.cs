@@ -68,20 +68,18 @@ internal static class BackgroundRemover
         Cv.Cv2.Resize(hintRoi, hintWork, workSize, 0, 0, Cv.InterpolationFlags.Nearest);
 
         // Mask labels: 0 sure background, 2 probable background, 3 probable subject, 1 sure subject.
-        // Sure subject = the hint shrunk a little; probable background = a thin band just outside the hint.
+        // The whole hint is only "probably the subject" (a loose loop contains background too); a thin band just outside it is
+        // "probably background"; only the user's keep strokes are "sure subject".
         var ring = Math.Max(2, Math.Min(workWidth, workHeight) / 25);
         using var hintBinary = new Cv.Mat();
         Cv.Cv2.Threshold(hintWork, hintBinary, 0, 255, Cv.ThresholdTypes.Binary);
         using var shrink = Cv.Cv2.GetStructuringElement(Cv.MorphShapes.Ellipse, new Cv.Size(ring * 2 + 1, ring * 2 + 1));
-        using var core = new Cv.Mat();
         using var wide = new Cv.Mat();
-        Cv.Cv2.Erode(hintBinary, core, shrink);
         Cv.Cv2.Dilate(hintBinary, wide, shrink);
 
         using var labels = new Cv.Mat(workHeight, workWidth, Cv.MatType.CV_8UC1, new Cv.Scalar(0));
         labels.SetTo(new Cv.Scalar(2), wide);
         labels.SetTo(new Cv.Scalar(3), hintBinary);
-        labels.SetTo(new Cv.Scalar(1), core);
         if (keep is not null)
         {
             using var keepRoi = CopyRegion(keep, width, left, top, roiWidth, roiHeight);

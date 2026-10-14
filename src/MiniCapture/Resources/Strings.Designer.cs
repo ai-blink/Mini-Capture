@@ -776,6 +776,7 @@ public static class Strings
     public static string Viewer_AiModel_Prompt => Get(nameof(Viewer_AiModel_Prompt));
     public static string Viewer_Status_AiModelDownloading => Get(nameof(Viewer_Status_AiModelDownloading));
     public static string Viewer_Status_AiModelDownloadFailed => Get(nameof(Viewer_Status_AiModelDownloadFailed));
+    public static string Viewer_Status_AutoRunFailed => Get(nameof(Viewer_Status_AutoRunFailed));
     public static string Viewer_ToolHint_BackgroundRemove => Get(nameof(Viewer_ToolHint_BackgroundRemove));
     public static string Viewer_Status_BackgroundRefineHint => Get(nameof(Viewer_Status_BackgroundRefineHint));
     public static string Viewer_Status_BackgroundLoopTooSmall => Get(nameof(Viewer_Status_BackgroundLoopTooSmall));

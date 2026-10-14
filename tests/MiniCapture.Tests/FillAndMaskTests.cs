@@ -281,6 +281,8 @@ internal static class FillAndMaskTests
         AssertTrue(subject is not null, "GrabCut separates a flat subject from a flat background");
         AssertTrue(subject![60 * width + 60 - width * 10] > 200, "the middle of the subject is kept");
         AssertTrue(subject[22 * width + 32] < 128, $"background inside the loose hint is cut away, got {subject[22 * width + 32]}");
+        AssertTrue(subject[25 * width + 60] < 128, $"background deeper inside the loop (not just at its rim) is cut away, got {subject[25 * width + 60]}");
+        AssertTrue(subject[50 * width + 35] < 128, $"background deeper inside the loop on the left is cut away, got {subject[50 * width + 35]}");
         AssertTrue(subject[90 * width + 110] == 0, "pixels far outside the hint stay background");
         AssertTrue(BackgroundRemover.ExtractSubject(pixels, new byte[width * height], width, height) is null, "an empty hint gives no result");
     }

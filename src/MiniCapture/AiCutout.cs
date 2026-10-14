@@ -14,6 +14,8 @@ internal static class AiCutout
     internal const string ModelFileName = "isnet-general-use.onnx";
     internal const string ModelUrl = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx";
     private const long MinimumModelBytes = 100_000_000;
+    // SHA-256 of the file published at ModelUrl (checked after every download).
+    private const string ModelSha256 = "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a";
     private const int InputSize = 1024;
 
     private static InferenceSession? _session;
@@ -52,10 +54,16 @@ internal static class AiCutout
             }
         }
 
-        if (new FileInfo(temporary).Length < MinimumModelBytes)
+        string actual;
+        await using (var check = File.OpenRead(temporary))
+        {
+            actual = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(check, cancellation));
+        }
+
+        if (!string.Equals(actual, ModelSha256, StringComparison.OrdinalIgnoreCase))
         {
             File.Delete(temporary);
-            throw new InvalidDataException("The downloaded model file is incomplete.");
+            throw new InvalidDataException("The downloaded model file is incomplete or not the expected file.");
         }
 
         File.Move(temporary, ModelPath, overwrite: true);

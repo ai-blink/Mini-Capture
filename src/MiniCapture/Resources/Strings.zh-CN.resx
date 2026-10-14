@@ -707,6 +707,7 @@
   <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>自动去除背景(AI)需要模型文件(约 170MB)。仅需从互联网下载一次并保存在此电脑上,照片不会被发送到任何地方。&#10;&#10;现在下载吗?</value></data>
   <data name="Viewer_Status_AiModelDownloading" xml:space="preserve"><value>正在下载 AI 模型… {0}%</value></data>
   <data name="Viewer_Status_AiModelDownloadFailed" xml:space="preserve"><value>无法下载 AI 模型:{0}</value></data>
+  <data name="Viewer_Status_AutoRunFailed" xml:space="preserve"><value>自动去除背景失败:{0}</value></data>
   <data name="Viewer_ToolHint_BackgroundRemove" xml:space="preserve"><value>去除背景(K):请在主体周围拖动圈出较大的范围。</value></data>
   <data name="Viewer_Status_BackgroundRefineHint" xml:space="preserve"><value>红色区域是将被去除的背景。左键拖动=保留,右键拖动(Ctrl+拖动)=去除,Enter=应用,Esc=取消。</value></data>
   <data name="Viewer_Status_BackgroundLoopTooSmall" xml:space="preserve"><value>圈出的范围太小。请在主体周围圈出更大的范围。</value></data>

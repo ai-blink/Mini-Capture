@@ -38,7 +38,9 @@ public partial class ViewerWindow
     private WriteableBitmap? _bgPreviewBitmap;
     private System.Windows.Controls.Image? _bgPreviewElement;
 
-    private bool BackgroundRemoveActive => _bgLassoPhase || _bgSubject is not null || _bgHint is not null;
+    private bool _bgBusy;
+
+    private bool BackgroundRemoveActive => _bgBusy || _bgLassoPhase || _bgSubject is not null || _bgHint is not null;
 
     private void OnBackgroundRemoveApplyClick(object sender, RoutedEventArgs e) => ApplyBackgroundRemoval();
 
@@ -56,19 +58,45 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_bgBusy)
+        {
+            return; // an automatic run is already working; Esc cancels it
+        }
+
         if (!IsBackgroundRemoveTool)
         {
             SetEditTool(ViewerEditTool.BackgroundRemove);
         }
 
         ResetBackgroundRemove();
+        _bgBusy = true;
+        var generation = ++_bgGeneration;
+        try
+        {
+            await RunAutoBackgroundRemovalAsync(useAi, generation);
+        }
+        finally
+        {
+            if (generation == _bgGeneration)
+            {
+                _bgBusy = false;
+            }
+        }
+    }
+
+    private async Task RunAutoBackgroundRemovalAsync(bool useAi, int generation)
+    {
         if (useAi && !await EnsureAiModelAsync())
         {
             return;
         }
 
-        var image = _editableImage;
-        var generation = ++_bgGeneration;
+        // The image may have been closed or replaced while the model downloaded, or the user pressed Esc.
+        if (generation != _bgGeneration || _editableImage is not { } image)
+        {
+            return;
+        }
+
         var pixels = CopyBgra(image);
         var width = image.PixelWidth;
         var height = image.PixelHeight;
@@ -87,10 +115,14 @@ public partial class ViewerWindow
                 return matte is null ? null : BackgroundRemover.RefineMatte(pixels, matte, width, height);
             });
         }
-        catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or OpenCvSharp.OpenCVException or
-            Microsoft.ML.OnnxRuntime.OnnxRuntimeException or InvalidOperationException)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            SetViewerStatus(string.Format(Strings.Viewer_Status_AiModelDownloadFailed, ex.Message));
+            // Native libraries and the model can fail in many ways (missing DLL, bad model, out of memory); none may leave the tool stuck.
+            if (generation == _bgGeneration)
+            {
+                SetViewerStatus(string.Format(Strings.Viewer_Status_AutoRunFailed, ex.Message));
+            }
+
             return;
         }
 
@@ -146,7 +178,7 @@ public partial class ViewerWindow
             await AiCutout.DownloadModelAsync(progress, CancellationToken.None);
             return AiCutout.IsModelAvailable();
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or UnauthorizedAccessException)
         {
             SetViewerStatus(string.Format(Strings.Viewer_Status_AiModelDownloadFailed, ex.Message));
             return false;
@@ -319,9 +351,14 @@ public partial class ViewerWindow
         {
             subject = await Task.Run(() => BackgroundRemover.ExtractSubject(pixels, hint, width, height, keep, remove));
         }
-        catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or OpenCvSharp.OpenCVException)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            subject = null;
+            if (generation == _bgGeneration)
+            {
+                SetViewerStatus(string.Format(Strings.Viewer_Status_AutoRunFailed, ex.Message));
+            }
+
+            return;
         }
 
         if (generation != _bgGeneration || !IsBackgroundRemoveTool)
@@ -508,6 +545,7 @@ public partial class ViewerWindow
     private void ResetBackgroundRemove()
     {
         _bgGeneration++;
+        _bgBusy = false;
         if (_bgDragging)
         {
             AnnotationOverlay.ReleaseMouseCapture();

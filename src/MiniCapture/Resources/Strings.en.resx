@@ -707,6 +707,7 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>Automatic background removal (AI) needs a model file (about 170 MB). It is downloaded once from the internet and stored on this PC; your photos are never sent anywhere.&#10;&#10;Download it now?</value></data>
   <data name="Viewer_Status_AiModelDownloading" xml:space="preserve"><value>Downloading the AI model... {0}%</value></data>
   <data name="Viewer_Status_AiModelDownloadFailed" xml:space="preserve"><value>Could not download the AI model: {0}</value></data>
+  <data name="Viewer_Status_AutoRunFailed" xml:space="preserve"><value>Automatic background removal failed: {0}</value></data>
   <data name="Viewer_ToolHint_BackgroundRemove" xml:space="preserve"><value>Remove background (K): drag a loose loop around the subject.</value></data>
   <data name="Viewer_Status_BackgroundRefineHint" xml:space="preserve"><value>The red area is the background to be removed. Left-drag = keep, right-drag (Ctrl+drag) = remove, Enter = apply, Esc = cancel.</value></data>
   <data name="Viewer_Status_BackgroundLoopTooSmall" xml:space="preserve"><value>The loop is too small. Drag a bigger loop around the subject.</value></data>
