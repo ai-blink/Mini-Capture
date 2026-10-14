@@ -398,34 +398,71 @@ public partial class ViewerWindow
             _bgPreviewBitmap = new WriteableBitmap(_bgWidth, _bgHeight, 96, 96, PixelFormats.Pbgra32, null);
         }
 
-        var buffer = new byte[_bgWidth * _bgHeight * 4];
-        for (var index = 0; index < _bgWidth * _bgHeight; index++)
+        var width = _bgWidth;
+        var height = _bgHeight;
+        var buffer = new byte[width * height * 4];
+
+        // Removed background = a transparency checkerboard (so a red subject never blends with the cover);
+        // the cut line = a yellow line just inside the subject with a black line just outside it.
+        var inside = _bgSubject is null ? null : new bool[width * height];
+        if (inside is not null && _bgSubject is not null)
         {
-            var offset = index * 4;
-            if (_bgKeep is not null && _bgKeep[index] != 0)
+            for (var index = 0; index < inside.Length; index++)
             {
-                WritePremultiplied(buffer, offset, 60, 200, 80, 110); // keep stroke: green
-                continue;
+                inside[index] = _bgSubject[index] >= 128;
             }
+        }
 
-            if (_bgRemove is not null && _bgRemove[index] != 0)
+        var reach = Math.Max(1, Math.Max(width, height) / 700);
+        var cell = Math.Max(8, Math.Max(width, height) / 80);
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
             {
-                WritePremultiplied(buffer, offset, 40, 40, 240, 150); // remove stroke: red
-                continue;
-            }
+                var index = y * width + x;
+                var offset = index * 4;
+                if (_bgKeep is not null && _bgKeep[index] != 0)
+                {
+                    WritePremultiplied(buffer, offset, 60, 200, 80, 140); // keep stroke: green
+                    continue;
+                }
 
-            if (_bgSubject is null)
-            {
-                continue;
-            }
+                if (_bgRemove is not null && _bgRemove[index] != 0)
+                {
+                    WritePremultiplied(buffer, offset, 40, 40, 240, 170); // remove stroke: red
+                    continue;
+                }
 
-            var backgroundWeight = 255 - _bgSubject[index];
-            if (backgroundWeight == 0)
-            {
-                continue;
-            }
+                if (inside is null || _bgSubject is null)
+                {
+                    continue;
+                }
 
-            WritePremultiplied(buffer, offset, 60, 40, 255, backgroundWeight * 150 / 255);
+                var isInside = inside[index];
+                if (HasOppositeNeighbour(inside, width, height, x, y, reach, isInside))
+                {
+                    if (isInside)
+                    {
+                        WritePremultiplied(buffer, offset, 0, 230, 255, 255); // yellow, inside the cut
+                    }
+                    else
+                    {
+                        WritePremultiplied(buffer, offset, 0, 0, 0, 255); // black, outside the cut
+                    }
+
+                    continue;
+                }
+
+                var backgroundWeight = 255 - _bgSubject[index];
+                if (backgroundWeight == 0)
+                {
+                    continue;
+                }
+
+                var light = ((x / cell) + (y / cell)) % 2 == 0;
+                var grey = light ? 238 : 190;
+                WritePremultiplied(buffer, offset, grey, grey, grey, backgroundWeight * 235 / 255);
+            }
         }
 
         _bgPreviewBitmap.WritePixels(new Int32Rect(0, 0, _bgWidth, _bgHeight), buffer, _bgWidth * 4, 0);
@@ -433,6 +470,15 @@ public partial class ViewerWindow
         {
             RefreshBackgroundRemoveVisuals();
         }
+    }
+
+    // True when a pixel on the other side of the cut lies within `reach` pixels (left, right, up or down).
+    private static bool HasOppositeNeighbour(bool[] inside, int width, int height, int x, int y, int reach, bool isInside)
+    {
+        return (x - reach >= 0 && inside[y * width + x - reach] != isInside)
+            || (x + reach < width && inside[y * width + x + reach] != isInside)
+            || (y - reach >= 0 && inside[(y - reach) * width + x] != isInside)
+            || (y + reach < height && inside[(y + reach) * width + x] != isInside);
     }
 
     private static void WritePremultiplied(byte[] buffer, int offset, int blue, int green, int red, int alpha)
