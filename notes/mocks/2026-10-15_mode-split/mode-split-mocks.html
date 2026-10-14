@@ -162,7 +162,7 @@ details li{margin:3px 0}
 
   <!-- ============ ① 직접 써 보기 ============ -->
   <section id="tab-demo">
-    <div class="note"><b>위 오른쪽의 「일반 | 고급」 스위치</b>로 화면 전체가 통째로 바뀝니다. 두 화면 모두 <b>그림이 실제로 그려집니다</b>(펜·직선·화살표·사각형·원·모자이크·글자). 일반 모드는 <b>지금 쓰던 기능을 그대로 두고 두 줄(파일·보기 / 도구)로 정리</b>했고(왼쪽 캡처 목록은 접을 수 있음), 고급 모드는 왼쪽 도구함·옵션 줄·오른쪽 패널(탐색기·속성·레이어·팔레트·기록)이 더 나옵니다. 같은 파일이라 <b>한쪽에서 그린 것이 다른 쪽에도 남습니다</b>.</div>
+    <div class="note"><b>위 오른쪽의 「일반 | 고급」 스위치</b>로 화면 전체가 통째로 바뀝니다. 두 화면 모두 <b>그림이 실제로 그려집니다</b>(펜·꺾은선·화살표·사각형·원·모자이크·글자). 일반 모드는 <b>지금 쓰던 기능을 그대로 두고 두 줄(파일·보기 / 도구)로 정리</b>했고(왼쪽 캡처 목록은 접을 수 있음), 고급 모드는 왼쪽 도구함·옵션 줄·오른쪽 패널(탐색기·속성·레이어·팔레트·기록)이 더 나옵니다. 같은 파일이라 <b>한쪽에서 그린 것이 다른 쪽에도 남습니다</b>.</div>
     <div class="win" id="win">
 
       <!-- ---------- 일반 ---------- -->
@@ -185,7 +185,7 @@ details li{margin:3px 0}
           <div class="grp"><div class="row">
             <button class="tb on" data-t="select"><span>⌖</span><small>선택</small></button>
             <button class="tb" data-t="pen"><span>✎</span><small>펜</small></button>
-            <button class="tb" data-t="line"><span>／</span><small>직선</small></button>
+            <button class="tb" data-t="line" title="꺾은선(폴리라인): 점을 차례로 클릭, 더블클릭으로 끝"><span>⟋</span><small>꺾은선</small></button>
             <button class="tb" data-t="arrow"><span>↗</span><small>화살표</small></button>
             <button class="tb" data-t="rect"><span>▢</span><small>네모</small></button>
             <button class="tb" data-t="ellipse"><span>◯</span><small>원</small></button>
@@ -280,7 +280,7 @@ details li{margin:3px 0}
     <table>
       <tr><th style="width:26%">기능</th><th style="width:37%">일반 모드</th><th>고급 모드</th></tr>
       <tr><td>파일 목록·검색·날짜 보기</td><td>왼쪽 캡처 목록(검색·보기 크기) — 접고 펼 수 있음</td><td>왼쪽 목록 유지 + 폴더 트리·날짜 보기</td></tr>
-      <tr><td>그리기 도구</td><td>선택·펜·직선·화살표·네모·원·글자·모자이크 · 영역 선택·자르기 (10개)</td><td>위 + 곡선(베지어)·손바닥·시드 채우기·마스크</td></tr>
+      <tr><td>그리기 도구</td><td>선택·펜·꺾은선(폴리라인)·화살표·네모·원·글자·모자이크 · 영역 선택·자르기 (10개)</td><td>위 + 곡선(베지어)·손바닥·시드 채우기·마스크</td></tr>
       <tr><td>색·굵기</td><td>도구 줄 안 색 점 5개 + 굵기 3개</td><td>옵션 줄(굵기·불투명도·색) + 팔레트 패널 + 정밀 입력</td></tr>
       <tr><td>되돌리기/다시</td><td>도구 줄 안 ↶ ↷</td><td>편집 메뉴·단축키 + 기록 패널(단계 목록)</td></tr>
       <tr><td>복사·오리기·붙이기·이미지 얹기</td><td>「영역·편집」 묶음에 그대로(오리기·복사·붙이기·이미지)</td><td>편집 메뉴 + 이미지 오버레이(레이어)</td></tr>
@@ -350,10 +350,10 @@ const COLORS=['#e5484d','#f5a623','#2fb344','#2f7bf5','#111111'];
 const st={tool:'select',color:COLORS[0],size:4,ops:[],redo:[],cur:-1,mode:'simple',alpha:100};
 const TOOLS=[ // key,아이콘,이름,단축키,고급전용
  ['select','⌖','이동/선택','V',0],['pixsel','⬚','영역 선택','M',0],['pan','✋','손바닥','H',1],'-',
- ['pen','✎','펜','P',0],['line','／','직선/곡선','L',0],['arrow','↗','화살표','A',0],['rect','▢','사각형','R',0],['ellipse','◯','타원','E',0],['text','A','글자','T',0],'-',
+ ['pen','✎','펜','P',0],['line','⟋','꺾은선(폴리라인)','L',0],['arrow','↗','화살표','A',0],['rect','▢','사각형','R',0],['ellipse','◯','타원','E',0],['text','A','글자','T',0],'-',
  ['mosaic','▦','모자이크','B',0],['seed','◍','시드 채우기','G',1],['mask','◐','마스크','Q',1],'-',['crop','⛶','자르기','C',0]];
 const TNAME=Object.fromEntries(TOOLS.filter(t=>t!=='-').map(t=>[t[0],t[2]]));
-const HINT={pixsel:'영역 — 끌어서 오리기·복사할 영역을 고릅니다(시안은 표시만)',line:'직선 — 끌어서 시작점에서 끝점까지',ellipse:'원 — 끌어서 영역 표시',select:'선택 — 이미지 위의 표시를 끌어서 옮기는 도구(이 시안에서는 동작 생략)',pen:'펜 — 이미지 위를 끌어서 그리세요',arrow:'화살표 — 끌어서 시작점에서 끝점까지',rect:'네모 — 끌어서 영역 표시',text:'글자 — 클릭한 자리에 글자를 넣습니다',mosaic:'모자이크 — 가리고 싶은 영역을 끄세요',crop:'자르기 — 남길 영역을 끌어서 지정(시안은 표시만)'};
+const HINT={pixsel:'영역 — 끌어서 오리기·복사할 영역을 고릅니다(시안은 표시만)',line:'꺾은선 — 점을 차례로 클릭하고, 더블클릭이나 Enter로 끝냅니다(Esc는 취소)',ellipse:'원 — 끌어서 영역 표시',select:'선택 — 이미지 위의 표시를 끌어서 옮기는 도구(이 시안에서는 동작 생략)',pen:'펜 — 이미지 위를 끌어서 그리세요',arrow:'화살표 — 끌어서 시작점에서 끝점까지',rect:'네모 — 끌어서 영역 표시',text:'글자 — 클릭한 자리에 글자를 넣습니다',mosaic:'모자이크 — 가리고 싶은 영역을 끄세요',crop:'자르기 — 남길 영역을 끌어서 지정(시안은 표시만)'};
 
 // ---- 샘플 이미지(두 캔버스 공통)
 function base(ctx,w,h){
@@ -367,7 +367,8 @@ function drawOp(ctx,o){
   if(o.t==='pen'){ctx.beginPath();o.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();}
   if(o.t==='rect'){ctx.strokeRect(o.x,o.y,o.w,o.h);}
   if(o.t==='ellipse'){ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,Math.abs(o.w/2),Math.abs(o.h/2),0,0,7);ctx.stroke();}
-  if(o.t==='line'||o.t==='arrow'){const x2=o.x+o.w,y2=o.y+o.h;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(x2,y2);ctx.stroke();
+  if(o.t==='line'){ctx.beginPath();o.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.fillStyle=o.color;o.pts.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],Math.max(2,o.size/2+1),0,7);ctx.fill();});}
+  if(o.t==='arrow'){const x2=o.x+o.w,y2=o.y+o.h;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(x2,y2);ctx.stroke();
     if(o.t==='arrow'){const a=Math.atan2(o.h,o.w),L=10+o.size*2;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-L*Math.cos(a-.45),y2-L*Math.sin(a-.45));ctx.moveTo(x2,y2);ctx.lineTo(x2-L*Math.cos(a+.45),y2-L*Math.sin(a+.45));ctx.stroke();}}
   if(o.t==='text'){ctx.font='700 '+(14+o.size*3)+'px Segoe UI, Malgun Gothic, sans-serif';ctx.fillText('여기 확인',o.x,o.y);}
   if(o.t==='mosaic'){const x=Math.min(o.x,o.x+o.w),y=Math.min(o.y,o.y+o.h),w=Math.abs(o.w),h=Math.abs(o.h),b=10;
@@ -382,8 +383,14 @@ function redraw(){render($('#cvS'));render($('#cvA'));refreshLists();}
 function mount(cv){
   let live=null,start=null;
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
+  let poly=null;
+  const finishPoly=()=>{if(poly&&poly.pts.length>=2)push(poly);poly=null;render(cv);};
+  cv.addEventListener('dblclick',()=>{if(st.tool==='line'&&poly){poly.pts.pop();finishPoly();}});
+  window.addEventListener('keydown',e=>{if(!poly)return;if(e.key==='Enter')finishPoly();if(e.key==='Escape'){poly=null;render(cv);}});
+  cv.addEventListener('mousemove',e=>{if(st.tool==='line'&&poly){const [x,y]=pos(e);render(cv,{...poly,pts:[...poly.pts,[x,y]]});}});
   cv.addEventListener('mousedown',e=>{
     const [x,y]=pos(e),t=st.tool;
+    if(t==='line'){if(!poly)poly={t,color:st.color,size:st.size,pts:[[x,y]],alpha:st.alpha};else poly.pts.push([x,y]);return;}
     if(['select','pan','seed','mask'].includes(t))return;
     start=[x,y];
     if(t==='pen')live={t,color:st.color,size:st.size,pts:[[x,y]],alpha:st.alpha};
@@ -427,7 +434,7 @@ const OPT={
   pixsel:'<label>모드 <b>새로 · 더하기 · 빼기</b></label><label>가장자리 부드럽게 <input type="range" min="0" max="10" value="0"></label>',
   pan:'<span class="mut">끌어서 화면을 옮깁니다 · 스페이스를 누른 채 끌어도 됩니다</span>',
   pen:'<label>굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>불투명도 <input type="range" min="10" max="100" value="100" data-o="alpha"> <b data-v="alpha">100%</b></label><label>색 <span class="swatch" data-sw></span></label><label>부드럽게 <input type="checkbox" checked></label>',
-  line:'<label>굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>형태 <b>직선 · 곡선(베지어)</b></label><label>색 <span class="swatch" data-sw></span></label>',
+  line:'<label>굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>점 <b>클릭으로 추가 · 더블클릭 종료</b></label><label>형태 <b>꺾은선 · 곡선(베지어)</b></label><label>색 <span class="swatch" data-sw></span></label>',
   arrow:'<label>굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>화살촉 <b>열림 · 채움</b></label><label>색 <span class="swatch" data-sw></span></label>',
   rect:'<label>선 굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>채우기 <b>없음 · 단색 · 시드</b></label><label>둥글게 <input type="range" min="0" max="30" value="0"></label><label>색 <span class="swatch" data-sw></span></label>',
   ellipse:'<label>선 굵기 <input type="range" min="1" max="20" value="4" data-o="size"> <b data-v="size">4</b></label><label>채우기 <b>없음 · 단색</b></label><label>색 <span class="swatch" data-sw></span></label>',
@@ -459,8 +466,8 @@ function refreshLists(){
   const rows=st.ops.map((o,i)=>`<div class="lrow ${st.sel===i?'cur':''}" data-i="${i}"><span class="eye" data-eye="${i}">${o.hidden?'─':'◉'}</span><span class="tn"></span><span class="nm">${TNAME[o.t]||o.t} ${i+1}</span><span class="mut">${o.alpha??100}%</span></div>`).reverse().join('');
   L.innerHTML=rows+`<div class="lrow"><span class="eye">◉</span><span class="tn" style="background:linear-gradient(135deg,#3f8fb0,#7c5cd6)"></span><span class="nm">배경(캡처)</span><span class="mut">🔒</span></div>`;
   $$('#aLayers .lrow[data-i]').forEach(r=>r.onclick=e=>{const i=+r.dataset.i;if(e.target.dataset.eye!=null){st.ops[i].hidden=!st.ops[i].hidden;}else{st.sel=i;$('#aAlpha').value=st.ops[i].alpha??100;$('#aAlphaT').textContent=($('#aAlpha').value)+'%';}redraw();});
-  const o=st.ops[st.sel];const f=(n,v)=>`<div><span>${n}</span>${v==null?'—':Math.round(v)}</div>`;
-  $('#aProps').innerHTML=o&&o.t!=='pen'?f('X',Math.min(o.x,o.x+(o.w||0)))+f('Y',Math.min(o.y,o.y+(o.h||0)))+f('W',Math.abs(o.w||0))+f('H',Math.abs(o.h||0)):f('X',null)+f('Y',null)+f('W',null)+f('H',null);
+  const o=st.ops[st.sel];const bb=o&&(o.t==='line'||o.t==='pen')?{x:Math.min(...o.pts.map(p=>p[0])),y:Math.min(...o.pts.map(p=>p[1])),w:Math.max(...o.pts.map(p=>p[0]))-Math.min(...o.pts.map(p=>p[0])),h:Math.max(...o.pts.map(p=>p[1]))-Math.min(...o.pts.map(p=>p[1]))}:null;const f=(n,v)=>`<div><span>${n}</span>${v==null?'—':Math.round(v)}</div>`;
+  $('#aProps').innerHTML=bb?f('X',bb.x)+f('Y',bb.y)+f('W',bb.w)+f('H',bb.h):o?f('X',Math.min(o.x,o.x+(o.w||0)))+f('Y',Math.min(o.y,o.y+(o.h||0)))+f('W',Math.abs(o.w||0))+f('H',Math.abs(o.h||0)):f('X',null)+f('Y',null)+f('W',null)+f('H',null);
   $('#aHist').innerHTML=['캡처 열기'].concat(st.ops.map((o,i)=>(TNAME[o.t]||o.t)+' '+(i+1))).map((t,i,a)=>`<div class="lrow ${i===a.length-1?'cur':''}"><span class="nm">${t}</span></div>`).join('');
   $('#sUndo').disabled=st.cur<0;$('#sRedo').disabled=!st.redo.length;
 }
