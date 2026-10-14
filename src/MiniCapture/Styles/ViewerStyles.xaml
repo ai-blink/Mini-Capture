@@ -133,6 +133,32 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
+    <!-- Two-segment layout switch (Simple | Advanced): the lit segment is the current layout, a click picks that layout. -->
+    <Style x:Key="ModeSegmentStyle" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource ViewerTextBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" Padding="11,3" Background="Transparent" CornerRadius="4">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ViewerAccentMutedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ViewerAccentBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource ViewerOnAccentTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="HeaderPrimaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource HeaderActionButtonStyle}">
         <Setter Property="Background" Value="{StaticResource ViewerAccentBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource ViewerAccentBrush}" />

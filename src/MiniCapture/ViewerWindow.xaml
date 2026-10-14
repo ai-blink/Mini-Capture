@@ -74,11 +74,29 @@
                 <StackPanel Grid.Column="2"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
-                    <Button x:Name="EditorModeButton"
-                            AutomationProperties.AutomationId="ViewerEditorModeButton"
-                            Click="OnEditorModeClick"
-                            ToolTip="{x:Static res:Strings.Viewer_ModeTip}"
-                            Style="{StaticResource HeaderActionButtonStyle}" />
+                    <Border Margin="0,0,10,0"
+                            Padding="2"
+                            VerticalAlignment="Center"
+                            BorderBrush="{StaticResource ViewerMutedBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            ToolTip="{x:Static res:Strings.Viewer_ModeTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="SimpleModeRadio"
+                                         AutomationProperties.AutomationId="ViewerModeSimpleButton"
+                                         Click="OnSimpleModeClick"
+                                         Content="{x:Static res:Strings.Viewer_Mode_Simple}"
+                                         GroupName="ViewerEditorMode"
+                                         Style="{StaticResource ModeSegmentStyle}" />
+                            <RadioButton x:Name="AdvancedModeRadio"
+                                         AutomationProperties.AutomationId="ViewerModeAdvancedButton"
+                                         Click="OnAdvancedModeClick"
+                                         Content="{x:Static res:Strings.Viewer_Mode_Advanced}"
+                                         GroupName="ViewerEditorMode"
+                                         Style="{StaticResource ModeSegmentStyle}" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel x:Name="HeaderFileActions" Orientation="Horizontal" Visibility="Collapsed">
                     <Button x:Name="HeaderSaveButton"
                             AutomationProperties.AutomationId="ViewerHeaderSaveButton"
                             AutomationProperties.Name="{x:Static res:Strings.Viewer_Save}"
@@ -98,6 +116,7 @@
                             Content="{x:Static res:Strings.Viewer_CopyPath}"
                             ToolTip="{x:Static res:Strings.Viewer_CopyFilePathTip}"
                             Style="{StaticResource HeaderActionButtonStyle}" />
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>
@@ -166,8 +185,6 @@
                        Orientation="Horizontal">
                     <Border Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
-                                       Text="{x:Static res:Strings.Viewer_Group_File}" />
                             <Button x:Name="RibbonSaveButton"
                                     AutomationProperties.AutomationId="ViewerSaveButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Save}"
@@ -204,8 +221,6 @@
 
                     <Border Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
-                                       Text="{x:Static res:Strings.Viewer_Group_View}" />
                             <Button x:Name="LibraryToggleButton"
                                     AutomationProperties.AutomationId="ViewerLibraryToggleButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_LibraryLabel}"
@@ -307,8 +322,6 @@
                     <Border Background="{StaticResource ViewerToolbarGroupAltBrush}"
                             Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
-                                       Text="{x:Static res:Strings.Viewer_Group_Markup}" />
                             <Button x:Name="PanToolButton"
                                     AutomationProperties.AutomationId="ViewerPanToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Hand}"
@@ -444,8 +457,6 @@
                     </Border>
                     <Border Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
-                                       Text="{x:Static res:Strings.Viewer_Group_Transform}" />
                             <Button AutomationProperties.AutomationId="ViewerRotateLeftButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_RotateLeft}"
                                     Click="OnRotateLeftClick"
@@ -485,8 +496,6 @@
                     </Border>
                     <Border Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource RibbonGroupLabelStyle}"
-                                       Text="{x:Static res:Strings.Viewer_Group_Region}" />
                             <Button x:Name="PixelSelectToolButton"
                                     AutomationProperties.AutomationId="ViewerPixelSelectToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_PixelRegion}"
@@ -1323,11 +1332,6 @@
                                     Style="{StaticResource ViewButtonStyle}"
                                     ToolTip="{x:Static res:Strings.Viewer_Mode_DateTip}" />
                         </StackPanel>
-                        <TextBlock x:Name="FileCountText"
-                                   DockPanel.Dock="Left"
-                                   VerticalAlignment="Center"
-                                   FontSize="12"
-                                   Foreground="{StaticResource ViewerDimTextBrush}" />
                         <StackPanel x:Name="ViewModeButtons"
                                      DockPanel.Dock="Right"
                                      Orientation="Horizontal"
@@ -1373,6 +1377,12 @@
                               SelectionChanged="OnFileSelectionChanged"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling" />
+
+                    <TextBlock x:Name="FileCountText"
+                               Grid.Row="4"
+                               Margin="12,4,12,6"
+                               FontSize="11"
+                               Foreground="{StaticResource ViewerDimTextBrush}" />
 
                     <Grid x:Name="DatePanel"
                           Grid.Row="3"

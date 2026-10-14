@@ -19,9 +19,18 @@ public partial class ViewerWindow
 
     private void SaveEditorMode(MiniCaptureSettings settings) => settings.ViewerAdvancedMode = _advancedMode;
 
-    private void OnEditorModeClick(object sender, RoutedEventArgs e)
+    private void OnSimpleModeClick(object sender, RoutedEventArgs e) => SetEditorMode(advanced: false);
+
+    private void OnAdvancedModeClick(object sender, RoutedEventArgs e) => SetEditorMode(advanced: true);
+
+    private void SetEditorMode(bool advanced)
     {
-        _advancedMode = !_advancedMode;
+        if (advanced == _advancedMode)
+        {
+            return;
+        }
+
+        _advancedMode = advanced;
         ApplyEditorMode();
         var settings = MiniCaptureSettingsStore.Load();
         SaveEditorMode(settings);
@@ -34,7 +43,11 @@ public partial class ViewerWindow
         SeedFillToolButton.Visibility = advanced;
         MaskToolButton.Visibility = advanced;
         PixelPenToolButton.Visibility = advanced;
-        EditorModeButton.Content = _advancedMode ? Strings.Viewer_Mode_Advanced : Strings.Viewer_Mode_Simple;
+        SimpleModeRadio.IsChecked = !_advancedMode;
+        AdvancedModeRadio.IsChecked = _advancedMode;
+        // The two click-to-zoom tools duplicate the zoom buttons next to them, so only the advanced toolbox carries them.
+        ZoomInToolButton.Visibility = advanced;
+        ZoomOutToolButton.Visibility = advanced;
         ApplyAdvancedChrome();
         ApplyLayerPanelVisibility();
         RefreshLayers();
