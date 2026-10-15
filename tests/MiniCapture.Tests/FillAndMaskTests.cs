@@ -246,6 +246,111 @@ internal static class FillAndMaskTests
         AssertTrue(SelectionRefine.Grow(oldStyle, size, size, 1)[5 * size + 6] == 255, "mask values are normalised to 0 / 255");
     }
 
+    internal static void ImageFilters_BehaveAsDocumentedAndRespectTheSelectionWeights()
+    {
+        const int size = 16;
+        byte[] Flat(byte value)
+        {
+            var data = new byte[size * size * 4];
+            for (var i = 0; i < data.Length; i += 4)
+            {
+                data[i] = data[i + 1] = data[i + 2] = value;
+                data[i + 3] = 255;
+            }
+
+            return data;
+        }
+
+        byte[] Split()
+        {
+            var data = Flat(0);
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = size / 2; x < size; x++)
+                {
+                    var o = (y * size + x) * 4;
+                    data[o] = data[o + 1] = data[o + 2] = 200;
+                }
+            }
+
+            return data;
+        }
+
+        // A flat image is a fixed point of every filter.
+        var grey = Flat(120);
+        foreach (var kind in Enum.GetValues<ImageFilterKind>())
+        {
+            var flatResult = ImageFilters.Apply(grey, size, size, kind, 8, 30, null);
+            AssertTrue(flatResult.AsSpan().SequenceEqual(grey), $"{kind} leaves a flat image unchanged");
+        }
+
+        // Blur softens a hard edge; sharpen makes it harder (overshoot); neither changes the transparency.
+        var edge = Split();
+        var edgeBlur = ImageFilters.Apply(edge, size, size, ImageFilterKind.GaussianBlur, 6, 0, null);
+        var left = (7 * size + 7) * 4;
+        var right = (7 * size + 8) * 4;
+        AssertTrue(edgeBlur[left] > 0 && edgeBlur[right] < 200, "blur spreads the edge to both sides");
+        var edgeSharp = ImageFilters.Apply(edge, size, size, ImageFilterKind.Sharpen, 100, 0, null);
+        AssertTrue(edgeSharp[left] == 0 && edgeSharp[right] > 200, "sharpening a hard edge clamps the dark side at 0 and overshoots the bright side");
+        var soft = ImageFilters.Apply(edge, size, size, ImageFilterKind.GaussianBlur, 3, 0, null);
+        var sharpenedSoft = ImageFilters.Apply(soft, size, size, ImageFilterKind.Sharpen, 60, 0, null);
+        AssertTrue(sharpenedSoft[right] > soft[right] && sharpenedSoft[left] < soft[left], "sharpening a soft edge increases its contrast");
+        AssertTrue(edgeBlur.Where((_, index) => index % 4 == 3).All(alpha => alpha == 255), "blur keeps opaque pixels opaque");
+
+        // Motion blur smears along its angle only: a horizontal blur changes columns across the edge, not rows of a vertical-stripe-free image.
+        var horizontal = ImageFilters.Apply(edge, size, size, ImageFilterKind.MotionBlur, 6, 0, null);
+        var vertical = ImageFilters.Apply(edge, size, size, ImageFilterKind.MotionBlur, 6, 90, null);
+        AssertTrue(horizontal[left] > 0, "horizontal motion blur smears across a vertical edge");
+        AssertTrue(vertical[left] == 0 && vertical[right] == 200, "vertical motion blur does not move a vertical edge");
+
+        // Pixelate makes every block a single colour.
+        var ramp = Flat(0);
+        for (var i = 0; i < size * size; i++)
+        {
+            ramp[i * 4] = ramp[i * 4 + 1] = ramp[i * 4 + 2] = (byte)(i % size * 10);
+        }
+
+        var blocks = ImageFilters.Apply(ramp, size, size, ImageFilterKind.Pixelate, 4, 0, null);
+        var uniform = true;
+        for (var y = 0; y < size && uniform; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                if (blocks[(y * size + x) * 4] != blocks[(y / 4 * 4 * size + x / 4 * 4) * 4])
+                {
+                    uniform = false;
+                    break;
+                }
+            }
+        }
+
+        AssertTrue(uniform, "every 4x4 block has one colour after pixelate");
+
+        // Weights: 0 keeps the original, 255 takes the filter, in between mixes.
+        var weights = new byte[size * size];
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                weights[y * size + x] = x < size / 2 ? (byte)255 : (byte)0;
+            }
+        }
+
+        var masked = ImageFilters.Apply(edge, size, size, ImageFilterKind.GaussianBlur, 6, 0, weights);
+        AssertTrue(masked[right] == 200 && masked[(7 * size + 12) * 4] == 200, "outside the selection the pixels are untouched");
+        AssertTrue(masked[left] == edgeBlur[left], "inside the selection the pixels equal the full filter");
+        var half = ImageFilters.Apply(edge, size, size, ImageFilterKind.GaussianBlur, 6, 0, Enumerable.Repeat((byte)128, size * size).ToArray());
+        AssertTrue(Math.Abs(half[left] - edgeBlur[left] / 2) <= 1, "a weight of 128 blends half of the filtered value");
+
+        // Bad input never throws and changes nothing.
+        AssertTrue(ImageFilters.Apply(grey, size + 1, size, ImageFilterKind.Pixelate, 4, 0, null).AsSpan().SequenceEqual(grey), "a size that does not match the buffer is returned unchanged");
+
+        // Render on a reduced copy returns the reduced size.
+        var big = new byte[64 * 32 * 4];
+        var (preview, previewWidth, previewHeight) = ImageFilters.Render(big, 64, 32, ImageFilterKind.GaussianBlur, 4, 0, 2, null, 16);
+        AssertTrue(previewWidth == 16 && previewHeight == 8 && preview.Length == 16 * 8 * 4, "preview is shrunk to the maximum side");
+    }
+
     internal static void MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented()
     {
         var mask = new byte[10 * 10];

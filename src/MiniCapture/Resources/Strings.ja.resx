@@ -406,6 +406,26 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_History_Step" xml:space="preserve"><value>手順 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>ピクセル範囲</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>ピクセル範囲 (M) — ドラッグ: 範囲指定 / 範囲内をドラッグ: 移動 / コピー・切り取り・貼り付け / Esc: 解除</value></data>
+  <data name="Viewer_Tool_Filter" xml:space="preserve"><value>フィルター</value></data>
+  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>フィルター (F) — ぼかし・モーションぼかし・シャープ・モザイク。領域を選択している場合はその中だけに適用します。</value></data>
+  <data name="Viewer_Settings_Filter" xml:space="preserve"><value>フィルター</value></data>
+  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>フィルター(F): 効果を選んでください。領域を選択している場合はその中だけに適用されます。</value></data>
+  <data name="Viewer_Status_FilterHint" xml:space="preserve"><value>量を調整してプレビューを確認し、適用(Enter)してください。取り消しは Esc です。</value></data>
+  <data name="Viewer_Status_FilterApplying" xml:space="preserve"><value>フィルターを適用しています…</value></data>
+  <data name="Viewer_Status_FilterApplied" xml:space="preserve"><value>フィルターを適用しました。</value></data>
+  <data name="Viewer_Status_FilterFailed" xml:space="preserve"><value>フィルターを適用できませんでした: {0}</value></data>
+  <data name="Viewer_Filter_Blur" xml:space="preserve"><value>ぼかし</value></data>
+  <data name="Viewer_Filter_BlurTip" xml:space="preserve"><value>やわらかくぼかします。量はぼかしの半径です。</value></data>
+  <data name="Viewer_Filter_Motion" xml:space="preserve"><value>モーションぼかし</value></data>
+  <data name="Viewer_Filter_MotionTip" xml:space="preserve"><value>一方向にぶらします。角度で方向を決めます。</value></data>
+  <data name="Viewer_Filter_Sharpen" xml:space="preserve"><value>シャープ</value></data>
+  <data name="Viewer_Filter_SharpenTip" xml:space="preserve"><value>輪郭をくっきりさせます。</value></data>
+  <data name="Viewer_Filter_Pixelate" xml:space="preserve"><value>モザイク</value></data>
+  <data name="Viewer_Filter_PixelateTip" xml:space="preserve"><value>大きな四角いブロックにします。量はブロックの大きさです。</value></data>
+  <data name="Viewer_Filter_Amount" xml:space="preserve"><value>量</value></data>
+  <data name="Viewer_Filter_Angle" xml:space="preserve"><value>角度</value></data>
+  <data name="Viewer_Filter_Feather" xml:space="preserve"><value>領域の境界</value></data>
+  <data name="Viewer_Filter_FeatherTip" xml:space="preserve"><value>選択領域の境界をなじませ、効果が徐々に弱まるようにします。</value></data>
   <data name="Viewer_Pick_Wand" xml:space="preserve"><value>自動選択</value></data>
   <data name="Viewer_Pick_WandTip" xml:space="preserve"><value>クリックした点と似た色でつながる範囲を選択します。許容値で似ている度合いを決めます。</value></data>
   <data name="Viewer_Pick_Quick" xml:space="preserve"><value>クイック選択</value></data>

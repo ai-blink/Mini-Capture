@@ -196,6 +196,7 @@
                     <MenuItem Header="{x:Static res:Strings.Viewer_Copy}" Click="OnCopySelectionClick" InputGestureText="Ctrl+C" />
                     <MenuItem Header="{x:Static res:Strings.Viewer_Paste}" Click="OnPasteSelectionClick" InputGestureText="Ctrl+V" />
                     <MenuItem Header="{x:Static res:Strings.Viewer_AddImage}" Click="OnAddImageClick" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Tool_Filter}" Click="OnFilterMenuClick" InputGestureText="F" />
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.Viewer_Menu_View}">
                     <MenuItem Header="{x:Static res:Strings.Viewer_LibraryToggle}" Click="OnLibraryToggleClick" />
@@ -383,6 +384,15 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_BackgroundRemoveTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="BackgroundRemove" />
+                            <Button x:Name="FilterToolButton"
+                                    AutomationProperties.AutomationId="ViewerFilterToolButton"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Filter}"
+                                    Click="OnToolButtonClick"
+                                    Content="&#xE71C;"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    ToolTip="{x:Static res:Strings.Viewer_Tool_FilterTip}"
+                                    Style="{StaticResource ToolGlyphButtonStyle}"
+                                    Tag="Filter" />
                             <Button x:Name="PixelPenToolButton"
                                     AutomationProperties.AutomationId="ViewerPixelPenToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_PixelPen}"
@@ -467,6 +477,14 @@
                                           Style="{StaticResource ViewerBigMenuItemStyle}">
                                         <MenuItem.Icon>
                                             <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE91B;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem AutomationProperties.AutomationId="ViewerFilterMenuItem"
+                                              Click="OnFilterMenuClick"
+                                              Header="{x:Static res:Strings.Viewer_Tool_Filter}"
+                                              Style="{StaticResource ViewerBigMenuItemStyle}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE71C;" />
                                         </MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem AutomationProperties.AutomationId="ViewerRemoveBackgroundMenuItem"
@@ -1121,6 +1139,128 @@
                                         Style="{StaticResource ViewButtonStyle}" />
                                 <Button AutomationProperties.AutomationId="ViewerBackgroundRemoveCancelButton"
                                         Click="OnBackgroundRemoveCancelClick"
+                                        Content="{x:Static res:Strings.Viewer_BgRemove_Cancel}"
+                                        Style="{StaticResource ViewButtonStyle}" />
+                            </WrapPanel>
+                            <WrapPanel x:Name="FilterContextGroup"
+                                       AutomationProperties.AutomationId="ViewerFilterContextGroup"
+                                       Margin="10,0,0,0"
+                                       Visibility="Collapsed">
+                                <StackPanel x:Name="FilterKindPanel" Orientation="Horizontal">
+                                    <Button AutomationProperties.AutomationId="ViewerFilterBlurButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Blur}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="GaussianBlur"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_BlurTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterMotionButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Motion}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="MotionBlur"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_MotionTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterSharpenButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Sharpen}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Sharpen"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_SharpenTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterPixelateButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Pixelate}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Pixelate"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_PixelateTip}" />
+                                </StackPanel>
+                                <StackPanel Margin="12,0,0,0" Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
+                                               Margin="0,0,6,0"
+                                               Text="{x:Static res:Strings.Viewer_Filter_Amount}" />
+                                    <Slider x:Name="FilterAmountSlider"
+                                            Width="100"
+                                            Margin="0,0,5,0"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="ViewerFilterAmountSlider"
+                                            AutomationProperties.Name="{x:Static res:Strings.Viewer_Filter_Amount}"
+                                            IsSnapToTickEnabled="True"
+                                            LargeChange="5"
+                                            Maximum="100"
+                                            Minimum="1"
+                                            SmallChange="1"
+                                            TickFrequency="1"
+                                            Value="10"
+                                            ValueChanged="OnFilterOptionChanged" />
+                                    <TextBlock x:Name="FilterAmountText"
+                                               Width="30"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               Foreground="{StaticResource ViewerMutedTextBrush}"
+                                               Text="10" />
+                                </StackPanel>
+                                <StackPanel x:Name="FilterAnglePanel"
+                                            Margin="8,0,0,0"
+                                            Orientation="Horizontal"
+                                            Visibility="Collapsed">
+                                    <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
+                                               Margin="0,0,6,0"
+                                               Text="{x:Static res:Strings.Viewer_Filter_Angle}" />
+                                    <Slider x:Name="FilterAngleSlider"
+                                            Width="100"
+                                            Margin="0,0,5,0"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="ViewerFilterAngleSlider"
+                                            AutomationProperties.Name="{x:Static res:Strings.Viewer_Filter_Angle}"
+                                            IsSnapToTickEnabled="True"
+                                            LargeChange="15"
+                                            Maximum="180"
+                                            Minimum="0"
+                                            SmallChange="5"
+                                            TickFrequency="5"
+                                            Value="0"
+                                            ValueChanged="OnFilterOptionChanged" />
+                                    <TextBlock x:Name="FilterAngleText"
+                                               Width="36"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               Foreground="{StaticResource ViewerMutedTextBrush}"
+                                               Text="0°" />
+                                </StackPanel>
+                                <StackPanel Margin="8,0,0,0" Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
+                                               Margin="0,0,6,0"
+                                               Text="{x:Static res:Strings.Viewer_Filter_Feather}"
+                                               ToolTip="{x:Static res:Strings.Viewer_Filter_FeatherTip}" />
+                                    <Slider x:Name="FilterFeatherSlider"
+                                            Width="70"
+                                            Margin="0,0,5,0"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="ViewerFilterFeatherSlider"
+                                            AutomationProperties.Name="{x:Static res:Strings.Viewer_Filter_Feather}"
+                                            IsSnapToTickEnabled="True"
+                                            LargeChange="2"
+                                            Maximum="30"
+                                            Minimum="0"
+                                            SmallChange="1"
+                                            TickFrequency="1"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_FeatherTip}"
+                                            Value="0"
+                                            ValueChanged="OnFilterOptionChanged" />
+                                    <TextBlock x:Name="FilterFeatherText"
+                                               Width="34"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               Foreground="{StaticResource ViewerMutedTextBrush}"
+                                               Text="0px" />
+                                </StackPanel>
+                                <Button x:Name="FilterApplyButton"
+                                        AutomationProperties.AutomationId="ViewerFilterApplyButton"
+                                        Margin="12,0,0,0"
+                                        Click="OnFilterApplyClick"
+                                        Content="{x:Static res:Strings.Viewer_BgRemove_Apply}"
+                                        IsEnabled="False"
+                                        Style="{StaticResource ViewButtonStyle}" />
+                                <Button AutomationProperties.AutomationId="ViewerFilterCancelButton"
+                                        Click="OnFilterCancelClick"
                                         Content="{x:Static res:Strings.Viewer_BgRemove_Cancel}"
                                         Style="{StaticResource ViewButtonStyle}" />
                             </WrapPanel>

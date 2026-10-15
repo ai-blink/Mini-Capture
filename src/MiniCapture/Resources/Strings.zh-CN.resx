@@ -406,6 +406,26 @@
   <data name="Viewer_History_Step" xml:space="preserve"><value>步骤 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>像素区域</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>像素区域 (M) — 拖动：指定区域 / 在区域内拖动：移动 / 复制·剪切·粘贴 / Esc：取消</value></data>
+  <data name="Viewer_Tool_Filter" xml:space="preserve"><value>滤镜</value></data>
+  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>滤镜 (F) — 模糊、动感模糊、锐化、像素化。已选择区域时仅在区域内应用。</value></data>
+  <data name="Viewer_Settings_Filter" xml:space="preserve"><value>滤镜</value></data>
+  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>滤镜(F):请选择效果。已选择区域时仅在区域内应用。</value></data>
+  <data name="Viewer_Status_FilterHint" xml:space="preserve"><value>调整强度并查看预览后,点击应用(Enter)。按 Esc 取消。</value></data>
+  <data name="Viewer_Status_FilterApplying" xml:space="preserve"><value>正在应用滤镜…</value></data>
+  <data name="Viewer_Status_FilterApplied" xml:space="preserve"><value>已应用滤镜。</value></data>
+  <data name="Viewer_Status_FilterFailed" xml:space="preserve"><value>无法应用滤镜:{0}</value></data>
+  <data name="Viewer_Filter_Blur" xml:space="preserve"><value>模糊</value></data>
+  <data name="Viewer_Filter_BlurTip" xml:space="preserve"><value>柔和地模糊画面。强度为模糊半径。</value></data>
+  <data name="Viewer_Filter_Motion" xml:space="preserve"><value>动感模糊</value></data>
+  <data name="Viewer_Filter_MotionTip" xml:space="preserve"><value>向一个方向拖影。角度决定方向。</value></data>
+  <data name="Viewer_Filter_Sharpen" xml:space="preserve"><value>锐化</value></data>
+  <data name="Viewer_Filter_SharpenTip" xml:space="preserve"><value>让边缘更清晰。</value></data>
+  <data name="Viewer_Filter_Pixelate" xml:space="preserve"><value>像素化</value></data>
+  <data name="Viewer_Filter_PixelateTip" xml:space="preserve"><value>变成大方块。强度为方块大小。</value></data>
+  <data name="Viewer_Filter_Amount" xml:space="preserve"><value>强度</value></data>
+  <data name="Viewer_Filter_Angle" xml:space="preserve"><value>角度</value></data>
+  <data name="Viewer_Filter_Feather" xml:space="preserve"><value>区域边缘</value></data>
+  <data name="Viewer_Filter_FeatherTip" xml:space="preserve"><value>柔化所选区域的边缘,使效果逐渐消失。</value></data>
   <data name="Viewer_Pick_Wand" xml:space="preserve"><value>魔棒</value></data>
   <data name="Viewer_Pick_WandTip" xml:space="preserve"><value>选择与点击处颜色相近且相连的区域。容差决定相近程度。</value></data>
   <data name="Viewer_Pick_Quick" xml:space="preserve"><value>快速选择</value></data>

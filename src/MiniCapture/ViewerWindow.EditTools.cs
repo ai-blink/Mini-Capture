@@ -146,6 +146,11 @@ public partial class ViewerWindow
         EndMaskPaint();
         CancelMaskRegion();
         CancelPixelQuick();
+        if (tool != ViewerEditTool.Filter)
+        {
+            ResetFilter();
+        }
+
         if (tool != ViewerEditTool.BackgroundRemove)
         {
             CancelBackgroundRemove();
@@ -154,6 +159,7 @@ public partial class ViewerWindow
         _editTool = tool;
         RefreshMaskVisuals();
         RefreshBackgroundRemoveVisuals();
+        RefreshFilterVisuals();
         if (tool != ViewerEditTool.SeedFill)
         {
             ClearSeedPreview();
@@ -172,6 +178,7 @@ public partial class ViewerWindow
             ViewerEditTool.Pan => Strings.Viewer_ToolHint_Pan,
             ViewerEditTool.Select => Strings.Viewer_ToolHint_Select,
             ViewerEditTool.PixelSelect => Strings.Viewer_ToolHint_PixelSelect,
+            ViewerEditTool.Filter => Strings.Viewer_Status_FilterPick,
             ViewerEditTool.Rectangle => Strings.Viewer_ToolHint_Rectangle + moveHint,
             ViewerEditTool.Ellipse => Strings.Viewer_ToolHint_Ellipse + moveHint,
             ViewerEditTool.Mosaic => Strings.Viewer_ToolHint_Mosaic + moveHint,

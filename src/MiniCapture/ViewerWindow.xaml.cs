@@ -46,7 +46,8 @@ internal enum ViewerEditTool
     BackgroundRemove,
     ZoomIn,
     ZoomOut,
-    PixelPen
+    PixelPen,
+    Filter
 }
 
 // 크기 조절 핸들이 움직이는 변. -1 = 왼쪽/위, 0 = 고정, 1 = 오른쪽/아래.

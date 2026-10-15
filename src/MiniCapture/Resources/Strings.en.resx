@@ -406,6 +406,26 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_History_Step" xml:space="preserve"><value>Step {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>Pixel Region</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>Pixel region (M) — Drag: select an area / Drag inside: move / Copy·Cut·Paste / Esc: clear</value></data>
+  <data name="Viewer_Tool_Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>Filter (F) — Blur, Motion blur, Sharpen, Pixelate. With a region selected it applies inside the region only.</value></data>
+  <data name="Viewer_Settings_Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>Filter (F): pick an effect. With a region selected it applies inside the region only.</value></data>
+  <data name="Viewer_Status_FilterHint" xml:space="preserve"><value>Adjust the amount, check the preview, then Apply (Enter). Esc cancels.</value></data>
+  <data name="Viewer_Status_FilterApplying" xml:space="preserve"><value>Applying the filter...</value></data>
+  <data name="Viewer_Status_FilterApplied" xml:space="preserve"><value>Filter applied.</value></data>
+  <data name="Viewer_Status_FilterFailed" xml:space="preserve"><value>Could not apply the filter: {0}</value></data>
+  <data name="Viewer_Filter_Blur" xml:space="preserve"><value>Blur</value></data>
+  <data name="Viewer_Filter_BlurTip" xml:space="preserve"><value>Softens the picture. Amount is the blur radius.</value></data>
+  <data name="Viewer_Filter_Motion" xml:space="preserve"><value>Motion blur</value></data>
+  <data name="Viewer_Filter_MotionTip" xml:space="preserve"><value>Smears in one direction. Angle sets the direction.</value></data>
+  <data name="Viewer_Filter_Sharpen" xml:space="preserve"><value>Sharpen</value></data>
+  <data name="Viewer_Filter_SharpenTip" xml:space="preserve"><value>Makes edges crisper.</value></data>
+  <data name="Viewer_Filter_Pixelate" xml:space="preserve"><value>Pixelate</value></data>
+  <data name="Viewer_Filter_PixelateTip" xml:space="preserve"><value>Turns the picture into large square blocks. Amount is the block size.</value></data>
+  <data name="Viewer_Filter_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Viewer_Filter_Angle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Viewer_Filter_Feather" xml:space="preserve"><value>Region edge</value></data>
+  <data name="Viewer_Filter_FeatherTip" xml:space="preserve"><value>Softens the edge of the selected region so the effect fades out gradually.</value></data>
   <data name="Viewer_Pick_Wand" xml:space="preserve"><value>Magic wand</value></data>
   <data name="Viewer_Pick_WandTip" xml:space="preserve"><value>Selects the connected area of similar colour to the point you click. Tolerance sets how similar.</value></data>
   <data name="Viewer_Pick_Quick" xml:space="preserve"><value>Quick select</value></data>

@@ -167,6 +167,10 @@ public partial class ViewerWindow
                 FinishLine(closed: false);
                 e.Handled = true;
                 break;
+            case Key.Enter when FilterActive:
+                _ = ApplyFilterAsync();
+                e.Handled = true;
+                break;
             case Key.Enter when IsBackgroundRemoveTool && _bgSubject is not null:
                 ApplyBackgroundRemoval();
                 e.Handled = true;
@@ -260,6 +264,7 @@ public partial class ViewerWindow
             Key.B => ViewerEditTool.Mosaic,
             Key.H => ViewerEditTool.Pan,
             Key.G => ViewerEditTool.SeedFill,
+            Key.F => ViewerEditTool.Filter,
             Key.Q => ViewerEditTool.Mask,
             Key.K => ViewerEditTool.BackgroundRemove,
             Key.Z => ViewerEditTool.ZoomIn,
@@ -294,7 +299,7 @@ public partial class ViewerWindow
             return;
         }
 
-        if (CancelBackgroundRemove())
+        if (CancelFilter() || CancelBackgroundRemove())
         {
             SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
             return;

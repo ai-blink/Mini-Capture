@@ -19,7 +19,7 @@ public partial class ViewerWindow
     [
         PanToolButton, SelectToolButton, PixelSelectToolButton,
         PenToolButton, LineToolButton, ArrowToolButton, RectangleToolButton, EllipseToolButton, TextToolButton,
-        MosaicToolButton, SeedFillToolButton, MaskToolButton, BackgroundRemoveToolButton, PixelPenToolButton,
+        MosaicToolButton, SeedFillToolButton, MaskToolButton, BackgroundRemoveToolButton, FilterToolButton, PixelPenToolButton,
         ZoomInToolButton, ZoomOutToolButton,
         CropToolButton
     ];

@@ -62,6 +62,12 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_editTool == ViewerEditTool.Filter)
+        {
+            e.Handled = true; // the filter tool has no mouse action on the picture
+            return;
+        }
+
         if (_editTool == ViewerEditTool.PixelPen)
         {
             BeginPixelStroke(position);

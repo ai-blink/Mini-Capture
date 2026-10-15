@@ -43,6 +43,11 @@ public partial class ViewerWindow
             ResetBackgroundRemove();
         }
 
+        if (_filterKind is not null)
+        {
+            ResetFilter();
+        }
+
         _editableImage = bitmap;
         _isDirty = markDirty || _isDirty;
         PreviewImage.Source = _editableImage;
