@@ -30,6 +30,8 @@ public partial class ViewerWindow
     private WpfPoint _pixelQuickLast;
     private System.Windows.Shapes.Polyline? _pixelQuickPreview;
     private int _pixelQuickGeneration;
+    // Wand / edge clean-up run off the UI thread; one at a time, and a result is dropped when the image changed meanwhile.
+    private bool _selectionBusy;
 
     // ---- magic wand ----------------------------------------------------------------------------------------------
 
@@ -45,9 +47,9 @@ public partial class ViewerWindow
         PixelWandToleranceText.Text = _pixelWandTolerance.ToString();
     }
 
-    private void ApplyPixelWand(WpfPoint displayPoint)
+    private async void ApplyPixelWand(WpfPoint displayPoint)
     {
-        if (_editableImage is null)
+        if (_editableImage is null || _selectionBusy)
         {
             return;
         }
@@ -62,8 +64,16 @@ public partial class ViewerWindow
         }
 
         CancelPixelQuick();
+        var image = _editableImage;
         var composed = CopyBgra(ComposeImageForExport());
-        var (region, count) = SeedFill.ComputeMask(composed, width, height, x, y, _pixelWandTolerance, 0);
+        var tolerance = _pixelWandTolerance;
+        var work = await RunSelectionWorkAsync(() => SeedFill.ComputeMask(composed, width, height, x, y, tolerance, 0));
+        if (work is not { } result || !ReferenceEquals(image, _editableImage) || _editTool != ViewerEditTool.PixelSelect)
+        {
+            return;
+        }
+
+        var (region, count) = result;
         if (count == 0)
         {
             SetViewerStatus(Strings.Viewer_Status_MaskNothing);
@@ -287,16 +297,42 @@ public partial class ViewerWindow
         RefineRadiusText.Text = $"{_refineRadius}px";
     }
 
-    private byte[] RunRefine(string operation, byte[] mask, int width, int height) => operation switch
+    // Runs heavy mask work on a worker thread while the status line says so. Null when it failed (the status already tells why).
+    private async Task<T?> RunSelectionWorkAsync<T>(Func<T> work) where T : struct
     {
-        "Grow" => SelectionRefine.Grow(mask, width, height, _refineRadius),
-        "Shrink" => SelectionRefine.Shrink(mask, width, height, _refineRadius),
-        _ => SelectionRefine.Smooth(mask, width, height, _refineRadius)
-    };
+        _selectionBusy = true;
+        SetViewerStatus(Strings.Viewer_Status_SelectionWorking);
+        try
+        {
+            return await Task.Run(work);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            SetViewerStatus(string.Format(Strings.Viewer_Status_AutoRunFailed, ex.Message));
+            return null;
+        }
+        finally
+        {
+            _selectionBusy = false;
+        }
+    }
 
-    private void OnSelectionRefineClick(object sender, RoutedEventArgs e)
+    private async Task<byte[]?> RunRefineAsync(string operation, byte[] mask, int width, int height, int radius)
     {
-        if (_editableImage is null || sender is not WpfButton { Tag: string operation })
+        var result = await RunSelectionWorkAsync(() => new RefineResult(operation switch
+        {
+            "Grow" => SelectionRefine.Grow(mask, width, height, radius),
+            "Shrink" => SelectionRefine.Shrink(mask, width, height, radius),
+            _ => SelectionRefine.Smooth(mask, width, height, radius)
+        }));
+        return result?.Mask;
+    }
+
+    private readonly record struct RefineResult(byte[] Mask);
+
+    private async void OnSelectionRefineClick(object sender, RoutedEventArgs e)
+    {
+        if (_editableImage is null || _selectionBusy || sender is not WpfButton { Tag: string operation })
         {
             return;
         }
@@ -311,8 +347,16 @@ public partial class ViewerWindow
                 return;
             }
 
+            var source = (byte[])_mask.Clone();
+            var maskImage = _editableImage;
+            var refined = await RunRefineAsync(operation, source, width, height, _refineRadius);
+            if (refined is null || !ReferenceEquals(maskImage, _editableImage) || _editTool != ViewerEditTool.Mask || _mask is null || _mask.Length != refined.Length)
+            {
+                return;
+            }
+
             PushMaskUndo();
-            RunRefine(operation, _mask, width, height).CopyTo(_mask, 0);
+            refined.CopyTo(_mask, 0);
             UpdateMaskOverlay(new Int32Rect(0, 0, _maskWidth, _maskHeight));
             SetViewerStatus(string.Format(Strings.Viewer_Status_MaskChanged, MaskOps.Count(_mask)));
             return;
@@ -324,7 +368,14 @@ public partial class ViewerWindow
             return;
         }
 
-        SetPixelSelectionFromMask(RunRefine(operation, current, width, height), width, height);
+        var pixelImage = _editableImage;
+        var refinedRegion = await RunRefineAsync(operation, current, width, height, _refineRadius);
+        if (refinedRegion is null || !ReferenceEquals(pixelImage, _editableImage) || _editTool != ViewerEditTool.PixelSelect)
+        {
+            return;
+        }
+
+        SetPixelSelectionFromMask(refinedRegion, width, height);
     }
 
     private void OnSelectionInvertClick(object sender, RoutedEventArgs e)

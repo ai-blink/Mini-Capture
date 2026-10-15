@@ -819,6 +819,7 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_BgRemove_QuickTip" xml:space="preserve"><value>모델 없이 색 대비로 피사체를 찾습니다. 배경이 단순할 때 빠르고 가볍습니다.</value></data>
   <data name="Viewer_Menu_RemoveBackground" xml:space="preserve"><value>배경 제거 (자동)</value></data>
   <data name="Viewer_Status_AutoRemoving" xml:space="preserve"><value>피사체를 찾는 중입니다…</value></data>
+  <data name="Viewer_Status_SelectionWorking" xml:space="preserve"><value>선택 영역을 계산하는 중입니다…</value></data>
   <data name="Viewer_Status_AutoFailed" xml:space="preserve"><value>피사체를 찾지 못했습니다. 피사체 둘레를 직접 드래그로 둘러싸 보세요.</value></data>
   <data name="Viewer_AiModel_PromptTitle" xml:space="preserve"><value>AI 모델 내려받기</value></data>
   <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>자동 배경 제거(AI)에는 모델 파일(약 170MB)이 필요합니다. 한 번만 인터넷에서 내려받아 이 PC에 저장하며, 사진은 어디로도 전송되지 않습니다.&#10;&#10;지금 내려받을까요?</value></data>

@@ -773,6 +773,7 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_BgRemove_QuickTip" xml:space="preserve"><value>Finds the subject from colour contrast, no model needed. Fast and light when the background is simple.</value></data>
   <data name="Viewer_Menu_RemoveBackground" xml:space="preserve"><value>Remove background (auto)</value></data>
   <data name="Viewer_Status_AutoRemoving" xml:space="preserve"><value>Looking for the subject...</value></data>
+  <data name="Viewer_Status_SelectionWorking" xml:space="preserve"><value>Working on the selection…</value></data>
   <data name="Viewer_Status_AutoFailed" xml:space="preserve"><value>Could not find a subject. Try dragging a loop around it yourself.</value></data>
   <data name="Viewer_AiModel_PromptTitle" xml:space="preserve"><value>Download AI model</value></data>
   <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>Automatic background removal (AI) needs a model file (about 170 MB). It is downloaded once from the internet and stored on this PC; your photos are never sent anywhere.&#10;&#10;Download it now?</value></data>

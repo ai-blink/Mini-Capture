@@ -773,6 +773,7 @@
   <data name="Viewer_BgRemove_QuickTip" xml:space="preserve"><value>无需模型,根据颜色对比找出主体。背景简单时快速轻便。</value></data>
   <data name="Viewer_Menu_RemoveBackground" xml:space="preserve"><value>去除背景(自动)</value></data>
   <data name="Viewer_Status_AutoRemoving" xml:space="preserve"><value>正在查找主体…</value></data>
+  <data name="Viewer_Status_SelectionWorking" xml:space="preserve"><value>正在计算选区…</value></data>
   <data name="Viewer_Status_AutoFailed" xml:space="preserve"><value>没有找到主体。请试着自己在主体周围圈出范围。</value></data>
   <data name="Viewer_AiModel_PromptTitle" xml:space="preserve"><value>下载 AI 模型</value></data>
   <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>自动去除背景(AI)需要模型文件(约 170MB)。仅需从互联网下载一次并保存在此电脑上,照片不会被发送到任何地方。&#10;&#10;现在下载吗?</value></data>

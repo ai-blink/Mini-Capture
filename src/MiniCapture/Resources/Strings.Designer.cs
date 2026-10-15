@@ -842,6 +842,7 @@ public static class Strings
     public static string Viewer_BgRemove_QuickTip => Get(nameof(Viewer_BgRemove_QuickTip));
     public static string Viewer_Menu_RemoveBackground => Get(nameof(Viewer_Menu_RemoveBackground));
     public static string Viewer_Status_AutoRemoving => Get(nameof(Viewer_Status_AutoRemoving));
+    public static string Viewer_Status_SelectionWorking => Get(nameof(Viewer_Status_SelectionWorking));
     public static string Viewer_Status_AutoFailed => Get(nameof(Viewer_Status_AutoFailed));
     public static string Viewer_AiModel_PromptTitle => Get(nameof(Viewer_AiModel_PromptTitle));
     public static string Viewer_AiModel_Prompt => Get(nameof(Viewer_AiModel_Prompt));

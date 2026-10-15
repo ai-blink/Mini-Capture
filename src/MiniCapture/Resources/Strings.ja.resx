@@ -773,6 +773,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_BgRemove_QuickTip" xml:space="preserve"><value>モデルなしで色のコントラストから被写体を探します。背景が単純なときに高速で軽量です。</value></data>
   <data name="Viewer_Menu_RemoveBackground" xml:space="preserve"><value>背景の削除(自動)</value></data>
   <data name="Viewer_Status_AutoRemoving" xml:space="preserve"><value>被写体を探しています…</value></data>
+  <data name="Viewer_Status_SelectionWorking" xml:space="preserve"><value>選択範囲を計算しています…</value></data>
   <data name="Viewer_Status_AutoFailed" xml:space="preserve"><value>被写体が見つかりませんでした。被写体の周りを自分で囲んでみてください。</value></data>
   <data name="Viewer_AiModel_PromptTitle" xml:space="preserve"><value>AI モデルのダウンロード</value></data>
   <data name="Viewer_AiModel_Prompt" xml:space="preserve"><value>自動背景削除(AI)にはモデルファイル(約 170MB)が必要です。一度だけインターネットからダウンロードしてこの PC に保存します。写真は外部に送信されません。&#10;&#10;今すぐダウンロードしますか?</value></data>
