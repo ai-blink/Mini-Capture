@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도구 아이콘 ChatGPT 시트</title>
+<style>
+:root{--bg:#10131c;--card:#181c28;--line:#2a3042;--text:#e6e9f2;--dim:#8b93a8;--accent:#7aa2ff;--star:#ffcc66;--cols:2}
+@media (prefers-color-scheme:light){:root:not([data-force]){--bg:#f4f5f8;--card:#fff;--line:#d9dce6;--text:#1b1f2b;--dim:#5d667c;--accent:#2f5fd6;--star:#b9770e}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px 60px;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI","Malgun Gothic",sans-serif}
+h1{font-size:20px;margin:0 0 4px}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:10px 14px;margin:10px 0 16px;white-space:pre-wrap}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0 18px;color:var(--dim);font-size:13px}
+.bar button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-height:34px;cursor:pointer}
+.bar button:hover,.bar button:focus-visible{border-color:var(--accent);outline:none}
+h2{font-size:16px;margin:30px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+figure.star{border-color:var(--star)}
+figure img,figure video{width:100%;display:block;border-radius:6px;background:#000}
+figure img{cursor:zoom-in}
+figure audio{width:100%}
+figcaption{margin-top:8px;font-size:13px;color:var(--dim)}
+figcaption b{color:var(--text);font-size:14px}
+.meta{margin-left:8px;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 7px}
+.miss{border-style:dashed;color:#e88}
+@media(max-width:720px){.grid{grid-template-columns:repeat(min(var(--cols),2),minmax(0,1fr))}}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:96vw;max-height:94vh}
+#lbcap{position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#ccd;font-size:13px;pointer-events:none}
+</style></head><body>
+<h1>도구 아이콘 ChatGPT 시트</h1>
+<div class="note">클릭하면 확대됩니다. 모양과 굵기 통일감을 봐 주세요.</div>
+<div class="bar">
+  <label>열 수 <input id="cols" type="range" min="1" max="6" value="2"> <span id="colv">2</span></label>
+  <button id="playall">영상 전체 재생</button><button id="stopall">영상 전체 정지</button>
+  <span>이미지 클릭=확대 · ←/→ 이동 · Esc 닫기</span>
+</div>
+<h2>A2 스타일 3x3 시트</h2>
+<div class="grid">
+<figure class="img"><img src="sheet1.png" alt="시트 1 (9개)" loading="lazy"><figcaption><b>시트 1 (9개)</b><span class="meta">1.2MB</span><br>핸드·객체 선택·펜·꺾은선·화살표·네모·원·텍스트·모자이크</figcaption></figure>
+<figure class="img"><img src="sheet2.png" alt="시트 2 (7개)" loading="lazy"><figcaption><b>시트 2 (7개)</b><span class="meta">1.2MB</span><br>영역 선택·자르기·채우기·마스크·배경 제거·필터·픽셀 펜</figcaption></figure>
+</div>
+<div id="lb"><img alt=""></div><div id="lbcap"></div>
+<script>
+var root=document.documentElement,cols=document.getElementById('cols'),colv=document.getElementById('colv');
+cols.oninput=function(){root.style.setProperty('--cols',cols.value);colv.textContent=cols.value};
+var vids=[].slice.call(document.querySelectorAll('video')),auds=[].slice.call(document.querySelectorAll('audio'));
+document.getElementById('playall').onclick=function(){vids.forEach(function(v){v.currentTime=0;v.play()})};
+document.getElementById('stopall').onclick=function(){vids.forEach(function(v){v.pause()})};
+auds.forEach(function(a){a.addEventListener('play',function(){auds.forEach(function(o){if(o!==a)o.pause()})})});
+var imgs=[].slice.call(document.querySelectorAll('figure img')),lb=document.getElementById('lb'),big=lb.querySelector('img'),cap=document.getElementById('lbcap'),cur=-1;
+function show(i){cur=(i+imgs.length)%imgs.length;big.src=imgs[cur].src;cap.textContent=imgs[cur].alt+'  ('+(cur+1)+'/'+imgs.length+')';lb.classList.add('on')}
+imgs.forEach(function(im,i){im.addEventListener('click',function(){show(i)})});
+lb.onclick=function(){lb.classList.remove('on');cap.textContent=''};
+document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;
+ if(e.key==='Escape'){lb.onclick()}else if(e.key==='ArrowRight'){show(cur+1)}else if(e.key==='ArrowLeft'){show(cur-1)}});
+</script></body></html>

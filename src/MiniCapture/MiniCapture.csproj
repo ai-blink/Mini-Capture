@@ -20,6 +20,7 @@
     <Resource Include="Assets\App\MiniCapture.ico" />
     <Resource Include="Assets\App\MiniCapture.png" />
     <Resource Include="Assets\Toolbar\*.png" />
+    <Resource Include="Assets\Icons\*.png" />
   </ItemGroup>
 
   <ItemGroup>

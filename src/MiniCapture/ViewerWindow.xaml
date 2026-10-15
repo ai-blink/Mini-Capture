@@ -47,7 +47,7 @@
 
                 <Border Grid.Column="0"
                         Width="24"
-                        Height="24"
+                        Height="26"
                         Margin="0,0,10,0"
                         VerticalAlignment="Center"
                         Background="{StaticResource ViewerAccentBrush}"
@@ -263,11 +263,13 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_HandTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="Pan">
-                                <Image Width="22"
-                                       Height="22"
-                                       RenderOptions.BitmapScalingMode="HighQuality"
-                                       Source="pack://application:,,,/Assets/Toolbar/pan-tool.png"
-                                       Stretch="Uniform" />
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Pan.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
                             </Button>
                             <Button x:Name="SelectToolButton"
                                     AutomationProperties.AutomationId="ViewerSelectToolButton"
@@ -276,131 +278,228 @@
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_SelectTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="Select">
-                                <!-- 점선 없는 일반 마우스 화살표: 픽셀 영역(▧)과 구분되는 객체 선택·이동 도구 표시. -->
-                                <Viewbox Width="22" Height="22">
-                                    <Path Data="M 1,0 L 1,17 L 5.5,12.8 L 8.6,20 L 11.4,18.8 L 8.4,11.8 L 14.5,11.8 Z"
-                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          Stroke="#FFFFFF"
-                                          StrokeLineJoin="Round"
-                                          StrokeThickness="1" />
-                                </Viewbox>
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Select.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
                             </Button>
                             <Button x:Name="PenToolButton"
                                     AutomationProperties.AutomationId="ViewerPenToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Pen}"
                                     Click="OnToolButtonClick"
-                                    Content="✎"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_PenTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Pen" />
+                                    Tag="Pen">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Pen.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="LineToolButton"
                                     AutomationProperties.AutomationId="ViewerLineToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Line}"
                                     Click="OnToolButtonClick"
-                                    Content="⟋"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_LineTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Line" />
+                                    Tag="Line">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Line.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="ArrowToolButton"
                                     AutomationProperties.AutomationId="ViewerArrowToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Arrow}"
                                     Click="OnToolButtonClick"
-                                    Content="↗"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_ArrowTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Arrow" />
+                                    Tag="Arrow">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Arrow.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="RectangleToolButton"
                                     AutomationProperties.AutomationId="ViewerRectangleToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Rectangle}"
                                     Click="OnToolButtonClick"
-                                    Content="□"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_RectangleTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Rectangle" />
+                                    Tag="Rectangle">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Rectangle.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="EllipseToolButton"
                                     AutomationProperties.AutomationId="ViewerEllipseToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Ellipse}"
                                     Click="OnToolButtonClick"
-                                    Content="○"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_EllipseTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Ellipse" />
+                                    Tag="Ellipse">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Ellipse.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="TextToolButton"
                                     AutomationProperties.AutomationId="ViewerTextToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Text}"
                                     Click="OnToolButtonClick"
-                                    Content="A"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_TextTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Text" />
+                                    Tag="Text">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Text.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="MosaicToolButton"
                                     AutomationProperties.AutomationId="ViewerMosaicToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Mosaic}"
                                     Click="OnToolButtonClick"
-                                    Content="▦"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_MosaicTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Mosaic" />
+                                    Tag="Mosaic">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Mosaic.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="PixelSelectToolButton"
                                     AutomationProperties.AutomationId="ViewerPixelSelectToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Selection}"
                                     Click="OnToolButtonClick"
-                                    Content="▧"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_SelectionTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="PixelSelect" />
+                                    Tag="PixelSelect">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/PixelSelect.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="CropToolButton"
                                     AutomationProperties.AutomationId="ViewerCropToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Crop}"
                                     Click="OnCropToolClick"
-                                    Content="&#xE7A8;"
                                     ToolTip="{x:Static res:Strings.Viewer_CropTip}"
-                                    Style="{StaticResource ToolbarIconButtonStyle}" />
+                                    Style="{StaticResource ToolbarIconButtonStyle}">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Crop.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="SeedFillToolButton"
                                     AutomationProperties.AutomationId="ViewerSeedFillToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_SeedFill}"
                                     Click="OnToolButtonClick"
-                                    Content="&#xE790;"
                                     FontFamily="Segoe MDL2 Assets"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_SeedFillTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="SeedFill" />
+                                    Tag="SeedFill">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/SeedFill.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="MaskToolButton"
                                     Visibility="Collapsed"
                                     AutomationProperties.AutomationId="ViewerMaskToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Mask}"
                                     Click="OnToolButtonClick"
-                                    Content="◩"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_MaskTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Mask" />
+                                    Tag="Mask">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Mask.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="BackgroundRemoveToolButton"
                                     Visibility="Collapsed"
                                     AutomationProperties.AutomationId="ViewerBackgroundRemoveToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_BackgroundRemove}"
                                     Click="OnToolButtonClick"
-                                    Content="&#xE8B9;"
                                     FontFamily="Segoe MDL2 Assets"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_BackgroundRemoveTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="BackgroundRemove" />
+                                    Tag="BackgroundRemove">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/BackgroundRemove.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="FilterToolButton"
                                     AutomationProperties.AutomationId="ViewerFilterToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Filter}"
                                     Click="OnToolButtonClick"
-                                    Content="&#xE71C;"
                                     FontFamily="Segoe MDL2 Assets"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_FilterTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="Filter" />
+                                    Tag="Filter">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/Filter.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="PixelPenToolButton"
                                     AutomationProperties.AutomationId="ViewerPixelPenToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_PixelPen}"
                                     Click="OnToolButtonClick"
-                                    Content="&#x25AA;"
                                     ToolTip="{x:Static res:Strings.Viewer_Tool_PixelPenTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
-                                    Tag="PixelPen" />
+                                    Tag="PixelPen">
+                                <Rectangle Width="26"
+                                           Height="26"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="pack://application:,,,/MiniCapture;component/Assets/Icons/PixelPen.png" Stretch="Uniform" />
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Button>
                             <Button x:Name="ZoomInToolButton"
                                     AutomationProperties.AutomationId="ViewerZoomInToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_ZoomIn}"
@@ -1647,7 +1746,7 @@
                                        TextTrimming="CharacterEllipsis" />
                             <Button Grid.Column="1"
                                     Width="26"
-                                    Height="24"
+                                    Height="26"
                                     MinWidth="26"
                                     Padding="0"
                                     AutomationProperties.AutomationId="FileListRefreshButton"
@@ -1696,7 +1795,7 @@
                             <Button x:Name="SearchClearButton"
                                     Grid.Column="1"
                                     Width="24"
-                                    Height="24"
+                                    Height="26"
                                     MinWidth="24"
                                     Padding="0"
                                     AutomationProperties.AutomationId="CaptureSearchClearButton"
@@ -2476,7 +2575,7 @@
                     </Border>
                     <Slider x:Name="StatusZoomSlider"
                             Width="128"
-                            Height="24"
+                            Height="26"
                             Margin="8,0,0,0"
                             VerticalAlignment="Center"
                             AutomationProperties.AutomationId="ViewerStatusZoomSlider"
