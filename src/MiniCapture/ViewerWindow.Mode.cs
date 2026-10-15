@@ -41,8 +41,6 @@ public partial class ViewerWindow
     {
         var advanced = _advancedMode ? Visibility.Visible : Visibility.Collapsed;
         SeedFillToolButton.Visibility = advanced;
-        MaskToolButton.Visibility = advanced;
-        BackgroundRemoveToolButton.Visibility = advanced;
         PixelPenToolButton.Visibility = advanced;
         SimpleModeRadio.IsChecked = !_advancedMode;
         AdvancedModeRadio.IsChecked = _advancedMode;

@@ -147,7 +147,7 @@ public partial class ViewerWindow
     {
         SetViewButtonState(PanToolButton, _editTool == ViewerEditTool.Pan || _spacePanActive);
         SetViewButtonState(SelectToolButton, _editTool == ViewerEditTool.Select && !_spacePanActive);
-        SetViewButtonState(PixelSelectToolButton, _editTool == ViewerEditTool.PixelSelect && !_spacePanActive);
+        SetViewButtonState(PixelSelectToolButton, IsSelectionKindTool(_editTool) && !_spacePanActive);
         SetViewButtonState(RectangleToolButton, _editTool == ViewerEditTool.Rectangle);
         SetViewButtonState(EllipseToolButton, _editTool == ViewerEditTool.Ellipse);
         SetViewButtonState(TextToolButton, _editTool == ViewerEditTool.Text);
@@ -217,6 +217,7 @@ public partial class ViewerWindow
         var showsBackgroundRemove = _editTool == ViewerEditTool.BackgroundRemove;
         var showsPixel = _editTool == ViewerEditTool.PixelPen;
         var showsPixelSelect = _editTool == ViewerEditTool.PixelSelect;
+        UpdateSelectionKindGroup();
         var editsMosaic = _selectedAnnotation?.Kind == ViewerAnnotationKind.Mosaic;
         var showsMosaic = _editTool == ViewerEditTool.Mosaic || editsMosaic;
 
@@ -294,6 +295,7 @@ public partial class ViewerWindow
             ViewerEditTool.Text => Strings.Viewer_Settings_Text,
             ViewerEditTool.Mosaic => Strings.Viewer_Settings_Mosaic,
             ViewerEditTool.SeedFill => Strings.Viewer_Settings_SeedFill,
+            ViewerEditTool.PixelSelect => Strings.Viewer_Tool_Selection,
             ViewerEditTool.Mask => Strings.Viewer_Settings_Mask,
             ViewerEditTool.BackgroundRemove => Strings.Viewer_Settings_BackgroundRemove,
             _ => string.Empty
@@ -336,6 +338,8 @@ public partial class ViewerWindow
         button.Foreground = ThemeBrush(selected ? "ViewerAccentBrush" : "ViewerMutedTextBrush");
         button.BorderBrush = selected ? ThemeBrush("ViewerAccentBrush") : WpfBrushes.Transparent;
         button.BorderThickness = selected ? new Thickness(1, 1, 1, 2) : new Thickness(1);
+        // Screen readers cannot see the highlight, so the state is also published as text.
+        System.Windows.Automation.AutomationProperties.SetItemStatus(button, selected ? Strings.Viewer_State_Selected : string.Empty);
     }
 
     // 현재 테마(Themes/*.xaml)의 색. 앱 리소스에 없으면(테스트 등) 투명으로 둔다.

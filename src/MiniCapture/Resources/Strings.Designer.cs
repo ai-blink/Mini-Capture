@@ -469,6 +469,12 @@ public static class Strings
     public static string Viewer_History_Step => Get(nameof(Viewer_History_Step));
     public static string Viewer_Tool_PixelRegion => Get(nameof(Viewer_Tool_PixelRegion));
     public static string Viewer_Tool_PixelRegionTip => Get(nameof(Viewer_Tool_PixelRegionTip));
+    public static string Viewer_Tool_Selection => Get(nameof(Viewer_Tool_Selection));
+    public static string Viewer_Tool_SelectionTip => Get(nameof(Viewer_Tool_SelectionTip));
+    public static string Viewer_SelKind_Region => Get(nameof(Viewer_SelKind_Region));
+    public static string Viewer_State_Selected => Get(nameof(Viewer_State_Selected));
+    public static string Viewer_Help_Title => Get(nameof(Viewer_Help_Title));
+    public static string Viewer_Help_Hint => Get(nameof(Viewer_Help_Hint));
     public static string Viewer_Copy => Get(nameof(Viewer_Copy));
     public static string Viewer_CopyRegionTip => Get(nameof(Viewer_CopyRegionTip));
     public static string Viewer_Cut => Get(nameof(Viewer_Cut));

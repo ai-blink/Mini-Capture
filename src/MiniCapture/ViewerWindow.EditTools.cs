@@ -113,6 +113,12 @@ public partial class ViewerWindow
             return;
         }
 
+        // The toolbox has one "select area" button; it returns to the selection kind used last (region, mask or background removal).
+        if (tool == ViewerEditTool.PixelSelect && !IsSelectionKindTool(_editTool))
+        {
+            tool = !_advancedMode && IsAdvancedOnlyTool(_lastSelectionTool) ? ViewerEditTool.PixelSelect : _lastSelectionTool;
+        }
+
         SetEditTool(tool);
     }
 

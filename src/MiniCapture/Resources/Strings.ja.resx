@@ -406,6 +406,12 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_History_Step" xml:space="preserve"><value>手順 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>ピクセル範囲</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>ピクセル範囲 (M) — ドラッグ: 範囲指定 / 範囲内をドラッグ: 移動 / コピー・切り取り・貼り付け / Esc: 解除</value></data>
+  <data name="Viewer_Tool_Selection" xml:space="preserve"><value>領域選択</value></data>
+  <data name="Viewer_Tool_SelectionTip" xml:space="preserve"><value>領域選択 (M) — 設定行で 領域・マスク・背景の削除 を選びます</value></data>
+  <data name="Viewer_SelKind_Region" xml:space="preserve"><value>領域</value></data>
+  <data name="Viewer_State_Selected" xml:space="preserve"><value>選択中</value></data>
+  <data name="Viewer_Help_Title" xml:space="preserve"><value>ショートカット</value></data>
+  <data name="Viewer_Help_Hint" xml:space="preserve"><value>? または F1: 開く · Esc: 閉じる</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>コピー</value></data>
   <data name="Viewer_CopyRegionTip" xml:space="preserve"><value>ピクセル範囲をコピー (Ctrl+C)</value></data>
   <data name="Viewer_Cut" xml:space="preserve"><value>切り取り</value></data>

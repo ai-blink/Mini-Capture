@@ -342,10 +342,10 @@
                                     Tag="Mosaic" />
                             <Button x:Name="PixelSelectToolButton"
                                     AutomationProperties.AutomationId="ViewerPixelSelectToolButton"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_PixelRegion}"
+                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Selection}"
                                     Click="OnToolButtonClick"
                                     Content="▧"
-                                    ToolTip="{x:Static res:Strings.Viewer_Tool_PixelRegionTip}"
+                                    ToolTip="{x:Static res:Strings.Viewer_Tool_SelectionTip}"
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="PixelSelect" />
                             <Button x:Name="CropToolButton"
@@ -365,6 +365,7 @@
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="SeedFill" />
                             <Button x:Name="MaskToolButton"
+                                    Visibility="Collapsed"
                                     AutomationProperties.AutomationId="ViewerMaskToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_Mask}"
                                     Click="OnToolButtonClick"
@@ -373,6 +374,7 @@
                                     Style="{StaticResource ToolGlyphButtonStyle}"
                                     Tag="Mask" />
                             <Button x:Name="BackgroundRemoveToolButton"
+                                    Visibility="Collapsed"
                                     AutomationProperties.AutomationId="ViewerBackgroundRemoveToolButton"
                                     AutomationProperties.Name="{x:Static res:Strings.Viewer_Tool_BackgroundRemove}"
                                     Click="OnToolButtonClick"
@@ -548,12 +550,12 @@
                 Background="{StaticResource ViewerPanelBackgroundBrush}"
                 BorderBrush="{StaticResource ViewerBorderBrush}"
                 BorderThickness="0,0,0,1">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                           VerticalScrollBarVisibility="Disabled">
-                <StackPanel Margin="12,5"
-                            Orientation="Horizontal">
-                    <Border Style="{StaticResource RibbonGroupStyle}">
-                        <StackPanel Orientation="Horizontal">
+                <Grid Margin="12,5">
+                    <Border HorizontalAlignment="Left"
+                            Style="{StaticResource RibbonGroupStyle}">
+                        <WrapPanel Orientation="Horizontal">
                             <TextBlock x:Name="ContextToolName"
                                        MinWidth="72"
                                        VerticalAlignment="Center"
@@ -561,6 +563,31 @@
                                        FontWeight="Bold"
                                        Foreground="{StaticResource ViewerAccentBrush}"
                                        Text="{x:Static res:Strings.Viewer_Settings_Pen}" />
+                            <StackPanel x:Name="SelectionKindGroup"
+                                        AutomationProperties.AutomationId="ViewerSelectionKindGroup"
+                                        Margin="6,0,10,0"
+                                        Orientation="Horizontal"
+                                        Visibility="Collapsed">
+                                <Button AutomationProperties.AutomationId="ViewerSelectionKindRegionButton"
+                                        Click="OnSelectionKindClick"
+                                        Content="{x:Static res:Strings.Viewer_Tool_PixelRegion}"
+                                        Style="{StaticResource ViewButtonStyle}"
+                                        Tag="PixelSelect"
+                                        ToolTip="{x:Static res:Strings.Viewer_Tool_PixelRegionTip}" />
+                                <Button x:Name="SelectionKindMaskButton"
+                                        AutomationProperties.AutomationId="ViewerSelectionKindMaskButton"
+                                        Click="OnSelectionKindClick"
+                                        Content="{x:Static res:Strings.Viewer_Tool_Mask}"
+                                        Style="{StaticResource ViewButtonStyle}"
+                                        Tag="Mask"
+                                        ToolTip="{x:Static res:Strings.Viewer_Tool_MaskTip}" />
+                                <Button AutomationProperties.AutomationId="ViewerSelectionKindBackgroundButton"
+                                        Click="OnSelectionKindClick"
+                                        Content="{x:Static res:Strings.Viewer_Tool_BackgroundRemove}"
+                                        Style="{StaticResource ViewButtonStyle}"
+                                        Tag="BackgroundRemove"
+                                        ToolTip="{x:Static res:Strings.Viewer_Tool_BackgroundRemoveTip}" />
+                            </StackPanel>
                             <StackPanel x:Name="ColorContextGroup"
                                         AutomationProperties.AutomationId="ViewerColorContextGroup"
                                         Orientation="Horizontal">
@@ -921,7 +948,7 @@
                                        Foreground="{StaticResource ViewerMutedTextBrush}"
                                        Text="100%" />
                             </StackPanel>
-                            <StackPanel x:Name="PixelSelectContextGroup"
+                            <WrapPanel x:Name="PixelSelectContextGroup"
                                         AutomationProperties.AutomationId="ViewerPixelSelectContextGroup"
                                         Margin="10,0,0,0"
                                         Orientation="Horizontal"
@@ -968,12 +995,12 @@
                                             Tag="Intersect"
                                             ToolTip="{x:Static res:Strings.Viewer_Mask_Combine_IntersectTip}" />
                                 </StackPanel>
-                            </StackPanel>
+                            </WrapPanel>
                             <StackPanel x:Name="PixelContextGroup"
                                         AutomationProperties.AutomationId="ViewerPixelContextGroup"
                                         Orientation="Horizontal"
                                         Visibility="Collapsed" />
-                            <StackPanel x:Name="BackgroundRemoveContextGroup"
+                            <WrapPanel x:Name="BackgroundRemoveContextGroup"
                                         AutomationProperties.AutomationId="ViewerBackgroundRemoveContextGroup"
                                         Orientation="Horizontal"
                                         Visibility="Collapsed">
@@ -1001,8 +1028,8 @@
                                         Click="OnBackgroundRemoveCancelClick"
                                         Content="{x:Static res:Strings.Viewer_BgRemove_Cancel}"
                                         Style="{StaticResource ViewButtonStyle}" />
-                            </StackPanel>
-                            <StackPanel x:Name="MaskContextGroup"
+                            </WrapPanel>
+                            <WrapPanel x:Name="MaskContextGroup"
                                         AutomationProperties.AutomationId="ViewerMaskContextGroup"
                                         Orientation="Horizontal"
                                         Visibility="Collapsed">
@@ -1198,57 +1225,59 @@
                                     Content="{x:Static res:Strings.Viewer_Mask_ClearPoints}"
                                     Style="{StaticResource RibbonTextButtonStyle}"
                                     Visibility="Collapsed" />
-                            <Button x:Name="MaskActionsButton"
-                                    Margin="14,0,0,0"
-                                    AutomationProperties.AutomationId="ViewerMaskActionsButton"
-                                    Click="OnMaskActionsClick"
-                                    Content="{x:Static res:Strings.Viewer_Mask_Actions}"
-                                    Style="{StaticResource RibbonTextButtonStyle}" />
-                            <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
-                                       Margin="8,0,6,0"
-                                       Text="{x:Static res:Strings.Viewer_Mask_Feather}" />
-                            <Slider x:Name="MaskFeatherSlider"
-                                    Width="70"
-                                    Margin="0,0,5,0"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.AutomationId="ViewerMaskFeatherSlider"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Mask_Feather}"
-                                    IsSnapToTickEnabled="True"
-                                    LargeChange="2"
-                                    Maximum="8"
-                                    Minimum="0"
-                                    SmallChange="1"
-                                    TickFrequency="1"
-                                    Value="0"
-                                    ValueChanged="OnMaskActionOptionChanged" />
-                            <TextBlock x:Name="MaskFeatherText"
-                                       Width="30"
-                                       VerticalAlignment="Center"
-                                       FontSize="12"
-                                       Foreground="{StaticResource ViewerMutedTextBrush}"
-                                       Text="0px" />
-                            <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
-                                       Margin="4,0,6,0"
-                                       Text="{x:Static res:Strings.Viewer_Mask_ActionOpacity}" />
-                            <Slider x:Name="MaskActionOpacitySlider"
-                                    Width="70"
-                                    Margin="0,0,5,0"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.AutomationId="ViewerMaskActionOpacitySlider"
-                                    AutomationProperties.Name="{x:Static res:Strings.Viewer_Mask_ActionOpacity}"
-                                    LargeChange="10"
-                                    Maximum="100"
-                                    Minimum="5"
-                                    SmallChange="1"
-                                    Value="100"
-                                    ValueChanged="OnMaskActionOptionChanged" />
-                            <TextBlock x:Name="MaskActionOpacityText"
-                                       Width="36"
-                                       VerticalAlignment="Center"
-                                       FontSize="12"
-                                       Foreground="{StaticResource ViewerMutedTextBrush}"
-                                       Text="100%" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="MaskActionsButton"
+                                        Margin="14,0,0,0"
+                                        AutomationProperties.AutomationId="ViewerMaskActionsButton"
+                                        Click="OnMaskActionsClick"
+                                        Content="{x:Static res:Strings.Viewer_Mask_Actions}"
+                                        Style="{StaticResource RibbonTextButtonStyle}" />
+                                <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
+                                           Margin="8,0,6,0"
+                                           Text="{x:Static res:Strings.Viewer_Mask_Feather}" />
+                                <Slider x:Name="MaskFeatherSlider"
+                                        Width="70"
+                                        Margin="0,0,5,0"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.AutomationId="ViewerMaskFeatherSlider"
+                                        AutomationProperties.Name="{x:Static res:Strings.Viewer_Mask_Feather}"
+                                        IsSnapToTickEnabled="True"
+                                        LargeChange="2"
+                                        Maximum="8"
+                                        Minimum="0"
+                                        SmallChange="1"
+                                        TickFrequency="1"
+                                        Value="0"
+                                        ValueChanged="OnMaskActionOptionChanged" />
+                                <TextBlock x:Name="MaskFeatherText"
+                                           Width="30"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           Foreground="{StaticResource ViewerMutedTextBrush}"
+                                           Text="0px" />
+                                <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
+                                           Margin="4,0,6,0"
+                                           Text="{x:Static res:Strings.Viewer_Mask_ActionOpacity}" />
+                                <Slider x:Name="MaskActionOpacitySlider"
+                                        Width="70"
+                                        Margin="0,0,5,0"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.AutomationId="ViewerMaskActionOpacitySlider"
+                                        AutomationProperties.Name="{x:Static res:Strings.Viewer_Mask_ActionOpacity}"
+                                        LargeChange="10"
+                                        Maximum="100"
+                                        Minimum="5"
+                                        SmallChange="1"
+                                        Value="100"
+                                        ValueChanged="OnMaskActionOptionChanged" />
+                                <TextBlock x:Name="MaskActionOpacityText"
+                                           Width="36"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           Foreground="{StaticResource ViewerMutedTextBrush}"
+                                           Text="100%" />
                             </StackPanel>
+                            </WrapPanel>
                             <StackPanel x:Name="MosaicContextGroup"
                                         AutomationProperties.AutomationId="ViewerMosaicContextGroup"
                                         Orientation="Horizontal"
@@ -1294,9 +1323,9 @@
                                     Style="{StaticResource RibbonTextButtonStyle}"
                                     Tag="Blur" />
                             </StackPanel>
-                        </StackPanel>
+                        </WrapPanel>
                     </Border>
-                </StackPanel>
+                </Grid>
             </ScrollViewer>
         </Border>
 
@@ -2197,5 +2226,37 @@
                            TextTrimming="CharacterEllipsis" />
             </DockPanel>
         </StatusBar>
+
+        <Border x:Name="ShortcutHelpOverlay"
+                Grid.RowSpan="5"
+                AutomationProperties.AutomationId="ViewerShortcutHelp"
+                AutomationProperties.Name="{x:Static res:Strings.Viewer_Help_Title}"
+                Background="#B0000000"
+                MouseLeftButtonDown="OnShortcutHelpOverlayClick"
+                Panel.ZIndex="50"
+                Visibility="Collapsed">
+            <Border Padding="22,18"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource ViewerPanelBackgroundBrush}"
+                    BorderBrush="{StaticResource ViewerBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    MouseLeftButtonDown="OnShortcutHelpCardClick">
+                <StackPanel>
+                    <TextBlock FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource ViewerTextBrush}"
+                               Text="{x:Static res:Strings.Viewer_Help_Title}" />
+                    <TextBlock Margin="0,2,0,0"
+                               FontSize="11"
+                               Foreground="{StaticResource ViewerMutedTextBrush}"
+                               Text="{x:Static res:Strings.Viewer_Help_Hint}" />
+                    <WrapPanel x:Name="ShortcutHelpRows"
+                               Width="560"
+                               Margin="0,14,0,0" />
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
 </Window>

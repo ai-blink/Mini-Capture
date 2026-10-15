@@ -44,6 +44,17 @@ public partial class ViewerWindow
             return;
         }
 
+        if (ShortcutHelpOverlay.Visibility == Visibility.Visible)
+        {
+            if (key is Key.Escape or Key.F1 or Key.OemQuestion)
+            {
+                ToggleShortcutHelp();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
         if (!control && !IsTextInputFocused() && HandlePieceKey(key, shift))
         {
             e.Handled = true;
@@ -71,6 +82,13 @@ public partial class ViewerWindow
                 e.Handled = true;
             }
 
+            return;
+        }
+
+        if (!control && key is Key.F1 or Key.OemQuestion)
+        {
+            ToggleShortcutHelp();
+            e.Handled = true;
             return;
         }
 

@@ -406,6 +406,12 @@
   <data name="Viewer_History_Step" xml:space="preserve"><value>步骤 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>像素区域</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>像素区域 (M) — 拖动：指定区域 / 在区域内拖动：移动 / 复制·剪切·粘贴 / Esc：取消</value></data>
+  <data name="Viewer_Tool_Selection" xml:space="preserve"><value>区域选择</value></data>
+  <data name="Viewer_Tool_SelectionTip" xml:space="preserve"><value>区域选择 (M) — 在设置行中选择 区域、遮罩或去除背景</value></data>
+  <data name="Viewer_SelKind_Region" xml:space="preserve"><value>区域</value></data>
+  <data name="Viewer_State_Selected" xml:space="preserve"><value>已选中</value></data>
+  <data name="Viewer_Help_Title" xml:space="preserve"><value>快捷键</value></data>
+  <data name="Viewer_Help_Hint" xml:space="preserve"><value>? 或 F1:打开 · Esc:关闭</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>复制</value></data>
   <data name="Viewer_CopyRegionTip" xml:space="preserve"><value>复制像素区域 (Ctrl+C)</value></data>
   <data name="Viewer_Cut" xml:space="preserve"><value>剪切</value></data>

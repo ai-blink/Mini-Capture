@@ -406,6 +406,12 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_History_Step" xml:space="preserve"><value>Step {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>Pixel Region</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>Pixel region (M) — Drag: select an area / Drag inside: move / Copy·Cut·Paste / Esc: clear</value></data>
+  <data name="Viewer_Tool_Selection" xml:space="preserve"><value>Select area</value></data>
+  <data name="Viewer_Tool_SelectionTip" xml:space="preserve"><value>Select area (M) — choose Region, Mask or Remove background in the settings row</value></data>
+  <data name="Viewer_SelKind_Region" xml:space="preserve"><value>Region</value></data>
+  <data name="Viewer_State_Selected" xml:space="preserve"><value>Selected</value></data>
+  <data name="Viewer_Help_Title" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Viewer_Help_Hint" xml:space="preserve"><value>? or F1: open · Esc: close</value></data>
   <data name="Viewer_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Viewer_CopyRegionTip" xml:space="preserve"><value>Copy pixel region (Ctrl+C)</value></data>
   <data name="Viewer_Cut" xml:space="preserve"><value>Cut</value></data>
