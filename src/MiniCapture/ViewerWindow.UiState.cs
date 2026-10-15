@@ -119,12 +119,12 @@ public partial class ViewerWindow
 
         if (UndoButton is not null)
         {
-            UndoButton.IsEnabled = _editHistory.CanUndo || MaskCanUndo || BackgroundCanUndo || FilterActive;
+            UndoButton.IsEnabled = _editHistory.CanUndo || MaskCanUndo || BackgroundCanUndo || FilterActive || PixelSelectionCanUndo;
         }
 
         if (RedoButton is not null)
         {
-            RedoButton.IsEnabled = _editHistory.CanRedo || MaskCanRedo || BackgroundCanRedo;
+            RedoButton.IsEnabled = _editHistory.CanRedo || MaskCanRedo || BackgroundCanRedo || PixelSelectionCanRedo;
         }
 
         if (DeleteAnnotationButton is not null)

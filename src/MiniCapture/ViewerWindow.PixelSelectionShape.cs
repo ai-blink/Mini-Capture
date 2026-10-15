@@ -30,6 +30,70 @@ public partial class ViewerWindow
             ? mask
             : null;
 
+    // ---- region history (Ctrl+Z / Ctrl+Y while the pixel-region tool is active) ---------------------------------
+    // States are immutable by convention: every change replaces the mask array instead of editing it, so a state can keep the reference.
+    private sealed record PixelSelectionState(Int32Rect? Rect, byte[]? Mask, int MaskWidth, int MaskHeight);
+
+    private readonly List<PixelSelectionState> _pixelSelectionUndo = new();
+    private readonly List<PixelSelectionState> _pixelSelectionRedo = new();
+    private const int PixelSelectionHistoryLimit = 30;
+
+    private bool PixelSelectionCanUndo => _editTool == ViewerEditTool.PixelSelect && _pixelSelectionUndo.Count > 0;
+
+    private bool PixelSelectionCanRedo => _editTool == ViewerEditTool.PixelSelect && _pixelSelectionRedo.Count > 0;
+
+    private PixelSelectionState CapturePixelSelectionState() =>
+        new(_pixelSelection, _pixelSelectionMask, _pixelSelectionMaskWidth, _pixelSelectionMaskHeight);
+
+    private void PushPixelSelectionUndo()
+    {
+        _pixelSelectionUndo.Add(CapturePixelSelectionState());
+        if (_pixelSelectionUndo.Count > PixelSelectionHistoryLimit)
+        {
+            _pixelSelectionUndo.RemoveAt(0);
+        }
+
+        _pixelSelectionRedo.Clear();
+        UpdateEditButtons();
+    }
+
+    private void ClearPixelSelectionHistory()
+    {
+        _pixelSelectionUndo.Clear();
+        _pixelSelectionRedo.Clear();
+    }
+
+    private bool TryStepPixelSelectionHistory(bool undo)
+    {
+        var from = undo ? _pixelSelectionUndo : _pixelSelectionRedo;
+        var to = undo ? _pixelSelectionRedo : _pixelSelectionUndo;
+        if (_editTool != ViewerEditTool.PixelSelect || from.Count == 0 || _editableImage is not { } image)
+        {
+            return false;
+        }
+
+        var state = from[^1];
+        from.RemoveAt(from.Count - 1);
+        // A state from before the image changed size (crop, rotate, another file) no longer fits.
+        var fits = state.Rect is not { } rect || (rect.X >= 0 && rect.Y >= 0 && rect.X + rect.Width <= image.PixelWidth && rect.Y + rect.Height <= image.PixelHeight);
+        if (!fits)
+        {
+            ClearPixelSelectionHistory();
+            return false;
+        }
+
+        to.Add(CapturePixelSelectionState());
+        _pixelSelection = state.Rect;
+        _pixelSelectionMask = state.Mask;
+        _pixelSelectionMaskWidth = state.MaskWidth;
+        _pixelSelectionMaskHeight = state.MaskHeight;
+        RenderAnnotations();
+        UpdateToolContext();
+        UpdateEditButtons();
+        SetViewerStatus(undo ? Strings.Viewer_Status_Undone : Strings.Viewer_Status_Redone);
+        return true;
+    }
+
     private void UpdatePixelSelectContext()
     {
         foreach (var button in PixelShapePanel.Children.OfType<System.Windows.Controls.Button>())
@@ -85,6 +149,11 @@ public partial class ViewerWindow
             // A tiny drag clears the region when starting fresh and leaves it alone when adding, subtracting or intersecting.
             if (_pixelCombine == MaskCombine.Replace)
             {
+                if (_pixelSelection is not null)
+                {
+                    PushPixelSelectionUndo();
+                }
+
                 _pixelSelection = null;
                 _pixelSelectionMask = null;
             }
@@ -94,6 +163,7 @@ public partial class ViewerWindow
 
         if (!_pixelShapeEllipse && _pixelCombine == MaskCombine.Replace)
         {
+            PushPixelSelectionUndo();
             _pixelSelection = rect;
             _pixelSelectionMask = null;
             return;
@@ -118,6 +188,13 @@ public partial class ViewerWindow
     // A new region (drag, wand, quick select) joins the current one the way the New / Add / Subtract / Intersect buttons say.
     private void CombinePixelRegion(byte[] region, int width, int height)
     {
+        PushPixelSelectionUndo();
+        // The wand fills with 1; every stored region is a strict 0 / 255 mask so invert and combine behave.
+        for (var i = 0; i < region.Length; i++)
+        {
+            region[i] = region[i] != 0 ? MaskOps.On : (byte)0;
+        }
+
         byte[] combined;
         if (_pixelCombine == MaskCombine.Replace)
         {

@@ -71,7 +71,7 @@ public partial class ViewerWindow
         }
 
         // While the Mask tool is active the mask has its own history; undo it before touching the image or annotations.
-        if (TryUndoMask() || TryUndoBackgroundRemove() || TryUndoFilter())
+        if (TryUndoMask() || TryUndoBackgroundRemove() || TryUndoFilter() || TryStepPixelSelectionHistory(undo: true))
         {
             return;
         }
@@ -90,7 +90,7 @@ public partial class ViewerWindow
             return;
         }
 
-        if (TryRedoMask() || TryRedoBackgroundRemove())
+        if (TryRedoMask() || TryRedoBackgroundRemove() || TryStepPixelSelectionHistory(undo: false))
         {
             return;
         }
@@ -150,6 +150,7 @@ public partial class ViewerWindow
         _editHistory.Clear();
         _undoCoalesceKey = null;
         _dragStartSnapshot = null;
+        ClearPixelSelectionHistory();
         UpdateEditButtons();
     }
 

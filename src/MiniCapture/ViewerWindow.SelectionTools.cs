@@ -61,6 +61,7 @@ public partial class ViewerWindow
             return;
         }
 
+        CancelPixelQuick();
         var composed = CopyBgra(ComposeImageForExport());
         var (region, count) = SeedFill.ComputeMask(composed, width, height, x, y, _pixelWandTolerance, 0);
         if (count == 0)
@@ -252,6 +253,7 @@ public partial class ViewerWindow
 
     private void SetPixelSelectionFromMask(byte[] mask, int width, int height)
     {
+        PushPixelSelectionUndo();
         if (MaskOps.Bounds(mask, width, height) is { } bounds)
         {
             _pixelSelection = bounds;

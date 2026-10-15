@@ -299,7 +299,7 @@ public partial class ViewerWindow
             return;
         }
 
-        if (CancelFilter() || CancelBackgroundRemove())
+        if (CancelFilter() || CancelBackgroundRemove() || CancelPixelQuick())
         {
             SetViewerStatus(Strings.Viewer_Status_DrawingCancelled);
             return;
