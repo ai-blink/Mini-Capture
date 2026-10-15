@@ -55,5 +55,9 @@ public partial class ViewerWindow
         {
             SetEditTool(ViewerEditTool.Select);
         }
+
+        // Settings-row pieces that only exist in the advanced layout (mask kind, region<->mask bridge) follow the mode even when the tool stays.
+        UpdateSelectionKindGroup();
+        UpdateSelectionRefineGroup();
     }
 }

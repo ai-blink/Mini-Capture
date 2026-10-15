@@ -660,6 +660,7 @@
                                 <Button x:Name="SelectionBridgeButton"
                                         AutomationProperties.AutomationId="ViewerSelectionBridgeButton"
                                         Click="OnSelectionBridgeClick"
+                                        Content="{x:Static res:Strings.Viewer_Bridge_ToMask}"
                                         Style="{StaticResource ViewButtonStyle}"
                                         ToolTip="{x:Static res:Strings.Viewer_Bridge_Tip}" />
                             </StackPanel>
