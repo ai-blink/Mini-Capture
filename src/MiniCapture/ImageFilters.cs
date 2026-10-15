@@ -39,8 +39,10 @@ internal static class ImageFilters
             return Blend(bgra, ColorEffect(bgra, width, height, kind, amount), weights);
         }
 
+        // Averaging filters must not pull the colour of fully transparent pixels into their neighbours: work on premultiplied colour.
+        var premultiply = kind is ImageFilterKind.GaussianBlur or ImageFilterKind.MotionBlur or ImageFilterKind.Pixelate && HasTransparency(bgra);
         using var source = new Cv.Mat(height, width, Cv.MatType.CV_8UC4);
-        Marshal.Copy(bgra, 0, source.Data, bgra.Length);
+        Marshal.Copy(premultiply ? Premultiplied(bgra, true) : bgra, 0, source.Data, bgra.Length);
         using var result = new Cv.Mat();
         switch (kind)
         {
@@ -57,12 +59,17 @@ internal static class ImageFilters
                 Denoise(source, result, Math.Max(1, (int)Math.Round(amount / 10.0 * Math.Max(0.5, scale))), amount);
                 break;
             default:
-                Pixelate(source, result, Math.Max(2, (int)Math.Round(amount * scale)));
+                Pixelate(source, result, Math.Max(scale < 1.0 ? 1 : 2, (int)Math.Round(amount * scale)));
                 break;
         }
 
         var filtered = new byte[bgra.Length];
         Marshal.Copy(result.Data, filtered, 0, filtered.Length);
+        if (premultiply)
+        {
+            filtered = Premultiplied(filtered, false);
+        }
+
         if (kind is ImageFilterKind.Sharpen or ImageFilterKind.Denoise)
         {
             // Sharpening is a colour effect: keep each pixel's own transparency.
@@ -97,7 +104,7 @@ internal static class ImageFilters
 
         if (weights is not null && featherPixels > 0)
         {
-            weights = MaskOps.Feather(weights, outWidth, outHeight, (int)Math.Round(featherPixels * scale));
+            weights = MaskOps.Feather(weights, outWidth, outHeight, Math.Max(1, (int)Math.Round(featherPixels * scale)));
         }
 
         return (Apply(pixels, outWidth, outHeight, kind, amount, angleDegrees, weights, scale), outWidth, outHeight);
@@ -227,6 +234,38 @@ internal static class ImageFilters
         using var small = new Cv.Mat();
         Cv.Cv2.Resize(source, small, new Cv.Size(smallWidth, smallHeight), 0, 0, Cv.InterpolationFlags.Area);
         Cv.Cv2.Resize(small, result, new Cv.Size(source.Cols, source.Rows), 0, 0, Cv.InterpolationFlags.Nearest);
+    }
+
+    private static bool HasTransparency(byte[] bgra)
+    {
+        for (var i = 3; i < bgra.Length; i += 4)
+        {
+            if (bgra[i] != 255)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Straight <-> premultiplied alpha (rounded); un-premultiplying a fully transparent pixel gives black.
+    private static byte[] Premultiplied(byte[] source, bool forward)
+    {
+        var output = new byte[source.Length];
+        for (var i = 0; i < source.Length; i += 4)
+        {
+            var alpha = source[i + 3];
+            output[i + 3] = alpha;
+            for (var c = 0; c < 3; c++)
+            {
+                output[i + c] = forward
+                    ? (byte)((source[i + c] * alpha + 127) / 255)
+                    : alpha == 0 ? (byte)0 : (byte)Math.Min(255, (source[i + c] * 255 + alpha / 2) / alpha);
+            }
+        }
+
+        return output;
     }
 
     private static byte[] Blend(byte[] original, byte[] filtered, byte[]? weights)

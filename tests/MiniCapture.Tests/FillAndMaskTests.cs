@@ -287,6 +287,22 @@ internal static class FillAndMaskTests
         var again = ImageFilters.Apply(Solid(120, 120, 120), size, size, ImageFilterKind.Noise, 40, 0, null);
         AssertTrue(noisy.AsSpan().SequenceEqual(again), "noise is repeatable so preview and result agree");
 
+        // Blur next to a transparent area must not drag in the (black) colour of the transparent pixels.
+        var cutout = Solid(0, 0, 0, 0);
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size / 2; x++)
+            {
+                var o = (y * size + x) * 4;
+                cutout[o] = cutout[o + 1] = cutout[o + 2] = 255;
+                cutout[o + 3] = 255;
+            }
+        }
+
+        var blurredCutout = ImageFilters.Apply(cutout, size, size, ImageFilterKind.GaussianBlur, 6, 0, null);
+        var edgeOffset = (10 * size + size / 2 - 1) * 4;
+        AssertTrue(blurredCutout[edgeOffset + 3] is > 0 and < 255 && blurredCutout[edgeOffset] >= 250, "blur keeps the colour white at a transparent edge (no dark fringe)");
+
         // Denoise smooths grain but keeps a hard edge.
         var grain = ImageFilters.Apply(Solid(120, 120, 120), size, size, ImageFilterKind.Noise, 40, 0, null);
         var cleaned = ImageFilters.Apply(grain, size, size, ImageFilterKind.Denoise, 60, 0, null);

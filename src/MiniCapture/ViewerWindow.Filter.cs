@@ -185,6 +185,8 @@ public partial class ViewerWindow
         }
 
         _filterBusy = true;
+        // Esc / undo / another effect while the render runs bump the generation; the result is then dropped.
+        var generation = ++_filterGeneration;
         UpdateFilterContext();
         SetViewerStatus(Strings.Viewer_Status_FilterApplying);
         var width = image.PixelWidth;
@@ -207,7 +209,7 @@ public partial class ViewerWindow
 
         _filterBusy = false;
         // The image may have changed while the filter ran (undo, another file): then the result no longer belongs to it.
-        if (!ReferenceEquals(image, _editableImage) || !IsFilterTool)
+        if (generation != _filterGeneration || !FilterActive || !ReferenceEquals(image, _editableImage))
         {
             UpdateFilterContext();
             return;
