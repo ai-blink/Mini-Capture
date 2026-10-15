@@ -184,6 +184,35 @@ internal static class FillAndMaskTests
         AssertTrue(MaskOps.FillPolygon(square, 10, 10, [new System.Windows.Point(1, 1), new System.Windows.Point(5, 5)], MaskOps.On).Width == 0, "fewer than three points paints nothing");
     }
 
+    internal static void MaskOps_RectangleEllipseAndCombineModes()
+    {
+        const int size = 20;
+        var left = new byte[size * size];
+        MaskOps.FillRectangle(left, size, size, new System.Windows.Rect(2, 2, 8, 8));
+        AssertIntEqual(64, MaskOps.Count(left), "8x8 rectangle covers 64 pixels");
+        var right = new byte[size * size];
+        MaskOps.FillRectangle(right, size, size, new System.Windows.Rect(6, 6, 8, 8));
+
+        var add = (byte[])left.Clone();
+        MaskOps.Combine(add, right, MaskCombine.Add);
+        AssertIntEqual(64 + 64 - 16, MaskOps.Count(add), "add = union");
+        var subtract = (byte[])left.Clone();
+        MaskOps.Combine(subtract, right, MaskCombine.Subtract);
+        AssertIntEqual(64 - 16, MaskOps.Count(subtract), "subtract removes the overlap");
+        var intersect = (byte[])left.Clone();
+        MaskOps.Combine(intersect, right, MaskCombine.Intersect);
+        AssertIntEqual(16, MaskOps.Count(intersect), "intersect keeps the overlap");
+        var replace = (byte[])left.Clone();
+        MaskOps.Combine(replace, right, MaskCombine.Replace);
+        AssertIntEqual(64, MaskOps.Count(replace), "replace = the new selection");
+        AssertTrue(replace[7 * size + 7] != 0 && replace[3 * size + 3] == 0, "replace dropped the old area");
+
+        var oval = new byte[size * size];
+        MaskOps.FillEllipse(oval, size, size, new System.Windows.Rect(0, 0, 20, 20));
+        AssertTrue(oval[10 * size + 10] != 0 && oval[0] == 0 && oval[size - 1] == 0, "circle includes the centre, excludes the corners");
+        AssertTrue(MaskOps.Count(oval) is > 280 and < 330, $"circle area is about pi*100, got {MaskOps.Count(oval)}");
+    }
+
     internal static void MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented()
     {
         var mask = new byte[10 * 10];

@@ -715,6 +715,23 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Mask_Erase" xml:space="preserve"><value>지우개</value></data>
   <data name="Viewer_Mask_Region" xml:space="preserve"><value>영역</value></data>
   <data name="Viewer_Mask_Point" xml:space="preserve"><value>지점</value></data>
+  <data name="Viewer_Mask_Rect" xml:space="preserve"><value>사각형</value></data>
+  <data name="Viewer_Mask_RectTip" xml:space="preserve"><value>드래그해서 네모 모양으로 영역을 선택합니다. 아래 버튼으로 기존 선택과 합칠 방법을 고릅니다.</value></data>
+  <data name="Viewer_Mask_Oval" xml:space="preserve"><value>원형</value></data>
+  <data name="Viewer_Mask_OvalTip" xml:space="preserve"><value>드래그해서 동그라미(타원) 모양으로 영역을 선택합니다.</value></data>
+  <data name="Viewer_Mask_Combine_Replace" xml:space="preserve"><value>새로 선택</value></data>
+  <data name="Viewer_Mask_Combine_ReplaceTip" xml:space="preserve"><value>기존 선택을 지우고 새로 선택합니다.</value></data>
+  <data name="Viewer_Mask_Combine_Add" xml:space="preserve"><value>추가</value></data>
+  <data name="Viewer_Mask_Combine_AddTip" xml:space="preserve"><value>기존 선택에 더합니다.</value></data>
+  <data name="Viewer_Mask_Combine_Subtract" xml:space="preserve"><value>빼기</value></data>
+  <data name="Viewer_Mask_Combine_SubtractTip" xml:space="preserve"><value>기존 선택에서 뺍니다.</value></data>
+  <data name="Viewer_Mask_Combine_Intersect" xml:space="preserve"><value>교차</value></data>
+  <data name="Viewer_Mask_Combine_IntersectTip" xml:space="preserve"><value>기존 선택과 겹치는 부분만 남깁니다.</value></data>
+  <data name="Viewer_Mask_Square" xml:space="preserve"><value>1:1 고정</value></data>
+  <data name="Viewer_Mask_SquareTip" xml:space="preserve"><value>정사각형 또는 정원으로 선택합니다.</value></data>
+  <data name="Viewer_Mask_FromCenter" xml:space="preserve"><value>중심에서</value></data>
+  <data name="Viewer_Mask_FromCenterTip" xml:space="preserve"><value>처음 누른 점을 중심으로 넓혀 선택합니다.</value></data>
+  <data name="Viewer_Status_BackgroundCancelled" xml:space="preserve"><value>배경 제거 미리보기를 취소했습니다.</value></data>
   <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>클릭한 곳과 비슷한 색으로 이어진 영역을 마스크에 더합니다.</value></data>
   <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>클릭한 곳과 비슷한 색으로 이어진 영역을 마스크에서 뺍니다.</value></data>
   <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>드래그로 마스크를 칠합니다.</value></data>

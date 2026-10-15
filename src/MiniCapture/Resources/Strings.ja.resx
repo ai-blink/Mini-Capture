@@ -669,6 +669,23 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Mask_Erase" xml:space="preserve"><value>消しゴム</value></data>
   <data name="Viewer_Mask_Region" xml:space="preserve"><value>領域</value></data>
   <data name="Viewer_Mask_Point" xml:space="preserve"><value>ポイント</value></data>
+  <data name="Viewer_Mask_Rect" xml:space="preserve"><value>四角形</value></data>
+  <data name="Viewer_Mask_RectTip" xml:space="preserve"><value>ドラッグして四角い範囲を選択します。横のボタンで既存の選択との合わせ方を選びます。</value></data>
+  <data name="Viewer_Mask_Oval" xml:space="preserve"><value>楕円</value></data>
+  <data name="Viewer_Mask_OvalTip" xml:space="preserve"><value>ドラッグして楕円の範囲を選択します。</value></data>
+  <data name="Viewer_Mask_Combine_Replace" xml:space="preserve"><value>新規</value></data>
+  <data name="Viewer_Mask_Combine_ReplaceTip" xml:space="preserve"><value>既存の選択を置き換えます。</value></data>
+  <data name="Viewer_Mask_Combine_Add" xml:space="preserve"><value>追加</value></data>
+  <data name="Viewer_Mask_Combine_AddTip" xml:space="preserve"><value>既存の選択に加えます。</value></data>
+  <data name="Viewer_Mask_Combine_Subtract" xml:space="preserve"><value>削除</value></data>
+  <data name="Viewer_Mask_Combine_SubtractTip" xml:space="preserve"><value>既存の選択から除きます。</value></data>
+  <data name="Viewer_Mask_Combine_Intersect" xml:space="preserve"><value>交差</value></data>
+  <data name="Viewer_Mask_Combine_IntersectTip" xml:space="preserve"><value>既存の選択と重なる部分だけを残します。</value></data>
+  <data name="Viewer_Mask_Square" xml:space="preserve"><value>1:1 固定</value></data>
+  <data name="Viewer_Mask_SquareTip" xml:space="preserve"><value>正方形または正円で選択します。</value></data>
+  <data name="Viewer_Mask_FromCenter" xml:space="preserve"><value>中心から</value></data>
+  <data name="Viewer_Mask_FromCenterTip" xml:space="preserve"><value>最初にクリックした点を中心に広げて選択します。</value></data>
+  <data name="Viewer_Status_BackgroundCancelled" xml:space="preserve"><value>背景削除のプレビューを取り消しました。</value></data>
   <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>クリックした場所と似た色の連続領域をマスクに追加します。</value></data>
   <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>クリックした場所と似た色の連続領域をマスクから除きます。</value></data>
   <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>ドラッグでマスクを塗ります。</value></data>

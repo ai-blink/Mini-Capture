@@ -669,6 +669,23 @@
   <data name="Viewer_Mask_Erase" xml:space="preserve"><value>橡皮</value></data>
   <data name="Viewer_Mask_Region" xml:space="preserve"><value>区域</value></data>
   <data name="Viewer_Mask_Point" xml:space="preserve"><value>标记点</value></data>
+  <data name="Viewer_Mask_Rect" xml:space="preserve"><value>矩形</value></data>
+  <data name="Viewer_Mask_RectTip" xml:space="preserve"><value>拖动选择矩形区域。旁边的按钮决定与现有选区如何合并。</value></data>
+  <data name="Viewer_Mask_Oval" xml:space="preserve"><value>椭圆</value></data>
+  <data name="Viewer_Mask_OvalTip" xml:space="preserve"><value>拖动选择椭圆区域。</value></data>
+  <data name="Viewer_Mask_Combine_Replace" xml:space="preserve"><value>新建</value></data>
+  <data name="Viewer_Mask_Combine_ReplaceTip" xml:space="preserve"><value>替换现有选区。</value></data>
+  <data name="Viewer_Mask_Combine_Add" xml:space="preserve"><value>添加</value></data>
+  <data name="Viewer_Mask_Combine_AddTip" xml:space="preserve"><value>加入现有选区。</value></data>
+  <data name="Viewer_Mask_Combine_Subtract" xml:space="preserve"><value>减去</value></data>
+  <data name="Viewer_Mask_Combine_SubtractTip" xml:space="preserve"><value>从现有选区中减去。</value></data>
+  <data name="Viewer_Mask_Combine_Intersect" xml:space="preserve"><value>相交</value></data>
+  <data name="Viewer_Mask_Combine_IntersectTip" xml:space="preserve"><value>仅保留与现有选区重叠的部分。</value></data>
+  <data name="Viewer_Mask_Square" xml:space="preserve"><value>固定 1:1</value></data>
+  <data name="Viewer_Mask_SquareTip" xml:space="preserve"><value>选择正方形或正圆。</value></data>
+  <data name="Viewer_Mask_FromCenter" xml:space="preserve"><value>从中心</value></data>
+  <data name="Viewer_Mask_FromCenterTip" xml:space="preserve"><value>以按下的点为中心向外扩展选区。</value></data>
+  <data name="Viewer_Status_BackgroundCancelled" xml:space="preserve"><value>已取消背景去除预览。</value></data>
   <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>将相近颜色的连通区域加入蒙版。</value></data>
   <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>从蒙版中移除相近颜色的连通区域。</value></data>
   <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>拖动以绘制蒙版。</value></data>

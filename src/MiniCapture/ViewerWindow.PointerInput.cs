@@ -245,6 +245,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_isMaskShapeDragging)
+        {
+            UpdateMaskShape(DisplayToPixel(ClampToSurface(e.GetPosition(AnnotationOverlay))));
+            e.Handled = true;
+            return;
+        }
+
         if (_editTool == ViewerEditTool.Mask)
         {
             if (_maskTool == MaskSubTool.Region && _maskRegionPoints.Count > 0)
@@ -323,6 +330,13 @@ public partial class ViewerWindow
         if (_isMaskPainting)
         {
             EndMaskPaint();
+            e.Handled = true;
+            return;
+        }
+
+        if (_isMaskShapeDragging)
+        {
+            EndMaskShape(commit: true);
             e.Handled = true;
             return;
         }

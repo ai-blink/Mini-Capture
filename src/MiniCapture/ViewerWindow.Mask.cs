@@ -16,7 +16,9 @@ internal enum MaskSubTool
     Brush,
     Erase,
     Region,
-    Point
+    Point,
+    Rectangle,
+    Ellipse
 }
 
 // Mask mode: a width x height byte mask over the image (0 outside, 255 inside) painted with seed / seed eraser / brush /
@@ -36,7 +38,13 @@ public partial class ViewerWindow
     private int _maskTolerance = 20;
     private int _maskRadius;
     private int _maskBrushSize = 30;
-    private bool _maskRegionErase;
+    private MaskCombine _maskCombine = MaskCombine.Add;
+    private bool _maskShapeSquare;
+    private bool _maskShapeFromCenter;
+    private bool _isMaskShapeDragging;
+    private WpfPoint _maskShapeStart;
+    private WpfPoint _maskShapeEnd;
+    private System.Windows.Shapes.Shape? _maskShapePreview;
     private WriteableBitmap? _maskBitmap;
     private System.Windows.Controls.Image? _maskElement;
     private bool _isMaskPainting;
@@ -293,9 +301,16 @@ public partial class ViewerWindow
 
         var usesSeed = _maskTool is MaskSubTool.Seed or MaskSubTool.SeedErase;
         var usesBrush = _maskTool is MaskSubTool.Brush or MaskSubTool.Erase;
+        var isShape = _maskTool is MaskSubTool.Rectangle or MaskSubTool.Ellipse;
         MaskSeedOptions.Visibility = usesSeed ? Visibility.Visible : Visibility.Collapsed;
         MaskBrushOptions.Visibility = usesBrush ? Visibility.Visible : Visibility.Collapsed;
-        MaskRegionEraseToggle.Visibility = _maskTool == MaskSubTool.Region ? Visibility.Visible : Visibility.Collapsed;
+        MaskCombinePanel.Visibility = isShape || _maskTool == MaskSubTool.Region ? Visibility.Visible : Visibility.Collapsed;
+        MaskShapeOptions.Visibility = isShape ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var button in MaskCombinePanel.Children.OfType<System.Windows.Controls.Button>())
+        {
+            SetViewButtonState(button, string.Equals(button.Tag as string, _maskCombine.ToString(), StringComparison.Ordinal));
+        }
+
         MaskClearPointsButton.Visibility = _maskTool == MaskSubTool.Point ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -318,8 +333,19 @@ public partial class ViewerWindow
             MaskSubTool.Brush => Strings.Viewer_Mask_BrushTip,
             MaskSubTool.Erase => Strings.Viewer_Mask_EraseTip,
             MaskSubTool.Region => Strings.Viewer_Mask_RegionTip,
+            MaskSubTool.Rectangle => Strings.Viewer_Mask_RectTip,
+            MaskSubTool.Ellipse => Strings.Viewer_Mask_OvalTip,
             _ => Strings.Viewer_Mask_PointTip
         });
+    }
+
+    private void OnMaskCombineClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { Tag: string tag } && Enum.TryParse<MaskCombine>(tag, out var mode))
+        {
+            _maskCombine = mode;
+            UpdateMaskContext();
+        }
     }
 
     private void OnMaskOptionChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -341,9 +367,10 @@ public partial class ViewerWindow
 
     private void OnMaskOptionToggled(object sender, RoutedEventArgs e)
     {
-        if (MaskRegionEraseToggle is not null)
+        if (MaskShapeSquareToggle is not null && MaskShapeCenterToggle is not null)
         {
-            _maskRegionErase = MaskRegionEraseToggle.IsChecked == true;
+            _maskShapeSquare = MaskShapeSquareToggle.IsChecked == true;
+            _maskShapeFromCenter = MaskShapeCenterToggle.IsChecked == true;
         }
     }
 
@@ -405,6 +432,10 @@ public partial class ViewerWindow
                 break;
             case MaskSubTool.Region:
                 AddMaskRegionPoint(displayPoint, pixel, clickCount);
+                break;
+            case MaskSubTool.Rectangle:
+            case MaskSubTool.Ellipse:
+                BeginMaskShape(pixel);
                 break;
             default:
                 _maskPoints.Add(new WpfPoint(Math.Clamp(pixel.X, 0, _maskWidth), Math.Clamp(pixel.Y, 0, _maskHeight)));
@@ -537,15 +568,122 @@ public partial class ViewerWindow
             return;
         }
 
-        PushMaskUndo();
-        UpdateMaskOverlay(MaskOps.FillPolygon(_mask, _maskWidth, _maskHeight, _maskRegionPoints, _maskRegionErase ? (byte)0 : MaskOps.On));
+        var region = new byte[_mask.Length];
+        MaskOps.FillPolygon(region, _maskWidth, _maskHeight, _maskRegionPoints, MaskOps.On);
         CancelMaskRegion();
+        ApplyMaskRegion(region);
+    }
+
+    // Joins a new selection with the mask the way the combine buttons say (new / add / subtract / intersect), as one undo step.
+    private void ApplyMaskRegion(byte[] region)
+    {
+        if (_mask is null)
+        {
+            return;
+        }
+
+        PushMaskUndo();
+        if (MaskOps.Combine(_mask, region, _maskCombine) == 0)
+        {
+            DropLastMaskUndo();
+            SetViewerStatus(Strings.Viewer_Status_MaskNothing);
+            return;
+        }
+
+        UpdateMaskOverlay(new Int32Rect(0, 0, _maskWidth, _maskHeight));
         SetViewerStatus(string.Format(Strings.Viewer_Status_MaskChanged, MaskOps.Count(_mask)));
+    }
+
+    // ---- rectangle / ellipse selection: drag, release to join the mask ------------------------------------------------
+
+    private void BeginMaskShape(WpfPoint pixel)
+    {
+        _isMaskShapeDragging = true;
+        _maskShapeStart = _maskShapeEnd = ClampPixel(pixel);
+        _maskShapePreview = _maskTool == MaskSubTool.Ellipse ? new System.Windows.Shapes.Ellipse() : new System.Windows.Shapes.Rectangle();
+        _maskShapePreview.Stroke = new SolidColorBrush(WpfColor.FromRgb(94, 234, 212));
+        _maskShapePreview.StrokeThickness = 1.5;
+        _maskShapePreview.StrokeDashArray = new DoubleCollection { 4, 3 };
+        _maskShapePreview.Fill = new SolidColorBrush(WpfColor.FromArgb(40, 94, 234, 212));
+        _maskShapePreview.IsHitTestVisible = false;
+        AnnotationOverlay.Children.Add(_maskShapePreview);
+        UpdateMaskShape(pixel);
+        AnnotationOverlay.CaptureMouse();
+    }
+
+    private WpfPoint ClampPixel(WpfPoint pixel) =>
+        new(Math.Clamp(pixel.X, 0, _maskWidth), Math.Clamp(pixel.Y, 0, _maskHeight));
+
+    // Pixel rectangle of the drag. "Square" makes it 1:1 (a circle for the ellipse); "from centre" grows it around the start point.
+    private WpfRect MaskShapeBounds()
+    {
+        var dx = _maskShapeEnd.X - _maskShapeStart.X;
+        var dy = _maskShapeEnd.Y - _maskShapeStart.Y;
+        if (_maskShapeSquare)
+        {
+            var side = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            dx = Math.Sign(dx == 0 ? 1 : dx) * side;
+            dy = Math.Sign(dy == 0 ? 1 : dy) * side;
+        }
+
+        return _maskShapeFromCenter
+            ? new WpfRect(_maskShapeStart.X - Math.Abs(dx), _maskShapeStart.Y - Math.Abs(dy), Math.Abs(dx) * 2, Math.Abs(dy) * 2)
+            : new WpfRect(Math.Min(_maskShapeStart.X, _maskShapeStart.X + dx), Math.Min(_maskShapeStart.Y, _maskShapeStart.Y + dy), Math.Abs(dx), Math.Abs(dy));
+    }
+
+    private void UpdateMaskShape(WpfPoint pixel)
+    {
+        if (_maskShapePreview is null)
+        {
+            return;
+        }
+
+        _maskShapeEnd = ClampPixel(pixel);
+        var display = PixelToDisplayRect(MaskShapeBounds());
+        _maskShapePreview.Width = Math.Max(1, display.Width);
+        _maskShapePreview.Height = Math.Max(1, display.Height);
+        Canvas.SetLeft(_maskShapePreview, display.Left);
+        Canvas.SetTop(_maskShapePreview, display.Top);
+    }
+
+    private void EndMaskShape(bool commit)
+    {
+        if (!_isMaskShapeDragging)
+        {
+            return;
+        }
+
+        _isMaskShapeDragging = false;
+        AnnotationOverlay.ReleaseMouseCapture();
+        if (_maskShapePreview is not null)
+        {
+            AnnotationOverlay.Children.Remove(_maskShapePreview);
+            _maskShapePreview = null;
+        }
+
+        var bounds = MaskShapeBounds();
+        if (!commit || _mask is null || bounds.Width < 2 || bounds.Height < 2)
+        {
+            return;
+        }
+
+        var region = new byte[_mask.Length];
+        if (_maskTool == MaskSubTool.Ellipse)
+        {
+            MaskOps.FillEllipse(region, _maskWidth, _maskHeight, bounds);
+        }
+        else
+        {
+            MaskOps.FillRectangle(region, _maskWidth, _maskHeight, bounds);
+        }
+
+        ApplyMaskRegion(region);
     }
 
     private bool CancelMaskRegion()
     {
-        var hadPoints = _maskRegionPoints.Count > 0;
+        var hadPoints = _maskRegionPoints.Count > 0 || _isMaskShapeDragging;
+        EndMaskShape(commit: false);
         _maskRegionPoints.Clear();
         if (_maskRegionPreview is not null)
         {

@@ -669,6 +669,23 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Mask_Erase" xml:space="preserve"><value>Eraser</value></data>
   <data name="Viewer_Mask_Region" xml:space="preserve"><value>Region</value></data>
   <data name="Viewer_Mask_Point" xml:space="preserve"><value>Point</value></data>
+  <data name="Viewer_Mask_Rect" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="Viewer_Mask_RectTip" xml:space="preserve"><value>Drag to select a rectangle. The buttons beside it choose how it joins the existing selection.</value></data>
+  <data name="Viewer_Mask_Oval" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="Viewer_Mask_OvalTip" xml:space="preserve"><value>Drag to select an oval.</value></data>
+  <data name="Viewer_Mask_Combine_Replace" xml:space="preserve"><value>New</value></data>
+  <data name="Viewer_Mask_Combine_ReplaceTip" xml:space="preserve"><value>Replace the existing selection.</value></data>
+  <data name="Viewer_Mask_Combine_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Viewer_Mask_Combine_AddTip" xml:space="preserve"><value>Add to the existing selection.</value></data>
+  <data name="Viewer_Mask_Combine_Subtract" xml:space="preserve"><value>Subtract</value></data>
+  <data name="Viewer_Mask_Combine_SubtractTip" xml:space="preserve"><value>Remove from the existing selection.</value></data>
+  <data name="Viewer_Mask_Combine_Intersect" xml:space="preserve"><value>Intersect</value></data>
+  <data name="Viewer_Mask_Combine_IntersectTip" xml:space="preserve"><value>Keep only the part that overlaps the existing selection.</value></data>
+  <data name="Viewer_Mask_Square" xml:space="preserve"><value>Keep 1:1</value></data>
+  <data name="Viewer_Mask_SquareTip" xml:space="preserve"><value>Select a square or a circle.</value></data>
+  <data name="Viewer_Mask_FromCenter" xml:space="preserve"><value>From centre</value></data>
+  <data name="Viewer_Mask_FromCenterTip" xml:space="preserve"><value>Grow the selection around the point you pressed.</value></data>
+  <data name="Viewer_Status_BackgroundCancelled" xml:space="preserve"><value>Background removal preview cancelled.</value></data>
   <data name="Viewer_Mask_SeedTip" xml:space="preserve"><value>Add the connected area of similar color to the mask.</value></data>
   <data name="Viewer_Mask_SeedEraseTip" xml:space="preserve"><value>Remove the connected area of similar color from the mask.</value></data>
   <data name="Viewer_Mask_BrushTip" xml:space="preserve"><value>Drag to paint the mask.</value></data>

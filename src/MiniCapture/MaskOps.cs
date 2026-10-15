@@ -1,7 +1,17 @@
 using System.Windows;
 using WpfPoint = System.Windows.Point;
+using WpfRect = System.Windows.Rect;
 
 namespace MiniCapture;
+
+// How a new rectangle / ellipse / region selection joins the existing mask (chosen with buttons, like Photoshop's Shift / Alt).
+internal enum MaskCombine
+{
+    Replace,
+    Add,
+    Subtract,
+    Intersect
+}
 
 /// <summary>
 /// Pure operations on a mask buffer (width x height bytes, 0 = outside, 255 = inside). Every painting call returns the
@@ -122,6 +132,75 @@ internal static class MaskOps
         }
 
         return dirty;
+    }
+
+    /// <summary>Fills the pixels whose centre lies inside the rectangle (pixel coordinates, may be fractional).</summary>
+    public static void FillRectangle(byte[] region, int width, int height, WpfRect bounds)
+    {
+        FillShape(region, width, height, bounds, ellipse: false);
+    }
+
+    /// <summary>Fills the pixels whose centre lies inside the ellipse that fits the bounds.</summary>
+    public static void FillEllipse(byte[] region, int width, int height, WpfRect bounds)
+    {
+        FillShape(region, width, height, bounds, ellipse: true);
+    }
+
+    private static void FillShape(byte[] region, int width, int height, WpfRect bounds, bool ellipse)
+    {
+        if (bounds.IsEmpty || !double.IsFinite(bounds.X) || !double.IsFinite(bounds.Y) ||
+            !double.IsFinite(bounds.Width) || !double.IsFinite(bounds.Height))
+        {
+            return;
+        }
+
+        var x0 = Math.Max(0, (int)Math.Floor(bounds.Left));
+        var x1 = Math.Min(width - 1, (int)Math.Ceiling(bounds.Right));
+        var y0 = Math.Max(0, (int)Math.Floor(bounds.Top));
+        var y1 = Math.Min(height - 1, (int)Math.Ceiling(bounds.Bottom));
+        double cx = bounds.X + bounds.Width / 2, cy = bounds.Y + bounds.Height / 2;
+        double rx = bounds.Width / 2, ry = bounds.Height / 2;
+        for (var y = y0; y <= y1; y++)
+        {
+            for (var x = x0; x <= x1; x++)
+            {
+                double px = x + 0.5, py = y + 0.5;
+                var inside = ellipse
+                    ? rx > 0 && ry > 0 && ((px - cx) * (px - cx)) / (rx * rx) + ((py - cy) * (py - cy)) / (ry * ry) <= 1
+                    : px >= bounds.Left && px <= bounds.Right && py >= bounds.Top && py <= bounds.Bottom;
+                if (inside)
+                {
+                    region[y * width + x] = On;
+                }
+            }
+        }
+    }
+
+    /// <summary>Photoshop-style combine of a new selection with the existing one; returns how many pixels changed.</summary>
+    public static int Combine(byte[] mask, byte[] region, MaskCombine mode)
+    {
+        var changed = 0;
+        var length = Math.Min(mask.Length, region.Length);
+        for (var i = 0; i < length; i++)
+        {
+            var was = mask[i] != 0;
+            var inRegion = region[i] != 0;
+            var now = mode switch
+            {
+                MaskCombine.Replace => inRegion,
+                MaskCombine.Add => was || inRegion,
+                MaskCombine.Subtract => was && !inRegion,
+                _ => was && inRegion
+            };
+            if (now != was)
+            {
+                changed++;
+            }
+
+            mask[i] = now ? On : (byte)0;
+        }
+
+        return changed;
     }
 
     /// <summary>Sets every pixel of <paramref name="region"/> (non-zero) in <paramref name="mask"/> to <paramref name="value"/>.</summary>

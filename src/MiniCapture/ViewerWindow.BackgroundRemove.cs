@@ -39,6 +39,9 @@ public partial class ViewerWindow
     private System.Windows.Controls.Image? _bgPreviewElement;
 
     private bool _bgBusy;
+    private byte[]? _bgBase; // the result before any keep/remove stroke
+    private readonly List<(byte[]? Keep, byte[]? Remove)> _bgUndo = new();
+    private readonly List<(byte[]? Keep, byte[]? Remove)> _bgRedo = new();
 
     private bool BackgroundRemoveActive => _bgBusy || _bgLassoPhase || _bgSubject is not null || _bgHint is not null;
 
@@ -147,6 +150,7 @@ public partial class ViewerWindow
         }
 
         _bgSubject = weights;
+        _bgBase = weights;
         UpdateBackgroundPreview();
         SetViewerStatus(Strings.Viewer_Status_BackgroundRefineHint);
         UpdateEditButtons();
@@ -250,6 +254,9 @@ public partial class ViewerWindow
 
     private void BeginBackgroundStroke(WpfPoint displayPoint, bool remove)
     {
+        _bgUndo.Add(CaptureBackgroundStrokes());
+        _bgRedo.Clear();
+        UpdateEditButtons();
         _bgKeep ??= new byte[_bgWidth * _bgHeight];
         _bgRemove ??= new byte[_bgWidth * _bgHeight];
         _bgStrokeRemove = remove;
@@ -380,6 +387,11 @@ public partial class ViewerWindow
         }
 
         _bgSubject = subject;
+        if (keep is null && remove is null)
+        {
+            _bgBase = subject;
+        }
+
         UpdateBackgroundPreview();
         SetViewerStatus(Strings.Viewer_Status_BackgroundRefineHint);
         UpdateEditButtons();
@@ -606,6 +618,9 @@ public partial class ViewerWindow
         _bgKeep = null;
         _bgRemove = null;
         _bgSubject = null;
+        _bgBase = null;
+        _bgUndo.Clear();
+        _bgRedo.Clear();
         _bgPreviewBitmap = null;
         if (_bgPreviewElement is not null)
         {
@@ -614,5 +629,67 @@ public partial class ViewerWindow
         }
 
         UpdateEditButtons();
+    }
+
+    // ---- undo / redo inside the tool: one step per keep/remove stroke; undoing past the first stroke drops the whole preview ----
+
+    private bool BackgroundCanUndo => IsBackgroundRemoveTool && BackgroundRemoveActive;
+
+    private bool BackgroundCanRedo => IsBackgroundRemoveTool && _bgRedo.Count > 0;
+
+    private (byte[]? Keep, byte[]? Remove) CaptureBackgroundStrokes() =>
+        (_bgKeep is null ? null : (byte[])_bgKeep.Clone(), _bgRemove is null ? null : (byte[])_bgRemove.Clone());
+
+    private bool TryUndoBackgroundRemove()
+    {
+        if (!BackgroundCanUndo)
+        {
+            return false;
+        }
+
+        if (_bgBusy || _bgDragging || _bgUndo.Count == 0)
+        {
+            ResetBackgroundRemove();
+            SetViewerStatus(Strings.Viewer_Status_BackgroundCancelled);
+            return true;
+        }
+
+        _bgRedo.Add(CaptureBackgroundStrokes());
+        RestoreBackgroundStrokes(_bgUndo[^1]);
+        _bgUndo.RemoveAt(_bgUndo.Count - 1);
+        UpdateEditButtons();
+        return true;
+    }
+
+    private bool TryRedoBackgroundRemove()
+    {
+        if (!BackgroundCanRedo)
+        {
+            return false;
+        }
+
+        _bgUndo.Add(CaptureBackgroundStrokes());
+        RestoreBackgroundStrokes(_bgRedo[^1]);
+        _bgRedo.RemoveAt(_bgRedo.Count - 1);
+        UpdateEditButtons();
+        return true;
+    }
+
+    private void RestoreBackgroundStrokes((byte[]? Keep, byte[]? Remove) strokes)
+    {
+        _bgKeep = strokes.Keep;
+        _bgRemove = strokes.Remove;
+        if (strokes.Keep is null && strokes.Remove is null && _bgBase is not null)
+        {
+            // Back to the state before any stroke: show the first result again without recomputing it.
+            _bgGeneration++;
+            _bgSubject = _bgBase;
+            UpdateBackgroundPreview();
+            SetViewerStatus(Strings.Viewer_Status_BackgroundRefineHint);
+            return;
+        }
+
+        UpdateBackgroundPreview();
+        _ = RunBackgroundRemovalAsync();
     }
 }

@@ -41,6 +41,7 @@ var tests = new (string Name, Action Run)[]
     ("SeedFill_StopsAtWallsAndHonoursRadiusAndConnectivity", SeedFill_StopsAtWallsAndHonoursRadiusAndConnectivity),
     ("SeedFill_ToleranceExpandAndBlendBehaveAsDocumented", SeedFill_ToleranceExpandAndBlendBehaveAsDocumented),
     ("MaskOps_DiscSegmentAndPolygonPaintExactPixels", MaskOps_DiscSegmentAndPolygonPaintExactPixels),
+    ("MaskOps_RectangleEllipseAndCombineModes", MaskOps_RectangleEllipseAndCombineModes),
     ("MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented", MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented),
     ("MaskExport_FillTransparentAndBlendScaleByWeight", MaskExport_FillTransparentAndBlendScaleByWeight),
     ("BackgroundRemover_FindsSubjectInsideLooseHintAndKeepsOutsideClear", BackgroundRemover_FindsSubjectInsideLooseHintAndKeepsOutsideClear),

@@ -71,7 +71,7 @@ public partial class ViewerWindow
         }
 
         // While the Mask tool is active the mask has its own history; undo it before touching the image or annotations.
-        if (TryUndoMask())
+        if (TryUndoMask() || TryUndoBackgroundRemove())
         {
             return;
         }
@@ -90,7 +90,7 @@ public partial class ViewerWindow
             return;
         }
 
-        if (TryRedoMask())
+        if (TryRedoMask() || TryRedoBackgroundRemove())
         {
             return;
         }
