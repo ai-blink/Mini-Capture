@@ -422,6 +422,18 @@
   <data name="Viewer_Filter_SharpenTip" xml:space="preserve"><value>让边缘更清晰。</value></data>
   <data name="Viewer_Filter_Pixelate" xml:space="preserve"><value>像素化</value></data>
   <data name="Viewer_Filter_PixelateTip" xml:space="preserve"><value>变成大方块。强度为方块大小。</value></data>
+  <data name="Viewer_Filter_Noise" xml:space="preserve"><value>添加噪点</value></data>
+  <data name="Viewer_Filter_NoiseTip" xml:space="preserve"><value>给图片添加细小颗粒。强度为颗粒强弱。</value></data>
+  <data name="Viewer_Filter_Denoise" xml:space="preserve"><value>降噪</value></data>
+  <data name="Viewer_Filter_DenoiseTip" xml:space="preserve"><value>减少噪点和杂点，尽量保留边缘。</value></data>
+  <data name="Viewer_Filter_Gray" xml:space="preserve"><value>黑白</value></data>
+  <data name="Viewer_Filter_GrayTip" xml:space="preserve"><value>去掉颜色变成黑白。强度100为完全黑白。</value></data>
+  <data name="Viewer_Filter_Sepia" xml:space="preserve"><value>棕褐色</value></data>
+  <data name="Viewer_Filter_SepiaTip" xml:space="preserve"><value>加上老照片般的棕褐色调。</value></data>
+  <data name="Viewer_Filter_Invert" xml:space="preserve"><value>反色</value></data>
+  <data name="Viewer_Filter_InvertTip" xml:space="preserve"><value>将颜色反转。强度100为完全反转。</value></data>
+  <data name="Viewer_Filter_Vignette" xml:space="preserve"><value>暗角</value></data>
+  <data name="Viewer_Filter_VignetteTip" xml:space="preserve"><value>压暗边缘，突出中央。</value></data>
   <data name="Viewer_Filter_Amount" xml:space="preserve"><value>强度</value></data>
   <data name="Viewer_Filter_Angle" xml:space="preserve"><value>角度</value></data>
   <data name="Viewer_Filter_Feather" xml:space="preserve"><value>区域边缘</value></data>

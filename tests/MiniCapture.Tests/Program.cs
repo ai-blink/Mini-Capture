@@ -44,6 +44,7 @@ var tests = new (string Name, Action Run)[]
     ("MaskOps_RectangleEllipseAndCombineModes", MaskOps_RectangleEllipseAndCombineModes),
     ("SelectionRefine_GrowShrinkAndSmoothChangeTheEdgeAsDocumented", SelectionRefine_GrowShrinkAndSmoothChangeTheEdgeAsDocumented),
     ("ImageFilters_BehaveAsDocumentedAndRespectTheSelectionWeights", ImageFilters_BehaveAsDocumentedAndRespectTheSelectionWeights),
+    ("ImageFilters_ColorEffectsDoWhatTheirNamesSay", ImageFilters_ColorEffectsDoWhatTheirNamesSay),
     ("MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented", MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented),
     ("MaskExport_FillTransparentAndBlendScaleByWeight", MaskExport_FillTransparentAndBlendScaleByWeight),
     ("BackgroundRemover_FindsSubjectInsideLooseHintAndKeepsOutsideClear", BackgroundRemover_FindsSubjectInsideLooseHintAndKeepsOutsideClear),

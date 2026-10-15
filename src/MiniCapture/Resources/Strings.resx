@@ -468,6 +468,18 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Filter_SharpenTip" xml:space="preserve"><value>경계를 또렷하게 합니다.</value></data>
   <data name="Viewer_Filter_Pixelate" xml:space="preserve"><value>픽셀화</value></data>
   <data name="Viewer_Filter_PixelateTip" xml:space="preserve"><value>큰 네모 블록으로 만듭니다. 강도는 블록 크기입니다.</value></data>
+  <data name="Viewer_Filter_Noise" xml:space="preserve"><value>노이즈 추가</value></data>
+  <data name="Viewer_Filter_NoiseTip" xml:space="preserve"><value>사진에 고운 알갱이를 뿌립니다. 강도는 알갱이 세기입니다.</value></data>
+  <data name="Viewer_Filter_Denoise" xml:space="preserve"><value>노이즈 줄이기</value></data>
+  <data name="Viewer_Filter_DenoiseTip" xml:space="preserve"><value>알갱이와 잡티를 줄이되 윤곽은 되도록 지킵니다.</value></data>
+  <data name="Viewer_Filter_Gray" xml:space="preserve"><value>흑백</value></data>
+  <data name="Viewer_Filter_GrayTip" xml:space="preserve"><value>색을 빼서 흑백으로 만듭니다. 강도 100이면 완전한 흑백입니다.</value></data>
+  <data name="Viewer_Filter_Sepia" xml:space="preserve"><value>세피아</value></data>
+  <data name="Viewer_Filter_SepiaTip" xml:space="preserve"><value>오래된 사진 같은 갈색 톤을 입힙니다.</value></data>
+  <data name="Viewer_Filter_Invert" xml:space="preserve"><value>색 반전</value></data>
+  <data name="Viewer_Filter_InvertTip" xml:space="preserve"><value>색을 거꾸로 뒤집습니다. 강도 100이면 완전히 뒤집습니다.</value></data>
+  <data name="Viewer_Filter_Vignette" xml:space="preserve"><value>비네트</value></data>
+  <data name="Viewer_Filter_VignetteTip" xml:space="preserve"><value>가장자리를 어둡게 눌러 가운데를 돋보이게 합니다.</value></data>
   <data name="Viewer_Filter_Amount" xml:space="preserve"><value>강도</value></data>
   <data name="Viewer_Filter_Angle" xml:space="preserve"><value>각도</value></data>
   <data name="Viewer_Filter_Feather" xml:space="preserve"><value>영역 가장자리</value></data>

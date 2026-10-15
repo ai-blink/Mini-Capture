@@ -8,7 +8,13 @@ internal enum ImageFilterKind
     GaussianBlur,
     MotionBlur,
     Sharpen,
-    Pixelate
+    Pixelate,
+    Noise,
+    Denoise,
+    Grayscale,
+    Sepia,
+    Invert,
+    Vignette
 }
 
 // Filter effects on a straight-alpha BGRA buffer. A filter result is blended into the original by an optional weight map
@@ -28,6 +34,11 @@ internal static class ImageFilters
         }
 
         amount = Math.Clamp(amount, 1, MaxAmount);
+        if (kind is ImageFilterKind.Noise or ImageFilterKind.Grayscale or ImageFilterKind.Sepia or ImageFilterKind.Invert or ImageFilterKind.Vignette)
+        {
+            return Blend(bgra, ColorEffect(bgra, width, height, kind, amount), weights);
+        }
+
         using var source = new Cv.Mat(height, width, Cv.MatType.CV_8UC4);
         Marshal.Copy(bgra, 0, source.Data, bgra.Length);
         using var result = new Cv.Mat();
@@ -42,6 +53,9 @@ internal static class ImageFilters
             case ImageFilterKind.Sharpen:
                 Sharpen(source, result, amount / 50.0, Math.Max(0.5, 1.5 * scale));
                 break;
+            case ImageFilterKind.Denoise:
+                Denoise(source, result, Math.Max(1, (int)Math.Round(amount / 10.0 * Math.Max(0.5, scale))), amount);
+                break;
             default:
                 Pixelate(source, result, Math.Max(2, (int)Math.Round(amount * scale)));
                 break;
@@ -49,7 +63,7 @@ internal static class ImageFilters
 
         var filtered = new byte[bgra.Length];
         Marshal.Copy(result.Data, filtered, 0, filtered.Length);
-        if (kind == ImageFilterKind.Sharpen)
+        if (kind is ImageFilterKind.Sharpen or ImageFilterKind.Denoise)
         {
             // Sharpening is a colour effect: keep each pixel's own transparency.
             for (var i = 3; i < filtered.Length; i += 4)
@@ -127,6 +141,83 @@ internal static class ImageFilters
         using var blurred = new Cv.Mat();
         Cv.Cv2.GaussianBlur(source, blurred, new Cv.Size(0, 0), sigma);
         Cv.Cv2.AddWeighted(source, 1 + strength, blurred, -strength, 0, result);
+    }
+
+    // Edge-preserving smoothing on the colour channels; transparency is restored by the caller.
+    private static void Denoise(Cv.Mat source, Cv.Mat result, int radius, int amount)
+    {
+        using var bgr = new Cv.Mat();
+        Cv.Cv2.CvtColor(source, bgr, Cv.ColorConversionCodes.BGRA2BGR);
+        using var smooth = new Cv.Mat();
+        Cv.Cv2.BilateralFilter(bgr, smooth, Math.Clamp(radius * 2 + 1, 3, 15), 20 + amount, 3 + radius);
+        Cv.Cv2.CvtColor(smooth, result, Cv.ColorConversionCodes.BGR2BGRA);
+    }
+
+    // Per-pixel colour effects on straight-alpha BGRA. `amount` is a percentage (noise: grain strength) and each pixel keeps its alpha.
+    private static byte[] ColorEffect(byte[] bgra, int width, int height, ImageFilterKind kind, int amount)
+    {
+        var output = new byte[bgra.Length];
+        var mix = amount / 100.0;
+        var random = new Random(12345);
+        var sigma = amount * 0.8;
+        var cx = (width - 1) / 2.0;
+        var cy = (height - 1) / 2.0;
+        var maxDistance = Math.Max(1.0, Math.Sqrt(cx * cx + cy * cy));
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var offset = (y * width + x) * 4;
+                double b = bgra[offset], g = bgra[offset + 1], r = bgra[offset + 2];
+                double nb, ng, nr;
+                switch (kind)
+                {
+                    case ImageFilterKind.Noise:
+                        // Same grain on all channels (monochrome noise) reads as film grain rather than colour speckle.
+                        var grain = (random.NextDouble() + random.NextDouble() + random.NextDouble() - 1.5) * 2 * sigma;
+                        nb = b + grain;
+                        ng = g + grain;
+                        nr = r + grain;
+                        break;
+                    case ImageFilterKind.Grayscale:
+                        var luma = 0.114 * b + 0.587 * g + 0.299 * r;
+                        nb = b + (luma - b) * mix;
+                        ng = g + (luma - g) * mix;
+                        nr = r + (luma - r) * mix;
+                        break;
+                    case ImageFilterKind.Sepia:
+                        var sr = 0.393 * r + 0.769 * g + 0.189 * b;
+                        var sg = 0.349 * r + 0.686 * g + 0.168 * b;
+                        var sb = 0.272 * r + 0.534 * g + 0.131 * b;
+                        nb = b + (sb - b) * mix;
+                        ng = g + (sg - g) * mix;
+                        nr = r + (sr - r) * mix;
+                        break;
+                    case ImageFilterKind.Invert:
+                        nb = b + (255 - 2 * b) * mix;
+                        ng = g + (255 - 2 * g) * mix;
+                        nr = r + (255 - 2 * r) * mix;
+                        break;
+                    default:
+                        // Vignette: no change inside the inner half of the radius, then darkens smoothly to the corners.
+                        var dx = x - cx;
+                        var dy = y - cy;
+                        var t = Math.Clamp((Math.Sqrt(dx * dx + dy * dy) / maxDistance - 0.5) / 0.5, 0, 1);
+                        var factor = 1 - mix * t * t * (3 - 2 * t);
+                        nb = b * factor;
+                        ng = g * factor;
+                        nr = r * factor;
+                        break;
+                }
+
+                output[offset] = (byte)Math.Clamp((int)Math.Round(nb), 0, 255);
+                output[offset + 1] = (byte)Math.Clamp((int)Math.Round(ng), 0, 255);
+                output[offset + 2] = (byte)Math.Clamp((int)Math.Round(nr), 0, 255);
+                output[offset + 3] = bgra[offset + 3];
+            }
+        }
+
+        return output;
     }
 
     private static void Pixelate(Cv.Mat source, Cv.Mat result, int block)

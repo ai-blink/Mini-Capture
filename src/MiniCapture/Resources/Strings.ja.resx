@@ -422,6 +422,18 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_Filter_SharpenTip" xml:space="preserve"><value>輪郭をくっきりさせます。</value></data>
   <data name="Viewer_Filter_Pixelate" xml:space="preserve"><value>モザイク</value></data>
   <data name="Viewer_Filter_PixelateTip" xml:space="preserve"><value>大きな四角いブロックにします。量はブロックの大きさです。</value></data>
+  <data name="Viewer_Filter_Noise" xml:space="preserve"><value>ノイズを加える</value></data>
+  <data name="Viewer_Filter_NoiseTip" xml:space="preserve"><value>細かい粒子を加えます。量は粒子の強さです。</value></data>
+  <data name="Viewer_Filter_Denoise" xml:space="preserve"><value>ノイズを減らす</value></data>
+  <data name="Viewer_Filter_DenoiseTip" xml:space="preserve"><value>輪郭をなるべく保ちながら粒やごみを減らします。</value></data>
+  <data name="Viewer_Filter_Gray" xml:space="preserve"><value>白黒</value></data>
+  <data name="Viewer_Filter_GrayTip" xml:space="preserve"><value>色を抜いて白黒にします。量100で完全な白黒です。</value></data>
+  <data name="Viewer_Filter_Sepia" xml:space="preserve"><value>セピア</value></data>
+  <data name="Viewer_Filter_SepiaTip" xml:space="preserve"><value>古い写真のような茶色の色合いにします。</value></data>
+  <data name="Viewer_Filter_Invert" xml:space="preserve"><value>色反転</value></data>
+  <data name="Viewer_Filter_InvertTip" xml:space="preserve"><value>色を反転します。量100で完全に反転します。</value></data>
+  <data name="Viewer_Filter_Vignette" xml:space="preserve"><value>ビネット</value></data>
+  <data name="Viewer_Filter_VignetteTip" xml:space="preserve"><value>周辺を暗くして中央を目立たせます。</value></data>
   <data name="Viewer_Filter_Amount" xml:space="preserve"><value>量</value></data>
   <data name="Viewer_Filter_Angle" xml:space="preserve"><value>角度</value></data>
   <data name="Viewer_Filter_Feather" xml:space="preserve"><value>領域の境界</value></data>

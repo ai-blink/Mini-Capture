@@ -246,6 +246,53 @@ internal static class FillAndMaskTests
         AssertTrue(SelectionRefine.Grow(oldStyle, size, size, 1)[5 * size + 6] == 255, "mask values are normalised to 0 / 255");
     }
 
+    internal static void ImageFilters_ColorEffectsDoWhatTheirNamesSay()
+    {
+        const int size = 21;
+        byte[] Solid(byte b, byte g, byte r, byte a = 255)
+        {
+            var data = new byte[size * size * 4];
+            for (var i = 0; i < data.Length; i += 4)
+            {
+                data[i] = b;
+                data[i + 1] = g;
+                data[i + 2] = r;
+                data[i + 3] = a;
+            }
+
+            return data;
+        }
+
+        var red = Solid(0, 0, 200);
+        var gray = ImageFilters.Apply(red, size, size, ImageFilterKind.Grayscale, 100, 0, null);
+        AssertTrue(gray[0] == gray[1] && gray[1] == gray[2] && gray[2] > 0, "full grayscale gives equal channels");
+        var halfGray = ImageFilters.Apply(red, size, size, ImageFilterKind.Grayscale, 50, 0, null);
+        AssertTrue(halfGray[2] > halfGray[1] && halfGray[2] < 200, "half grayscale keeps some colour");
+
+        var sepia = ImageFilters.Apply(Solid(100, 100, 100), size, size, ImageFilterKind.Sepia, 100, 0, null);
+        AssertTrue(sepia[2] > sepia[1] && sepia[1] > sepia[0], "sepia is warm: red > green > blue");
+
+        var inverted = ImageFilters.Apply(Solid(10, 100, 250, 128), size, size, ImageFilterKind.Invert, 100, 0, null);
+        AssertTrue(inverted[0] == 245 && inverted[1] == 155 && inverted[2] == 5 && inverted[3] == 128, "invert flips colour and keeps alpha");
+        var invertedTwice = ImageFilters.Apply(inverted, size, size, ImageFilterKind.Invert, 100, 0, null);
+        AssertTrue(invertedTwice[0] == 10 && invertedTwice[2] == 250, "invert twice restores the colour");
+
+        var vignette = ImageFilters.Apply(Solid(200, 200, 200), size, size, ImageFilterKind.Vignette, 100, 0, null);
+        AssertTrue(vignette[(10 * size + 10) * 4] == 200, "vignette leaves the centre alone");
+        AssertTrue(vignette[0] < 60, "vignette darkens the corner strongly at full strength");
+
+        var noisy = ImageFilters.Apply(Solid(120, 120, 120), size, size, ImageFilterKind.Noise, 40, 0, null);
+        var distinct = noisy.Where((_, index) => index % 4 == 0).Distinct().Count();
+        AssertTrue(distinct > 5 && noisy.Where((_, index) => index % 4 == 3).All(alpha => alpha == 255), "noise adds grain and keeps alpha");
+        var again = ImageFilters.Apply(Solid(120, 120, 120), size, size, ImageFilterKind.Noise, 40, 0, null);
+        AssertTrue(noisy.AsSpan().SequenceEqual(again), "noise is repeatable so preview and result agree");
+
+        // Denoise smooths grain but keeps a hard edge.
+        var grain = ImageFilters.Apply(Solid(120, 120, 120), size, size, ImageFilterKind.Noise, 40, 0, null);
+        var cleaned = ImageFilters.Apply(grain, size, size, ImageFilterKind.Denoise, 60, 0, null);
+        AssertTrue(cleaned.Where((_, index) => index % 4 == 0).Distinct().Count() < distinct, "denoise reduces the spread of grain");
+    }
+
     internal static void ImageFilters_BehaveAsDocumentedAndRespectTheSelectionWeights()
     {
         const int size = 16;
@@ -278,7 +325,7 @@ internal static class FillAndMaskTests
 
         // A flat image is a fixed point of every filter.
         var grey = Flat(120);
-        foreach (var kind in Enum.GetValues<ImageFilterKind>())
+        foreach (var kind in new[] { ImageFilterKind.GaussianBlur, ImageFilterKind.MotionBlur, ImageFilterKind.Sharpen, ImageFilterKind.Pixelate, ImageFilterKind.Denoise })
         {
             var flatResult = ImageFilters.Apply(grey, size, size, kind, 8, 30, null);
             AssertTrue(flatResult.AsSpan().SequenceEqual(grey), $"{kind} leaves a flat image unchanged");

@@ -1146,7 +1146,7 @@
                                        AutomationProperties.AutomationId="ViewerFilterContextGroup"
                                        Margin="10,0,0,0"
                                        Visibility="Collapsed">
-                                <StackPanel x:Name="FilterKindPanel" Orientation="Horizontal">
+                                <WrapPanel x:Name="FilterKindPanel">
                                     <Button AutomationProperties.AutomationId="ViewerFilterBlurButton"
                                             Click="OnFilterKindClick"
                                             Content="{x:Static res:Strings.Viewer_Filter_Blur}"
@@ -1171,7 +1171,43 @@
                                             Style="{StaticResource ViewButtonStyle}"
                                             Tag="Pixelate"
                                             ToolTip="{x:Static res:Strings.Viewer_Filter_PixelateTip}" />
-                                </StackPanel>
+                                    <Button AutomationProperties.AutomationId="ViewerFilterNoiseButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Noise}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Noise"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_NoiseTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterDenoiseButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Denoise}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Denoise"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_DenoiseTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterGrayButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Gray}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Grayscale"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_GrayTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterSepiaButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Sepia}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Sepia"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_SepiaTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterInvertButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Invert}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Invert"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_InvertTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerFilterVignetteButton"
+                                            Click="OnFilterKindClick"
+                                            Content="{x:Static res:Strings.Viewer_Filter_Vignette}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Vignette"
+                                            ToolTip="{x:Static res:Strings.Viewer_Filter_VignetteTip}" />
+                                </WrapPanel>
                                 <StackPanel Margin="12,0,0,0" Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource ToolbarPropertyLabelStyle}"
                                                Margin="0,0,6,0"

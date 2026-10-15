@@ -422,6 +422,18 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Filter_SharpenTip" xml:space="preserve"><value>Makes edges crisper.</value></data>
   <data name="Viewer_Filter_Pixelate" xml:space="preserve"><value>Pixelate</value></data>
   <data name="Viewer_Filter_PixelateTip" xml:space="preserve"><value>Turns the picture into large square blocks. Amount is the block size.</value></data>
+  <data name="Viewer_Filter_Noise" xml:space="preserve"><value>Add noise</value></data>
+  <data name="Viewer_Filter_NoiseTip" xml:space="preserve"><value>Sprinkles fine grain over the picture. Amount is the grain strength.</value></data>
+  <data name="Viewer_Filter_Denoise" xml:space="preserve"><value>Reduce noise</value></data>
+  <data name="Viewer_Filter_DenoiseTip" xml:space="preserve"><value>Smooths grain and specks while keeping edges where it can.</value></data>
+  <data name="Viewer_Filter_Gray" xml:space="preserve"><value>Black and white</value></data>
+  <data name="Viewer_Filter_GrayTip" xml:space="preserve"><value>Removes colour. Amount 100 is fully black and white.</value></data>
+  <data name="Viewer_Filter_Sepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="Viewer_Filter_SepiaTip" xml:space="preserve"><value>Gives the picture a warm brown, old-photo tone.</value></data>
+  <data name="Viewer_Filter_Invert" xml:space="preserve"><value>Invert</value></data>
+  <data name="Viewer_Filter_InvertTip" xml:space="preserve"><value>Flips every colour. Amount 100 inverts completely.</value></data>
+  <data name="Viewer_Filter_Vignette" xml:space="preserve"><value>Vignette</value></data>
+  <data name="Viewer_Filter_VignetteTip" xml:space="preserve"><value>Darkens the edges so the centre stands out.</value></data>
   <data name="Viewer_Filter_Amount" xml:space="preserve"><value>Amount</value></data>
   <data name="Viewer_Filter_Angle" xml:space="preserve"><value>Angle</value></data>
   <data name="Viewer_Filter_Feather" xml:space="preserve"><value>Region edge</value></data>
