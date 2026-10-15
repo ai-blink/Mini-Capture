@@ -158,6 +158,7 @@ public partial class ViewerWindow
         }
 
         UpdateToolButtons();
+        UpdateEditButtons(); // undo / redo availability depends on the active tool (mask and background-removal histories)
         var moveHint = Strings.Viewer_Hint_Move;
         SetViewerStatus(tool switch
         {

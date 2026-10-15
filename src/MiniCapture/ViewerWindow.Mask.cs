@@ -222,6 +222,17 @@ public partial class ViewerWindow
         {
             UpdateMaskRegionPreview(null);
         }
+
+        if (_isMaskShapeDragging && _maskShapePreview is not null)
+        {
+            // Zoom / resize rebuilt the overlay while a shape was being dragged.
+            if (!AnnotationOverlay.Children.Contains(_maskShapePreview))
+            {
+                AnnotationOverlay.Children.Add(_maskShapePreview);
+            }
+
+            UpdateMaskShape(_maskShapeEnd);
+        }
     }
 
     // ---- undo / redo ---------------------------------------------------------------------------------------------
@@ -582,14 +593,15 @@ public partial class ViewerWindow
             return;
         }
 
-        PushMaskUndo();
-        if (MaskOps.Combine(_mask, region, _maskCombine) == 0)
+        var next = (byte[])_mask.Clone();
+        if (MaskOps.Combine(next, region, _maskCombine) == 0)
         {
-            DropLastMaskUndo();
             SetViewerStatus(Strings.Viewer_Status_MaskNothing);
             return;
         }
 
+        PushMaskUndo();
+        next.CopyTo(_mask, 0);
         UpdateMaskOverlay(new Int32Rect(0, 0, _maskWidth, _maskHeight));
         SetViewerStatus(string.Format(Strings.Viewer_Status_MaskChanged, MaskOps.Count(_mask)));
     }
@@ -598,6 +610,7 @@ public partial class ViewerWindow
 
     private void BeginMaskShape(WpfPoint pixel)
     {
+        EndMaskShape(commit: false); // a drag whose mouse-up was lost (focus change) must not leave its outline behind
         _isMaskShapeDragging = true;
         _maskShapeStart = _maskShapeEnd = ClampPixel(pixel);
         _maskShapePreview = _maskTool == MaskSubTool.Ellipse ? new System.Windows.Shapes.Ellipse() : new System.Windows.Shapes.Rectangle();

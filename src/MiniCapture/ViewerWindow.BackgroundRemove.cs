@@ -40,6 +40,7 @@ public partial class ViewerWindow
 
     private bool _bgBusy;
     private byte[]? _bgBase; // the result before any keep/remove stroke
+    private bool _bgPending; // a recomputation is running, so _bgSubject is not the result of the current strokes yet
     private readonly List<(byte[]? Keep, byte[]? Remove)> _bgUndo = new();
     private readonly List<(byte[]? Keep, byte[]? Remove)> _bgRedo = new();
 
@@ -231,9 +232,9 @@ public partial class ViewerWindow
             return;
         }
 
-        if (_bgHint is not null)
+        if (_bgHint is not null || _bgBusy)
         {
-            return; // GrabCut is still working on the loop.
+            return; // GrabCut or an automatic run is still working.
         }
 
         _bgLasso.Clear();
@@ -250,6 +251,7 @@ public partial class ViewerWindow
         AnnotationOverlay.Children.Add(_bgLassoShape);
         UpdateBackgroundLassoShape();
         AnnotationOverlay.CaptureMouse();
+        UpdateEditButtons();
     }
 
     private void BeginBackgroundStroke(WpfPoint displayPoint, bool remove)
@@ -346,6 +348,7 @@ public partial class ViewerWindow
         }
 
         var generation = ++_bgGeneration;
+        _bgPending = true;
         var pixels = _bgPixels;
         var hint = _bgHint;
         var keep = _bgKeep is null ? null : (byte[])_bgKeep.Clone();
@@ -362,6 +365,7 @@ public partial class ViewerWindow
         {
             if (generation == _bgGeneration)
             {
+                _bgPending = false;
                 SetViewerStatus(string.Format(Strings.Viewer_Status_AutoRunFailed, ex.Message));
             }
 
@@ -373,6 +377,7 @@ public partial class ViewerWindow
             return;
         }
 
+        _bgPending = false;
         if (subject is null)
         {
             if (_bgSubject is null)
@@ -556,7 +561,7 @@ public partial class ViewerWindow
     // Enter: the removed background becomes transparent (one undo step).
     private void ApplyBackgroundRemoval()
     {
-        if (_editableImage is null || _bgSubject is null)
+        if (_editableImage is null || _bgSubject is null || _bgPending)
         {
             return;
         }
@@ -618,6 +623,7 @@ public partial class ViewerWindow
         _bgKeep = null;
         _bgRemove = null;
         _bgSubject = null;
+        _bgPending = false;
         _bgBase = null;
         _bgUndo.Clear();
         _bgRedo.Clear();
@@ -645,6 +651,17 @@ public partial class ViewerWindow
         if (!BackgroundCanUndo)
         {
             return false;
+        }
+
+        if (_bgDragging && !_bgLassoPhase && _bgUndo.Count > 0)
+        {
+            // Mid-stroke: drop just this stroke, keep the preview.
+            _bgDragging = false;
+            AnnotationOverlay.ReleaseMouseCapture();
+            RestoreBackgroundStrokes(_bgUndo[^1]);
+            _bgUndo.RemoveAt(_bgUndo.Count - 1);
+            UpdateEditButtons();
+            return true;
         }
 
         if (_bgBusy || _bgDragging || _bgUndo.Count == 0)
@@ -683,6 +700,7 @@ public partial class ViewerWindow
         {
             // Back to the state before any stroke: show the first result again without recomputing it.
             _bgGeneration++;
+            _bgPending = false;
             _bgSubject = _bgBase;
             UpdateBackgroundPreview();
             SetViewerStatus(Strings.Viewer_Status_BackgroundRefineHint);

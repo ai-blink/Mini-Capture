@@ -17,10 +17,14 @@ public partial class ViewerWindow
     private MaskCombine _pixelCombine = MaskCombine.Replace;
     private System.Windows.Controls.Image? _pixelSelectionMaskElement;
     private WriteableBitmap? _pixelSelectionMaskBitmap;
+    private byte[]? _pixelSelectionMaskBitmapFor;
+    private int _pixelSelectionMaskWidth;
+    private int _pixelSelectionMaskHeight;
 
     // The mask only counts while a region exists and the image still has the size the mask was made for.
     private byte[]? ActivePixelMask =>
         _pixelSelection is not null && _editableImage is not null && _pixelSelectionMask is { } mask &&
+        _pixelSelectionMaskWidth == _editableImage.PixelWidth && _pixelSelectionMaskHeight == _editableImage.PixelHeight &&
         mask.Length == _editableImage.PixelWidth * _editableImage.PixelHeight
             ? mask
             : null;
@@ -118,6 +122,8 @@ public partial class ViewerWindow
         {
             _pixelSelection = boundsRect;
             _pixelSelectionMask = combined;
+            _pixelSelectionMaskWidth = width;
+            _pixelSelectionMaskHeight = height;
         }
         else
         {
@@ -138,22 +144,28 @@ public partial class ViewerWindow
 
         var width = _editableImage.PixelWidth;
         var height = _editableImage.PixelHeight;
-        var buffer = new byte[width * height * 4];
-        const int alpha = 70;
-        for (var i = 0; i < mask.Length; i++)
+        if (_pixelSelectionMaskBitmap is null || !ReferenceEquals(_pixelSelectionMaskBitmapFor, mask))
         {
-            if (mask[i] != 0)
+            // Built once per mask: zooming and resizing only re-add the element (a full-size buffer per redraw is too heavy).
+            var buffer = new byte[width * height * 4];
+            const int alpha = 70;
+            for (var i = 0; i < mask.Length; i++)
             {
-                var offset = i * 4;
-                buffer[offset] = 235 * alpha / 255;
-                buffer[offset + 1] = 99 * alpha / 255;
-                buffer[offset + 2] = 37 * alpha / 255;
-                buffer[offset + 3] = alpha;
+                if (mask[i] != 0)
+                {
+                    var offset = i * 4;
+                    buffer[offset] = 235 * alpha / 255;
+                    buffer[offset + 1] = 99 * alpha / 255;
+                    buffer[offset + 2] = 37 * alpha / 255;
+                    buffer[offset + 3] = alpha;
+                }
             }
+
+            _pixelSelectionMaskBitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Pbgra32, null);
+            _pixelSelectionMaskBitmap.WritePixels(new Int32Rect(0, 0, width, height), buffer, width * 4, 0);
+            _pixelSelectionMaskBitmapFor = mask;
         }
 
-        _pixelSelectionMaskBitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Pbgra32, null);
-        _pixelSelectionMaskBitmap.WritePixels(new Int32Rect(0, 0, width, height), buffer, width * 4, 0);
         var rect = PixelToDisplayRect(new WpfRect(0, 0, width, height));
         _pixelSelectionMaskElement = new System.Windows.Controls.Image
         {
