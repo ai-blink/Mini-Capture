@@ -216,13 +216,14 @@ public partial class ViewerWindow
         var showsMask = _editTool == ViewerEditTool.Mask;
         var showsBackgroundRemove = _editTool == ViewerEditTool.BackgroundRemove;
         var showsPixel = _editTool == ViewerEditTool.PixelPen;
+        var showsPixelSelect = _editTool == ViewerEditTool.PixelSelect;
         var editsMosaic = _selectedAnnotation?.Kind == ViewerAnnotationKind.Mosaic;
         var showsMosaic = _editTool == ViewerEditTool.Mosaic || editsMosaic;
 
         // 객체 선택 도구에서는 선택·해제할 때마다 설정 줄이 나타나고 사라지면 이미지 영역 높이가 바뀌어 화면 맞춤 배율과
         // 이미지 위치가 같이 밀리고(그려 둔 객체가 움직인 것처럼 보이고) 끌기 계산도 어긋난다. 그래서 자리는 항상 남기고
         // 내용만 숨긴다(Hidden). 높이는 XAML의 MinHeight가 보장한다. 이동 도구는 보기 전용이라 줄을 접어 공간을 아낀다.
-        var hasToolbarContent = showsStroke || showsText || showsMosaic || showsLineOptions || showsFill || showsSeed || showsMask || showsBackgroundRemove || showsPixel;
+        var hasToolbarContent = showsStroke || showsText || showsMosaic || showsLineOptions || showsFill || showsSeed || showsMask || showsBackgroundRemove || showsPixel || showsPixelSelect;
         ContextToolbar.Visibility = hasToolbarContent
             ? Visibility.Visible
             : _editTool == ViewerEditTool.Select ? Visibility.Hidden : Visibility.Collapsed;
@@ -245,6 +246,12 @@ public partial class ViewerWindow
             ? Visibility.Visible
             : Visibility.Collapsed;
         PixelContextGroup.Visibility = showsPixel ? Visibility.Visible : Visibility.Collapsed;
+        PixelSelectContextGroup.Visibility = showsPixelSelect ? Visibility.Visible : Visibility.Collapsed;
+        if (showsPixelSelect)
+        {
+            UpdatePixelSelectContext();
+        }
+
         if (showsPixel)
         {
             EnsurePixelPanel();

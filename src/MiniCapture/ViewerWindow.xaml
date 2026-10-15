@@ -921,6 +921,54 @@
                                        Foreground="{StaticResource ViewerMutedTextBrush}"
                                        Text="100%" />
                             </StackPanel>
+                            <StackPanel x:Name="PixelSelectContextGroup"
+                                        AutomationProperties.AutomationId="ViewerPixelSelectContextGroup"
+                                        Margin="10,0,0,0"
+                                        Orientation="Horizontal"
+                                        Visibility="Collapsed">
+                                <StackPanel x:Name="PixelShapePanel" Orientation="Horizontal">
+                                    <Button AutomationProperties.AutomationId="ViewerPixelShapeRectButton"
+                                            Click="OnPixelShapeClick"
+                                            Content="{x:Static res:Strings.Viewer_Mask_Rect}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Rectangle"
+                                            ToolTip="{x:Static res:Strings.Viewer_Mask_RectTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerPixelShapeOvalButton"
+                                            Click="OnPixelShapeClick"
+                                            Content="{x:Static res:Strings.Viewer_Mask_Oval}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Ellipse"
+                                            ToolTip="{x:Static res:Strings.Viewer_Mask_OvalTip}" />
+                                </StackPanel>
+                                <StackPanel x:Name="PixelCombinePanel"
+                                            Margin="12,0,0,0"
+                                            Orientation="Horizontal">
+                                    <Button AutomationProperties.AutomationId="ViewerPixelCombineReplaceButton"
+                                            Click="OnPixelCombineClick"
+                                            Content="{x:Static res:Strings.Viewer_Mask_Combine_Replace}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Replace"
+                                            ToolTip="{x:Static res:Strings.Viewer_Mask_Combine_ReplaceTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerPixelCombineAddButton"
+                                            Click="OnPixelCombineClick"
+                                            Content="{x:Static res:Strings.Viewer_Mask_Combine_Add}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Add"
+                                            ToolTip="{x:Static res:Strings.Viewer_Mask_Combine_AddTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerPixelCombineSubtractButton"
+                                            Click="OnPixelCombineClick"
+                                            Content="{x:Static res:Strings.Viewer_Mask_Combine_Subtract}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Subtract"
+                                            ToolTip="{x:Static res:Strings.Viewer_Mask_Combine_SubtractTip}" />
+                                    <Button AutomationProperties.AutomationId="ViewerPixelCombineIntersectButton"
+                                            Click="OnPixelCombineClick"
+                                            Content="{x:Static res:Strings.Viewer_Mask_Combine_Intersect}"
+                                            Style="{StaticResource ViewButtonStyle}"
+                                            Tag="Intersect"
+                                            ToolTip="{x:Static res:Strings.Viewer_Mask_Combine_IntersectTip}" />
+                                </StackPanel>
+                            </StackPanel>
                             <StackPanel x:Name="PixelContextGroup"
                                         AutomationProperties.AutomationId="ViewerPixelContextGroup"
                                         Orientation="Horizontal"

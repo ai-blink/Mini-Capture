@@ -121,16 +121,15 @@ public partial class ViewerWindow
         return shape;
     }
 
-    private static WpfRectangle CreatePixelSelectionPreview()
+    private WpfShape CreatePixelSelectionPreview()
     {
-        return new WpfRectangle
-        {
-            Stroke = new SolidColorBrush(WpfColor.FromRgb(37, 99, 235)),
-            StrokeThickness = 1.5,
-            StrokeDashArray = new DoubleCollection { 4, 3 },
-            Fill = new SolidColorBrush(WpfColor.FromArgb(30, 37, 99, 235)),
-            IsHitTestVisible = false
-        };
+        WpfShape shape = _pixelShapeEllipse ? new WpfEllipse() : new WpfRectangle();
+        shape.Stroke = new SolidColorBrush(WpfColor.FromRgb(37, 99, 235));
+        shape.StrokeThickness = 1.5;
+        shape.StrokeDashArray = new DoubleCollection { 4, 3 };
+        shape.Fill = new SolidColorBrush(WpfColor.FromArgb(30, 37, 99, 235));
+        shape.IsHitTestVisible = false;
+        return shape;
     }
 
     private void UpdatePreviewShape(WpfPoint currentPoint)

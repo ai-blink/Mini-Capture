@@ -78,7 +78,8 @@ public partial class ViewerWindow
 
         if (_editTool == ViewerEditTool.PixelSelect)
         {
-            if (_pixelSelection is { } selection && ContainsPixel(selection, DisplayToPixel(position)))
+            // Pressing inside the region moves it, but only when the buttons say "new"; Add / Subtract / Intersect always draw.
+            if (_pixelCombine == MaskCombine.Replace && _pixelSelection is { } selection && ContainsPixel(selection, DisplayToPixel(position)))
             {
                 _isMovingPixelSelection = true;
                 _drawStartPoint = position;
@@ -382,6 +383,11 @@ public partial class ViewerWindow
         if (_isMovingPixelSelection)
         {
             _isMovingPixelSelection = false;
+            if (_pixelSelection is { } movedTo)
+            {
+                ShiftPixelSelectionMask(_pixelSelectionStartRect, movedTo);
+            }
+
             AnnotationOverlay.ReleaseMouseCapture();
             UpdateHoverCursor(ClampToSurface(e.GetPosition(AnnotationOverlay)));
             if (_pixelSelection is { } moved)
@@ -434,14 +440,14 @@ public partial class ViewerWindow
 
         if (_editTool == ViewerEditTool.PixelSelect)
         {
-            _pixelSelection = rect.Width >= 2 && rect.Height >= 2 ? rect : null;
+            CommitPixelSelectionDrag(rect);
             _isDrawing = false;
             AnnotationOverlay.ReleaseMouseCapture();
             RenderAnnotations();
             UpdateToolContext();
             SetViewerStatus(_pixelSelection is null
                 ? Strings.Viewer_Status_PixelRegionCleared
-                : string.Format(Strings.Viewer_Status_PixelRegionHint, rect.Width, rect.Height));
+                : string.Format(Strings.Viewer_Status_PixelRegionHint, _pixelSelection!.Value.Width, _pixelSelection.Value.Height));
             e.Handled = true;
             return;
         }

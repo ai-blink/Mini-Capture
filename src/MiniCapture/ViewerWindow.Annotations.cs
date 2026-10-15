@@ -232,6 +232,7 @@ public partial class ViewerWindow
     private void RenderPixelSelectionFrame()
     {
         _pixelSelectionFrame = null;
+        RenderPixelSelectionMask();
         if (_pixelSelection is not { } selection || _editableImage is null)
         {
             return;

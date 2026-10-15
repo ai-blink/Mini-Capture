@@ -49,10 +49,17 @@ public partial class ViewerWindow
     private void ClearPixelSelection()
     {
         _pixelSelection = null;
+        _pixelSelectionMask = null;
         if (_pixelSelectionFrame is not null)
         {
             AnnotationOverlay.Children.Remove(_pixelSelectionFrame);
             _pixelSelectionFrame = null;
+        }
+
+        if (_pixelSelectionMaskElement is not null)
+        {
+            AnnotationOverlay.Children.Remove(_pixelSelectionMaskElement);
+            _pixelSelectionMaskElement = null;
         }
     }
 
@@ -100,7 +107,7 @@ public partial class ViewerWindow
 
         PushUndoSnapshot();
         CommitAnnotationsToBitmap(Strings.Viewer_Status_CommittedBeforeCut);
-        SetEditableImage(ClearPixelRectangle(_editableImage, selection), Strings.Viewer_Status_RegionCut);
+        SetEditableImage(ClearPixelSelectionPixels(_editableImage, selection), Strings.Viewer_Status_RegionCut);
     }
 
     private void PasteIntoPixelSelection()
@@ -138,13 +145,18 @@ public partial class ViewerWindow
         PushUndoSnapshot();
         CommitAnnotationsToBitmap(Strings.Viewer_Status_CommittedBeforePaste);
         _pixelSelection = target;
+        _pixelSelectionMask = null;
         SetEditableImage(PasteBitmap(_editableImage, clipboardImage, target), Strings.Viewer_Status_Pasted);
     }
 
     private void CopyPixelSelectionToClipboard(Int32Rect selection)
     {
-        var copied = new CroppedBitmap(ComposeImageForExport(), selection);
-        copied.Freeze();
+        var copied = CropPixelSelection(selection);
+        if (copied.CanFreeze)
+        {
+            copied.Freeze();
+        }
+
         ClipboardService.SetImage(copied);
     }
 
@@ -169,6 +181,16 @@ public partial class ViewerWindow
             var rect = PixelToDisplayRect(new WpfRect(moved.X, moved.Y, moved.Width, moved.Height));
             Canvas.SetLeft(_pixelSelectionFrame, rect.Left);
             Canvas.SetTop(_pixelSelectionFrame, rect.Top);
+        }
+
+        if (_pixelSelectionMaskElement is not null)
+        {
+            // The tint image covers the whole picture; slide it by the same amount as the frame (the mask itself is shifted on release).
+            var origin = PixelToDisplayRect(new WpfRect(0, 0, 1, 1));
+            var shift = PixelToDisplayRect(new WpfRect(moved.X - _pixelSelectionStartRect.X, moved.Y - _pixelSelectionStartRect.Y, 1, 1));
+            var imageOrigin = PixelToDisplayRect(new WpfRect(0, 0, _editableImage.PixelWidth, _editableImage.PixelHeight));
+            Canvas.SetLeft(_pixelSelectionMaskElement, imageOrigin.Left + (shift.Left - origin.Left));
+            Canvas.SetTop(_pixelSelectionMaskElement, imageOrigin.Top + (shift.Top - origin.Top));
         }
     }
 
