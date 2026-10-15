@@ -196,7 +196,7 @@
                     <MenuItem Header="{x:Static res:Strings.Viewer_Copy}" Click="OnCopySelectionClick" InputGestureText="Ctrl+C" />
                     <MenuItem Header="{x:Static res:Strings.Viewer_Paste}" Click="OnPasteSelectionClick" InputGestureText="Ctrl+V" />
                     <MenuItem Header="{x:Static res:Strings.Viewer_AddImage}" Click="OnAddImageClick" />
-                    <MenuItem Header="{x:Static res:Strings.Viewer_Tool_Filter}" Click="OnFilterMenuClick" InputGestureText="F" />
+                    <MenuItem Header="{x:Static res:Strings.Viewer_Tool_Filter}" Click="OnFilterMenuClick" InputGestureText="I" />
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.Viewer_Menu_View}">
                     <MenuItem Header="{x:Static res:Strings.Viewer_LibraryToggle}" Click="OnLibraryToggleClick" />

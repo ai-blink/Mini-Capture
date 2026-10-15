@@ -89,7 +89,7 @@ public partial class ViewerWindow
     private void BuildShortcutHelp()
     {
         ShortcutHelpRows.Children.Clear();
-        Key[] toolKeys = [Key.V, Key.M, Key.Q, Key.K, Key.H, Key.R, Key.E, Key.A, Key.L, Key.T, Key.P, Key.B, Key.G, Key.F, Key.D, Key.Z, Key.X];
+        Key[] toolKeys = [Key.V, Key.M, Key.Q, Key.K, Key.H, Key.R, Key.E, Key.A, Key.L, Key.T, Key.P, Key.B, Key.G, Key.I, Key.D, Key.Z, Key.X];
         foreach (var key in toolKeys)
         {
             if (!TryGetToolShortcut(key, out var tool) || (!_advancedMode && IsAdvancedOnlyTool(tool)))

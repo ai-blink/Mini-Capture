@@ -264,7 +264,7 @@ public partial class ViewerWindow
             Key.B => ViewerEditTool.Mosaic,
             Key.H => ViewerEditTool.Pan,
             Key.G => ViewerEditTool.SeedFill,
-            Key.F => ViewerEditTool.Filter,
+            Key.I => ViewerEditTool.Filter,
             Key.Q => ViewerEditTool.Mask,
             Key.K => ViewerEditTool.BackgroundRemove,
             Key.Z => ViewerEditTool.ZoomIn,

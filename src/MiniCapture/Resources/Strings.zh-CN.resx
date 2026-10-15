@@ -407,9 +407,9 @@
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>像素区域</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>像素区域 (M) — 拖动：指定区域 / 在区域内拖动：移动 / 复制·剪切·粘贴 / Esc：取消</value></data>
   <data name="Viewer_Tool_Filter" xml:space="preserve"><value>滤镜</value></data>
-  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>滤镜 (F) — 模糊、动感模糊、锐化、像素化。已选择区域时仅在区域内应用。</value></data>
+  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>滤镜 (I) — 模糊、动感模糊、锐化、像素化。已选择区域时仅在区域内应用。</value></data>
   <data name="Viewer_Settings_Filter" xml:space="preserve"><value>滤镜</value></data>
-  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>滤镜(F):请选择效果。已选择区域时仅在区域内应用。</value></data>
+  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>滤镜(I):请选择效果。已选择区域时仅在区域内应用。</value></data>
   <data name="Viewer_Status_FilterHint" xml:space="preserve"><value>调整强度并查看预览后,点击应用(Enter)。按 Esc 取消。</value></data>
   <data name="Viewer_Status_FilterApplying" xml:space="preserve"><value>正在应用滤镜…</value></data>
   <data name="Viewer_Status_FilterApplied" xml:space="preserve"><value>已应用滤镜。</value></data>

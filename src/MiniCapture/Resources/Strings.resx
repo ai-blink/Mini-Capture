@@ -453,9 +453,9 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>픽셀 영역</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>픽셀 영역 (M) — 드래그: 영역 지정 / 영역 안 드래그: 이동 / 복사·잘라내기·붙여넣기 / Esc: 해제</value></data>
   <data name="Viewer_Tool_Filter" xml:space="preserve"><value>필터</value></data>
-  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>필터 (F) — 블러 · 모션 블러 · 샤프닝 · 픽셀화. 영역을 선택했다면 그 안에만 적용합니다.</value></data>
+  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>필터 (I) — 블러 · 모션 블러 · 샤프닝 · 픽셀화. 영역을 선택했다면 그 안에만 적용합니다.</value></data>
   <data name="Viewer_Settings_Filter" xml:space="preserve"><value>필터</value></data>
-  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>필터(F): 효과를 고르세요. 영역을 선택했다면 그 안에만 적용됩니다.</value></data>
+  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>필터(I): 효과를 고르세요. 영역을 선택했다면 그 안에만 적용됩니다.</value></data>
   <data name="Viewer_Status_FilterHint" xml:space="preserve"><value>강도를 조절해 미리보기를 확인한 뒤 적용(Enter)하세요. 취소는 Esc입니다.</value></data>
   <data name="Viewer_Status_FilterApplying" xml:space="preserve"><value>필터를 적용하는 중입니다…</value></data>
   <data name="Viewer_Status_FilterApplied" xml:space="preserve"><value>필터를 적용했습니다.</value></data>

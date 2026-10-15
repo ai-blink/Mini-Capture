@@ -407,9 +407,9 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>Pixel Region</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>Pixel region (M) — Drag: select an area / Drag inside: move / Copy·Cut·Paste / Esc: clear</value></data>
   <data name="Viewer_Tool_Filter" xml:space="preserve"><value>Filter</value></data>
-  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>Filter (F) — Blur, Motion blur, Sharpen, Pixelate. With a region selected it applies inside the region only.</value></data>
+  <data name="Viewer_Tool_FilterTip" xml:space="preserve"><value>Filter (I) — Blur, Motion blur, Sharpen, Pixelate. With a region selected it applies inside the region only.</value></data>
   <data name="Viewer_Settings_Filter" xml:space="preserve"><value>Filter</value></data>
-  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>Filter (F): pick an effect. With a region selected it applies inside the region only.</value></data>
+  <data name="Viewer_Status_FilterPick" xml:space="preserve"><value>Filter (I): pick an effect. With a region selected it applies inside the region only.</value></data>
   <data name="Viewer_Status_FilterHint" xml:space="preserve"><value>Adjust the amount, check the preview, then Apply (Enter). Esc cancels.</value></data>
   <data name="Viewer_Status_FilterApplying" xml:space="preserve"><value>Applying the filter...</value></data>
   <data name="Viewer_Status_FilterApplied" xml:space="preserve"><value>Filter applied.</value></data>
