@@ -213,6 +213,39 @@ internal static class FillAndMaskTests
         AssertTrue(MaskOps.Count(oval) is > 280 and < 330, $"circle area is about pi*100, got {MaskOps.Count(oval)}");
     }
 
+    internal static void SelectionRefine_GrowShrinkAndSmoothChangeTheEdgeAsDocumented()
+    {
+        const int size = 21;
+        var block = new byte[size * size];
+        MaskOps.FillRectangle(block, size, size, new System.Windows.Rect(8, 8, 5, 5)); // 5x5 = 25 pixels
+
+        var grown = SelectionRefine.Grow(block, size, size, 1);
+        AssertTrue(grown[7 * size + 10] != 0 && grown[10 * size + 7] != 0, "grow reaches one pixel beyond each side");
+        AssertTrue(grown[7 * size + 7] == 0, "grow with a round brush leaves the far corner alone");
+        AssertTrue(MaskOps.Count(grown) > 25, "grow adds pixels");
+
+        var shrunk = SelectionRefine.Shrink(block, size, size, 1);
+        AssertTrue(shrunk[10 * size + 10] != 0, "shrink keeps the middle");
+        AssertTrue(shrunk[8 * size + 10] == 0 && shrunk[10 * size + 8] == 0, "shrink takes one pixel off each side");
+        AssertIntEqual(9, MaskOps.Count(shrunk), "5x5 shrunk by 1 with a round brush leaves 3x3");
+
+        // A selection touching the image border is not eaten from the border side.
+        var edge = new byte[size * size];
+        MaskOps.FillRectangle(edge, size, size, new System.Windows.Rect(0, 0, 6, 6));
+        var edgeShrunk = SelectionRefine.Shrink(edge, size, size, 1);
+        AssertTrue(edgeShrunk[0] != 0, "shrink keeps the corner pixel at the image border");
+
+        var speck = new byte[size * size];
+        speck[10 * size + 10] = 255;
+        AssertIntEqual(0, MaskOps.Count(SelectionRefine.Smooth(speck, size, size, 1)), "smooth removes a lone speck");
+        var smoothBlock = SelectionRefine.Smooth(block, size, size, 1);
+        AssertTrue(smoothBlock[10 * size + 10] != 0 && MaskOps.Count(smoothBlock) < 25, "smooth keeps the body and rounds the corners");
+
+        var oldStyle = new byte[size * size];
+        oldStyle[5 * size + 5] = 1; // older code stored 1 instead of 255
+        AssertTrue(SelectionRefine.Grow(oldStyle, size, size, 1)[5 * size + 6] == 255, "mask values are normalised to 0 / 255");
+    }
+
     internal static void MaskOps_MergeInvertBoundsAndFeatherBehaveAsDocumented()
     {
         var mask = new byte[10 * 10];

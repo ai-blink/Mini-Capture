@@ -218,6 +218,7 @@ public partial class ViewerWindow
         var showsPixel = _editTool == ViewerEditTool.PixelPen;
         var showsPixelSelect = _editTool == ViewerEditTool.PixelSelect;
         UpdateSelectionKindGroup();
+        UpdateSelectionRefineGroup();
         var editsMosaic = _selectedAnnotation?.Kind == ViewerAnnotationKind.Mosaic;
         var showsMosaic = _editTool == ViewerEditTool.Mosaic || editsMosaic;
 

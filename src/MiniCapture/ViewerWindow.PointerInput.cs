@@ -78,6 +78,20 @@ public partial class ViewerWindow
 
         if (_editTool == ViewerEditTool.PixelSelect)
         {
+            if (_pixelPick == PixelPick.Wand)
+            {
+                ApplyPixelWand(position);
+                e.Handled = true;
+                return;
+            }
+
+            if (_pixelPick == PixelPick.Quick)
+            {
+                BeginPixelQuick(position);
+                e.Handled = true;
+                return;
+            }
+
             // Pressing inside the region moves it, but only when the buttons say "new"; Add / Subtract / Intersect always draw.
             if (_pixelCombine == MaskCombine.Replace && _pixelSelection is { } selection && ContainsPixel(selection, DisplayToPixel(position)))
             {
@@ -253,6 +267,13 @@ public partial class ViewerWindow
             return;
         }
 
+        if (_isPixelQuickDragging)
+        {
+            ContinuePixelQuick(ClampToSurface(e.GetPosition(AnnotationOverlay)));
+            e.Handled = true;
+            return;
+        }
+
         if (_editTool == ViewerEditTool.Mask)
         {
             if (_maskTool == MaskSubTool.Region && _maskRegionPoints.Count > 0)
@@ -338,6 +359,13 @@ public partial class ViewerWindow
         if (_isMaskShapeDragging)
         {
             EndMaskShape(commit: true);
+            e.Handled = true;
+            return;
+        }
+
+        if (_isPixelQuickDragging)
+        {
+            EndPixelQuick();
             e.Handled = true;
             return;
         }

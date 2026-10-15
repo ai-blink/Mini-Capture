@@ -145,6 +145,7 @@ public partial class ViewerWindow
 
         EndMaskPaint();
         CancelMaskRegion();
+        CancelPixelQuick();
         if (tool != ViewerEditTool.BackgroundRemove)
         {
             CancelBackgroundRemove();

@@ -406,6 +406,22 @@
   <data name="Viewer_History_Step" xml:space="preserve"><value>步骤 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>像素区域</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>像素区域 (M) — 拖动：指定区域 / 在区域内拖动：移动 / 复制·剪切·粘贴 / Esc：取消</value></data>
+  <data name="Viewer_Pick_Wand" xml:space="preserve"><value>魔棒</value></data>
+  <data name="Viewer_Pick_WandTip" xml:space="preserve"><value>选择与点击处颜色相近且相连的区域。容差决定相近程度。</value></data>
+  <data name="Viewer_Pick_Quick" xml:space="preserve"><value>快速选择</value></data>
+  <data name="Viewer_Pick_QuickTip" xml:space="preserve"><value>在主体上涂抹,自动找到边缘并按其形状选择。</value></data>
+  <data name="Viewer_Refine_Label" xml:space="preserve"><value>边缘</value></data>
+  <data name="Viewer_Refine_Grow" xml:space="preserve"><value>扩展</value></data>
+  <data name="Viewer_Refine_GrowTip" xml:space="preserve"><value>按数值扩大选区。</value></data>
+  <data name="Viewer_Refine_Shrink" xml:space="preserve"><value>收缩</value></data>
+  <data name="Viewer_Refine_ShrinkTip" xml:space="preserve"><value>按数值缩小选区。</value></data>
+  <data name="Viewer_Refine_Smooth" xml:space="preserve"><value>平滑</value></data>
+  <data name="Viewer_Refine_SmoothTip" xml:space="preserve"><value>圆滑尖角并去除杂点。</value></data>
+  <data name="Viewer_Refine_Amount" xml:space="preserve"><value>数值</value></data>
+  <data name="Viewer_Bridge_ToMask" xml:space="preserve"><value>→ 转为遮罩</value></data>
+  <data name="Viewer_Bridge_ToRegion" xml:space="preserve"><value>→ 转为区域</value></data>
+  <data name="Viewer_Bridge_Tip" xml:space="preserve"><value>把当前选区转到另一种选择方式。</value></data>
+  <data name="Viewer_Status_NoSelection" xml:space="preserve"><value>请先选择区域。</value></data>
   <data name="Viewer_Tool_Selection" xml:space="preserve"><value>区域选择</value></data>
   <data name="Viewer_Tool_SelectionTip" xml:space="preserve"><value>区域选择 (M) — 在设置行中选择 区域、遮罩或去除背景</value></data>
   <data name="Viewer_SelKind_Region" xml:space="preserve"><value>区域</value></data>

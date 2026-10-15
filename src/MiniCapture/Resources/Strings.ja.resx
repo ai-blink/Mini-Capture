@@ -406,6 +406,22 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Viewer_History_Step" xml:space="preserve"><value>手順 {0}</value></data>
   <data name="Viewer_Tool_PixelRegion" xml:space="preserve"><value>ピクセル範囲</value></data>
   <data name="Viewer_Tool_PixelRegionTip" xml:space="preserve"><value>ピクセル範囲 (M) — ドラッグ: 範囲指定 / 範囲内をドラッグ: 移動 / コピー・切り取り・貼り付け / Esc: 解除</value></data>
+  <data name="Viewer_Pick_Wand" xml:space="preserve"><value>自動選択</value></data>
+  <data name="Viewer_Pick_WandTip" xml:space="preserve"><value>クリックした点と似た色でつながる範囲を選択します。許容値で似ている度合いを決めます。</value></data>
+  <data name="Viewer_Pick_Quick" xml:space="preserve"><value>クイック選択</value></data>
+  <data name="Viewer_Pick_QuickTip" xml:space="preserve"><value>被写体の上をなぞると、輪郭を見つけてその形で選択します。</value></data>
+  <data name="Viewer_Refine_Label" xml:space="preserve"><value>境界</value></data>
+  <data name="Viewer_Refine_Grow" xml:space="preserve"><value>拡張</value></data>
+  <data name="Viewer_Refine_GrowTip" xml:space="preserve"><value>選択範囲を指定量だけ広げます。</value></data>
+  <data name="Viewer_Refine_Shrink" xml:space="preserve"><value>縮小</value></data>
+  <data name="Viewer_Refine_ShrinkTip" xml:space="preserve"><value>選択範囲を指定量だけ狭めます。</value></data>
+  <data name="Viewer_Refine_Smooth" xml:space="preserve"><value>なめらか</value></data>
+  <data name="Viewer_Refine_SmoothTip" xml:space="preserve"><value>角や細かなノイズをなめらかにします。</value></data>
+  <data name="Viewer_Refine_Amount" xml:space="preserve"><value>量</value></data>
+  <data name="Viewer_Bridge_ToMask" xml:space="preserve"><value>→ マスクへ</value></data>
+  <data name="Viewer_Bridge_ToRegion" xml:space="preserve"><value>→ 領域へ</value></data>
+  <data name="Viewer_Bridge_Tip" xml:space="preserve"><value>現在の選択を別の選択方式に移します。</value></data>
+  <data name="Viewer_Status_NoSelection" xml:space="preserve"><value>先に領域を選択してください。</value></data>
   <data name="Viewer_Tool_Selection" xml:space="preserve"><value>領域選択</value></data>
   <data name="Viewer_Tool_SelectionTip" xml:space="preserve"><value>領域選択 (M) — 設定行で 領域・マスク・背景の削除 を選びます</value></data>
   <data name="Viewer_SelKind_Region" xml:space="preserve"><value>領域</value></data>

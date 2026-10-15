@@ -13,7 +13,8 @@ namespace MiniCapture;
 public partial class ViewerWindow
 {
     private byte[]? _pixelSelectionMask;
-    private bool _pixelShapeEllipse;
+    private PixelPick _pixelPick;
+    private bool _pixelShapeEllipse => _pixelPick == PixelPick.Ellipse;
     private MaskCombine _pixelCombine = MaskCombine.Replace;
     private System.Windows.Controls.Image? _pixelSelectionMaskElement;
     private WriteableBitmap? _pixelSelectionMaskBitmap;
@@ -33,8 +34,10 @@ public partial class ViewerWindow
     {
         foreach (var button in PixelShapePanel.Children.OfType<System.Windows.Controls.Button>())
         {
-            SetViewButtonState(button, string.Equals(button.Tag as string, _pixelShapeEllipse ? "Ellipse" : "Rectangle", StringComparison.Ordinal));
+            SetViewButtonState(button, string.Equals(button.Tag as string, _pixelPick.ToString(), StringComparison.Ordinal));
         }
+
+        PixelWandOptions.Visibility = _pixelPick == PixelPick.Wand ? Visibility.Visible : Visibility.Collapsed;
 
         foreach (var button in PixelCombinePanel.Children.OfType<System.Windows.Controls.Button>())
         {
@@ -44,11 +47,18 @@ public partial class ViewerWindow
 
     private void OnPixelShapeClick(object sender, RoutedEventArgs e)
     {
-        if (sender is System.Windows.Controls.Button { Tag: string tag })
+        if (sender is System.Windows.Controls.Button { Tag: string tag } && Enum.TryParse<PixelPick>(tag, out var pick))
         {
-            _pixelShapeEllipse = tag == "Ellipse";
+            CancelPixelQuick();
+            _pixelPick = pick;
             UpdatePixelSelectContext();
-            SetViewerStatus(_pixelShapeEllipse ? Strings.Viewer_Mask_OvalTip : Strings.Viewer_Mask_RectTip);
+            SetViewerStatus(pick switch
+            {
+                PixelPick.Ellipse => Strings.Viewer_Mask_OvalTip,
+                PixelPick.Wand => Strings.Viewer_Pick_WandTip,
+                PixelPick.Quick => Strings.Viewer_Pick_QuickTip,
+                _ => Strings.Viewer_Mask_RectTip
+            });
         }
     }
 
@@ -102,6 +112,12 @@ public partial class ViewerWindow
             MaskOps.FillRectangle(region, width, height, bounds);
         }
 
+        CombinePixelRegion(region, width, height);
+    }
+
+    // A new region (drag, wand, quick select) joins the current one the way the New / Add / Subtract / Intersect buttons say.
+    private void CombinePixelRegion(byte[] region, int width, int height)
+    {
         byte[] combined;
         if (_pixelCombine == MaskCombine.Replace)
         {
