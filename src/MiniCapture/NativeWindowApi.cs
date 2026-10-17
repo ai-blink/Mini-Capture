@@ -14,6 +14,9 @@ internal static class NativeWindowApi
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private const int MaximumProcessImagePathLength = 32768;
     private const uint PwRenderFullContent = 0x00000002;
+    private const int GwlExStyle = -20;
+    private const int WsExTransparent = 0x00000020;
+    private const int WsExLayered = 0x00080000;
 
     public static IReadOnlyList<IntPtr> EnumerateTopLevelWindows()
     {
@@ -116,6 +119,22 @@ internal static class NativeWindowApi
 
         return DwmGetWindowAttributeInt(hwnd, DwmwaCloaked, out var cloaked, Marshal.SizeOf<int>()) == 0 &&
             cloaked != 0;
+    }
+
+    /// <summary>
+    /// True for layered + transparent windows (WS_EX_LAYERED | WS_EX_TRANSPARENT). Mouse hit-testing passes
+    /// straight through them, so they are overlays (eye-tracking, cursor or switcher layers), not windows a
+    /// user means to pick; a full-screen one would otherwise win every point as the topmost window.
+    /// </summary>
+    public static bool IsClickThrough(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        var exStyle = GetWindowLong(hwnd, GwlExStyle);
+        return (exStyle & WsExLayered) != 0 && (exStyle & WsExTransparent) != 0;
     }
 
     public static string GetTitle(IntPtr hwnd)
@@ -347,6 +366,9 @@ internal static class NativeWindowApi
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint affinity);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern int GetWindowLong(IntPtr hwnd, int index);
 
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")]
     private static extern int DwmGetWindowAttributeRect(IntPtr hwnd, int attribute, out NativeRect rect, int attributeSize);

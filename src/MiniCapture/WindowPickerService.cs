@@ -108,7 +108,7 @@ public static class WindowPickerService
             return false;
         }
 
-        if (NativeWindowApi.IsMinimized(hwnd) || NativeWindowApi.IsCloaked(hwnd))
+        if (NativeWindowApi.IsMinimized(hwnd) || NativeWindowApi.IsCloaked(hwnd) || NativeWindowApi.IsClickThrough(hwnd))
         {
             return false;
         }
