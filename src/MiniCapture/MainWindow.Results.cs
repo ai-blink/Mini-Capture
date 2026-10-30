@@ -140,6 +140,7 @@ public partial class MainWindow
 
         try
         {
+            ShowStatus(Strings.Main_Status_PathCopying);
             await ClipboardService.SetTextAsync(_lastCapturePath);
             ShowStatus(Strings.Main_Status_PathCopied);
         }

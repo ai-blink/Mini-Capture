@@ -215,6 +215,7 @@ internal static class PlatformTests
                 }
 
                 copiedText = text;
+                return Task.CompletedTask;
             },
             delay =>
             {
@@ -226,6 +227,33 @@ internal static class PlatformTests
         AssertIntEqual(3, attempts, "clipboard write attempts");
         AssertIntEqual(2, delays.Count, "clipboard retry delays");
         AssertTrue(copiedText == expectedText, "clipboard retry should eventually copy the requested path");
+    }
+
+    internal static void ClipboardService_RunsClipboardWorkOffCallerThread()
+    {
+        var callerThreadId = Environment.CurrentManagedThreadId;
+        var workerThreadId = callerThreadId;
+        var apartment = ApartmentState.Unknown;
+
+        ClipboardService.RunOnStaThreadAsync(() =>
+        {
+            workerThreadId = Environment.CurrentManagedThreadId;
+            apartment = Thread.CurrentThread.GetApartmentState();
+        }).GetAwaiter().GetResult();
+
+        AssertTrue(workerThreadId != callerThreadId, "clipboard work should leave the calling (UI) thread");
+        AssertTrue(apartment == ApartmentState.STA, "WPF clipboard calls need an STA thread");
+
+        var failure = new System.Runtime.InteropServices.COMException("busy", unchecked((int)0x800401D0));
+        try
+        {
+            ClipboardService.RunOnStaThreadAsync(() => throw failure).GetAwaiter().GetResult();
+            AssertTrue(false, "a clipboard failure should reach the caller");
+        }
+        catch (System.Runtime.InteropServices.COMException ex)
+        {
+            AssertTrue(ReferenceEquals(ex, failure), "the retry loop needs the original COM error");
+        }
     }
 
     internal static void ClipboardService_CreatesDetachedBitmap()

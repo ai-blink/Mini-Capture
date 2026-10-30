@@ -352,6 +352,9 @@ public static class Strings
     public static string Main_Status_PickWindowFrozen => Get(nameof(Main_Status_PickWindowFrozen));
     public static string Main_Status_PathCopied => Get(nameof(Main_Status_PathCopied));
     public static string Main_Status_PathCopyFailed => Get(nameof(Main_Status_PathCopyFailed));
+    public static string Main_Status_PathCopying => Get(nameof(Main_Status_PathCopying));
+    public static string Clipboard_Busy => Get(nameof(Clipboard_Busy));
+    public static string Clipboard_BusyHolder => Get(nameof(Clipboard_BusyHolder));
     public static string Main_Status_ImageCopied => Get(nameof(Main_Status_ImageCopied));
     public static string Main_Status_ImageCopyFailed => Get(nameof(Main_Status_ImageCopyFailed));
     public static string Main_Status_SettingsOpenFailed => Get(nameof(Main_Status_SettingsOpenFailed));

@@ -89,6 +89,7 @@ var tests = new (string Name, Action Run)[]
     ("DecodeImageFile_AllowsBackgroundDecode", DecodeImageFile_AllowsBackgroundDecode),
     ("IsGifFile_RecognizesGifExtensionOnly", IsGifFile_RecognizesGifExtensionOnly),
     ("ClipboardService_RetriesClipboardCannotOpen", ClipboardService_RetriesClipboardCannotOpen),
+    ("ClipboardService_RunsClipboardWorkOffCallerThread", ClipboardService_RunsClipboardWorkOffCallerThread),
     ("ClipboardService_CreatesDetachedBitmap", ClipboardService_CreatesDetachedBitmap),
     ("SingleInstance_ForwardsArgumentsToPrimary", SingleInstance_ForwardsArgumentsToPrimary),
     ("ZoomCursors_BuildMagnifierCursors", ZoomCursors_BuildMagnifierCursors),

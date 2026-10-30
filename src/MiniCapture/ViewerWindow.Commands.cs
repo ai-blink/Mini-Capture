@@ -237,6 +237,7 @@ public partial class ViewerWindow
 
         try
         {
+            SetViewerStatus(Strings.Main_Status_PathCopying);
             await ClipboardService.SetTextAsync(path);
             SetViewerStatus(Strings.Main_Status_PathCopied);
         }

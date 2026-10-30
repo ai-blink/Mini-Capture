@@ -110,6 +110,7 @@ public partial class SettingsWindow : Window
     {
         try
         {
+            SetStatus(Strings.Main_Status_PathCopying);
             await ClipboardService.SetTextAsync(GetExecutablePath());
             SetStatus(Strings.Settings_Status_PathCopied);
         }

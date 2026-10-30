@@ -220,6 +220,9 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Main_Status_PickWindowFrozen" xml:space="preserve"><value>Click the window to capture on the frozen screen. Press Esc to cancel.</value></data>
   <data name="Main_Status_PathCopied" xml:space="preserve"><value>Copied the file path to the clipboard.</value></data>
   <data name="Main_Status_PathCopyFailed" xml:space="preserve"><value>Failed to copy path: {0}</value></data>
+  <data name="Main_Status_PathCopying" xml:space="preserve"><value>Copying the path...</value></data>
+  <data name="Clipboard_Busy" xml:space="preserve"><value>Another app is using the clipboard. Try again in a moment.</value></data>
+  <data name="Clipboard_BusyHolder" xml:space="preserve"><value>{0} is using the clipboard. Try again in a moment.</value></data>
   <data name="Main_Status_ImageCopied" xml:space="preserve"><value>Copied the image to the clipboard.</value></data>
   <data name="Main_Status_ImageCopyFailed" xml:space="preserve"><value>Failed to copy image: {0}</value></data>
   <data name="Main_Status_SettingsOpenFailed" xml:space="preserve"><value>Cannot open settings: {0}</value></data>
