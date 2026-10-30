@@ -1833,3 +1833,28 @@ Allow users to exclude a window-selection target by choosing a running process o
 - 증상(사용자 확인 5번): 뷰어를 연 채 단축키·버튼으로 캡처하면 F5 전까지 목록에 안 나타남. "보기"로 열 때만 목록에 추가하던 구조.
 - 수정: 저장 직후 `MainWindow`가 열린 뷰어의 `NotifyFileSaved(path)` 호출 → 표시 중인 폴더의 파일이면 정렬 위치에 삽입, 선택·포커스는 유지. "보기" 경로와 `TryAddFileFromCurrentFolder` 공유.
 - 검증: 빌드 경고 0·오류 0, 테스트 36/36. 스크립트(뷰어 열기 → 합성 Ctrl+Alt+F)로 목록 14 → 15 files, 디스크 14 → 15. 사용자: 연속 캡처 즉시 반영·멈춤 없음·선택 유지 통과. GIF 반복 재생(4번)도 통과.
+
+## 경로 복사 수정과 v0.3.0 릴리스 (2026-10-31)
+
+### 경로 복사
+
+- 증상(사용자): 결과 카드와 뷰어 상단 버튼에서 실패 문구 또는 무반응.
+- 재현: 설치본에서 클립보드를 8초 점유하면 5.5초 뒤 `CLIPBRD_E_CANT_OPEN`으로 실패. 대기 중 앱 멈춤은 코드 경로로 판단했고 수정 전에 직접 재지는 않음. 사용자 PC에서 실제로 클립보드를 잡는 프로그램은 찾지 못함.
+- 수정(`2b5ca61`): WPF 클립보드 호출을 시도마다 별도 STA 스레드에서 실행, 최대 10회(약 12초), 진행 문구 표시, 실패 시 알 수 있으면 점유 프로그램 이름 표시.
+- 검증 환경: 사용자 PC, 비관리자 실행, 배포본, UI 자동화 호출. 8초 점유: 결과 카드·뷰어 복사 성공, UI 응답 최대 1ms. 20초 점유(창 핸들 있음): 약 12초 뒤 점유 프로그램 이름과 함께 실패 표시. 20초 점유(창 핸들 없음)에서 약 2.5초 만에 복사된 결과 1건은 원인 미확인.
+- `NEEDS_USER_UI_CHECK`: 실제 마우스 클릭. 시험 중 사용자 포인터가 움직여 클릭이 다른 위치에 눌렸으므로 클릭 시험 결과는 무효. 시험기는 클릭 전에 커서 위치를 다시 읽어야 하고, 사용자가 작업 중이면 클릭 주입이나 클립보드 점유를 하지 않는다.
+- FOLLOW_UP: 이미지 복사는 아직 UI 스레드에서 실행되고 바깥 재시도가 없음.
+
+### v0.3.0 검증
+
+- `dotnet build MiniCapture.slnx -c Release`: 경고 0개, 오류 0개. `MiniCapture.Tests` Release 101/101 통과. Codex 독립 리뷰: 확정 결함 없음(클립보드 수정 기준).
+- 게시 exe: 실행 중 프로세스 파일 버전 `0.3.0.0`. 단일 파일에서 `OpenCvSharpExtern.DLL` 로드, 빠른 자동 배경 제거 후 적용 버튼 활성화. AI 배경 제거는 이 PC에 모델이 없어 미시험.
+- `C:\app\MiniCapture`는 시작 메뉴 바로가기 대상이며 폴더형 Release 빌드를 유지.
+
+### Release Package
+
+- `artifacts/publish/MiniCapture-v0.3.0-win-x64-portable/MiniCapture.exe`
+- `artifacts/MiniCapture-v0.3.0-win-x64-portable.zip` (exe + `LICENSE`)
+- 실행 파일 SHA-256: `6440CE32FBCCBA0F9FB9313EFD7FCBE7415E05292B8211F90A6CEE16A7CD9279`
+- ZIP SHA-256: `521AB4815D079974961F6D71C45103D0E4F53BFCCBFD75733AED57D6CA234C2D`
+- 릴리스: https://github.com/ai-blink/Mini-Capture/releases/tag/v0.3.0

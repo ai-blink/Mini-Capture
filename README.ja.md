@@ -16,7 +16,7 @@ Mini Capture は、画像のキャプチャ、確認、マークアップ、保�
 
 ## ポータブル版をダウンロード
 
-1. [最新リリース](https://github.com/ai-blink/Mini-Capture/releases/latest)から `MiniCapture-v0.2.0-win-x64-portable.zip` をダウンロードします。
+1. [最新リリース](https://github.com/ai-blink/Mini-Capture/releases/latest)から `MiniCapture-v0.3.0-win-x64-portable.zip` をダウンロードします。
 2. ZIP ファイルを任意のフォルダーに展開します。
 3. `MiniCapture.exe` を実行します。
 
@@ -138,16 +138,16 @@ dotnet publish .\src\MiniCapture\MiniCapture.csproj `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
-  -o .\artifacts\publish\MiniCapture-v0.2.0-win-x64-portable
+  -o .\artifacts\publish\MiniCapture-v0.3.0-win-x64-portable
 ```
 
 ## V1 の範囲
 
-V1 は、安定した画面キャプチャ、自動保存、素早い確認、簡単なマークアップ、キャプチャフォルダーの閲覧に重点を置いています。OCR、クラウドアップロード、スクロールキャプチャ、動画/GIF 録画、高度な画像編集、汎用ファイル管理は含みません。
+V1 は、安定した画面キャプチャ、自動保存、素早い確認、簡単なマークアップ、キャプチャフォルダーの閲覧に重点を置いています。OCR、クラウドアップロード、動画/GIF 録画、高度な画像編集、汎用ファイル管理は含みません。
 
 ## バージョン
 
-- 現在公開中のポータブル版: `v0.2.0`
+- 現在公開中のポータブル版: `v0.3.0`
 
 ## ライセンス
 

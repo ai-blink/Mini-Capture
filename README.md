@@ -16,7 +16,7 @@ Mini Capture is a lightweight Windows screen-capture tool for quickly capturing,
 
 ## Download the Portable Version
 
-1. Download `MiniCapture-v0.2.0-win-x64-portable.zip` from the [latest release](https://github.com/ai-blink/Mini-Capture/releases/latest).
+1. Download `MiniCapture-v0.3.0-win-x64-portable.zip` from the [latest release](https://github.com/ai-blink/Mini-Capture/releases/latest).
 2. Extract the ZIP file to any folder you prefer.
 3. Run `MiniCapture.exe`.
 
@@ -138,16 +138,16 @@ dotnet publish .\src\MiniCapture\MiniCapture.csproj `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
-  -o .\artifacts\publish\MiniCapture-v0.2.0-win-x64-portable
+  -o .\artifacts\publish\MiniCapture-v0.3.0-win-x64-portable
 ```
 
 ## V1 Scope
 
-V1 focuses on reliable screen capture, automatic saving, fast viewing, simple markup, and browsing capture folders. It does not include OCR, cloud uploads, scrolling capture, video/GIF recording, heavy image editing, or a general-purpose file manager.
+V1 focuses on reliable screen capture, automatic saving, fast viewing, simple markup, and browsing capture folders. It does not include OCR, cloud uploads, video/GIF recording, heavy image editing, or a general-purpose file manager.
 
 ## Version
 
-- Current portable public release: `v0.2.0`
+- Current portable public release: `v0.3.0`
 
 ## License
 

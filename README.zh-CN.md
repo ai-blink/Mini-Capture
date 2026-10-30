@@ -16,7 +16,7 @@ Mini Capture 是一款轻量级 Windows 屏幕截图工具，可快速捕获、�
 
 ## 下载便携版
 
-1. 从[最新发行版](https://github.com/ai-blink/Mini-Capture/releases/latest)下载 `MiniCapture-v0.2.0-win-x64-portable.zip`。
+1. 从[最新发行版](https://github.com/ai-blink/Mini-Capture/releases/latest)下载 `MiniCapture-v0.3.0-win-x64-portable.zip`。
 2. 将 ZIP 文件解压到任意文件夹。
 3. 运行 `MiniCapture.exe`。
 
@@ -138,16 +138,16 @@ dotnet publish .\src\MiniCapture\MiniCapture.csproj `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
-  -o .\artifacts\publish\MiniCapture-v0.2.0-win-x64-portable
+  -o .\artifacts\publish\MiniCapture-v0.3.0-win-x64-portable
 ```
 
 ## V1 范围
 
-V1 专注于可靠的屏幕截图、自动保存、快速查看、简单标注和浏览截图文件夹。不包括 OCR、云上传、滚动截图、视频/GIF 录制、重度图像编辑或通用文件管理功能。
+V1 专注于可靠的屏幕截图、自动保存、快速查看、简单标注和浏览截图文件夹。不包括 OCR、云上传、视频/GIF 录制、重度图像编辑或通用文件管理功能。
 
 ## 版本
 
-- 当前公开的便携版：`v0.2.0`
+- 当前公开的便携版：`v0.3.0`
 
 ## 许可证
 
