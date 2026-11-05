@@ -62,8 +62,27 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>Other apps (and Hide/Show cycles) can push our topmost windows behind theirs; re-raise them without stealing focus.</summary>
+    private IntPtr? _keeperHandle;
+
+    private void StartTopmostKeeper()
+    {
+        var keeper = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        keeper.Tick += (_, _) =>
+        {
+            // Skip while a capture/dialog/popup is up so the icon never covers them.
+            if (IsVisible && Opacity > 0 && !_captureInProgress
+                && !ModePopup.IsOpen && !TimerPopup.IsOpen && !ResultPopup.IsOpen && !CountdownPopup.IsOpen)
+            {
+                NativeWindowApi.TryKeepTopmost(_keeperHandle ??= new WindowInteropHelper(this).Handle);
+            }
+        };
+        keeper.Start();
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        StartTopmostKeeper();
         ApplyStoredPosition();
         ApplyTimerButtonText();
         UpdatePopupPlacement();
