@@ -35,7 +35,7 @@ Scroll capture took six fix rounds because the real cause (a browser's fixed sid
 - **Never stop processes by name.** Stop only PIDs the harness started itself; start browsers with an isolated profile (`-no-remote -profile <temp>` / `--user-data-dir`). A name-based kill closed the user's running Notepad.
 - **Do not state another project's behaviour from model memory.** Clone it and read the code (the LLM answers about ShareX contradicted each other and one was wrong: it compares rows exactly).
 - **Native/threading changes get an independent review before "done"** (`/codex-review`): a synchronous `PrintWindow` on the UI thread and a mixed frame source were both introduced by our own change.
-- **Confirm the deployed state yourself**, not from a task notification: compare `C:\app\MiniCapture.dll` write time with the build and check the new process start time. Notifications can belong to an earlier task.
+- **Confirm the deployed state yourself**, not from a task notification: compare `C:\app\MiniCapture\MiniCapture.dll` write time with the build and check the new process start time. Notifications can belong to an earlier task.
 - **Shell hygiene:** absolute paths and `git -C`, never `cd` in Bash; do not pipe a long-running harness through `head`; write source edits with the Edit/Write tools, not Python string escapes (a `\f` in a path became a form feed and broke a build).
 - **After two failed rounds on the same symptom, stop guessing:** collect evidence (saved outputs, a trace of each source call, the user's screenshot) and report what is known and unknown before the next change.
 
