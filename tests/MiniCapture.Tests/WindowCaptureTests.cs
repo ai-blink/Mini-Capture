@@ -5,6 +5,39 @@ using static TestSupport;
 
 internal static class WindowCaptureTests
 {
+    internal static void WindowPickerClick_KeyboardAndCancelButtonAreNotCaptured()
+    {
+        var cancel = new Rectangle(900, 16, 180, 64);
+        Rectangle[] keyboards = [new(200, 700, 1200, 300)];
+        WindowPickerClickAction Click(int x, int y, bool hasTarget = true, bool frozen = false) =>
+            WindowPickerClick.Decide(new Point(x, y), cancel, keyboards, hasTarget, frozen);
+
+        AssertTrue(Click(950, 40) == WindowPickerClickAction.Cancel, "the cancel button cancels even with a window below it");
+        AssertTrue(Click(300, 750) == WindowPickerClickAction.PassThrough, "keyboard clicks reach the keyboard");
+        AssertTrue(Click(300, 750, frozen: true) == WindowPickerClickAction.PassThrough, "also over the frozen picture");
+        AssertTrue(Click(300, 300) == WindowPickerClickAction.Select, "a window is picked");
+        AssertTrue(Click(300, 300, hasTarget: false) == WindowPickerClickAction.PassThrough, "an empty spot is left alone");
+        AssertTrue(Click(300, 300, hasTarget: false, frozen: true) == WindowPickerClickAction.Swallow, "the frozen picture blocks clicks");
+    }
+
+    internal static void WindowPickerClick_CancelButtonAvoidsKeyboardsAndStaysOnItsMonitor()
+    {
+        var secondMonitor = new Rectangle(-1920, 0, 1920, 1040);
+        var size = new Size(180, 64);
+        AssertTrue(WindowPickerClick.PlaceCancelButton(secondMonitor, size, []) == new Point(-1050, 16), "top centre by default");
+
+        Rectangle[] topKeyboard = [new(-1920, 0, 1920, 400)];
+        var spot = new Rectangle(WindowPickerClick.PlaceCancelButton(secondMonitor, size, topKeyboard), size);
+        AssertTrue(!spot.IntersectsWith(topKeyboard[0]) && secondMonitor.Contains(spot), $"moves away from a keyboard at the top, got {spot}");
+    }
+
+    internal static void OnScreenKeyboards_RecognizesKeyboardsByName()
+    {
+        AssertTrue(OnScreenKeyboards.LooksLikeKeyboard("osk", "화상 키보드", "OSKMainClass"), "Windows keyboard");
+        AssertTrue(OnScreenKeyboards.LooksLikeKeyboard("FlowType.OSK", "FlowKey OSK", "HwndWrapper"), "FlowType OSK");
+        AssertTrue(!OnScreenKeyboards.LooksLikeKeyboard("notepad", "memo", "Notepad"), "ordinary window");
+    }
+
     internal static void SelectTargetAt_ReturnsFrontMostMatchingCandidate()
     {
         var front = Target(1, new Rectangle(0, 0, 240, 200), "front");

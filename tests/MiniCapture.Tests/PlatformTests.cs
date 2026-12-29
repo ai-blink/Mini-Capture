@@ -93,6 +93,9 @@ internal static class PlatformTests
         AssertIntEqual(3, buttons.Count, "answer buttons");
         AssertTrue(buttons.All(button => button.ActualHeight >= 44 && button.ActualWidth >= 200), "every answer is a large click target");
         AssertTrue(!buttons[0].IsCancel && buttons[2].IsCancel, "Esc picks the last answer");
+
+        var cancel = (System.Windows.Controls.Button)new WindowPickerCancelWindow().Content;
+        AssertTrue(cancel.MinHeight >= 44 && cancel.MinWidth >= 44, "the window picker's cancel button is a large click target");
     }
 
     internal static void ViewerSettings_KeepLibraryCollapsedAndEditorMode()

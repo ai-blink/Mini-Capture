@@ -24,6 +24,12 @@ public partial class WindowPickerOverlay : Window
     private WpfRect _virtualBoundsDip;
     private DrawingRectangle _virtualBounds;
     private WindowCaptureTarget? _currentTarget;
+    private readonly DispatcherTimer _keyboardTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private IReadOnlyList<DrawingRectangle> _keyboards = [];
+    private WindowPickerCancelWindow? _cancelWindow;
+    private DrawingRectangle _cancelWorkArea;
+    private DrawingRectangle _startCursorArea;
+    private bool _cancelPlaced;
 
     public WindowCaptureTarget? SelectedTarget { get; private set; }
 
@@ -76,7 +82,39 @@ public partial class WindowPickerOverlay : Window
         _inputHook.LeftButtonDown += OnHookLeftButtonDown;
         _inputHook.EscapePressed += OnHookEscapePressed;
         _pollTimer.Start();
+        ShowCancelButton();
         UpdateTargetFromCursor();
+    }
+
+    private void ShowCancelButton()
+    {
+        var cursor = System.Windows.Forms.Cursor.Position;
+        _cancelWorkArea = System.Windows.Forms.Screen.FromPoint(cursor).WorkingArea;
+        _startCursorArea = new DrawingRectangle(cursor.X - 60, cursor.Y - 60, 120, 120);
+        _cancelWindow = new WindowPickerCancelWindow { Owner = this };
+        _cancelWindow.CancelRequested += (_, _) => Cancel();
+        RefreshKeyboards();
+        _cancelWindow.Show();
+        _keyboardTimer.Tick += (_, _) => RefreshKeyboards();
+        _keyboardTimer.Start();
+    }
+
+    // Keyboards may open, close or move while the user is picking.
+    private void RefreshKeyboards()
+    {
+        var keyboards = OnScreenKeyboards.FindRectangles();
+        if (_cancelPlaced && keyboards.SequenceEqual(_keyboards))
+        {
+            return;
+        }
+
+        _cancelPlaced = true;
+        _keyboards = keyboards;
+        _cancelWindow?.Place(_cancelWorkArea, [.. keyboards, _startCursorArea]);
+        if (UsesFrozenSnapshot && NativeWindowApi.TryGetWindowRectangle(new WindowInteropHelper(this).Handle, out var overlay))
+        {
+            OverlayCanvas.Clip = OnScreenKeyboards.CreateOverlayClip(overlay, keyboards, _fromDevice);
+        }
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e)
@@ -89,6 +127,7 @@ public partial class WindowPickerOverlay : Window
     private void OnClosed(object? sender, EventArgs e)
     {
         _pollTimer.Stop();
+        _keyboardTimer.Stop();
         _inputHook?.Dispose();
         _inputHook = null;
     }
@@ -101,21 +140,33 @@ public partial class WindowPickerOverlay : Window
     private void OnHookLeftButtonDown(object? sender, GlobalMouseHookEventArgs e)
     {
         UpdateTargetFromCursor();
-        if (_currentTarget is not { } target)
+        var action = WindowPickerClick.Decide(
+            e.ScreenPoint,
+            _cancelWindow?.ScreenBounds ?? DrawingRectangle.Empty,
+            _keyboards,
+            _currentTarget is not null,
+            UsesFrozenSnapshot);
+        e.Handled = action != WindowPickerClickAction.PassThrough;
+        if (action == WindowPickerClickAction.Cancel)
         {
-            e.Handled = UsesFrozenSnapshot;
-            return;
+            Cancel();
         }
-
-        e.Handled = true;
-        SelectedTarget = target;
-        DialogResult = true;
-        Close();
+        else if (action == WindowPickerClickAction.Select)
+        {
+            SelectedTarget = _currentTarget;
+            DialogResult = true;
+            Close();
+        }
     }
 
     private void OnHookEscapePressed(object? sender, GlobalKeyHookEventArgs e)
     {
         e.Handled = true;
+        Cancel();
+    }
+
+    private void Cancel()
+    {
         DialogResult = false;
         Close();
     }
@@ -123,6 +174,16 @@ public partial class WindowPickerOverlay : Window
     private void UpdateTargetFromCursor()
     {
         var cursor = System.Windows.Forms.Cursor.Position;
+        if (_cancelWindow?.ScreenBounds.Contains(cursor) == true || _keyboards.Any(keyboard => keyboard.Contains(cursor)))
+        {
+            // Nothing is picked here, and the hint must not cover the keys next to the pointer.
+            _currentTarget = null;
+            HighlightBorder.Visibility = Visibility.Collapsed;
+            TargetText.Visibility = Visibility.Collapsed;
+            HintText.Visibility = Visibility.Collapsed;
+            return;
+        }
+
         _currentTarget = _frozenTargets is null
             ? WindowPickerService.FindTargetAt(new DrawingPoint(cursor.X, cursor.Y), _currentProcessId)
             : WindowPickerService.FindTargetAt(new DrawingPoint(cursor.X, cursor.Y), _frozenTargets);

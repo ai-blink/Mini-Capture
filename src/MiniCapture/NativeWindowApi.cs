@@ -17,6 +17,8 @@ internal static class NativeWindowApi
     private const int GwlExStyle = -20;
     private const int WsExTransparent = 0x00000020;
     private const int WsExLayered = 0x00080000;
+    private const int WsExTopmost = 0x00000008;
+    private const int WsExNoActivate = 0x08000000;
 
     public static IReadOnlyList<IntPtr> EnumerateTopLevelWindows()
     {
@@ -172,6 +174,20 @@ internal static class NativeWindowApi
         }
 
         return GetWindowRect(hwnd, out var windowRect) && TryToRectangle(windowRect, out bounds);
+    }
+
+    /// <summary>The full window rectangle in device pixels (unlike <see cref="TryGetVisibleBounds"/> without DWM frame trimming).</summary>
+    public static bool TryGetWindowRectangle(IntPtr hwnd, out Rectangle bounds)
+    {
+        bounds = Rectangle.Empty;
+        return hwnd != IntPtr.Zero && GetWindowRect(hwnd, out var rect) && TryToRectangle(rect, out bounds);
+    }
+
+    /// <summary>True for always-on-top windows that never take the focus (WS_EX_TOPMOST | WS_EX_NOACTIVATE), such as keyboards.</summary>
+    public static bool IsTopmostWithoutActivation(IntPtr hwnd)
+    {
+        var exStyle = GetWindowLong(hwnd, GwlExStyle);
+        return (exStyle & WsExTopmost) != 0 && (exStyle & WsExNoActivate) != 0;
     }
 
     public static bool TryGetWindowOrigin(IntPtr hwnd, out Point origin)
