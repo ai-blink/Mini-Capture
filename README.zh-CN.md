@@ -138,7 +138,7 @@ dotnet publish .\src\MiniCapture\MiniCapture.csproj `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
-  -o .\artifacts\publish\MiniCapture-v0.3.0-win-x64-portable
+  -o .\artifacts\publish\MiniCapture-v0.3.1-win-x64-portable
 ```
 
 ## V1 范围
@@ -147,7 +147,7 @@ V1 专注于可靠的屏幕截图、自动保存、快速查看、简单标注�
 
 ## 版本
 
-- 当前公开的便携版：`v0.3.0`
+- 当前公开的便携版：`v0.3.1`
 
 ## 许可证
 

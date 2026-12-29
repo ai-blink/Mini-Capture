@@ -132,7 +132,7 @@ dotnet publish .\src\MiniCapture\MiniCapture.csproj `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
-  -o .\artifacts\publish\MiniCapture-v0.3.0-win-x64-portable
+  -o .\artifacts\publish\MiniCapture-v0.3.1-win-x64-portable
 ```
 
 ## V1 범위
@@ -141,7 +141,7 @@ V1은 안정적인 화면 캡처, 자동 저장, 빠른 확인, 간단한 표시
 
 ## 버전
 
-- 현재 포터블 공개 버전: `v0.3.0`
+- 현재 포터블 공개 버전: `v0.3.1`
 
 ## 라이선스
 

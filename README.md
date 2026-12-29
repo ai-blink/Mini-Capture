@@ -138,7 +138,7 @@ dotnet publish .\src\MiniCapture\MiniCapture.csproj `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
-  -o .\artifacts\publish\MiniCapture-v0.3.0-win-x64-portable
+  -o .\artifacts\publish\MiniCapture-v0.3.1-win-x64-portable
 ```
 
 ## V1 Scope
@@ -147,7 +147,7 @@ V1 focuses on reliable screen capture, automatic saving, fast viewing, simple ma
 
 ## Version
 
-- Current portable public release: `v0.3.0`
+- Current portable public release: `v0.3.1`
 
 ## License
 
