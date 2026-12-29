@@ -85,8 +85,25 @@ public partial class App : System.Windows.Application
         EnsureMainWindow().ShowFromTray();
     }
 
+    /// <summary>Asks about unsaved viewer edits. During shutdown a window can no longer refuse to close, so ask first.</summary>
+    public bool ConfirmExit() => _mainWindow?.ConfirmViewerClose() ?? true;
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        if (!ConfirmExit())
+        {
+            e.Cancel = true;
+        }
+    }
+
     public void ExitApplication()
     {
+        if (!ConfirmExit())
+        {
+            return;
+        }
+
         IsExitRequested = true;
         _trayIcon?.Dispose();
         _trayIcon = null;

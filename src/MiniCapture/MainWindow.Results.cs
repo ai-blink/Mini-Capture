@@ -180,6 +180,21 @@ public partial class MainWindow
         ResultPopup.IsOpen = false;
     }
 
+    public bool ConfirmViewerClose()
+    {
+        if (_viewerWindow is null)
+        {
+            return true;
+        }
+
+        if (_viewerWindow.HasUnsavedEdits)
+        {
+            _viewerWindow.Activate();
+        }
+
+        return _viewerWindow.ConfirmClose();
+    }
+
     private void OpenInternalViewer(string? path)
     {
         if (_viewerWindow is null || !_viewerWindow.IsVisible)

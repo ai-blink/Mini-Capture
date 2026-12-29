@@ -52,6 +52,16 @@ public partial class ViewerWindow
 
     private async Task LoadImageAsync(CaptureImageFile? file)
     {
+        if (HasUnsavedEdits)
+        {
+            if (!await ConfirmImageSwitchAsync(file))
+            {
+                return;
+            }
+
+            file = _switchTarget;
+        }
+
         if (file is null)
         {
             CancelImageLoad();

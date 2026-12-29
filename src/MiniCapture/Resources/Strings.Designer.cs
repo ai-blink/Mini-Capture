@@ -878,4 +878,13 @@ public static class Strings
     public static string Settings_LoadProblem_Message => Get(nameof(Settings_LoadProblem_Message));
     public static string Settings_LoadProblem_Kept => Get(nameof(Settings_LoadProblem_Kept));
     public static string Common_Ok => Get(nameof(Common_Ok));
+    public static string Unsaved_Title => Get(nameof(Unsaved_Title));
+    public static string Unsaved_Message => Get(nameof(Unsaved_Message));
+    public static string Unsaved_Save => Get(nameof(Unsaved_Save));
+    public static string Unsaved_Discard => Get(nameof(Unsaved_Discard));
+    public static string Unsaved_KeepEditing => Get(nameof(Unsaved_KeepEditing));
+    public static string HiddenSave_Title => Get(nameof(HiddenSave_Title));
+    public static string HiddenSave_Message => Get(nameof(HiddenSave_Message));
+    public static string HiddenSave_ShowAndSave => Get(nameof(HiddenSave_ShowAndSave));
+    public static string HiddenSave_SaveWithout => Get(nameof(HiddenSave_SaveWithout));
 }

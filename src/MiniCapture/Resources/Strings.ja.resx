@@ -891,4 +891,13 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Settings_LoadProblem_Message" xml:space="preserve"><value>設定ファイルを読み取れなかったため、既定の設定で起動しました。ショートカットと除外リストを確認してください。</value></data>
   <data name="Settings_LoadProblem_Kept" xml:space="preserve"><value>読み取れなかったファイルは削除せず、次の場所に保管しました: {0}</value></data>
   <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Unsaved_Title" xml:space="preserve"><value>保存していない編集</value></data>
+  <data name="Unsaved_Message" xml:space="preserve"><value>保存していない編集があります: {0}</value></data>
+  <data name="Unsaved_Save" xml:space="preserve"><value>保存して続ける</value></data>
+  <data name="Unsaved_Discard" xml:space="preserve"><value>保存せずに破棄</value></data>
+  <data name="Unsaved_KeepEditing" xml:space="preserve"><value>編集に戻る</value></data>
+  <data name="HiddenSave_Title" xml:space="preserve"><value>注釈が非表示です</value></data>
+  <data name="HiddenSave_Message" xml:space="preserve"><value>非表示の注釈は保存したファイルに入りません。モザイクで隠した内容もそのまま見えてしまいます。</value></data>
+  <data name="HiddenSave_ShowAndSave" xml:space="preserve"><value>注釈を表示して保存</value></data>
+  <data name="HiddenSave_SaveWithout" xml:space="preserve"><value>注釈なしで保存</value></data>
 </root>

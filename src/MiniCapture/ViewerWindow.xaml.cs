@@ -367,6 +367,8 @@ public partial class ViewerWindow : Window
     public ViewerWindow(string? imagePath)
     {
         InitializeComponent();
+        AskUnsavedEdits = ShowUnsavedEditsDialog;
+        AskHiddenAnnotations = ShowHiddenAnnotationsDialog;
         _pendingPath = imagePath;
         FileList.ItemsSource = _files;
         _viewStateSaveTimer = new DispatcherTimer
@@ -472,6 +474,12 @@ public partial class ViewerWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
+        if (!ConfirmClose())
+        {
+            e.Cancel = true;
+            return;
+        }
+
         FlushCurrentImageViewState();
         SaveViewerLayout();
         base.OnClosing(e);

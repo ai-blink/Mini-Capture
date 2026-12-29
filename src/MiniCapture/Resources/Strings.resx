@@ -937,4 +937,13 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Settings_LoadProblem_Message" xml:space="preserve"><value>설정 파일을 읽지 못해 기본 설정으로 시작했습니다. 단축키와 제외 목록을 확인해 주세요.</value></data>
   <data name="Settings_LoadProblem_Kept" xml:space="preserve"><value>읽지 못한 파일은 지우지 않고 여기에 보관했습니다: {0}</value></data>
   <data name="Common_Ok" xml:space="preserve"><value>확인</value></data>
+  <data name="Unsaved_Title" xml:space="preserve"><value>저장하지 않은 편집</value></data>
+  <data name="Unsaved_Message" xml:space="preserve"><value>저장하지 않은 편집이 있습니다: {0}</value></data>
+  <data name="Unsaved_Save" xml:space="preserve"><value>저장하고 계속</value></data>
+  <data name="Unsaved_Discard" xml:space="preserve"><value>저장하지 않고 버리기</value></data>
+  <data name="Unsaved_KeepEditing" xml:space="preserve"><value>편집으로 돌아가기</value></data>
+  <data name="HiddenSave_Title" xml:space="preserve"><value>표시가 숨겨져 있습니다</value></data>
+  <data name="HiddenSave_Message" xml:space="preserve"><value>숨긴 표시(주석)는 저장한 파일에 들어가지 않습니다. 모자이크로 가린 내용도 그대로 보이게 됩니다.</value></data>
+  <data name="HiddenSave_ShowAndSave" xml:space="preserve"><value>표시를 보이게 하고 저장</value></data>
+  <data name="HiddenSave_SaveWithout" xml:space="preserve"><value>표시 없이 저장</value></data>
 </root>

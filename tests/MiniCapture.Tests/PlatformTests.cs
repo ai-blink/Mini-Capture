@@ -69,6 +69,8 @@ internal static class PlatformTests
                 CheckEditorModeRoundTrip(viewer);
                 CheckBackgroundRemoveApply(viewer);
                 CheckChoiceDialogButtons();
+                ViewerEditSafetyChecks.UnsavedEditsAreNeverDroppedSilently();
+                ViewerEditSafetyChecks.HiddenAnnotationsAreNotDroppedSilentlyOnSave();
             }
             catch (Exception exception)
             {

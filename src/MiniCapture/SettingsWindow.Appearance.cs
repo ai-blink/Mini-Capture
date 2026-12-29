@@ -67,7 +67,8 @@ public partial class SettingsWindow
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
-        if (result == MessageBoxResult.Yes)
+        // Ask about unsaved viewer edits first: a "stay" answer must not leave a second process waiting for this one.
+        if (result == MessageBoxResult.Yes && (System.Windows.Application.Current as App)?.ConfirmExit() != false)
         {
             var startInfo = new System.Diagnostics.ProcessStartInfo(GetExecutablePath())
             {

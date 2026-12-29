@@ -115,26 +115,33 @@ public partial class ViewerWindow
         SetViewMode(mode);
     }
 
-    private void OnSaveClick(object sender, RoutedEventArgs e)
+    private void OnSaveClick(object sender, RoutedEventArgs e) => TrySaveCurrentImage();
+
+    private bool TrySaveCurrentImage()
     {
         ApplyPiece();
         if (_editableImage is null)
         {
             SetViewerStatus(Strings.Viewer_Status_NothingToSave);
-            return;
+            return false;
         }
 
         if (!CanSave)
         {
             SetViewerStatus(Strings.Viewer_Status_NoChangesToSave);
-            return;
+            return false;
         }
 
         var targetPath = GetSaveTargetPath();
         if (targetPath is null)
         {
             SetViewerStatus(Strings.Viewer_Status_NoSaveTarget);
-            return;
+            return false;
+        }
+
+        if (!ConfirmHiddenAnnotationsBeforeSave())
+        {
+            return false;
         }
 
         try
@@ -146,10 +153,12 @@ public partial class ViewerWindow
             UpdateDirtyIndicator();
             UpdateNavigationButtons();
             SetViewerStatus(string.Format(Strings.Viewer_Status_Saved, targetPath));
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
             SetViewerStatus(string.Format(Strings.Viewer_Status_SaveFailed, ex.Message));
+            return false;
         }
     }
 

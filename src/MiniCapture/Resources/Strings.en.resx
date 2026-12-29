@@ -891,4 +891,13 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Settings_LoadProblem_Message" xml:space="preserve"><value>The settings file could not be read, so the default settings are in use. Please check your shortcuts and exclusion list.</value></data>
   <data name="Settings_LoadProblem_Kept" xml:space="preserve"><value>The unreadable file was kept here: {0}</value></data>
   <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Unsaved_Title" xml:space="preserve"><value>Unsaved edits</value></data>
+  <data name="Unsaved_Message" xml:space="preserve"><value>This image has edits that are not saved: {0}</value></data>
+  <data name="Unsaved_Save" xml:space="preserve"><value>Save and continue</value></data>
+  <data name="Unsaved_Discard" xml:space="preserve"><value>Discard the edits</value></data>
+  <data name="Unsaved_KeepEditing" xml:space="preserve"><value>Go back to editing</value></data>
+  <data name="HiddenSave_Title" xml:space="preserve"><value>Annotations are hidden</value></data>
+  <data name="HiddenSave_Message" xml:space="preserve"><value>Hidden annotations are left out of the saved file. Anything you covered with a mosaic will be visible.</value></data>
+  <data name="HiddenSave_ShowAndSave" xml:space="preserve"><value>Show them and save</value></data>
+  <data name="HiddenSave_SaveWithout" xml:space="preserve"><value>Save without them</value></data>
 </root>
