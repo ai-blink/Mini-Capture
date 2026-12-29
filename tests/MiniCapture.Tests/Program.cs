@@ -10,6 +10,7 @@ using static LineTests;
 using static PlatformTests;
 using static ScrollAndBrowserTests;
 using static SettingsStoreTests;
+using static LocalizationTests;
 
 // Windows and settings tests save settings: keep them away from the user's real file.
 var settingsFolder = CreateTemporaryFolder();
@@ -18,6 +19,8 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) => Directory.Delete(settingsFolder
 
 var tests = new (string Name, Action Run)[]
 {
+    ("VisibleTexts_AreNotWrittenIntoTheSource", VisibleTexts_AreNotWrittenIntoTheSource),
+    ("StringTables_HaveTheSameTextsInEveryLanguage", StringTables_HaveTheSameTextsInEveryLanguage),
     ("ThirdPartyNotices_CoverEveryShippedPackage", ThirdPartyNotices_CoverEveryShippedPackage),
     ("SettingsStore_FailedSaveKeepsTheOldFile", SettingsStore_FailedSaveKeepsTheOldFile),
     ("SettingsStore_KeepsACopyOfAnUnreadableFile", SettingsStore_KeepsACopyOfAnUnreadableFile),
@@ -136,7 +139,7 @@ var registered = tests.Select(test => test.Name).ToHashSet();
 var unregistered = new[]
     {
         typeof(WindowCaptureTests), typeof(FileBrowserTests), typeof(FillAndMaskTests), typeof(ViewerInteractionTests),
-        typeof(LineTests), typeof(PlatformTests), typeof(ScrollAndBrowserTests), typeof(SettingsStoreTests)
+        typeof(LineTests), typeof(PlatformTests), typeof(ScrollAndBrowserTests), typeof(SettingsStoreTests), typeof(LocalizationTests)
     }
     .SelectMany(type => type.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))
     .Where(method => method.Name.Contains('_') && !method.Name.Contains('<') && !registered.Contains(method.Name))

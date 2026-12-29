@@ -91,6 +91,7 @@ internal static class PlatformTests
                 CheckChoiceDialogButtons();
                 ViewerEditSafetyChecks.UnsavedEditsAreNeverDroppedSilently();
                 ViewerEditSafetyChecks.HiddenAnnotationsAreNotDroppedSilentlyOnSave();
+                CheckCaptureMenuNamesFollowTheLanguage();
             }
             catch (Exception exception)
             {
@@ -101,6 +102,34 @@ internal static class PlatformTests
         thread.Start();
         thread.Join();
         AssertTrue(failure is null, $"constructing the windows failed: {failure?.GetBaseException().Message}");
+    }
+
+    // What a screen reader (and voice control) calls the capture menu buttons. The window is only constructed, never shown.
+    private static void CheckCaptureMenuNamesFollowTheLanguage()
+    {
+        var previous = Thread.CurrentThread.CurrentUICulture;
+        try
+        {
+            foreach (var (language, region, seconds) in new[]
+                     {
+                         (AppLanguage.Korean, "드래그 영역 캡처", "타이머 3초"),
+                         (AppLanguage.English, "Capture a dragged region", "Timer 3 seconds")
+                     })
+            {
+                Thread.CurrentThread.CurrentUICulture = LocalizationService.GetCultureInfo(language);
+                var window = new MainWindow();
+                var regionName = System.Windows.Automation.AutomationProperties.GetName(window.ModeDragButton);
+                AssertTrue(regionName == region, $"region button in {language}: {regionName}");
+                var chip = window.TimerChips.Children.OfType<System.Windows.Controls.Button>().Single(button => (string)button.Tag == "3");
+                System.Windows.Data.BindingOperations.GetBindingExpression(chip, System.Windows.Automation.AutomationProperties.NameProperty)!.UpdateTarget();
+                var chipName = System.Windows.Automation.AutomationProperties.GetName(chip);
+                AssertTrue(chipName == seconds, $"3-second button in {language}: {chipName}");
+            }
+        }
+        finally
+        {
+            Thread.CurrentThread.CurrentUICulture = previous;
+        }
     }
 
     private static void CheckChoiceDialogButtons()

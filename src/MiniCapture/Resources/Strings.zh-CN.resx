@@ -900,4 +900,13 @@
   <data name="HiddenSave_Message" xml:space="preserve"><value>隐藏的标注不会写入保存的文件。用马赛克遮盖的内容也会直接显示出来。</value></data>
   <data name="HiddenSave_ShowAndSave" xml:space="preserve"><value>显示标注并保存</value></data>
   <data name="HiddenSave_SaveWithout" xml:space="preserve"><value>不含标注保存</value></data>
+  <data name="Main_CaptureMenuName" xml:space="preserve"><value>截图菜单</value></data>
+  <data name="Main_TimerName" xml:space="preserve"><value>定时 {0}秒</value></data>
+  <data name="Main_TimerOffName" xml:space="preserve"><value>定时 关</value></data>
+  <data name="Folder_LibraryTitle" xml:space="preserve"><value>截图库</value></data>
+  <data name="Viewer_PreviewImageName" xml:space="preserve"><value>预览图像</value></data>
+  <data name="Viewer_AnnotationSurfaceName" xml:space="preserve"><value>标注区域</value></data>
+  <data name="Overlay_RegionWindowTitle" xml:space="preserve"><value>minicapture 区域选择</value></data>
+  <data name="Overlay_WindowPickerTitle" xml:space="preserve"><value>minicapture 窗口选择</value></data>
+  <data name="Scroll_WindowTitle" xml:space="preserve"><value>minicapture 滚动截图</value></data>
 </root>

@@ -190,7 +190,7 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 AutomationProperties.AutomationId="CaptureButton"
-                AutomationProperties.Name="Capture menu"
+                AutomationProperties.Name="{x:Static res:Strings.Main_CaptureMenuName}"
                 Background="#b812a594"
                 BorderBrush="#e6ffffff"
                 BorderThickness="1"
@@ -295,7 +295,7 @@
                 Margin="0,0,5,5"
                 Visibility="Collapsed"
                 AutomationProperties.AutomationId="QuickViewerButton"
-                AutomationProperties.Name="Viewer"
+                AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Viewer}"
                 Click="OnOpenViewerEntryClick"
                 Content="{x:Static res:Strings.Main_Mode_Viewer}"
                 FontSize="9"
@@ -322,7 +322,7 @@
                         Canvas.Left="27"
                         Canvas.Top="63"
                         AutomationProperties.AutomationId="ModeDragButton"
-                        AutomationProperties.Name="Drag mode"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_RegionTooltip}"
                         Click="OnModeButtonClick"
                         Content="{x:Static res:Strings.Main_Mode_Region}"
                         Style="{StaticResource ModeButtonStyle}"
@@ -336,7 +336,7 @@
                         Canvas.Left="71"
                         Canvas.Top="57"
                         AutomationProperties.AutomationId="ModeWindowButton"
-                        AutomationProperties.Name="Window mode"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_WindowTooltip}"
                         Click="OnModeButtonClick"
                         Content="{x:Static res:Strings.Main_Mode_Window}"
                         Style="{StaticResource ModeButtonStyle}"
@@ -350,7 +350,7 @@
                         Canvas.Left="106"
                         Canvas.Top="84"
                         AutomationProperties.AutomationId="ModeFullScreenButton"
-                        AutomationProperties.Name="Full screen mode"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_FullTooltip}"
                         Click="OnModeButtonClick"
                         Content="{x:Static res:Strings.Main_Mode_Full}"
                         Style="{StaticResource ModeButtonStyle}"
@@ -364,7 +364,7 @@
                         Canvas.Left="0"
                         Canvas.Top="98"
                         AutomationProperties.AutomationId="ModeTimerButton"
-                        AutomationProperties.Name="Timer delay"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Timer}"
                         Click="OnTimerButtonClick"
                         Content="{x:Static res:Strings.Main_Mode_Timer}"
                         Style="{StaticResource ModeButtonStyle}">
@@ -377,7 +377,7 @@
                         Canvas.Left="111"
                         Canvas.Top="128"
                         AutomationProperties.AutomationId="ModeViewerButton"
-                        AutomationProperties.Name="Viewer"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_Viewer}"
                         Click="OnOpenViewerEntryClick"
                         Content="{x:Static res:Strings.Main_Mode_Viewer}"
                         Style="{StaticResource ViewerModeButtonStyle}">
@@ -390,7 +390,7 @@
                         Canvas.Left="84"
                         Canvas.Top="163"
                         AutomationProperties.AutomationId="ModeRegionSetButton"
-                        AutomationProperties.Name="Set region"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_RegionSetLong}"
                         Click="OnRegionSetClick"
                         Content="{x:Static res:Strings.Main_Mode_RegionSet}"
                         Style="{StaticResource ModeButtonStyle}">
@@ -403,7 +403,7 @@
                 <Button x:Name="ModeScrollButton"
                         Visibility="Collapsed"
                         AutomationProperties.AutomationId="ModeScrollButton"
-                        AutomationProperties.Name="Scroll capture"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_ScrollWindow}"
                         Click="OnModeButtonClick"
                         Content="{x:Static res:Strings.Main_Mode_Scroll}"
                         Style="{StaticResource ModeButtonStyle}"
@@ -412,7 +412,7 @@
                 <Button x:Name="ModeBrowserButton"
                         Visibility="Collapsed"
                         AutomationProperties.AutomationId="ModeBrowserButton"
-                        AutomationProperties.Name="Browser full page"
+                        AutomationProperties.Name="{x:Static res:Strings.Main_Mode_ScrollBrowser}"
                         Click="OnModeButtonClick"
                         Content="{x:Static res:Strings.Main_Mode_BrowserShort}"
                         Style="{StaticResource ModeButtonStyle}"
@@ -438,11 +438,11 @@
                     Effect="{StaticResource FloatingShadow}">
                 <StackPanel>
                     <StackPanel x:Name="TimerChips" Orientation="Horizontal">
-                        <Button AutomationProperties.AutomationId="TimerOffButton" AutomationProperties.Name="Delay off" Click="OnTimerDelayClick" Content="{x:Static res:Strings.Main_Timer_Off}" Style="{StaticResource PopupChipStyle}" Tag="0" />
-                        <Button AutomationProperties.AutomationId="Timer3Button" AutomationProperties.Name="Delay 3 seconds" Click="OnTimerDelayClick" Content="3" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="3" />
-                        <Button AutomationProperties.AutomationId="Timer5Button" AutomationProperties.Name="Delay 5 seconds" Click="OnTimerDelayClick" Content="5" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="5" />
-                        <Button AutomationProperties.AutomationId="Timer7Button" AutomationProperties.Name="Delay 7 seconds" Click="OnTimerDelayClick" Content="7" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="7" />
-                        <Button AutomationProperties.AutomationId="Timer10Button" AutomationProperties.Name="Delay 10 seconds" Click="OnTimerDelayClick" Content="10" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="10" />
+                        <Button AutomationProperties.AutomationId="TimerOffButton" AutomationProperties.Name="{x:Static res:Strings.Main_TimerOffName}" Click="OnTimerDelayClick" Content="{x:Static res:Strings.Main_Timer_Off}" Style="{StaticResource PopupChipStyle}" Tag="0" />
+                        <Button AutomationProperties.AutomationId="Timer3Button" AutomationProperties.Name="{Binding Tag, RelativeSource={RelativeSource Self}, StringFormat={x:Static res:Strings.Main_TimerName}}" Click="OnTimerDelayClick" Content="3" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="3" />
+                        <Button AutomationProperties.AutomationId="Timer5Button" AutomationProperties.Name="{Binding Tag, RelativeSource={RelativeSource Self}, StringFormat={x:Static res:Strings.Main_TimerName}}" Click="OnTimerDelayClick" Content="5" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="5" />
+                        <Button AutomationProperties.AutomationId="Timer7Button" AutomationProperties.Name="{Binding Tag, RelativeSource={RelativeSource Self}, StringFormat={x:Static res:Strings.Main_TimerName}}" Click="OnTimerDelayClick" Content="7" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="7" />
+                        <Button AutomationProperties.AutomationId="Timer10Button" AutomationProperties.Name="{Binding Tag, RelativeSource={RelativeSource Self}, StringFormat={x:Static res:Strings.Main_TimerName}}" Click="OnTimerDelayClick" Content="10" ContentStringFormat="{x:Static res:Strings.Main_SecondsFormat}" Style="{StaticResource PopupChipStyle}" Tag="10" />
                     </StackPanel>
                     <!-- Any delay from 1 to 60 seconds: type it or hold -/+ to count. -->
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">

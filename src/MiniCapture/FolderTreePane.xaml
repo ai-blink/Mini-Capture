@@ -11,7 +11,7 @@
                 <TextBlock FontSize="15"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource ViewerTextBrush}"
-                           Text="Capture Library" />
+                           Text="{x:Static res:Strings.Folder_LibraryTitle}" />
                 <TextBlock x:Name="FolderTreeScopeText"
                            Margin="0,1,0,0"
                            FontSize="11"

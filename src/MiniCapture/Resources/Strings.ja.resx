@@ -900,4 +900,13 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="HiddenSave_Message" xml:space="preserve"><value>非表示の注釈は保存したファイルに入りません。モザイクで隠した内容もそのまま見えてしまいます。</value></data>
   <data name="HiddenSave_ShowAndSave" xml:space="preserve"><value>注釈を表示して保存</value></data>
   <data name="HiddenSave_SaveWithout" xml:space="preserve"><value>注釈なしで保存</value></data>
+  <data name="Main_CaptureMenuName" xml:space="preserve"><value>キャプチャメニュー</value></data>
+  <data name="Main_TimerName" xml:space="preserve"><value>タイマー {0}秒</value></data>
+  <data name="Main_TimerOffName" xml:space="preserve"><value>タイマー オフ</value></data>
+  <data name="Folder_LibraryTitle" xml:space="preserve"><value>キャプチャライブラリ</value></data>
+  <data name="Viewer_PreviewImageName" xml:space="preserve"><value>プレビュー画像</value></data>
+  <data name="Viewer_AnnotationSurfaceName" xml:space="preserve"><value>注釈エリア</value></data>
+  <data name="Overlay_RegionWindowTitle" xml:space="preserve"><value>minicapture 領域選択</value></data>
+  <data name="Overlay_WindowPickerTitle" xml:space="preserve"><value>minicapture ウィンドウ選択</value></data>
+  <data name="Scroll_WindowTitle" xml:space="preserve"><value>minicapture スクロールキャプチャ</value></data>
 </root>

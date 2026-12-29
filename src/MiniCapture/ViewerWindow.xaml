@@ -2405,7 +2405,7 @@
                                   SizeChanged="OnImageSurfaceSizeChanged">
                                 <Image x:Name="PreviewImage"
                                        AutomationProperties.AutomationId="ViewerPreviewImage"
-                                       AutomationProperties.Name="Viewer preview image"
+                                       AutomationProperties.Name="{x:Static res:Strings.Viewer_PreviewImageName}"
                                        RenderOptions.BitmapScalingMode="HighQuality"
                                        Stretch="Fill" />
                                 <!-- Picture layers (S4): pixel coordinates inside a Viewbox, so they follow the zoom like the image. -->
@@ -2416,7 +2416,7 @@
                                 </Viewbox>
                                 <Canvas x:Name="AnnotationOverlay"
                                         AutomationProperties.AutomationId="ViewerAnnotationOverlay"
-                                        AutomationProperties.Name="Viewer annotation surface"
+                                        AutomationProperties.Name="{x:Static res:Strings.Viewer_AnnotationSurfaceName}"
                                         Background="Transparent"
                                         MouseLeftButtonDown="OnImageMouseLeftButtonDown"
                                         MouseLeftButtonUp="OnImageMouseLeftButtonUp"

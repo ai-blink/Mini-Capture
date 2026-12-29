@@ -887,4 +887,13 @@ public static class Strings
     public static string HiddenSave_Message => Get(nameof(HiddenSave_Message));
     public static string HiddenSave_ShowAndSave => Get(nameof(HiddenSave_ShowAndSave));
     public static string HiddenSave_SaveWithout => Get(nameof(HiddenSave_SaveWithout));
+    public static string Main_CaptureMenuName => Get(nameof(Main_CaptureMenuName));
+    public static string Main_TimerName => Get(nameof(Main_TimerName));
+    public static string Main_TimerOffName => Get(nameof(Main_TimerOffName));
+    public static string Folder_LibraryTitle => Get(nameof(Folder_LibraryTitle));
+    public static string Viewer_PreviewImageName => Get(nameof(Viewer_PreviewImageName));
+    public static string Viewer_AnnotationSurfaceName => Get(nameof(Viewer_AnnotationSurfaceName));
+    public static string Overlay_RegionWindowTitle => Get(nameof(Overlay_RegionWindowTitle));
+    public static string Overlay_WindowPickerTitle => Get(nameof(Overlay_WindowPickerTitle));
+    public static string Scroll_WindowTitle => Get(nameof(Scroll_WindowTitle));
 }

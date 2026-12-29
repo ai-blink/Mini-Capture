@@ -72,7 +72,7 @@ public partial class ViewerWindow
 
         var pixelPoint = DisplayToPixel(displayPoint);
         var text = string.IsNullOrWhiteSpace(AnnotationTextBox.Text)
-            ? "Text"
+            ? Strings.Viewer_Tool_Text
             : AnnotationTextBox.Text.Trim();
         var annotation = new EditableAnnotation
         {

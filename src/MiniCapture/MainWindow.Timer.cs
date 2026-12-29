@@ -82,8 +82,8 @@ public partial class MainWindow
     {
         ModeTimerButton.Content = _captureDelaySeconds > 0 ? string.Format(Strings.Main_SecondsFormat, _captureDelaySeconds) : Strings.Main_Mode_Timer;
         AutomationProperties.SetName(ModeTimerButton, _captureDelaySeconds > 0
-            ? $"Timer delay {_captureDelaySeconds} seconds"
-            : "Timer delay off");
+            ? string.Format(Strings.Main_TimerName, _captureDelaySeconds)
+            : Strings.Main_TimerOffName);
     }
 
     /// <summary>Shrinking ring + big number before a delayed capture; returns false when the user cancels (Esc / Cancel button).</summary>

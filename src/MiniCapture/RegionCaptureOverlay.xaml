@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:MiniCapture.Resources"
         xmlns:local="clr-namespace:MiniCapture"
-        Title="minicapture Region Overlay"
+        Title="{x:Static res:Strings.Overlay_RegionWindowTitle}"
         AllowsTransparency="True"
         Background="Transparent"
         Cursor="Cross"
