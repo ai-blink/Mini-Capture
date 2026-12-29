@@ -155,4 +155,4 @@ V1 focuses on reliable screen capture, automatic saving, fast viewing, simple ma
 
 Use by or on behalf of a company, organization or client, any commercial use, redistribution or sale, and modifying or publishing derivative works require the author's permission. Please email [ikseon@blinklabs.co.kr](mailto:ikseon@blinklabs.co.kr) to discuss. The source code is viewable for reference only.
 
-Copyright © 2026 Ikseon Jang (BlinkLabs). All rights reserved. See [LICENSE](LICENSE).
+Copyright © 2026 Ikseon Jang (BlinkLabs). All rights reserved. See [LICENSE](LICENSE). Licenses of the bundled third-party components are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

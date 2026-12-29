@@ -31,9 +31,23 @@
     <PackageReference Include="XamlAnimatedGif" Version="2.3.2" />
   </ItemGroup>
 
+  <!-- The license and the third-party notices travel next to the exe, so a ZIP of the publish folder always has them. -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
   <!-- OpenCV is used only for GrabCut background removal; its video-capture helper is dead weight. -->
   <Target Name="TrimOpenCvVideo" AfterTargets="Build">
     <Delete Files="$(OutDir)runtimes/win-x64/native/opencv_videoio_ffmpeg4100_64.dll;$(OutDir)runtimes/win-x86/native/opencv_videoio_ffmpeg4100.dll" />
+  </Target>
+
+  <!-- Publish takes the helper from the package again, so it is dropped from the package assets too (it is LGPL FFmpeg);
+       doing it here also keeps it out of deps.json, which would otherwise name a file that is not shipped. -->
+  <Target Name="TrimOpenCvVideoFromPackages" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('opencv_videoio_ffmpeg'))" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('opencv_videoio_ffmpeg'))" />
+    </ItemGroup>
   </Target>
 
 </Project>

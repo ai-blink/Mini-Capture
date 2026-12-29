@@ -5,6 +5,26 @@ using static TestSupport;
 
 internal static class PlatformTests
 {
+    // The notices ship next to the exe; a package added or updated without updating them must not go unnoticed.
+    internal static void ThirdPartyNotices_CoverEveryShippedPackage()
+    {
+        var notices = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt"));
+        AssertTrue(File.Exists(Path.Combine(AppContext.BaseDirectory, "LICENSE")), "LICENSE travels with the app");
+        using var deps = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "MiniCapture.Tests.deps.json")));
+        var packages = deps.RootElement.GetProperty("libraries").EnumerateObject()
+            .Where(library => library.Value.GetProperty("type").GetString() == "package")
+            .Select(library => library.Name.Split('/'))
+            // System.* comes from the .NET runtime, and NativeAssets packages share the notice of their main package.
+            .Where(parts => !parts[0].StartsWith("System.", StringComparison.Ordinal) && !parts[0].Contains(".NativeAssets.", StringComparison.Ordinal))
+            .ToList();
+        AssertTrue(packages.Count >= 10, "package list found");
+        foreach (var parts in packages)
+        {
+            AssertTrue(notices.Contains(parts[0], StringComparison.Ordinal) && notices.Contains(parts[1], StringComparison.Ordinal),
+                $"THIRD-PARTY-NOTICES.txt names {parts[0]} {parts[1]}");
+        }
+    }
+
     internal static void ThemeService_ResolvesSettingToLightOrDark()
     {
         AssertTrue(ThemeService.Resolve(AppTheme.Light, false) == AppTheme.Light, "explicit light ignores the system");

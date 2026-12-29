@@ -155,4 +155,4 @@ V1 は、安定した画面キャプチャ、自動保存、素早い確認、�
 
 企業・団体・依頼業務での使用、商用利用、再配布・販売、改変物の作成・公開には作者の許可が必要です。[ikseon@blinklabs.co.kr](mailto:ikseon@blinklabs.co.kr) までメールでご相談ください。ソースコードは参考のために閲覧できます。
 
-Copyright © 2026 Ikseon Jang (BlinkLabs). All rights reserved. 詳細は [LICENSE](LICENSE)(英語の原文が優先)を参照してください。
+Copyright © 2026 Ikseon Jang (BlinkLabs). All rights reserved. 詳細は [LICENSE](LICENSE)(英語の原文が優先)を参照してください。同梱のサードパーティ製コンポーネントのライセンスは [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) にあります。

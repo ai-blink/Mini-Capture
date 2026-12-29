@@ -6,7 +6,7 @@ using Cv = OpenCvSharp;
 
 namespace MiniCapture;
 
-// One-click "remove background": a salient-object segmentation network (IS-Net "general use" from the DIS project, Apache-2.0,
+// One-click "remove background": a salient-object segmentation network (IS-Net "general use" from the DIS project; the DIS code is Apache-2.0, the license of the weights is not confirmed,
 // run locally with ONNX Runtime; nothing about the photo leaves the PC) produces a soft matte of the main subject. The model
 // file is about 170 MB, so it is not part of the repository: it is downloaded once into %LOCALAPPDATA%\MiniCapture\models.
 internal static class AiCutout

@@ -18,6 +18,7 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) => Directory.Delete(settingsFolder
 
 var tests = new (string Name, Action Run)[]
 {
+    ("ThirdPartyNotices_CoverEveryShippedPackage", ThirdPartyNotices_CoverEveryShippedPackage),
     ("SettingsStore_FailedSaveKeepsTheOldFile", SettingsStore_FailedSaveKeepsTheOldFile),
     ("SettingsStore_KeepsACopyOfAnUnreadableFile", SettingsStore_KeepsACopyOfAnUnreadableFile),
     ("SettingsStore_ListenersCanReadAndSaveInsideTheChangeEvent", SettingsStore_ListenersCanReadAndSaveInsideTheChangeEvent),
