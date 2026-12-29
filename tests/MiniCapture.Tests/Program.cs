@@ -24,6 +24,7 @@ var tests = new (string Name, Action Run)[]
     ("WindowPickerClick_KeyboardAndCancelButtonAreNotCaptured", WindowPickerClick_KeyboardAndCancelButtonAreNotCaptured),
     ("WindowPickerClick_CancelButtonAvoidsKeyboardsAndStaysOnItsMonitor", WindowPickerClick_CancelButtonAvoidsKeyboardsAndStaysOnItsMonitor),
     ("ExcludedWindows_ComeBackBeforeTheCaptureIsSaved", ExcludedWindows_ComeBackBeforeTheCaptureIsSaved),
+    ("QuickButtonKeeper_RaisesOnlyWhenCoveredAndNeverOverAKeyboard", QuickButtonKeeper_RaisesOnlyWhenCoveredAndNeverOverAKeyboard),
     ("OnScreenKeyboards_RecognizesKeyboardsByName", OnScreenKeyboards_RecognizesKeyboardsByName),
     ("SelectTargetAt_ReturnsFrontMostMatchingCandidate", SelectTargetAt_ReturnsFrontMostMatchingCandidate),
     ("SelectTargetAt_ReturnsLargeFrontWindowBeforeSmallerCoveredWindow", SelectTargetAt_ReturnsLargeFrontWindowBeforeSmallerCoveredWindow),

@@ -72,6 +72,18 @@ internal static class WindowCaptureTests
         AssertTrue(log[^1] == "restore", "a failed copy restores the windows too");
     }
 
+    internal static void QuickButtonKeeper_RaisesOnlyWhenCoveredAndNeverOverAKeyboard()
+    {
+        var button = new Rectangle(100, 900, 58, 58);
+        var elsewhere = new Rectangle(500, 100, 300, 300);
+        var covering = new Rectangle(0, 850, 400, 200);
+        AssertTrue(!QuickButtonKeeper.ShouldRaise(button, [], []), "nothing above: leave the order alone");
+        AssertTrue(!QuickButtonKeeper.ShouldRaise(button, [elsewhere], []), "a window above that does not cover the button is no reason");
+        AssertTrue(QuickButtonKeeper.ShouldRaise(button, [elsewhere, covering], []), "a covering window is");
+        AssertTrue(!QuickButtonKeeper.ShouldRaise(button, [covering], [covering]), "never raise over an on-screen keyboard");
+        AssertTrue(!QuickButtonKeeper.ShouldRaise(button, [elsewhere, covering], [new Rectangle(90, 940, 900, 100)]), "not even when another window covers it too");
+    }
+
     internal static void OnScreenKeyboards_RecognizesKeyboardsByName()
     {
         AssertTrue(OnScreenKeyboards.LooksLikeKeyboard("osk", "화상 키보드", "OSKMainClass"), "Windows keyboard");

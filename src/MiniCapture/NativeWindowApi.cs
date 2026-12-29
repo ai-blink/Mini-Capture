@@ -210,24 +210,34 @@ internal static class NativeWindowApi
 
     /// <summary>Re-raises a window to the top of the topmost band without moving, resizing or activating it
     /// (HWND_TOPMOST with SWP_NOMOVE | NOSIZE | NOACTIVATE).</summary>
-    public static bool TryKeepTopmost(IntPtr hwnd)
+    public static bool TryRaiseTopmost(IntPtr hwnd)
     {
-        if (hwnd == IntPtr.Zero || !IsWindow(hwnd))
-        {
-            return false;
-        }
-
-        // GW_HWNDPREV == 0: nothing above it, already frontmost - skip so we do not fight other always-on-top tools.
-        if (GetWindow(hwnd, 3) == IntPtr.Zero)
-        {
-            return true;
-        }
-
-        return SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+        return hwnd != IntPtr.Zero && IsWindow(hwnd) && SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetWindow(IntPtr hwnd, uint command);
+    /// <summary>
+    /// Bounds of the windows of other apps stacked above <paramref name="hwnd"/> that the user can see. Hidden, cloaked,
+    /// minimized and click-through windows (gaze pointers, dimmers) cover nothing and are left out.
+    /// </summary>
+    public static IReadOnlyList<Rectangle> GetVisibleWindowsAbove(IntPtr hwnd)
+    {
+        var above = new List<Rectangle>();
+        foreach (var other in EnumerateTopLevelWindows()) // front to back
+        {
+            if (other == hwnd)
+            {
+                return above;
+            }
+
+            if (IsVisible(other) && !IsMinimized(other) && !IsCloaked(other) && !IsClickThrough(other) &&
+                GetProcessId(other) != Environment.ProcessId && TryGetVisibleBounds(other, out var bounds))
+            {
+                above.Add(bounds);
+            }
+        }
+
+        return []; // the window itself was not found
+    }
 
     /// <summary>
     /// Renders only the target window (windows stacked on top of it are not included) and crops it to

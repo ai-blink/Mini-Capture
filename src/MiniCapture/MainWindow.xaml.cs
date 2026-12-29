@@ -70,14 +70,28 @@ public partial class MainWindow : Window
         var keeper = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         keeper.Tick += (_, _) =>
         {
-            // Skip while a capture/dialog/popup is up so the icon never covers them.
-            if (IsVisible && Opacity > 0 && !_captureInProgress
-                && !ModePopup.IsOpen && !TimerPopup.IsOpen && !ResultPopup.IsOpen && !CountdownPopup.IsOpen)
+            // Skip while a capture/dialog/popup/menu is up so the icon never covers them. The settings window is owned by
+            // this one, so raising the icon would also push the settings over an on-screen keyboard.
+            if (IsVisible && Opacity > 0 && !_captureInProgress && _settingsWindow is null
+                && !ModePopup.IsOpen && !TimerPopup.IsOpen && !ResultPopup.IsOpen && !CountdownPopup.IsOpen
+                && !StatusPopup.IsOpen && CaptureButton.ContextMenu is not { IsOpen: true })
             {
-                NativeWindowApi.TryKeepTopmost(_keeperHandle ??= new WindowInteropHelper(this).Handle);
+                RaiseIfCovered(_keeperHandle ??= new WindowInteropHelper(this).Handle);
             }
         };
         keeper.Start();
+    }
+
+    private void RaiseIfCovered(IntPtr handle)
+    {
+        var topLeft = CaptureButton.PointToScreen(new WpfPoint(0, 0));
+        var bottomRight = CaptureButton.PointToScreen(new WpfPoint(CaptureButton.ActualWidth, CaptureButton.ActualHeight));
+        var button = System.Drawing.Rectangle.FromLTRB((int)topLeft.X, (int)topLeft.Y, (int)bottomRight.X, (int)bottomRight.Y);
+        var above = NativeWindowApi.GetVisibleWindowsAbove(handle);
+        if (above.Count > 0 && QuickButtonKeeper.ShouldRaise(button, above, OnScreenKeyboards.FindRectangles()))
+        {
+            NativeWindowApi.TryRaiseTopmost(handle);
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
