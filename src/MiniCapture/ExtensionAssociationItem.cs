@@ -107,7 +107,7 @@ public static class FileAssociationReader
                 IsMiniCaptureReference(defaultProgId, executablePath) ||
                 IsMiniCaptureReference(command, executablePath);
             var status = associated
-                ? "Mini Capture"
+                ? "minicapture"
                 : string.IsNullOrWhiteSpace(progId) ? Strings.FileAssoc_Unspecified : progId;
             var none = Strings.FileAssoc_None;
             var detail = command is null

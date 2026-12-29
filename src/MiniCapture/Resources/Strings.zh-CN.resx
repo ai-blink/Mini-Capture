@@ -23,7 +23,7 @@
   <data name="Common_ShowHelp" xml:space="preserve"><value>查看说明</value></data>
 
   <!-- Window chrome -->
-  <data name="Settings_WindowTitle" xml:space="preserve"><value>Mini Capture 设置</value></data>
+  <data name="Settings_WindowTitle" xml:space="preserve"><value>minicapture 设置</value></data>
   <data name="Settings_HeaderSubtitle" xml:space="preserve"><value>扩展名关联与应用详细设置</value></data>
 
   <!-- Section nav / headers -->
@@ -76,10 +76,10 @@
   <!-- Extension defaults panel -->
   <data name="Settings_Extension_Subtitle" xml:space="preserve"><value>除默认的 PNG/JPG/JPEG 外，还可以注册其他图片扩展名，将其添加到 Windows 默认应用选择列表中。</value></data>
   <data name="Settings_Extension_StatusTitle" xml:space="preserve"><value>默认应用选择状态</value></data>
-  <data name="Settings_Extension_StatusHelp" xml:space="preserve"><value>已注册的扩展名将添加到 Mini Capture Viewer 选择列表中。更改默认应用需要用户在 Windows 设置中手动选择。</value></data>
+  <data name="Settings_Extension_StatusHelp" xml:space="preserve"><value>已注册的扩展名将添加到 minicapture Viewer 选择列表中。更改默认应用需要用户在 Windows 设置中手动选择。</value></data>
   <data name="Settings_Extension_StatusPending" xml:space="preserve"><value>等待确认</value></data>
   <data name="Settings_Extension_ImageExtensionsTitle" xml:space="preserve"><value>图片扩展名</value></data>
-  <data name="Settings_Extension_ImageExtensionsHelp" xml:space="preserve"><value>添加图片扩展名后，将注册到 Mini Capture Viewer 选择列表并保留在此列表中。</value></data>
+  <data name="Settings_Extension_ImageExtensionsHelp" xml:space="preserve"><value>添加图片扩展名后，将注册到 minicapture Viewer 选择列表并保留在此列表中。</value></data>
   <data name="Settings_Extension_ExtensionInputTooltip" xml:space="preserve"><value>例如：.bmp 或 bmp</value></data>
   <data name="Settings_Extension_RegisterButton" xml:space="preserve"><value>注册扩展名</value></data>
   <data name="Settings_Extension_ColumnExtension" xml:space="preserve"><value>扩展名</value></data>
@@ -103,7 +103,7 @@
 
 1. 输入图片扩展名（例如 .bmp）并点击“注册扩展名”。
 2. 点击“在 Windows 默认应用中选择”。
-3. 将该扩展名的当前应用更改为 Mini Capture Viewer。
+3. 将该扩展名的当前应用更改为 minicapture Viewer。
 
 由于 Windows 安全策略，应用无法在未经用户操作的情况下私自更改现有默认应用。</value></data>
 
@@ -118,13 +118,13 @@
   <data name="Settings_Status_OpenDefaultAppsFailed" xml:space="preserve"><value>无法打开 Windows 默认应用设置：{0}</value></data>
   <data name="Settings_Status_PathCopied" xml:space="preserve"><value>已复制可执行文件路径。</value></data>
   <data name="Settings_Status_PathCopyFailed" xml:space="preserve"><value>无法复制路径：{0}</value></data>
-  <data name="Settings_Status_RestoreCandidatesDone" xml:space="preserve"><value>已恢复已注册扩展名的选择列表。请在 Windows 默认应用中选择 Mini Capture Viewer。</value></data>
+  <data name="Settings_Status_RestoreCandidatesDone" xml:space="preserve"><value>已恢复已注册扩展名的选择列表。请在 Windows 默认应用中选择 minicapture Viewer。</value></data>
   <data name="Settings_Status_RestoreCandidatesFailed" xml:space="preserve"><value>恢复选择列表失败：{0}</value></data>
   <data name="Settings_Status_InvalidExtensionFormat" xml:space="preserve"><value>扩展名请输入 1~32 位英文字母或数字，例如 .bmp。</value></data>
   <data name="Settings_Status_ExtensionIsDefault" xml:space="preserve"><value>{0} 是默认注册的扩展名。</value></data>
   <data name="Settings_Status_ExtensionAlreadyRegistered" xml:space="preserve"><value>{0} 已经注册。</value></data>
   <data name="Settings_Status_ExtensionRegisteredReason" xml:space="preserve"><value>{0} 注册完成</value></data>
-  <data name="Settings_Status_ExtensionRegistered" xml:space="preserve"><value>已将 {0} 注册到 Mini Capture Viewer 选择列表。请在 Windows 默认应用中选择关联。</value></data>
+  <data name="Settings_Status_ExtensionRegistered" xml:space="preserve"><value>已将 {0} 注册到 minicapture Viewer 选择列表。请在 Windows 默认应用中选择关联。</value></data>
   <data name="Settings_Status_ExtensionRegisterFailed" xml:space="preserve"><value>{0} 注册失败：{1}</value></data>
   <data name="Settings_Status_CaptureSettingsSaved" xml:space="preserve"><value>已保存捕获设置。快捷键和快速图标设置将立即生效。</value></data>
   <data name="Settings_Status_CaptureSettingsReset" xml:space="preserve"><value>已将捕获设置恢复为默认值。</value></data>
@@ -156,7 +156,7 @@
   <data name="Settings_Status_HotkeyDetected" xml:space="preserve"><value>已将 {0} 的{1}设为 {2}。点击“保存”即可应用。</value></data>
   <data name="Settings_Status_AssociationSummary" xml:space="preserve"><value>{0}/{1} 个已关联</value></data>
   <data name="Settings_Status_AssociationsRefreshed" xml:space="preserve"><value>{0}：已刷新所有扩展名的关联状态。{1}</value></data>
-  <data name="Settings_Status_WindowsSettingsPrompt" xml:space="preserve"><value>{0} 请将 {1} 的当前应用更改为 Mini Capture Viewer。</value></data>
+  <data name="Settings_Status_WindowsSettingsPrompt" xml:space="preserve"><value>{0} 请将 {1} 的当前应用更改为 minicapture Viewer。</value></data>
 
   <!-- Running process display -->
   <data name="Settings_Process_DisplayNamePathUnknown" xml:space="preserve"><value>{0}（PID {1}，路径不可用）</value></data>
@@ -174,7 +174,7 @@
   <data name="Settings_Language_Label" xml:space="preserve"><value>显示语言</value></data>
   <data name="Settings_Language_ApplyButton" xml:space="preserve"><value>应用并重启</value></data>
   <data name="Settings_Language_RestartPromptTitle" xml:space="preserve"><value>重新启动</value></data>
-  <data name="Settings_Language_RestartPromptBody" xml:space="preserve"><value>更改语言需要重新启动 Mini Capture。是否立即重新启动？</value></data>
+  <data name="Settings_Language_RestartPromptBody" xml:space="preserve"><value>更改语言需要重新启动 minicapture。是否立即重新启动？</value></data>
   <data name="Main_CaptureButtonTooltip" xml:space="preserve"><value>打开截图菜单。拖动可移动位置。右键可打开图片查看器、设置和退出菜单。</value></data>
   <data name="Main_Menu_ImageViewer" xml:space="preserve"><value>图片查看器</value></data>
   <data name="Main_Menu_Settings" xml:space="preserve"><value>设置</value></data>
@@ -668,7 +668,7 @@
   <data name="Theme_Light" xml:space="preserve"><value>浅色</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>深色</value></data>
   <data name="Theme_System" xml:space="preserve"><value>跟随系统</value></data>
-  <data name="Settings_Theme_RestartPromptBody" xml:space="preserve"><value>更改主题需要重新启动 Mini Capture。是否立即重新启动？</value></data>
+  <data name="Settings_Theme_RestartPromptBody" xml:space="preserve"><value>更改主题需要重新启动 minicapture。是否立即重新启动？</value></data>
   <data name="Viewer_Mode_Files" xml:space="preserve"><value>文件</value></data>
   <data name="Viewer_Mode_Date" xml:space="preserve"><value>日期</value></data>
   <data name="Viewer_Mode_FilesTip" xml:space="preserve"><value>显示文件夹中的文件</value></data>

@@ -23,7 +23,7 @@
   <data name="Common_ShowHelp" xml:space="preserve"><value>説明を見る</value></data>
 
   <!-- Window chrome -->
-  <data name="Settings_WindowTitle" xml:space="preserve"><value>Mini Capture 設定</value></data>
+  <data name="Settings_WindowTitle" xml:space="preserve"><value>minicapture 設定</value></data>
   <data name="Settings_HeaderSubtitle" xml:space="preserve"><value>拡張子の関連付けとアプリの詳細設定</value></data>
 
   <!-- Section nav / headers -->
@@ -76,10 +76,10 @@
   <!-- Extension defaults panel -->
   <data name="Settings_Extension_Subtitle" xml:space="preserve"><value>既定の PNG/JPG/JPEG 以外の画像拡張子も登録し、Windows の既定アプリ選択リストに追加できます。</value></data>
   <data name="Settings_Extension_StatusTitle" xml:space="preserve"><value>既定アプリ選択状態</value></data>
-  <data name="Settings_Extension_StatusHelp" xml:space="preserve"><value>登録した拡張子は Mini Capture Viewer の選択リストに追加されます。既定アプリの変更は、ユーザーが Windows の設定で直接選択する必要があります。</value></data>
+  <data name="Settings_Extension_StatusHelp" xml:space="preserve"><value>登録した拡張子は minicapture Viewer の選択リストに追加されます。既定アプリの変更は、ユーザーが Windows の設定で直接選択する必要があります。</value></data>
   <data name="Settings_Extension_StatusPending" xml:space="preserve"><value>確認待ち</value></data>
   <data name="Settings_Extension_ImageExtensionsTitle" xml:space="preserve"><value>画像拡張子</value></data>
-  <data name="Settings_Extension_ImageExtensionsHelp" xml:space="preserve"><value>画像拡張子を追加すると、Mini Capture Viewer の選択リストに登録され、このリストに保持されます。</value></data>
+  <data name="Settings_Extension_ImageExtensionsHelp" xml:space="preserve"><value>画像拡張子を追加すると、minicapture Viewer の選択リストに登録され、このリストに保持されます。</value></data>
   <data name="Settings_Extension_ExtensionInputTooltip" xml:space="preserve"><value>例: .bmp または bmp</value></data>
   <data name="Settings_Extension_RegisterButton" xml:space="preserve"><value>拡張子を登録</value></data>
   <data name="Settings_Extension_ColumnExtension" xml:space="preserve"><value>拡張子</value></data>
@@ -103,7 +103,7 @@
 
 1. 画像拡張子(例: .bmp)を入力し、「拡張子を登録」をクリックします。
 2. 「Windows の既定のアプリで選択する」をクリックします。
-3. その拡張子の現在のアプリを Mini Capture Viewer に変更します。
+3. その拡張子の現在のアプリを minicapture Viewer に変更します。
 
 Windows のセキュリティポリシーにより、アプリが既存の既定アプリを無断で変更することはできません。</value></data>
 
@@ -118,13 +118,13 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Settings_Status_OpenDefaultAppsFailed" xml:space="preserve"><value>Windows の既定のアプリ設定を開けませんでした: {0}</value></data>
   <data name="Settings_Status_PathCopied" xml:space="preserve"><value>実行ファイルのパスをコピーしました。</value></data>
   <data name="Settings_Status_PathCopyFailed" xml:space="preserve"><value>パスをコピーできませんでした: {0}</value></data>
-  <data name="Settings_Status_RestoreCandidatesDone" xml:space="preserve"><value>登録済み拡張子の選択リストを復元しました。Windows の既定のアプリで Mini Capture Viewer を選択してください。</value></data>
+  <data name="Settings_Status_RestoreCandidatesDone" xml:space="preserve"><value>登録済み拡張子の選択リストを復元しました。Windows の既定のアプリで minicapture Viewer を選択してください。</value></data>
   <data name="Settings_Status_RestoreCandidatesFailed" xml:space="preserve"><value>選択リストの復元に失敗しました: {0}</value></data>
   <data name="Settings_Status_InvalidExtensionFormat" xml:space="preserve"><value>拡張子は .bmp のように、英数字1〜32文字で入力してください。</value></data>
   <data name="Settings_Status_ExtensionIsDefault" xml:space="preserve"><value>{0} は既定登録済みの拡張子です。</value></data>
   <data name="Settings_Status_ExtensionAlreadyRegistered" xml:space="preserve"><value>{0} はすでに登録されています。</value></data>
   <data name="Settings_Status_ExtensionRegisteredReason" xml:space="preserve"><value>{0} の登録完了</value></data>
-  <data name="Settings_Status_ExtensionRegistered" xml:space="preserve"><value>{0} を Mini Capture Viewer の選択リストに登録しました。Windows の既定のアプリで関連付けを選択してください。</value></data>
+  <data name="Settings_Status_ExtensionRegistered" xml:space="preserve"><value>{0} を minicapture Viewer の選択リストに登録しました。Windows の既定のアプリで関連付けを選択してください。</value></data>
   <data name="Settings_Status_ExtensionRegisterFailed" xml:space="preserve"><value>{0} の登録に失敗しました: {1}</value></data>
   <data name="Settings_Status_CaptureSettingsSaved" xml:space="preserve"><value>キャプチャ設定を保存しました。ホットキーとクイックアイコンの設定はすぐに反映されます。</value></data>
   <data name="Settings_Status_CaptureSettingsReset" xml:space="preserve"><value>キャプチャ設定を既定値に戻しました。</value></data>
@@ -156,7 +156,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Settings_Status_HotkeyDetected" xml:space="preserve"><value>{0} の{1}を {2} に設定しました。保存を押すと適用されます。</value></data>
   <data name="Settings_Status_AssociationSummary" xml:space="preserve"><value>{0}/{1} 件関連付け済み</value></data>
   <data name="Settings_Status_AssociationsRefreshed" xml:space="preserve"><value>{0}: すべての拡張子の関連付け状態を更新しました。{1}</value></data>
-  <data name="Settings_Status_WindowsSettingsPrompt" xml:space="preserve"><value>{0} {1} の現在のアプリを Mini Capture Viewer に変更してください。</value></data>
+  <data name="Settings_Status_WindowsSettingsPrompt" xml:space="preserve"><value>{0} {1} の現在のアプリを minicapture Viewer に変更してください。</value></data>
 
   <!-- Running process display -->
   <data name="Settings_Process_DisplayNamePathUnknown" xml:space="preserve"><value>{0} (PID {1}、パス確認不可)</value></data>
@@ -174,7 +174,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Settings_Language_Label" xml:space="preserve"><value>表示言語</value></data>
   <data name="Settings_Language_ApplyButton" xml:space="preserve"><value>適用して再起動</value></data>
   <data name="Settings_Language_RestartPromptTitle" xml:space="preserve"><value>再起動</value></data>
-  <data name="Settings_Language_RestartPromptBody" xml:space="preserve"><value>言語を変更するには Mini Capture を再起動する必要があります。今すぐ再起動しますか?</value></data>
+  <data name="Settings_Language_RestartPromptBody" xml:space="preserve"><value>言語を変更するには minicapture を再起動する必要があります。今すぐ再起動しますか?</value></data>
   <data name="Main_CaptureButtonTooltip" xml:space="preserve"><value>キャプチャメニューを開きます。ドラッグで移動できます。右クリックで画像ビューアー・設定・終了メニューを開けます。</value></data>
   <data name="Main_Menu_ImageViewer" xml:space="preserve"><value>画像ビューアー</value></data>
   <data name="Main_Menu_Settings" xml:space="preserve"><value>設定</value></data>
@@ -668,7 +668,7 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Theme_Light" xml:space="preserve"><value>ライト</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>ダーク</value></data>
   <data name="Theme_System" xml:space="preserve"><value>システム設定に従う</value></data>
-  <data name="Settings_Theme_RestartPromptBody" xml:space="preserve"><value>テーマを変更するには Mini Capture を再起動する必要があります。今すぐ再起動しますか?</value></data>
+  <data name="Settings_Theme_RestartPromptBody" xml:space="preserve"><value>テーマを変更するには minicapture を再起動する必要があります。今すぐ再起動しますか?</value></data>
   <data name="Viewer_Mode_Files" xml:space="preserve"><value>ファイル</value></data>
   <data name="Viewer_Mode_Date" xml:space="preserve"><value>日付</value></data>
   <data name="Viewer_Mode_FilesTip" xml:space="preserve"><value>フォルダーのファイル一覧を表示</value></data>

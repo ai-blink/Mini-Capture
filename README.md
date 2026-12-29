@@ -1,8 +1,8 @@
-# Mini Capture
+# minicapture
 
 English | [한국어](README.ko.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-Mini Capture is a lightweight Windows screen-capture tool for quickly capturing, viewing, annotating, and saving images. Keep its compact capture button at the edge of your screen, then capture a region, window, full screen, or timed screenshot whenever you need it.
+minicapture is a lightweight Windows screen-capture tool for quickly capturing, viewing, annotating, and saving images. Keep its compact capture button at the edge of your screen, then capture a region, window, full screen, or timed screenshot whenever you need it.
 
 ## Preview
 
@@ -12,7 +12,7 @@ Mini Capture is a lightweight Windows screen-capture tool for quickly capturing,
 
 ### Capture Library and Viewer
 
-![Browsing captured files and adjusting image zoom in the Mini Capture viewer](docs/assets/readme/viewer-workflow.gif)
+![Browsing captured files and adjusting image zoom in the minicapture viewer](docs/assets/readme/viewer-workflow.gif)
 
 ## Download the Portable Version
 
@@ -46,7 +46,7 @@ No installation or separate .NET installation is required. If Windows SmartScree
 
 ### Capture an Image
 
-Click the Mini Capture button at the edge of the screen, then choose a capture mode.
+Click the minicapture button at the edge of the screen, then choose a capture mode.
 
 - **Region**: Drag to select the area you want to capture.
 - **Window**: Move over the window you want to capture, then select it.
@@ -93,14 +93,14 @@ Afterward, use the radio buttons to switch the matching method. Switching method
 | `Delete` | Delete selected markup |
 | `Space` | Temporarily use the hand tool while held |
 
-### Set Mini Capture as an Image-App Option
+### Set minicapture as an Image-App Option
 
-When launched, Mini Capture registers itself as an available app for opening PNG/JPG/JPEG files for the current Windows user. You can add other image extensions in Settings. Windows policies prevent Mini Capture from forcibly changing your existing default app.
+When launched, minicapture registers itself as an available app for opening PNG/JPG/JPEG files for the current Windows user. You can add other image extensions in Settings. Windows policies prevent minicapture from forcibly changing your existing default app.
 
-1. Open **Settings → File Associations** in Mini Capture.
+1. Open **Settings → File Associations** in minicapture.
 2. To add another extension, enter one such as `.bmp`, then select **Register Extension**.
 3. Select **Choose in Windows Default Apps**.
-4. Choose **Mini Capture Viewer** as the default app for that extension.
+4. Choose **minicapture Viewer** as the default app for that extension.
 
 ## System Requirements
 
@@ -110,7 +110,7 @@ When launched, Mini Capture registers itself as an available app for opening PNG
 
 ## Privacy and Network Use
 
-Mini Capture saves captured images only on your PC. V1 includes no accounts, cloud uploads, remote sharing, or usage analytics.
+minicapture saves captured images only on your PC. V1 includes no accounts, cloud uploads, remote sharing, or usage analytics.
 
 ## Build from Source
 

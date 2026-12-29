@@ -1,8 +1,8 @@
-# Mini Capture
+# minicapture
 
 [English](README.md) | 한국어 | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-Mini Capture는 Windows에서 빠르게 화면을 캡처하고 바로 확인·표시·저장할 수 있는 가벼운 캡처 도구입니다. 화면 가장자리에 작은 캡처 버튼을 띄워 두고 영역, 창, 전체 화면, 타이머 캡처를 실행할 수 있습니다.
+minicapture는 Windows에서 빠르게 화면을 캡처하고 바로 확인·표시·저장할 수 있는 가벼운 캡처 도구입니다. 화면 가장자리에 작은 캡처 버튼을 띄워 두고 영역, 창, 전체 화면, 타이머 캡처를 실행할 수 있습니다.
 
 ## 동작 미리보기
 
@@ -12,7 +12,7 @@ Mini Capture는 Windows에서 빠르게 화면을 캡처하고 바로 확인·�
 
 ### 캡처 라이브러리와 뷰어
 
-![캡처 파일을 탐색하고 이미지 배율을 조절하는 Mini Capture 뷰어](docs/assets/readme/viewer-workflow.gif)
+![캡처 파일을 탐색하고 이미지 배율을 조절하는 minicapture 뷰어](docs/assets/readme/viewer-workflow.gif)
 
 ## 포터블 버전 다운로드
 
@@ -46,7 +46,7 @@ Mini Capture는 Windows에서 빠르게 화면을 캡처하고 바로 확인·�
 
 ### 캡처하기
 
-화면 가장자리의 Mini Capture 버튼을 클릭한 뒤 원하는 방식을 선택합니다.
+화면 가장자리의 minicapture 버튼을 클릭한 뒤 원하는 방식을 선택합니다.
 
 - **영역**: 마우스로 원하는 영역을 드래그합니다.
 - **창**: 캡처할 창 위로 이동한 뒤 선택합니다.
@@ -89,12 +89,12 @@ C:\Users\<사용자 이름>\Pictures\MiniCapture\연도\월\일
 
 ### 이미지 확장자 기본 앱으로 선택하기
 
-Mini Capture는 실행 시 현재 사용자 계정에 PNG/JPG/JPEG를 열 수 있는 앱 후보로 등록됩니다. 다른 이미지 확장자도 설정 창에서 추가할 수 있습니다. Windows 정책상 기존 기본 앱을 강제로 바꾸지는 않습니다.
+minicapture는 실행 시 현재 사용자 계정에 PNG/JPG/JPEG를 열 수 있는 앱 후보로 등록됩니다. 다른 이미지 확장자도 설정 창에서 추가할 수 있습니다. Windows 정책상 기존 기본 앱을 강제로 바꾸지는 않습니다.
 
-1. Mini Capture의 **설정 → 확장자 연결**을 엽니다.
+1. minicapture의 **설정 → 확장자 연결**을 엽니다.
 2. 다른 확장자가 필요하면 `.bmp`처럼 입력하고 **확장자 등록**을 누릅니다.
 3. **Windows 기본 앱에서 선택하기**를 누릅니다.
-4. 해당 확장자의 기본 앱을 **Mini Capture Viewer**로 선택합니다.
+4. 해당 확장자의 기본 앱을 **minicapture Viewer**로 선택합니다.
 
 ## 시스템 요구 사항
 
@@ -104,7 +104,7 @@ Mini Capture는 실행 시 현재 사용자 계정에 PNG/JPG/JPEG를 열 수 �
 
 ## 개인정보 및 네트워크
 
-Mini Capture는 캡처 이미지를 사용자 PC에만 저장합니다. V1에는 계정, 클라우드 업로드, 원격 공유, 사용 분석 기능이 없습니다.
+minicapture는 캡처 이미지를 사용자 PC에만 저장합니다. V1에는 계정, 클라우드 업로드, 원격 공유, 사용 분석 기능이 없습니다.
 
 ## 소스에서 빌드하기
 

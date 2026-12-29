@@ -86,8 +86,8 @@ public partial class ViewerWindow
         var prefix = _isDirty ? "* " : string.Empty;
         CurrentFileText.Text = $"{prefix}{fileName}";
         Title = string.IsNullOrWhiteSpace(fileName)
-            ? "Mini Capture Viewer"
-            : $"{prefix}{fileName} - Mini Capture Viewer";
+            ? "minicapture Viewer"
+            : $"{prefix}{fileName} - minicapture Viewer";
         SaveStateText.Text = _isDirty ? Strings.Viewer_Modified : Strings.Main_Result_Saved;
         SaveStateText.Foreground = _isDirty
             ? new SolidColorBrush(WpfColor.FromRgb(250, 204, 21))

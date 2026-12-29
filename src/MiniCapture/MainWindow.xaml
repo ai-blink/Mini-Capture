@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:MiniCapture.Resources"
         xmlns:local="clr-namespace:MiniCapture"
-        Title="Mini Capture"
+        Title="minicapture"
         Icon="Assets/App/MiniCapture.ico"
         Width="96"
         Height="96"

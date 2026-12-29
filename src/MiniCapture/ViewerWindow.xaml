@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:MiniCapture.Resources"
         xmlns:local="clr-namespace:MiniCapture"
-        Title="Mini Capture Viewer"
+        Title="minicapture Viewer"
         Icon="Assets/App/MiniCapture.ico"
         Width="1280"
         Height="760"
@@ -69,7 +69,7 @@
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock FontSize="10"
                                Foreground="{StaticResource ViewerDimTextBrush}"
-                               Text="Mini Capture Viewer" />
+                               Text="minicapture Viewer" />
                 </StackPanel>
                 <StackPanel Grid.Column="2"
                             VerticalAlignment="Center"

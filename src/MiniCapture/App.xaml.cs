@@ -142,7 +142,7 @@ public partial class App : System.Windows.Application
         _trayIcon = new Forms.NotifyIcon
         {
             Icon = LoadTrayIcon(),
-            Text = "Mini Capture",
+            Text = "minicapture",
             Visible = true,
             ContextMenuStrip = BuildTrayMenu()
         };

@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:MiniCapture.Resources"
-        Title="Mini Capture Window Picker"
+        Title="minicapture Window Picker"
         AllowsTransparency="True"
         Background="Transparent"
         Cursor="Cross"

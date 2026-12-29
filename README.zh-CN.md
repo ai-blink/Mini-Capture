@@ -1,8 +1,8 @@
-# Mini Capture
+# minicapture
 
 [English](README.md) | [한국어](README.ko.md) | 简体中文 | [日本語](README.ja.md)
 
-Mini Capture 是一款轻量级 Windows 屏幕截图工具，可快速捕获、查看、标注和保存图像。将小巧的截图按钮固定在屏幕边缘，需要时即可截取区域、窗口、全屏或定时截图。
+minicapture 是一款轻量级 Windows 屏幕截图工具，可快速捕获、查看、标注和保存图像。将小巧的截图按钮固定在屏幕边缘，需要时即可截取区域、窗口、全屏或定时截图。
 
 ## 功能预览
 
@@ -12,7 +12,7 @@ Mini Capture 是一款轻量级 Windows 屏幕截图工具，可快速捕获、�
 
 ### 截图库和查看器
 
-![在 Mini Capture 查看器中浏览截图文件并调整图像缩放](docs/assets/readme/viewer-workflow.gif)
+![在 minicapture 查看器中浏览截图文件并调整图像缩放](docs/assets/readme/viewer-workflow.gif)
 
 ## 下载便携版
 
@@ -46,7 +46,7 @@ Mini Capture 是一款轻量级 Windows 屏幕截图工具，可快速捕获、�
 
 ### 截取图像
 
-点击屏幕边缘的 Mini Capture 按钮，然后选择截图方式。
+点击屏幕边缘的 minicapture 按钮，然后选择截图方式。
 
 - **区域**：拖动鼠标选择要截取的区域。
 - **窗口**：将鼠标移到要截取的窗口上，然后选择它。
@@ -93,14 +93,14 @@ C:\Users\<用户名>\Pictures\MiniCapture\年份\月份\日期
 | `Delete` | 删除选中的标注 |
 | `Space` | 按住时临时使用手形工具 |
 
-### 将 Mini Capture 作为图像默认应用选项
+### 将 minicapture 作为图像默认应用选项
 
-Mini Capture 启动时会为当前 Windows 用户注册为可打开 PNG/JPG/JPEG 的应用候选项。您也可以在设置窗口中添加其他图像扩展名。根据 Windows 政策，应用不会强制更改您已有的默认应用。
+minicapture 启动时会为当前 Windows 用户注册为可打开 PNG/JPG/JPEG 的应用候选项。您也可以在设置窗口中添加其他图像扩展名。根据 Windows 政策，应用不会强制更改您已有的默认应用。
 
-1. 在 Mini Capture 中打开 **设置 → 扩展名关联**。
+1. 在 minicapture 中打开 **设置 → 扩展名关联**。
 2. 如需其他扩展名，请输入如 `.bmp`，然后选择 **注册扩展名**。
 3. 选择 **在 Windows 默认应用中选择**。
-4. 为该扩展名选择 **Mini Capture Viewer** 作为默认应用。
+4. 为该扩展名选择 **minicapture Viewer** 作为默认应用。
 
 ## 系统要求
 
@@ -110,7 +110,7 @@ Mini Capture 启动时会为当前 Windows 用户注册为可打开 PNG/JPG/JPEG
 
 ## 隐私与网络
 
-Mini Capture 仅将截图图像保存在您的电脑上。V1 不包含帐户、云上传、远程共享或使用情况分析功能。
+minicapture 仅将截图图像保存在您的电脑上。V1 不包含帐户、云上传、远程共享或使用情况分析功能。
 
 ## 从源代码构建
 

@@ -12,8 +12,8 @@ public static class FileAssociationRegistrar
     private const string ApplicationKeyPath = @"Software\Classes\Applications\MiniCapture.exe";
     private const string CapabilitiesRelativePath = ApplicationKeyPath + @"\Capabilities";
     private const string RegisteredApplicationsPath = @"Software\RegisteredApplications";
-    private const string ApplicationDisplayName = "Mini Capture Viewer";
-    private const string ApplicationDescription = "Mini Capture image viewer.";
+    private const string ApplicationDisplayName = "minicapture Viewer";
+    private const string ApplicationDescription = "minicapture image viewer.";
     private const int ShcneAssocChanged = 0x08000000;
     private const uint ShcnfIdList = 0x0000;
 
