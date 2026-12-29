@@ -96,8 +96,11 @@ public partial class SettingsWindow
             return;
         }
 
-        _captureSettings = settings;
-        MiniCaptureSettingsStore.Save(settings);
+        if (!TrySaveSettings(settings))
+        {
+            return;
+        }
+
         LoadWindowExclusionFields();
         SetStatus(string.Format(Strings.Settings_Status_ExclusionRemoved, selected.DisplayName));
     }
@@ -142,8 +145,12 @@ public partial class SettingsWindow
         }
 
         target.MatchMode = matchMode;
-        _captureSettings = settings;
-        MiniCaptureSettingsStore.Save(settings);
+        if (!TrySaveSettings(settings))
+        {
+            SyncWindowExclusionRuleSelector();
+            return;
+        }
+
         LoadWindowExclusionFields();
         WindowExclusionsPanel.WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item =>
             item.Target.HasSameIdentity(selected.Target));
@@ -238,8 +245,11 @@ public partial class SettingsWindow
                 existing.ExecutablePath = normalizedPath;
                 existing.ProcessName = normalizedProcessName;
                 existing.MatchMode = WindowCaptureExclusionMatchMode.FilePath;
-                _captureSettings = settings;
-                MiniCaptureSettingsStore.Save(settings);
+                if (!TrySaveSettings(settings))
+                {
+                    return;
+                }
+
                 WindowExclusionsPanel.WindowExclusionPathBox.Clear();
                 LoadWindowExclusionFields();
                 WindowExclusionsPanel.WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item =>
@@ -253,8 +263,11 @@ public partial class SettingsWindow
         }
 
         settings.WindowCaptureExclusionTargets.Add(target);
-        _captureSettings = settings;
-        MiniCaptureSettingsStore.Save(settings);
+        if (!TrySaveSettings(settings))
+        {
+            return;
+        }
+
         WindowExclusionsPanel.WindowExclusionPathBox.Clear();
         LoadWindowExclusionFields();
         WindowExclusionsPanel.WindowExclusionList.SelectedItem = WindowExclusionItems.FirstOrDefault(item => item.Target.HasSameIdentity(target));

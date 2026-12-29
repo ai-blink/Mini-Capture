@@ -34,7 +34,7 @@ public partial class ViewerWindow
         ApplyEditorMode();
         var settings = MiniCaptureSettingsStore.Load();
         SaveEditorMode(settings);
-        MiniCaptureSettingsStore.Save(settings, notify: false);
+        SaveViewerSettings(settings);
     }
 
     private void ApplyEditorMode()

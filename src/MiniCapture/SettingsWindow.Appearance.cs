@@ -32,8 +32,11 @@ public partial class SettingsWindow
 
         var settings = MiniCaptureSettingsStore.Load();
         settings.Language = option.Language;
-        _captureSettings = settings;
-        MiniCaptureSettingsStore.Save(settings);
+        if (!TrySaveSettings(settings))
+        {
+            return;
+        }
+
         PromptRestart(Strings.Settings_Language_RestartPromptBody);
     }
 
@@ -46,8 +49,11 @@ public partial class SettingsWindow
 
         var settings = MiniCaptureSettingsStore.Load();
         settings.Theme = option.Theme;
-        _captureSettings = settings;
-        MiniCaptureSettingsStore.Save(settings);
+        if (!TrySaveSettings(settings))
+        {
+            return;
+        }
+
         PromptRestart(Strings.Settings_Theme_RestartPromptBody);
     }
 

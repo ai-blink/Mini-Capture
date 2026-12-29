@@ -51,10 +51,26 @@ public partial class App : System.Windows.Application
 
         window.Show();
 
+        if (MiniCaptureSettingsStore.StartedWithDefaults)
+        {
+            Dispatcher.BeginInvoke(TellSettingsWereUnreadable, DispatcherPriority.ApplicationIdle);
+        }
+
         if (_startupImagePath is not null)
         {
             Dispatcher.BeginInvoke(() => window.OpenViewer(_startupImagePath));
         }
+    }
+
+    private static void TellSettingsWereUnreadable()
+    {
+        var message = Strings.Settings_LoadProblem_Message;
+        if (MiniCaptureSettingsStore.BrokenFileCopy is { } copy)
+        {
+            message += Environment.NewLine + Environment.NewLine + string.Format(Strings.Settings_LoadProblem_Kept, copy);
+        }
+
+        _ = ChoiceDialog.Ask(null, Strings.Settings_LoadProblem_Title, message, Strings.Common_Ok);
     }
 
     protected override void OnExit(ExitEventArgs e)

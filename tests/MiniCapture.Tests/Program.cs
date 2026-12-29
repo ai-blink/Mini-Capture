@@ -9,9 +9,18 @@ using static ViewerInteractionTests;
 using static LineTests;
 using static PlatformTests;
 using static ScrollAndBrowserTests;
+using static SettingsStoreTests;
+
+// Windows and settings tests save settings: keep them away from the user's real file.
+var settingsFolder = CreateTemporaryFolder();
+MiniCaptureSettingsStore.SettingsPathOverride = Path.Combine(settingsFolder, "settings.json");
+AppDomain.CurrentDomain.ProcessExit += (_, _) => Directory.Delete(settingsFolder, recursive: true);
 
 var tests = new (string Name, Action Run)[]
 {
+    ("SettingsStore_FailedSaveKeepsTheOldFile", SettingsStore_FailedSaveKeepsTheOldFile),
+    ("SettingsStore_KeepsACopyOfAnUnreadableFile", SettingsStore_KeepsACopyOfAnUnreadableFile),
+    ("SettingsStore_ListenersCanReadAndSaveInsideTheChangeEvent", SettingsStore_ListenersCanReadAndSaveInsideTheChangeEvent),
     ("SelectTargetAt_ReturnsFrontMostMatchingCandidate", SelectTargetAt_ReturnsFrontMostMatchingCandidate),
     ("SelectTargetAt_ReturnsLargeFrontWindowBeforeSmallerCoveredWindow", SelectTargetAt_ReturnsLargeFrontWindowBeforeSmallerCoveredWindow),
     ("SelectTargetAt_SkipsCandidatesOutsideCursorPoint", SelectTargetAt_SkipsCandidatesOutsideCursorPoint),
@@ -121,7 +130,7 @@ var registered = tests.Select(test => test.Name).ToHashSet();
 var unregistered = new[]
     {
         typeof(WindowCaptureTests), typeof(FileBrowserTests), typeof(FillAndMaskTests), typeof(ViewerInteractionTests),
-        typeof(LineTests), typeof(PlatformTests), typeof(ScrollAndBrowserTests)
+        typeof(LineTests), typeof(PlatformTests), typeof(ScrollAndBrowserTests), typeof(SettingsStoreTests)
     }
     .SelectMany(type => type.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))
     .Where(method => method.Name.Contains('_') && !method.Name.Contains('<') && !registered.Contains(method.Name))

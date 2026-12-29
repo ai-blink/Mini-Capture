@@ -885,4 +885,10 @@ Due to Windows security policy, an app cannot silently change the existing defau
   <data name="Layers_Status_Renamed" xml:space="preserve"><value>Layer renamed.</value></data>
   <data name="Layers_Status_MergeHidden" xml:space="preserve"><value>Hidden layers cannot be merged. Show the layer first.</value></data>
   <data name="Layers_Status_HiddenDropped" xml:space="preserve"><value>(Hidden annotations/layers were dropped, not merged. Undo restores them)</value></data>
+  <data name="Settings_Status_SaveFailed" xml:space="preserve"><value>Could not save the settings. The previously saved settings are unchanged: {0}</value></data>
+  <data name="Settings_Error_UnreadableNotKept" xml:space="preserve"><value>The old settings file could not be read or copied aside, so it was not overwritten.</value></data>
+  <data name="Settings_LoadProblem_Title" xml:space="preserve"><value>Settings file could not be read</value></data>
+  <data name="Settings_LoadProblem_Message" xml:space="preserve"><value>The settings file could not be read, so the default settings are in use. Please check your shortcuts and exclusion list.</value></data>
+  <data name="Settings_LoadProblem_Kept" xml:space="preserve"><value>The unreadable file was kept here: {0}</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
 </root>

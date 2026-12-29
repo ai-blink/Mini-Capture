@@ -54,9 +54,14 @@ public partial class MainWindow
         seconds = Math.Clamp(seconds, 0, 60);
         _captureDelaySeconds = seconds;
         _settings.TimerDelaySeconds = seconds;
-        MiniCaptureSettingsStore.Save(_settings);
+        var saved = SaveSettings(_settings);
         ApplyTimerButtonText();
         TimerPopup.IsOpen = false;
+        if (!saved)
+        {
+            return;
+        }
+
         ShowStatus(seconds == 0 ? Strings.Main_Status_TimerOff : string.Format(Strings.Main_Status_GlobalDelaySet, seconds));
     }
 

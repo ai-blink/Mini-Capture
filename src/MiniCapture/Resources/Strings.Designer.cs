@@ -872,4 +872,10 @@ public static class Strings
     public static string Viewer_Status_MaskCut => Get(nameof(Viewer_Status_MaskCut));
     public static string Viewer_Status_MaskPngSaved => Get(nameof(Viewer_Status_MaskPngSaved));
     public static string Viewer_Status_MaskPngFailed => Get(nameof(Viewer_Status_MaskPngFailed));
+    public static string Settings_Status_SaveFailed => Get(nameof(Settings_Status_SaveFailed));
+    public static string Settings_Error_UnreadableNotKept => Get(nameof(Settings_Error_UnreadableNotKept));
+    public static string Settings_LoadProblem_Title => Get(nameof(Settings_LoadProblem_Title));
+    public static string Settings_LoadProblem_Message => Get(nameof(Settings_LoadProblem_Message));
+    public static string Settings_LoadProblem_Kept => Get(nameof(Settings_LoadProblem_Kept));
+    public static string Common_Ok => Get(nameof(Common_Ok));
 }

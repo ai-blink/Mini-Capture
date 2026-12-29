@@ -885,4 +885,10 @@ Windows のセキュリティポリシーにより、アプリが既存の既定
   <data name="Layers_Status_Renamed" xml:space="preserve"><value>レイヤー名を変更しました。</value></data>
   <data name="Layers_Status_MergeHidden" xml:space="preserve"><value>非表示のレイヤーは結合できません。先に表示してください。</value></data>
   <data name="Layers_Status_HiddenDropped" xml:space="preserve"><value>(非表示の注釈・レイヤーは結合されず破棄されました。元に戻すで復元できます)</value></data>
+  <data name="Settings_Status_SaveFailed" xml:space="preserve"><value>設定を保存できませんでした。以前に保存した設定はそのまま残っています: {0}</value></data>
+  <data name="Settings_Error_UnreadableNotKept" xml:space="preserve"><value>読み取れなかった既存の設定ファイルを別に保管できなかったため、上書きしませんでした。</value></data>
+  <data name="Settings_LoadProblem_Title" xml:space="preserve"><value>設定ファイルを読み取れませんでした</value></data>
+  <data name="Settings_LoadProblem_Message" xml:space="preserve"><value>設定ファイルを読み取れなかったため、既定の設定で起動しました。ショートカットと除外リストを確認してください。</value></data>
+  <data name="Settings_LoadProblem_Kept" xml:space="preserve"><value>読み取れなかったファイルは削除せず、次の場所に保管しました: {0}</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
 </root>

@@ -108,7 +108,7 @@ public partial class MainWindow
     {
         _settings.QuickButtonLeft = Left;
         _settings.QuickButtonTop = Top;
-        MiniCaptureSettingsStore.Save(_settings, notify: false);
+        SaveSettings(_settings, notify: false);
     }
 
     private void ApplyQuickButtonVisibility()
@@ -170,7 +170,7 @@ public partial class MainWindow
         if (_settings.LauncherWindowVisible && System.Windows.Application.Current is App { IsExitRequested: false })
         {
             _settings.LauncherWindowVisible = false;
-            MiniCaptureSettingsStore.Save(_settings, notify: false);
+            SaveSettings(_settings, notify: false);
         }
     }
 

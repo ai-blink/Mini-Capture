@@ -931,4 +931,10 @@ Windows 보안 정책 때문에 앱이 기존 기본 앱을 몰래 바꿀 수는
   <data name="Layers_Status_Renamed" xml:space="preserve"><value>레이어 이름을 바꿨습니다.</value></data>
   <data name="Layers_Status_MergeHidden" xml:space="preserve"><value>숨긴 레이어는 합칠 수 없습니다. 먼저 보이게 하세요.</value></data>
   <data name="Layers_Status_HiddenDropped" xml:space="preserve"><value>(숨긴 주석·레이어는 합치지 않고 버려졌습니다. 되돌리기로 복구)</value></data>
+  <data name="Settings_Status_SaveFailed" xml:space="preserve"><value>설정을 저장하지 못했습니다. 이전에 저장한 설정은 그대로 있습니다: {0}</value></data>
+  <data name="Settings_Error_UnreadableNotKept" xml:space="preserve"><value>읽지 못한 기존 설정 파일을 따로 보관하지 못해 덮어쓰지 않았습니다.</value></data>
+  <data name="Settings_LoadProblem_Title" xml:space="preserve"><value>설정 파일을 읽지 못했습니다</value></data>
+  <data name="Settings_LoadProblem_Message" xml:space="preserve"><value>설정 파일을 읽지 못해 기본 설정으로 시작했습니다. 단축키와 제외 목록을 확인해 주세요.</value></data>
+  <data name="Settings_LoadProblem_Kept" xml:space="preserve"><value>읽지 못한 파일은 지우지 않고 여기에 보관했습니다: {0}</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>확인</value></data>
 </root>

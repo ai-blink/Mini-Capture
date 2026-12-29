@@ -193,11 +193,22 @@ public partial class MainWindow : Window
         latest.LastRegionY = region.Y;
         latest.LastRegionWidth = region.Width;
         latest.LastRegionHeight = region.Height;
-        MiniCaptureSettingsStore.Save(latest, notify: false);
+        SaveSettings(latest, notify: false);
         _settings.LastRegionX = region.X;
         _settings.LastRegionY = region.Y;
         _settings.LastRegionWidth = region.Width;
         _settings.LastRegionHeight = region.Height;
+    }
+
+    private bool SaveSettings(MiniCaptureSettings settings, bool notify = true)
+    {
+        if (MiniCaptureSettingsStore.TrySave(settings, out var message, notify))
+        {
+            return true;
+        }
+
+        ShowStatus(message);
+        return false;
     }
 
     private void OnTimerButtonClick(object sender, RoutedEventArgs e)

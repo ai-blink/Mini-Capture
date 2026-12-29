@@ -183,22 +183,41 @@ public partial class SettingsWindow : Window
             return;
         }
 
-        _captureSettings = settings;
-        MiniCaptureSettingsStore.Save(settings);
+        if (!TrySaveSettings(settings))
+        {
+            return;
+        }
+
         LoadCaptureSettingsFields();
         SetStatus(Strings.Settings_Status_CaptureSettingsSaved);
     }
 
+    private bool TrySaveSettings(MiniCaptureSettings settings)
+    {
+        if (!MiniCaptureSettingsStore.TrySave(settings, out var message))
+        {
+            SetStatus(message);
+            return false;
+        }
+
+        _captureSettings = settings;
+        return true;
+    }
+
     private void OnResetCaptureSettingsClick(object sender, RoutedEventArgs e)
     {
-        _captureSettings = new MiniCaptureSettings
+        var defaults = new MiniCaptureSettings
         {
             QuickButtonLeft = _captureSettings.QuickButtonLeft,
             QuickButtonTop = _captureSettings.QuickButtonTop,
             Language = _captureSettings.Language,
             Theme = _captureSettings.Theme
         };
-        MiniCaptureSettingsStore.Save(_captureSettings);
+        if (!TrySaveSettings(defaults))
+        {
+            return;
+        }
+
         LoadCaptureSettingsFields();
         SetStatus(Strings.Settings_Status_CaptureSettingsReset);
     }

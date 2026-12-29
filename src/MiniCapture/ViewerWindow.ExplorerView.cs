@@ -171,7 +171,7 @@ public partial class ViewerWindow
         SaveDateViewState(settings);
         SaveEditorMode(settings);
         SaveLibraryCollapsed(settings);
-        MiniCaptureSettingsStore.Save(settings);
+        SaveViewerSettings(settings, notify: true);
     }
 
     private void OnViewStateSaveTimerTick(object? sender, EventArgs e)
@@ -226,7 +226,15 @@ public partial class ViewerWindow
         settings.ViewerImageStates = states
             .Take(MaxStoredImageViewStates)
             .ToList();
-        MiniCaptureSettingsStore.Save(settings, notify: false);
+        SaveViewerSettings(settings);
+    }
+
+    private void SaveViewerSettings(MiniCaptureSettings settings, bool notify = false)
+    {
+        if (!MiniCaptureSettingsStore.TrySave(settings, out var message, notify))
+        {
+            SetViewerStatus(message);
+        }
     }
 
     private void RestoreImageViewState(string path)

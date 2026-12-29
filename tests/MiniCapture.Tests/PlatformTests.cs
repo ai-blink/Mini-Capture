@@ -68,6 +68,7 @@ internal static class PlatformTests
                 var viewer = new ViewerWindow(null);
                 CheckEditorModeRoundTrip(viewer);
                 CheckBackgroundRemoveApply(viewer);
+                CheckChoiceDialogButtons();
             }
             catch (Exception exception)
             {
@@ -78,6 +79,18 @@ internal static class PlatformTests
         thread.Start();
         thread.Join();
         AssertTrue(failure is null, $"constructing the windows failed: {failure?.GetBaseException().Message}");
+    }
+
+    private static void CheckChoiceDialogButtons()
+    {
+        var dialog = new ChoiceDialog("title", "message", "first", new string('x', 200), "last");
+        var content = (System.Windows.FrameworkElement)dialog.Content;
+        content.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        content.Arrange(new System.Windows.Rect(content.DesiredSize));
+        var buttons = dialog.ChoicePanel.Children.OfType<System.Windows.Controls.Button>().ToList();
+        AssertIntEqual(3, buttons.Count, "answer buttons");
+        AssertTrue(buttons.All(button => button.ActualHeight >= 44 && button.ActualWidth >= 200), "every answer is a large click target");
+        AssertTrue(!buttons[0].IsCancel && buttons[2].IsCancel, "Esc picks the last answer");
     }
 
     internal static void ViewerSettings_KeepLibraryCollapsedAndEditorMode()

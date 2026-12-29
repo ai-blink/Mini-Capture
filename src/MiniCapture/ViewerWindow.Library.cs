@@ -44,7 +44,7 @@ public partial class ViewerWindow
         SetLibraryCollapsed(!_libraryCollapsed);
         var settings = MiniCaptureSettingsStore.Load();
         SaveLibraryCollapsed(settings);
-        MiniCaptureSettingsStore.Save(settings, notify: false);
+        SaveViewerSettings(settings);
     }
 
     private void SetLibraryCollapsed(bool collapsed)
