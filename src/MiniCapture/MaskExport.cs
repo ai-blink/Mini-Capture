@@ -76,7 +76,8 @@ internal static class MaskExport
 
     /// <summary>
     /// Crops <paramref name="bounds"/> out of the image; pixels keep their alpha scaled by the mask weight, so everything
-    /// outside the mask is transparent.
+    /// outside the mask is transparent. Fully transparent pixels are zeroed: their colour would otherwise stay readable
+    /// in the copied data although the user hid it.
     /// </summary>
     public static byte[] CropToMask(byte[] bgra, byte[] weights, int width, Int32Rect bounds)
     {
@@ -87,8 +88,14 @@ internal static class MaskExport
             {
                 var source = (bounds.Y + y) * width + bounds.X + x;
                 var target = (y * bounds.Width + x) * 4;
-                Array.Copy(bgra, source * 4, result, target, 4);
-                result[target + 3] = (byte)Math.Clamp((int)Math.Round(bgra[source * 4 + 3] * weights[source] / 255.0), 0, 255);
+                var alpha = (byte)Math.Clamp((int)Math.Round(bgra[source * 4 + 3] * weights[source] / 255.0), 0, 255);
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                Array.Copy(bgra, source * 4, result, target, 3);
+                result[target + 3] = alpha;
             }
         }
 

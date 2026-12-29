@@ -619,6 +619,8 @@ internal static class FillAndMaskTests
         AssertTrue(crop[3] == 255 && crop[15] == 255, "mask pixels (top-left and bottom-right) stay opaque");
         AssertTrue(crop[7] == 0 && crop[11] == 0, "pixels inside the bounds but outside the mask are transparent");
         AssertTrue(crop[0] == 90, "color channels are copied");
+        // Alpha 0 alone hides nothing: the bytes still travel in the clipboard PNG and show up in apps that ignore alpha.
+        AssertTrue(crop[4..12].All(value => value == 0), "pixels outside the mask must not keep their colour");
 
         var soft = new byte[] { 0, 128 };
         var softCrop = MaskExport.CropToMask(OpaqueGray(2, 40), soft, 2, new System.Windows.Int32Rect(0, 0, 2, 1));
