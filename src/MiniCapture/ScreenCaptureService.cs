@@ -8,9 +8,9 @@ namespace MiniCapture;
 
 public static class ScreenCaptureService
 {
-    public static string CaptureFullScreen()
+    public static Bitmap CopyFullScreen()
     {
-        return CaptureRegion(GetVirtualScreenBounds());
+        return CopyRegion(GetVirtualScreenBounds());
     }
 
     private static readonly TimeSpan WindowRenderTimeout = TimeSpan.FromMilliseconds(1500);
@@ -47,17 +47,29 @@ public static class ScreenCaptureService
 
     public static string CaptureRegion(Rectangle region)
     {
+        using var bitmap = CopyRegion(region);
+        return SaveBitmap(bitmap);
+    }
+
+    public static Bitmap CopyRegion(Rectangle region)
+    {
         if (region.Width <= 0 || region.Height <= 0)
         {
             throw new InvalidOperationException(Strings.Capture_Error_TooSmall);
         }
 
-        var filePath = CreateCapturePath(DateTime.Now);
-        using var bitmap = new Bitmap(region.Width, region.Height, PixelFormat.Format32bppArgb);
-        using var graphics = Graphics.FromImage(bitmap);
-        graphics.CopyFromScreen(region.Left, region.Top, 0, 0, region.Size, CopyPixelOperation.SourceCopy);
-        bitmap.Save(filePath, ImageFormat.Png);
-        return filePath;
+        var bitmap = new Bitmap(region.Width, region.Height, PixelFormat.Format32bppArgb);
+        try
+        {
+            using var graphics = Graphics.FromImage(bitmap);
+            graphics.CopyFromScreen(region.Left, region.Top, 0, 0, region.Size, CopyPixelOperation.SourceCopy);
+            return bitmap;
+        }
+        catch
+        {
+            bitmap.Dispose();
+            throw;
+        }
     }
 
     public static ScreenCaptureSnapshot CaptureSnapshot()

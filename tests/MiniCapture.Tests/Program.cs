@@ -23,6 +23,7 @@ var tests = new (string Name, Action Run)[]
     ("SettingsStore_ListenersCanReadAndSaveInsideTheChangeEvent", SettingsStore_ListenersCanReadAndSaveInsideTheChangeEvent),
     ("WindowPickerClick_KeyboardAndCancelButtonAreNotCaptured", WindowPickerClick_KeyboardAndCancelButtonAreNotCaptured),
     ("WindowPickerClick_CancelButtonAvoidsKeyboardsAndStaysOnItsMonitor", WindowPickerClick_CancelButtonAvoidsKeyboardsAndStaysOnItsMonitor),
+    ("ExcludedWindows_ComeBackBeforeTheCaptureIsSaved", ExcludedWindows_ComeBackBeforeTheCaptureIsSaved),
     ("OnScreenKeyboards_RecognizesKeyboardsByName", OnScreenKeyboards_RecognizesKeyboardsByName),
     ("SelectTargetAt_ReturnsFrontMostMatchingCandidate", SelectTargetAt_ReturnsFrontMostMatchingCandidate),
     ("SelectTargetAt_ReturnsLargeFrontWindowBeforeSmallerCoveredWindow", SelectTargetAt_ReturnsLargeFrontWindowBeforeSmallerCoveredWindow),

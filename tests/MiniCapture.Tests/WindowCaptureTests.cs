@@ -31,6 +31,47 @@ internal static class WindowCaptureTests
         AssertTrue(!spot.IntersectsWith(topKeyboard[0]) && secondMonitor.Contains(spot), $"moves away from a keyboard at the top, got {spot}");
     }
 
+    private sealed class FakeHiddenWindows(List<string> log) : IHiddenWindows
+    {
+        public int Count => 1;
+
+        public void Dispose() => log.Add("restore");
+    }
+
+    internal static void ExcludedWindows_ComeBackBeforeTheCaptureIsSaved()
+    {
+        var log = new List<string>();
+        FakeHiddenWindows Hide()
+        {
+            log.Add("hide");
+            return new FakeHiddenWindows(log);
+        }
+
+        var saved = Task.Run(async () =>
+        {
+            var picture = await ExcludedWindowHider.CopyAsync(Hide, () =>
+            {
+                log.Add("copy");
+                return "picture";
+            });
+            log.Add("save");
+            return picture;
+        }).GetAwaiter().GetResult();
+        AssertTrue(saved == "picture" && string.Join(",", log) == "hide,copy,restore,save", $"got {string.Join(",", log)}");
+
+        log.Clear();
+        try
+        {
+            ExcludedWindowHider.CopyAsync<string>(Hide, () => throw new InvalidOperationException("copy failed")).GetAwaiter().GetResult();
+            AssertTrue(false, "the failure should come through");
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "copy failed")
+        {
+        }
+
+        AssertTrue(log[^1] == "restore", "a failed copy restores the windows too");
+    }
+
     internal static void OnScreenKeyboards_RecognizesKeyboardsByName()
     {
         AssertTrue(OnScreenKeyboards.LooksLikeKeyboard("osk", "화상 키보드", "OSKMainClass"), "Windows keyboard");

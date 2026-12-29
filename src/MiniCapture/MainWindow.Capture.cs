@@ -104,22 +104,14 @@ public partial class MainWindow
         ShowStatus(Strings.Main_Status_CapturingFull);
         Hide();
         await Task.Delay(180);
-        return await CaptureWithExcludedWindowsHiddenAsync(ScreenCaptureService.CaptureFullScreen);
+        return await CaptureAndSaveAsync(ScreenCaptureService.CopyFullScreen);
     }
 
-    /// <summary>
-    /// Runs a screen copy with the windows of excluded apps moved off-screen (restored afterwards, even on failure),
-    /// so region and full-screen captures honour the exclusion list like window picking does.
-    /// </summary>
-    private static async Task<T> CaptureWithExcludedWindowsHiddenAsync<T>(Func<T> capture)
+    // The excluded apps are back on screen before the picture is encoded and written, which can take seconds.
+    private static async Task<string> CaptureAndSaveAsync(Func<System.Drawing.Bitmap> copy)
     {
-        using var hider = ExcludedWindowHider.HideConfiguredWindows();
-        if (hider.Count > 0)
-        {
-            await Task.Delay(ExcludedWindowHider.RepaintDelayMilliseconds);
-        }
-
-        return capture();
+        using var bitmap = await ExcludedWindowHider.CopyAsync(ExcludedWindowHider.HideConfiguredWindows, copy);
+        return ScreenCaptureService.SaveBitmap(bitmap);
     }
 
     private async Task<string?> CaptureTimerFullScreenAsync()
@@ -135,7 +127,7 @@ public partial class MainWindow
         ShowStatus(Strings.Main_Status_CapturingTimerFull);
         Hide();
         await Task.Delay(180);
-        return await CaptureWithExcludedWindowsHiddenAsync(ScreenCaptureService.CaptureFullScreen);
+        return await CaptureAndSaveAsync(ScreenCaptureService.CopyFullScreen);
     }
 
     private async Task<string?> CaptureDragRegionAsync()
@@ -157,7 +149,7 @@ public partial class MainWindow
             ShowStatus(Strings.Main_Status_FreezingTimer);
             Hide();
             await Task.Delay(180);
-            frozenSnapshot = await CaptureWithExcludedWindowsHiddenAsync(ScreenCaptureService.CaptureSnapshot);
+            frozenSnapshot = await ExcludedWindowHider.CopyAsync(ExcludedWindowHider.HideConfiguredWindows, ScreenCaptureService.CaptureSnapshot);
             ShowStatus(Strings.Main_Status_DragRegionFrozen);
         }
         else
@@ -183,7 +175,7 @@ public partial class MainWindow
             SaveLastRegion(region);
 
             return frozenSnapshot is null
-                ? await CaptureWithExcludedWindowsHiddenAsync(() => ScreenCaptureService.CaptureRegion(region))
+                ? await CaptureAndSaveAsync(() => ScreenCaptureService.CopyRegion(region))
                 : ScreenCaptureService.SaveSnapshotRegion(frozenSnapshot, region);
         }
         finally

@@ -7,7 +7,7 @@ namespace MiniCapture;
 /// <see cref="Dispose"/>. A move (not hide/minimize) keeps app state, taskbar buttons and z-order untouched.
 /// Any window still displaced at process exit is restored too, so a crash mid-capture cannot strand an app off-screen.
 /// </summary>
-internal sealed class ExcludedWindowHider : IDisposable
+internal sealed class ExcludedWindowHider : IHiddenWindows
 {
     // Far outside any monitor layout, but not the -32000 that Windows uses for minimized windows.
     private const int OffscreenCoordinate = -20000;
@@ -51,6 +51,21 @@ internal sealed class ExcludedWindowHider : IDisposable
         return hider;
     }
 
+    /// <summary>
+    /// Runs only the screen copy with the windows of excluded apps moved off-screen (restored right after it, even on
+    /// failure), so region and full-screen captures honour the exclusion list like window picking does.
+    /// </summary>
+    public static async Task<T> CopyAsync<T>(Func<IHiddenWindows> hide, Func<T> copy)
+    {
+        using var hidden = hide();
+        if (hidden.Count > 0)
+        {
+            await Task.Delay(RepaintDelayMilliseconds);
+        }
+
+        return copy();
+    }
+
     public void Dispose()
     {
         for (var i = _mine.Count - 1; i >= 0; i--)
@@ -78,4 +93,10 @@ internal sealed class ExcludedWindowHider : IDisposable
             Displaced.Clear();
         }
     }
+}
+
+/// <summary>Windows that are off-screen until this is disposed.</summary>
+internal interface IHiddenWindows : IDisposable
+{
+    int Count { get; }
 }
