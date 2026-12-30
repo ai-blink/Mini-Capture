@@ -16,7 +16,7 @@ minicapture is a lightweight Windows screen-capture tool for quickly capturing, 
 
 ## Download the Portable Version
 
-1. Download `MiniCapture-v0.3.0-win-x64-portable.zip` from the [latest release](https://github.com/ai-blink/Mini-Capture/releases/latest).
+1. Download `MiniCapture-v0.3.1-win-x64-portable.zip` from the [latest release](https://github.com/ai-blink/Mini-Capture/releases/latest).
 2. Extract the ZIP file to any folder you prefer.
 3. Run `MiniCapture.exe`.
 

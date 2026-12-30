@@ -16,7 +16,7 @@ minicapture 是一款轻量级 Windows 屏幕截图工具，可快速捕获、�
 
 ## 下载便携版
 
-1. 从[最新发行版](https://github.com/ai-blink/Mini-Capture/releases/latest)下载 `MiniCapture-v0.3.0-win-x64-portable.zip`。
+1. 从[最新发行版](https://github.com/ai-blink/Mini-Capture/releases/latest)下载 `MiniCapture-v0.3.1-win-x64-portable.zip`。
 2. 将 ZIP 文件解压到任意文件夹。
 3. 运行 `MiniCapture.exe`。
 

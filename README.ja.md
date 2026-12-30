@@ -16,7 +16,7 @@ minicapture は、画像のキャプチャ、確認、マークアップ、保�
 
 ## ポータブル版をダウンロード
 
-1. [最新リリース](https://github.com/ai-blink/Mini-Capture/releases/latest)から `MiniCapture-v0.3.0-win-x64-portable.zip` をダウンロードします。
+1. [最新リリース](https://github.com/ai-blink/Mini-Capture/releases/latest)から `MiniCapture-v0.3.1-win-x64-portable.zip` をダウンロードします。
 2. ZIP ファイルを任意のフォルダーに展開します。
 3. `MiniCapture.exe` を実行します。
 

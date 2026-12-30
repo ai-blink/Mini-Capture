@@ -16,7 +16,7 @@ minicapture는 Windows에서 빠르게 화면을 캡처하고 바로 확인·표
 
 ## 포터블 버전 다운로드
 
-1. [최신 릴리스](https://github.com/ai-blink/Mini-Capture/releases/latest)에서 `MiniCapture-v0.3.0-win-x64-portable.zip`을 내려받습니다.
+1. [최신 릴리스](https://github.com/ai-blink/Mini-Capture/releases/latest)에서 `MiniCapture-v0.3.1-win-x64-portable.zip`을 내려받습니다.
 2. ZIP 파일을 원하는 폴더에 압축 해제합니다.
 3. `MiniCapture.exe`를 실행합니다.
 
